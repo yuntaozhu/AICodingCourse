@@ -466,3 +466,159 @@ export const examSessions = pgTable("exam_sessions", {
   completedAt: timestamp("completed_at"),
 });
 
+export const diagnosticAssessments = pgTable("diagnostic_assessments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  title: text("title").notNull(),
+  subject: text("subject").notNull().default("数学"),
+  assessmentType: text("assessment_type").notNull().default("exam"), // 'exam' | 'homework' | 'practice'
+  scoringSource: text("scoring_source").notNull().default("deterministic_key"), // 'deterministic_key' | 'mixed' | 'ai_suggestion_only'
+  totalScore: integer("total_score"),
+  maxScore: integer("max_score"),
+  consentSharedWithInstructor: boolean("consent_shared_with_instructor").notNull().default(false),
+  consentUpdatedAt: timestamp("consent_updated_at"),
+  notes: text("notes").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const diagnosticQuestionAttempts = pgTable("diagnostic_question_attempts", {
+  id: serial("id").primaryKey(),
+  assessmentId: integer("assessment_id")
+    .references(() => diagnosticAssessments.id)
+    .notNull(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  questionNo: text("question_no").notNull(),
+  topicTag: text("topic_tag").notNull(),
+  promptText: text("prompt_text").notNull(),
+  studentAnswer: text("student_answer").notNull().default(""),
+  standardAnswer: text("standard_answer").notNull().default(""),
+  isCorrect: boolean("is_correct"),
+  errorCategory: text("error_category").notNull().default("concept_gap"), // 'concept_gap' | 'calculation_slip' | 'reading_misstep' | 'unstructured_approach' | 'none'
+  aiSuggestionJson: jsonb("ai_suggestion_json").$type<{
+    label: string;
+    rootCause: string;
+    nextStep: string;
+    mappedModuleId: string | null;
+    confidenceNote: string;
+  } | null>(),
+  remediationStatus: text("remediation_status").notNull().default("pending"), // 'pending' | 'in_progress' | 'reassessed_passed' | 'needs_review'
+  reassessedAnswer: text("reassessed_answer").notNull().default(""),
+  reassessedCorrect: boolean("reassessed_correct"),
+  reassessedAt: timestamp("reassessed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const caseShowcaseConsents = pgTable("case_showcase_consents", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  workspaceId: integer("workspace_id")
+    .references(() => projectWorkspaces.id)
+    .notNull(),
+  caseKey: text("case_key").notNull().default("custom"),
+  publicTitle: text("public_title").notNull(),
+  publicSummary: text("public_summary").notNull(),
+  visibilityScope: text("visibility_scope").notNull().default("private"), // 'private' | 'cohort_only' | 'public_sanitized'
+  hideSourceCode: boolean("hide_source_code").notNull().default(true),
+  creditName: text("credit_name").notNull().default("匿名学员（脱敏）"),
+  approvedByStaffUserId: integer("approved_by_staff_user_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const lessonBlueprints = pgTable("lesson_blueprints", {
+  id: serial("id").primaryKey(),
+  moduleId: text("module_id").notNull().unique(),
+  archetype: text("archetype").notNull(), // 'mindset_context' | 'rules_harness_loop' | 'pattern_changepoint' | 'runtime_governance_capstone'
+  title: text("title").notNull(),
+  publishedVersionId: integer("published_version_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const lessonBlueprintVersions = pgTable("lesson_blueprint_versions", {
+  id: serial("id").primaryKey(),
+  blueprintId: integer("blueprint_id")
+    .references(() => lessonBlueprints.id)
+    .notNull(),
+  versionLabel: text("version_label").notNull(),
+  status: text("status").notNull().default("draft"), // 'draft' | 'in_review' | 'approved' | 'published' | 'archived'
+  payloadJson: jsonb("payload_json").$type<Record<string, unknown>>().notNull(),
+  lockedSectionsJson: jsonb("locked_sections_json").$type<string[]>().notNull().default([]),
+  changeSummary: text("change_summary").notNull().default(""),
+  generationSource: text("generation_source").notNull().default("seed"), // 'seed' | 'human_edit' | 'ai_draft'
+  createdByUserId: integer("created_by_user_id"),
+  reviewedByUserId: integer("reviewed_by_user_id"),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const blueprintQualityAudits = pgTable("blueprint_quality_audits", {
+  id: serial("id").primaryKey(),
+  versionId: integer("version_id")
+    .references(() => lessonBlueprintVersions.id)
+    .notNull(),
+  passed: boolean("passed").notNull().default(false),
+  scorePct: integer("score_pct").notNull().default(0),
+  checksJson: jsonb("checks_json").$type<Array<Record<string, unknown>>>().notNull().default([]),
+  auditorType: text("auditor_type").notNull().default("deterministic"), // 'deterministic' | 'ai_assisted'
+  auditedByUserId: integer("audited_by_user_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const liveClassroomSessions = pgTable("live_classroom_sessions", {
+  id: serial("id").primaryKey(),
+  cohortId: integer("cohort_id").references(() => cohorts.id),
+  instructorUserId: integer("instructor_user_id")
+    .references(() => users.id)
+    .notNull(),
+  moduleId: text("module_id").notNull(),
+  blueprintVersionId: integer("blueprint_version_id"),
+  activePhaseId: text("active_phase_id").notNull(),
+  activeViewMode: text("active_view_mode").notNull().default("reveal"), // 'reveal' | 'sandbox' | 'repo_diff' | 'student_work'
+  promptQuestion: text("prompt_question").notNull().default(""),
+  status: text("status").notNull().default("live"), // 'live' | 'ended'
+  startedAt: timestamp("started_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const learnerPhaseCheckins = pgTable("learner_phase_checkins", {
+  id: serial("id").primaryKey(),
+  sessionId: integer("session_id").references(() => liveClassroomSessions.id),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  moduleId: text("module_id").notNull(),
+  phaseId: text("phase_id").notNull(),
+  predictionAnswer: text("prediction_answer").notNull().default(""),
+  isCorrect: boolean("is_correct"),
+  attemptReflection: text("attempt_reflection").notNull().default(""),
+  aiHintJson: jsonb("ai_hint_json").$type<{
+    hintText: string;
+    citations: Array<{ title: string; sectionOrPage: string }>;
+    disclaimer: string;
+    mode: string;
+  } | null>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const moduleParticipationEvents = pgTable(
+  "module_participation_events",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id)
+      .notNull(),
+    moduleId: text("module_id").notNull(),
+    eventType: text("event_type").notNull(), // 'reveal_slide_viewed' | 'unit_visited' | 'phase_checkin'
+    refKey: text("ref_key").notNull().default(""),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("module_part_user_mod_type_ref_uidx").on(t.userId, t.moduleId, t.eventType, t.refKey)]
+);

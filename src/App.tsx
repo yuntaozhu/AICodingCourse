@@ -3,6 +3,7 @@ import CourseSystemApp, { type CourseSubView } from "@/components/course/CourseS
 import BillingModal from "@/components/lms/BillingModal";
 import EmailLoginModal from "@/components/lms/EmailLoginModal";
 import Presentation, { type LabJumpItem, type ModuleNavItem } from "@/components/Presentation";
+import CaseLibraryPage from "@/components/website/CaseLibraryPage";
 import OfficialHomePage from "@/components/website/OfficialHomePage";
 import TeensLandingPage from "@/components/website/TeensLandingPage";
 import TeamsLandingPage from "@/components/website/TeamsLandingPage";
@@ -45,7 +46,7 @@ import AgentLoopSlide from "@/components/slides/Module12/AgentLoopSlide";
 import GovEvalSlide from "@/components/slides/Module13Gov/GovEvalSlide";
 import { AI_BOOKS_KNOWLEDGE_BASE } from "@/data/aiBooksKnowledgeBase";
 
-type AppViewMode = "website" | "teens" | "teams" | "workspace" | "slides";
+type AppViewMode = "website" | "cases" | "teens" | "teams" | "workspace" | "slides";
 
 function detectInitialView(): AppViewMode {
   if (typeof window === "undefined") return "website";
@@ -54,6 +55,9 @@ function detectInitialView(): AppViewMode {
   }
   if (window.location.pathname.startsWith("/app")) {
     return "workspace";
+  }
+  if (window.location.pathname.startsWith("/cases")) {
+    return "cases";
   }
   if (window.location.pathname.startsWith("/teens")) {
     return "teens";
@@ -68,6 +72,8 @@ function App() {
   const [appMode, setAppMode] = useState<AppViewMode>(detectInitialView);
   const [workspaceModuleId, setWorkspaceModuleId] = useState<string | undefined>(undefined);
   const [workspaceSubView, setWorkspaceSubView] = useState<CourseSubView | undefined>(undefined);
+  const [workspaceTemplateSlug, setWorkspaceTemplateSlug] = useState<string | undefined>(undefined);
+  const [workspaceCaseId, setWorkspaceCaseId] = useState<string | undefined>(undefined);
   const [billingOpen, setBillingOpen] = useState(false);
   const [emailLoginOpen, setEmailLoginOpen] = useState(false);
   const [pendingRevealTarget, setPendingRevealTarget] = useState<{
@@ -175,9 +181,15 @@ function App() {
     setAppMode("slides");
   };
 
-  const handleOpenCourseSystem = (moduleId?: string, subView?: CourseSubView) => {
+  const handleOpenCourseSystem = (
+    moduleId?: string,
+    subView?: CourseSubView,
+    options?: { templateSlug?: string; caseId?: string }
+  ) => {
     setWorkspaceModuleId(moduleId);
     setWorkspaceSubView(subView);
+    setWorkspaceTemplateSlug(options?.templateSlug);
+    setWorkspaceCaseId(options?.caseId);
     if (typeof window !== "undefined") {
       if (window.location.hash.startsWith("#/") || window.location.pathname !== "/app") {
         window.history.pushState(null, "", "/app");
@@ -188,7 +200,14 @@ function App() {
   };
 
   const handleNavigateWebsitePage = (page: WebsitePageRoute) => {
-    const targetPath = page === "teens" ? "/teens" : page === "teams" ? "/teams" : "/";
+    const targetPath =
+      page === "cases"
+        ? "/cases"
+        : page === "teens"
+        ? "/teens"
+        : page === "teams"
+        ? "/teams"
+        : "/";
     const nextMode: AppViewMode = page === "home" ? "website" : page;
     if (typeof window !== "undefined") {
       if (window.location.hash.startsWith("#/") || window.location.pathname !== targetPath) {
@@ -216,7 +235,25 @@ function App() {
           onNavigatePage={handleNavigateWebsitePage}
           onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
           onEnterProjects={() => handleOpenCourseSystem(undefined, "projects")}
+          onEnterCaseStudio={(caseId) => handleOpenCourseSystem(undefined, "cases", { caseId })}
+          onEnterDiagnosis={() => handleOpenCourseSystem(undefined, "diagnosis")}
           onEnterSlides={(moduleId) => handleSwitchToReveal({ moduleId })}
+          onOpenBilling={() => setBillingOpen(true)}
+          onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
+          onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
+          onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
+        />
+      )}
+
+      {appMode === "cases" && (
+        <CaseLibraryPage
+          onNavigatePage={handleNavigateWebsitePage}
+          onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
+          onEnterProjects={(templateSlug) =>
+            handleOpenCourseSystem(undefined, "projects", { templateSlug })
+          }
+          onEnterCaseStudio={(caseId) => handleOpenCourseSystem(undefined, "cases", { caseId })}
+          onEnterDiagnosis={() => handleOpenCourseSystem(undefined, "diagnosis")}
           onOpenBilling={() => setBillingOpen(true)}
           onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
           onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
@@ -254,6 +291,8 @@ function App() {
         <CourseSystemApp
           initialModuleId={workspaceModuleId}
           initialSubView={workspaceSubView}
+          initialTemplateSlug={workspaceTemplateSlug}
+          initialCaseId={workspaceCaseId}
           onGoOfficialHome={handleGoOfficialHome}
           onOpenBilling={() => setBillingOpen(true)}
           onSwitchToReveal={handleSwitchToReveal}

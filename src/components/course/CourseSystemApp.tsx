@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookMarked,
+  Briefcase,
   Check,
+  ClipboardCheck,
   CloudUpload,
   CreditCard,
   Download,
@@ -19,10 +21,12 @@ import {
   Users,
   X,
 } from "lucide-react";
+import CaseStudioPanel from "@/components/course/CaseStudioPanel";
 import CourseCatalogHome from "@/components/course/CourseCatalogHome";
 import CourseKnowledgeView, {
   type KnowledgeSectionFilter,
 } from "@/components/course/CourseKnowledgeView";
+import KeyMasterDiagnosisPanel from "@/components/course/KeyMasterDiagnosisPanel";
 import ModuleLearningPage from "@/components/course/ModuleLearningPage";
 import ProjectWorkspacePanel, { type ProjectHubTab } from "@/components/course/ProjectWorkspacePanel";
 import AdminConsole from "@/components/lms/AdminConsole";
@@ -60,6 +64,8 @@ import {
 
 export type CourseSubView =
   | "catalog"
+  | "cases"
+  | "diagnosis"
   | "module"
   | "projects"
   | "knowledge"
@@ -70,6 +76,8 @@ export type CourseSubView =
 interface CourseSystemAppProps {
   initialModuleId?: string;
   initialSubView?: CourseSubView;
+  initialTemplateSlug?: string;
+  initialCaseId?: string;
   onGoOfficialHome?: () => void;
   onOpenBilling?: () => void;
   onSwitchToReveal: (target: { moduleId?: string; labId?: string; slideOffset?: number }) => void;
@@ -78,6 +86,8 @@ interface CourseSystemAppProps {
 export default function CourseSystemApp({
   initialModuleId,
   initialSubView,
+  initialTemplateSlug,
+  initialCaseId,
   onGoOfficialHome,
   onOpenBilling,
   onSwitchToReveal,
@@ -108,6 +118,9 @@ export default function CourseSystemApp({
   const [moduleNavSeq, setModuleNavSeq] = useState(0);
   const [projectHubTab, setProjectHubTab] = useState<ProjectHubTab>("workspace");
   const [projectHubModuleId, setProjectHubModuleId] = useState<string | undefined>(undefined);
+  const [projectHubTemplateSlug, setProjectHubTemplateSlug] = useState<string | undefined>(
+    initialTemplateSlug
+  );
   const [projectHubSeq, setProjectHubSeq] = useState(0);
   const [globalQuery, setGlobalQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -295,9 +308,16 @@ export default function CourseSystemApp({
     scrollWorkspaceTop();
   };
 
-  const handleOpenProjectHub = (tab: ProjectHubTab = "workspace", moduleId?: string) => {
+  const handleOpenProjectHub = (
+    tab: ProjectHubTab = "workspace",
+    moduleId?: string,
+    templateSlug?: string
+  ) => {
     setProjectHubTab(tab);
     setProjectHubModuleId(moduleId);
+    if (templateSlug !== undefined) {
+      setProjectHubTemplateSlug(templateSlug);
+    }
     setProjectHubSeq((seq) => seq + 1);
     setSubView("projects");
     scrollWorkspaceTop();
@@ -634,6 +654,34 @@ export default function CourseSystemApp({
               <span>
                 模块学习{activeModuleRecord ? ` (${activeModuleRecord.code})` : ""}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView("cases")}
+              title="Case Studio：4 大真实案例任务书、设计模式权衡与作品集授权"
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                subView === "cases"
+                  ? "bg-gemini-cyan text-slate-950 font-semibold"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Briefcase className="w-3.5 h-3.5" />
+              <span>案例工作室</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView("diagnosis")}
+              title="KeyMaster：个人学习诊断与考试错题档案（独立于课程测验）"
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                subView === "diagnosis"
+                  ? "bg-emerald-400 text-slate-950 font-semibold"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              <span>学习诊断</span>
             </button>
 
             <button
@@ -1038,10 +1086,29 @@ export default function CourseSystemApp({
           />
         )}
 
+        {subView === "cases" && (
+          <CaseStudioPanel
+            initialCaseId={initialCaseId}
+            onOpenModule={handleOpenModule}
+            onLaunchProjectTemplate={(slug, moduleId) =>
+              handleOpenProjectHub("workspace", moduleId, slug)
+            }
+            onOpenDiagnosis={() => {
+              setSubView("diagnosis");
+              scrollWorkspaceTop();
+            }}
+          />
+        )}
+
+        {subView === "diagnosis" && (
+          <KeyMasterDiagnosisPanel onOpenModule={handleOpenModule} />
+        )}
+
         {subView === "projects" && (
           <ProjectWorkspacePanel
             initialTab={projectHubTab}
             initialModuleId={projectHubModuleId}
+            initialTemplateSlug={projectHubTemplateSlug}
             navSeq={projectHubSeq}
             onOpenBilling={onOpenBilling}
             onOpenModule={handleOpenModule}
@@ -1108,7 +1175,13 @@ export default function CourseSystemApp({
           />
         )}
 
-        {subView === "instructor" && <InstructorCockpit />}
+        {subView === "instructor" && (
+          <InstructorCockpit
+            onSwitchToReveal={onSwitchToReveal}
+            onOpenModule={(modId) => handleOpenModule(modId)}
+            onOpenProjects={(modId) => handleOpenProjectHub("workspace", modId)}
+          />
+        )}
 
         {subView === "admin" && <AdminConsole />}
       </main>

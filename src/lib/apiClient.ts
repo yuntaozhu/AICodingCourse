@@ -1387,3 +1387,516 @@ export function generateInstructorAiPrereviewApi(
 export function fetchAdminPilotMetricsApi() {
   return apiFetch<{ ok: true; metrics: AdminPilotMetrics }>("/api/admin/metrics");
 }
+
+export interface PublicPortfolioHighlight {
+  id: number;
+  caseKey: string;
+  publicTitle: string;
+  publicSummary: string;
+  hideSourceCode: boolean;
+  creditName: string;
+  updatedAt: string;
+}
+
+export function fetchPublicCasesApi() {
+  return apiFetch<{
+    ok: true;
+    publicPortfolioHighlights: PublicPortfolioHighlight[];
+  }>("/api/cases");
+}
+
+export type DiagnosticErrorCategory =
+  | "concept_gap"
+  | "calculation_slip"
+  | "reading_misstep"
+  | "unstructured_approach"
+  | "none";
+
+export interface DiagnosticQuestionRecord {
+  id: number;
+  assessmentId: number;
+  userId: number;
+  questionNo: string;
+  topicTag: string;
+  promptText: string;
+  studentAnswer: string;
+  standardAnswer: string;
+  isCorrect: boolean | null;
+  errorCategory: DiagnosticErrorCategory;
+  aiSuggestionJson: {
+    label: string;
+    rootCause: string;
+    nextStep: string;
+    mappedModuleId: string | null;
+    confidenceNote: string;
+  } | null;
+  remediationStatus: "pending" | "in_progress" | "reassessed_passed" | "needs_review";
+  reassessedAnswer: string;
+  reassessedCorrect: boolean | null;
+  reassessedAt: string | null;
+  createdAt: string;
+}
+
+export interface DiagnosticAssessmentRecord {
+  id: number;
+  userId: number;
+  title: string;
+  subject: string;
+  assessmentType: "exam" | "homework" | "practice";
+  scoringSource: "deterministic_key" | "mixed" | "ai_suggestion_only";
+  totalScore: number | null;
+  maxScore: number | null;
+  consentSharedWithInstructor: boolean;
+  consentUpdatedAt: string | null;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  questions: DiagnosticQuestionRecord[];
+}
+
+export function fetchDiagnosticAssessmentsApi() {
+  return apiFetch<{
+    ok: true;
+    assessments: DiagnosticAssessmentRecord[];
+    summary: {
+      totalAssessments: number;
+      totalQuestions: number;
+      passedOrReassessed: number;
+      pendingRemediation: number;
+    };
+  }>("/api/diagnosis/assessments");
+}
+
+export function createDiagnosticAssessmentApi(payload: {
+  title: string;
+  subject: string;
+  assessmentType: "exam" | "homework" | "practice";
+  notes?: string;
+  questions: Array<{
+    questionNo: string;
+    topicTag: string;
+    promptText: string;
+    studentAnswer: string;
+    standardAnswer?: string;
+    errorCategory?: DiagnosticErrorCategory;
+  }>;
+}) {
+  return apiFetch<{ ok: true; assessment: DiagnosticAssessmentRecord }>(
+    "/api/diagnosis/assessments",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function analyzeDiagnosticAssessmentApi(assessmentId: number) {
+  return apiFetch<{
+    ok: true;
+    mode: "deterministic_complete" | "ai_guarded" | "deterministic_fallback";
+    notice: string;
+    assessment: DiagnosticAssessmentRecord;
+  }>(`/api/diagnosis/assessments/${assessmentId}/ai-analyze`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function reassessDiagnosticQuestionApi(questionId: number, reassessedAnswer: string) {
+  return apiFetch<{
+    ok: true;
+    question: DiagnosticQuestionRecord;
+    scoringNote: string;
+  }>(`/api/diagnosis/questions/${questionId}/reassess`, {
+    method: "POST",
+    body: JSON.stringify({ reassessedAnswer }),
+  });
+}
+
+export function toggleDiagnosticConsentApi(
+  assessmentId: number,
+  consentSharedWithInstructor: boolean
+) {
+  return apiFetch<{ ok: true; assessment: DiagnosticAssessmentRecord }>(
+    `/api/diagnosis/assessments/${assessmentId}/consent`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ consentSharedWithInstructor }),
+    }
+  );
+}
+
+export function deleteDiagnosticAssessmentApi(assessmentId: number) {
+  return apiFetch<{ ok: true; deletedId: number }>(
+    `/api/diagnosis/assessments/${assessmentId}`,
+    {
+      method: "DELETE",
+    }
+  );
+}
+
+export interface InstructorSharedDiagnosticRecord extends DiagnosticAssessmentRecord {
+  learnerName: string;
+  learnerEmail: string;
+}
+
+export function fetchInstructorSharedDiagnosticsApi() {
+  return apiFetch<{ ok: true; records: InstructorSharedDiagnosticRecord[] }>(
+    "/api/instructor/diagnosis-shared"
+  );
+}
+
+export interface PortfolioConsentRecord {
+  id: number;
+  userId: number;
+  workspaceId: number;
+  caseKey: string;
+  publicTitle: string;
+  publicSummary: string;
+  visibilityScope: "private" | "cohort_only" | "public_sanitized";
+  hideSourceCode: boolean;
+  creditName: string;
+  approvedByStaffUserId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function fetchPortfolioConsentsApi() {
+  return apiFetch<{ ok: true; consents: PortfolioConsentRecord[] }>("/api/portfolio/consents");
+}
+
+export function upsertPortfolioConsentApi(payload: {
+  workspaceId: number;
+  caseKey: string;
+  publicTitle: string;
+  publicSummary: string;
+  visibilityScope: "private" | "cohort_only" | "public_sanitized";
+  hideSourceCode: boolean;
+  creditName: string;
+}) {
+  return apiFetch<{ ok: true; consent: PortfolioConsentRecord }>("/api/portfolio/consents", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+// LessonBlueprint, 3-State Progress & Live Classroom APIs
+import type {
+  BlueprintQualityAuditReport,
+  BlueprintVersionStatus,
+  LessonBlueprintPayload,
+  ThreeStateModuleProgress,
+} from "@/data/lessonBlueprints";
+
+export interface BlueprintVersionRecord {
+  id: number;
+  blueprintId: number;
+  versionLabel: string;
+  status: BlueprintVersionStatus;
+  payload: LessonBlueprintPayload;
+  lockedSectionsJson: string[];
+  changeSummary: string;
+  generationSource: string;
+  publishedAt: string | null;
+  createdAt: string;
+  latestAudit: {
+    id: number;
+    passed: boolean;
+    scorePct: number;
+    checksJson: BlueprintQualityAuditReport["checks"];
+    createdAt: string;
+  } | null;
+}
+
+export interface BlueprintModuleDetailResponse {
+  ok: true;
+  blueprint: {
+    id: number;
+    moduleId: string;
+    archetype: string;
+    title: string;
+    publishedVersionId: number | null;
+  };
+  publishedVersion: {
+    id: number;
+    versionLabel: string;
+    status: string;
+    publishedAt: string | null;
+    payload: LessonBlueprintPayload | null;
+  } | null;
+  latestAudit: {
+    id: number;
+    passed: boolean;
+    scorePct: number;
+    checksJson: BlueprintQualityAuditReport["checks"];
+    createdAt: string;
+  } | null;
+  versions: BlueprintVersionRecord[];
+}
+
+export function fetchAllBlueprintsApi() {
+  return apiFetch<{
+    ok: true;
+    blueprints: Array<{
+      id: number;
+      moduleId: string;
+      archetype: string;
+      title: string;
+      versionLabel: string;
+      payload: LessonBlueprintPayload | null;
+    }>;
+  }>("/api/blueprints");
+}
+
+export function fetchBlueprintDetailApi(moduleId: string) {
+  return apiFetch<BlueprintModuleDetailResponse>(
+    `/api/blueprints/${encodeURIComponent(moduleId)}`
+  );
+}
+
+export function createStaffBlueprintDraftApi(
+  moduleId: string,
+  payload: {
+    sourceNotes: string;
+    targetFocus: string;
+    targetPhaseId?: string;
+    useAiDraft: boolean;
+  }
+) {
+  return apiFetch<{ ok: true; notice: string; version: BlueprintVersionRecord }>(
+    `/api/staff/blueprints/${encodeURIComponent(moduleId)}/draft`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function updateStaffBlueprintVersionApi(
+  versionId: number,
+  payload: {
+    payload?: LessonBlueprintPayload;
+    lockedSections?: string[];
+    changeSummary?: string;
+    status?: "draft" | "in_review";
+  }
+) {
+  return apiFetch<{ ok: true; version: BlueprintVersionRecord }>(
+    `/api/staff/blueprint-versions/${versionId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function auditStaffBlueprintVersionApi(versionId: number) {
+  return apiFetch<{
+    ok: true;
+    report: BlueprintQualityAuditReport;
+  }>(`/api/staff/blueprint-versions/${versionId}/audit`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function publishStaffBlueprintVersionApi(versionId: number) {
+  return apiFetch<{
+    ok: true;
+    auditReport: BlueprintQualityAuditReport;
+  }>(`/api/staff/blueprint-versions/${versionId}/publish`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function fetchThreeStateProgressApi(moduleId?: string) {
+  const qs = moduleId ? `?moduleId=${encodeURIComponent(moduleId)}` : "";
+  return apiFetch<{ ok: true; progress: ThreeStateModuleProgress[] }>(
+    `/api/progress/three-state${qs}`
+  );
+}
+
+export function recordModuleParticipationApi(payload: {
+  moduleId: string;
+  eventType: "reveal_slide_viewed" | "unit_visited" | "phase_checkin";
+  refKey: string;
+}) {
+  return apiFetch<{ ok: true }>("/api/progress/participation", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface LiveClassroomSessionRecord {
+  id: number;
+  cohortId: number | null;
+  instructorUserId: number;
+  moduleId: string;
+  blueprintVersionId: number | null;
+  activePhaseId: string;
+  activeViewMode: "reveal" | "sandbox" | "repo_diff" | "student_work";
+  promptQuestion: string;
+  status: "live" | "ended";
+  updatedAt: string;
+}
+
+export interface ClassroomTelemetryRecord {
+  moduleId: string;
+  checkinCount: number;
+  objectiveTotal: number;
+  objectiveAccuracyPct: number | null;
+  optionCounts: Record<string, number>;
+  recentCheckins: Array<{
+    id: number;
+    phaseId: string;
+    predictionAnswer: string;
+    isCorrect: boolean | null;
+    attemptReflection: string;
+    learnerName: string;
+    learnerEmail: string;
+    createdAt: string;
+  }>;
+  recentSubmissions: Array<{
+    id: number;
+    artifactTitle: string;
+    status: string;
+    learnerName: string;
+    updatedAt: string;
+  }>;
+}
+
+export function fetchActiveClassroomSessionApi(moduleId?: string) {
+  const qs = moduleId ? `?moduleId=${encodeURIComponent(moduleId)}` : "";
+  return apiFetch<{ ok: true; session: LiveClassroomSessionRecord | null }>(
+    `/api/classroom/session${qs}`
+  );
+}
+
+export function updateStaffClassroomSessionApi(payload: {
+  cohortId?: number | null;
+  moduleId: string;
+  activePhaseId: string;
+  activeViewMode: "reveal" | "sandbox" | "repo_diff" | "student_work";
+  promptQuestion: string;
+  status: "live" | "ended";
+}) {
+  return apiFetch<{
+    ok: true;
+    session: LiveClassroomSessionRecord;
+    telemetry: ClassroomTelemetryRecord;
+  }>("/api/staff/classroom/session", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchStaffClassroomTelemetryApi(moduleId: string) {
+  return apiFetch<{ ok: true; telemetry: ClassroomTelemetryRecord }>(
+    `/api/staff/classroom/telemetry?moduleId=${encodeURIComponent(moduleId)}`
+  );
+}
+
+export function submitClassroomCheckinApi(payload: {
+  sessionId?: number | null;
+  moduleId: string;
+  phaseId: string;
+  predictionAnswer: string;
+  attemptReflection: string;
+}) {
+  return apiFetch<{
+    ok: true;
+    isCorrect: boolean | null;
+    explanation: string;
+  }>("/api/classroom/checkin", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestGroundedClassroomHintApi(payload: {
+  moduleId: string;
+  phaseId: string;
+  attemptText: string;
+}) {
+  return apiFetch<{
+    ok: true;
+    hintText: string;
+    citations: Array<{ title: string; sectionOrPage: string }>;
+    disclaimer: string;
+    mode: string;
+  }>("/api/classroom/hint", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+async function triggerAuthenticatedPptxDownload(url: string, fallbackName: string) {
+  const authHeaders = await getAuthHeaders({});
+  const res = await fetch(url, {
+    method: "GET",
+    headers: authHeaders,
+  });
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(errBody.error || `导出 PPTX 失败 (HTTP ${res.status})`, res.status);
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const matched = disposition.match(/filename="([^"]+)"/i);
+  const filename = matched?.[1] || fallbackName;
+
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(objectUrl);
+  return filename;
+}
+
+export function downloadStaffBlueprintPptxApi(versionId: number, fallbackName?: string) {
+  return triggerAuthenticatedPptxDownload(
+    `/api/staff/blueprint-versions/${versionId}/export-pptx`,
+    fallbackName || `coding-everything-blueprint-${versionId}.pptx`
+  );
+}
+
+export function downloadStaffModulePptxApi(moduleId: string, fallbackName?: string) {
+  return triggerAuthenticatedPptxDownload(
+    `/api/staff/blueprints/${encodeURIComponent(moduleId)}/export-pptx`,
+    fallbackName || `coding-everything-${moduleId}.pptx`
+  );
+}
+
+export interface StageProgressReportResponse {
+  ok: true;
+  report: {
+    generatedAt: string;
+    learnerName: string;
+    learnerEmail: string;
+    accessTier: string;
+    accessTierLabel: string;
+    totalModules: number;
+    participatedModules: number;
+    verifiedMasteryModules: number;
+    instructorApprovedModules: number;
+    grantedSkillsTotal: number;
+    modules: ThreeStateModuleProgress[];
+  };
+  markdown: string;
+}
+
+export function fetchStageProgressReportApi() {
+  return apiFetch<StageProgressReportResponse>("/api/progress/stage-report");
+}
+
+export function fetchStaffLearnerStageReportApi(userId: number) {
+  return apiFetch<StageProgressReportResponse>(
+    `/api/staff/learners/${userId}/stage-report`
+  );
+}
+
+

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Calendar,
   Clock,
+  Download,
   FileCheck2,
   Send,
   ShieldCheck,
@@ -18,6 +19,8 @@ import {
   ApiError,
   fetchMyCohorts,
   fetchProjectWorkspacesApi,
+  fetchStageProgressReportApi,
+  fetchThreeStateProgressApi,
   submitCohortWork,
   uploadSubmissionAttachment,
   type LearnerCohortItem,
@@ -28,6 +31,8 @@ import {
   type SubmissionRecord,
   type SubmissionReviewRecord,
 } from "@/lib/apiClient";
+import type { ThreeStateModuleProgress } from "@/data/lessonBlueprints";
+import ThreeStateProgressStrip from "@/components/course/ThreeStateProgressStrip";
 
 interface CohortLearnerPanelProps {
   onOpenBilling: () => void;
@@ -74,6 +79,7 @@ export default function CohortLearnerPanel({
   const [submitting, setSubmitting] = useState(false);
   const [blockedAudit, setBlockedAudit] = useState<StaticAuditResultPayload | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [threeStateProgress, setThreeStateProgress] = useState<ThreeStateModuleProgress | null>(null);
 
   const loadCohorts = async () => {
     if (!session) return;
@@ -114,6 +120,26 @@ export default function CohortLearnerPanel({
     void loadCohorts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!session || !selectedModuleId) {
+      setThreeStateProgress(null);
+      return;
+    }
+    let cancelled = false;
+    void fetchThreeStateProgressApi(selectedModuleId)
+      .then((res) => {
+        if (!cancelled) {
+          setThreeStateProgress(res.progress[0] ?? null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setThreeStateProgress(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session, selectedModuleId, submissions.length]);
 
   if (!session) {
     return (
@@ -248,16 +274,51 @@ export default function CohortLearnerPanel({
               : "您当前暂未加入带班期次（自助账号可继续学习已解锁模块，或升级深度指导班）。"}
           </p>
         </div>
-        {!enrolled && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={onOpenBilling}
-            className="px-4 py-2 rounded-xl bg-gemini-purple text-white font-semibold cursor-pointer"
+            onClick={async () => {
+              try {
+                const res = await fetchStageProgressReportApi();
+                const blob = new Blob([res.markdown], { type: "text/markdown;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `coding-everything-stage-report-${new Date().toISOString().slice(0, 10)}.md`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                setNotice({
+                  ok: true,
+                  text: "已导出三态阶段学习实证报告 (.md)，明确区分参与度、实证掌握与教师评定。",
+                });
+              } catch (err) {
+                setNotice({
+                  ok: false,
+                  text: err instanceof Error ? err.message : "导出阶段实证报告失败。",
+                });
+              }
+            }}
+            className="px-3.5 py-2 rounded-xl border border-gemini-cyan/40 bg-gemini-cyan/10 text-gemini-cyan hover:bg-gemini-cyan/20 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            激活入班兑换码 / 升级带班
+            <Download className="w-3.5 h-3.5" />
+            <span>导出三态阶段报告</span>
           </button>
-        )}
+          {!enrolled && (
+            <button
+              type="button"
+              onClick={onOpenBilling}
+              className="px-4 py-2 rounded-xl bg-gemini-purple text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              激活入班兑换码 / 升级带班
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Orthogonal 3-State Evidence Strip for Currently Selected Module */}
+      {threeStateProgress && <ThreeStateProgressStrip progress={threeStateProgress} compact />}
 
       {loading && cohorts.length === 0 ? (
         <div className="p-8 text-center text-slate-400">正在加载班级与作业记录...</div>

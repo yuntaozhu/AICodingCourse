@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/authContextCore";
 import {
   ArrowRight,
   BookMarked,
@@ -38,7 +39,12 @@ import {
   type CourseWorkspaceState,
   type WorkspaceQuizScoreSummary,
 } from "@/data/courseWorkspaceStore";
-import { fetchInstructorHandbookMarkdownApi } from "@/lib/apiClient";
+import {
+  fetchInstructorHandbookMarkdownApi,
+  fetchStageProgressReportApi,
+  fetchThreeStateProgressApi,
+} from "@/lib/apiClient";
+import type { ThreeStateModuleProgress } from "@/data/lessonBlueprints";
 import { DESIGN_PATTERN_CURRICULUM_GROUPS } from "@/data/designPatternPilots";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "@/data/runtimeKnowledgeBase";
 import { TEAM_KNOWLEDGE_BASE, type KnowledgeBaseTrack } from "@/data/teamKnowledgeBase";
@@ -74,15 +80,67 @@ export default function CourseCatalogHome({
   onOpenKnowledgeBase,
   onSwitchToReveal,
 }: CourseCatalogHomeProps) {
+  const { session } = useAuth();
   const [selectedPathId, setSelectedPathId] = useState<LearnerPersonaId | "all">("all");
   const [selectedTrackId, setSelectedTrackId] = useState<TrackId | "all">("all");
   const [exportingHandbook, setExportingHandbook] = useState(false);
   const [handbookNotice, setHandbookNotice] = useState<string | null>(null);
+  const [threeStateModules, setThreeStateModules] = useState<ThreeStateModuleProgress[]>([]);
+  const [exportingStageReport, setExportingStageReport] = useState(false);
   const canShowInstructor = isInstructorAuthorized && workspaceState.viewMode === "instructor";
+
+  useEffect(() => {
+    if (!session) {
+      setThreeStateModules([]);
+      return;
+    }
+    let cancelled = false;
+    void fetchThreeStateProgressApi()
+      .then((res) => {
+        if (!cancelled) setThreeStateModules(res.progress || []);
+      })
+      .catch(() => {
+        if (!cancelled) setThreeStateModules([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
+
+  const handleDownloadStageReport = async () => {
+    if (!session) return;
+    setExportingStageReport(true);
+    try {
+      const res = await fetchStageProgressReportApi();
+      const blob = new Blob([res.markdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `coding-everything-stage-report-${new Date().toISOString().slice(0, 10)}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setHandbookNotice("已下载「三态学习实证阶段报告 (.md)」，区分参与度、实证掌握度与教师评定。");
+    } catch (err) {
+      setHandbookNotice(err instanceof Error ? err.message : "导出阶段实证报告失败。");
+    } finally {
+      setExportingStageReport(false);
+    }
+  };
 
   const overall = getCourseOverallStats(workspaceState);
   const overallPercent =
     overall.totalUnits > 0 ? Math.round((overall.completedUnits / overall.totalUnits) * 100) : 0;
+  const participatedModuleCount = threeStateModules.filter(
+    (m) => m.participation.hasParticipation
+  ).length;
+  const masteryModuleCount = threeStateModules.filter(
+    (m) => m.masteryEvidence.hasVerifiedMastery
+  ).length;
+  const approvedModuleCount = threeStateModules.filter(
+    (m) => m.instructorVerdict.latestDecision === "approved"
+  ).length;
 
   const activePath =
     selectedPathId === "all"
@@ -220,35 +278,60 @@ export default function CourseCatalogHome({
 
             <dl className="grid grid-cols-2 gap-2.5 pt-1 text-xs">
               <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
-                <dt className="text-slate-400">教学单元完成</dt>
+                <dt className="text-slate-400">
+                  {session ? "1. 参与模块（非掌握）" : "教学单元浏览"}
+                </dt>
                 <dd className="text-base font-bold font-mono text-white tabular-nums mt-0.5">
-                  {overall.completedUnits}/{overall.totalUnits}
+                  {session
+                    ? `${participatedModuleCount}/${threeStateModules.length || 14}`
+                    : `${overall.completedUnits}/${overall.totalUnits}`}
                 </dd>
               </div>
               <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
-                <dt className="text-slate-400">交互沙盘验收</dt>
+                <dt className="text-slate-400">
+                  {session ? "2. 实证掌握模块" : "交互沙盘验收"}
+                </dt>
                 <dd className="text-base font-bold font-mono text-emerald-300 tabular-nums mt-0.5">
-                  {completedLabIds.length}/{COURSE_LABS.length}
+                  {session
+                    ? `${masteryModuleCount}/${threeStateModules.length || 14}`
+                    : `${completedLabIds.length}/${COURSE_LABS.length}`}
                 </dd>
               </div>
               <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
-                <dt className="text-slate-400">已保存产物/复盘</dt>
+                <dt className="text-slate-400">
+                  {session ? "3. 教师通过模块" : "已保存产物/复盘"}
+                </dt>
                 <dd className="text-base font-bold font-mono text-gemini-cyan tabular-nums mt-0.5">
-                  {overall.savedPracticeCount} 份
+                  {session
+                    ? `${approvedModuleCount}/${threeStateModules.length || 14}`
+                    : `${overall.savedPracticeCount} 份`}
                 </dd>
               </div>
               <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
-                <dt className="text-slate-400">自建知识沉淀</dt>
+                <dt className="text-slate-400">沙盘验收 / 自建知识</dt>
                 <dd className="text-base font-bold font-mono text-purple-200 tabular-nums mt-0.5">
-                  {overall.customKbCount} 条
+                  {completedLabIds.length}/{COURSE_LABS.length} · {overall.customKbCount}条
                 </dd>
               </div>
             </dl>
           </div>
-          <div className="text-[11px] font-mono text-slate-400 leading-relaxed">
-            {hasPaidAccess
-              ? "已开通云端账号同步：学习进度、测验记录与技能档案自动持久化到云端数据库。"
-              : "未登录/免费体验状态下支持 M1 完整试学；登录并开通会员或小班权益后自动解锁 M2–M13-Eng 及云端同步。"}
+          <div className="space-y-2">
+            {session && (
+              <button
+                type="button"
+                disabled={exportingStageReport}
+                onClick={handleDownloadStageReport}
+                className="w-full px-3 py-2 rounded-xl border border-gemini-cyan/40 bg-gemini-cyan/10 text-gemini-cyan hover:bg-gemini-cyan/20 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{exportingStageReport ? "正在生成报告..." : "导出三态阶段实证报告 (.md)"}</span>
+              </button>
+            )}
+            <div className="text-[11px] font-mono text-slate-400 leading-relaxed">
+              {hasPaidAccess
+                ? "已开通云端账号同步：参与记录、确定性实证与教师审校结论按三态独立保存。"
+                : "未登录/免费体验状态下支持 M1 完整试学；登录并开通会员或小班权益后自动解锁 M2–M13-Eng 及云端同步。"}
+            </div>
           </div>
         </div>
       </section>

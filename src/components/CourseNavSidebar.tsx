@@ -227,8 +227,8 @@ export default function CourseNavSidebar({
             </div>
 
             <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
-              <span>
-                模块 {completedCount}/{totalModules}
+              <span title="幻灯片已浏览仅记录参与行为，不代表章节掌握或技能认证">
+                幻灯片已浏览 {completedCount}/{totalModules}
               </span>
               <span>
                 实操验收 {completedLabIds.length}/{COURSE_LABS.length}

@@ -68,6 +68,7 @@ export type ProjectHubTab = "workspace" | "eval" | "tutor" | "exam";
 interface ProjectWorkspacePanelProps {
   initialTab?: ProjectHubTab;
   initialModuleId?: string;
+  initialTemplateSlug?: string;
   navSeq?: number;
   onOpenBilling?: () => void;
   onOpenModule: (moduleId: string, unitId?: string) => void;
@@ -93,6 +94,7 @@ function downloadMarkdown(filename: string, markdown: string) {
 export default function ProjectWorkspacePanel({
   initialTab = "workspace",
   initialModuleId,
+  initialTemplateSlug,
   navSeq = 0,
   onOpenBilling,
   onOpenModule,
@@ -173,7 +175,10 @@ export default function ProjectWorkspacePanel({
       setTutorModuleId(initialModuleId);
       setExamModuleId(initialModuleId);
     }
-  }, [initialTab, initialModuleId, navSeq]);
+    if (initialTemplateSlug) {
+      setCreateSlug(initialTemplateSlug);
+    }
+  }, [initialTab, initialModuleId, initialTemplateSlug, navSeq]);
   const [activeExam, setActiveExam] = useState<{
     session: ExamSessionRecord;
     moduleTitle: string;

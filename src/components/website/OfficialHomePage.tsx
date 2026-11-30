@@ -20,6 +20,7 @@ import govTrackImg from "@/assets/images/track_governance_blueprint_179533877846
 import engTrackImg from "@/assets/images/track_engineering_harness_1795338777589.jpg";
 import PlanPromptSandbox from "@/components/sandboxes/PlanPromptSandbox";
 import { useAuth } from "@/context/authContextCore";
+import { CASE_STUDY_RECORDS, MATURITY_BADGE_MAP } from "@/data/caseStudies";
 import { COURSE_MODULES, COURSE_TRACKS } from "@/data/courseCurriculum";
 import { getFreeTrialModulePreview, getPublicCourseMetrics } from "@/data/courseMetrics";
 import { M13_GOV_SIMULATION_DISCLAIMER } from "@/data/courseWorkspaceStore";
@@ -42,6 +43,8 @@ interface OfficialHomePageProps {
   onNavigatePage: (page: WebsitePageRoute) => void;
   onEnterWorkspace: (moduleId?: string) => void;
   onEnterProjects?: () => void;
+  onEnterCaseStudio?: (caseId?: string) => void;
+  onEnterDiagnosis?: () => void;
   onEnterSlides: (moduleId?: string) => void;
   onOpenBilling: () => void;
   onOpenCohortPanel: () => void;
@@ -128,59 +131,6 @@ const SEVEN_STAGE_PIPELINE = [
   },
 ];
 
-const VERIFIED_CASE_STUDIES = [
-  {
-    id: "novel",
-    code: "CASE 01",
-    title: "AI Novel Studio",
-    background: "个人创作者 · 长程创作工具开发",
-    scope: "多章节状态机、人物设定追踪与版本回滚面板",
-    aiBoundary: "Cursor Agent 生成组件与状态逻辑 · 长程 Harness（M2/M4/M8）约束文件隔离",
-    humanVerified: "创作者亲自核验章节状态回滚一致性、数据持久化与前端交互边界",
-    modulesUsed: "M2 · M4 · M8 · M12",
-  },
-  {
-    id: "medical-geo",
-    code: "CASE 02",
-    title: "医疗公司 GEO 系统",
-    background: "业务合规团队 · 领域知识库检索原型",
-    scope: "受限医学资料检索与内容生成工作台（含引用溯源锚点）",
-    aiBoundary: "检索前强制 Pre-filter 元数据鉴权 · 仅引用活跃版本文档（M11/M12/M13-Gov）",
-    humanVerified: "合规专员人工抽检越权拒绝、过期文档拦截与每条引文原始出处",
-    modulesUsed: "M4 · M11 · M12 · M13-Gov",
-  },
-  {
-    id: "philosophy",
-    code: "CASE 03",
-    title: "哲学研究平台",
-    background: "非传统工程背景学者 · 原典文献索引工作台",
-    scope: "跨语种文献整理、段落对照与防幻觉引文校验界面",
-    aiBoundary: "M2 上下文降噪 + M10 组件规范 + M12 引用锚点检索框架",
-    humanVerified: "研究者本人核对原典译名、卷次出处及无证据时的安全拒答行为",
-    modulesUsed: "M2 · M10 · M12 · M13-Eng",
-  },
-  {
-    id: "himcm",
-    code: "CASE 04",
-    title: "HiMCM #19243 数模工作流",
-    background: "竞赛与 STEM 实践 · 参数敏感性脚本整理",
-    scope: "将数学建模拆解为可复跑数据脚本与论文图表核验流程",
-    aiBoundary: "AI 辅助生成清洗与绘图脚本 · 禁止代写论证或编造实验结论",
-    humanVerified: "参赛学生核验数学假设、原始数据集口径与复跑输出图表一致",
-    modulesUsed: "M1 · M2 · M5 · M11",
-  },
-  {
-    id: "ece-brain",
-    code: "CASE 05",
-    title: "ECE-Brain-Meeting",
-    background: "高校科研协作组 · 多模态组会纪要沉淀",
-    scope: "会议纪要结构化、文献卡片索引与实验待办归档工作流",
-    aiBoundary: "仓库共享 .cursor/rules 规范（M4）+ 检索前隔离（M12）",
-    humanVerified: "团队成员确认实验参数与未发表敏感数据不进入公共索引",
-    modulesUsed: "M4 · M6 · M9 · M12",
-  },
-];
-
 const COMPARISON_ROWS = [
   {
     label: "适合人群",
@@ -246,6 +196,8 @@ export default function OfficialHomePage({
   onNavigatePage,
   onEnterWorkspace,
   onEnterProjects,
+  onEnterCaseStudio,
+  onEnterDiagnosis,
   onEnterSlides,
   onOpenBilling,
   onOpenCohortPanel,
@@ -1004,50 +956,118 @@ export default function OfficialHomePage({
             </div>
           </div>
 
-          {/* Evidence-Based Case Studies */}
+          {/* Evidence-Based 4-Pillar Case Studies */}
           <div id="cases" className="space-y-6 pt-4">
-            <div className="space-y-2 max-w-3xl">
-              <div className="text-xs font-mono text-gemini-cyan">VERIFIED WORK &amp; BOUNDARIES</div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                代表性实战案例与“AI 辅助 vs 人工核验”边界
-              </h2>
-              <p className="text-sm text-slate-300">
-                我们明确展示每个项目的实际背景、项目范围与人工验收环节，不以个案作为普适效果或就业结果承诺。
-              </p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-2 max-w-3xl">
+                <div className="text-xs font-mono text-gemini-cyan">
+                  FOUR PILLAR CASES · REAL PROJECTS &amp; BOUNDARIES
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                  四大真实实战案例：从问题拆解、模式权衡到可核验交付
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  真实项目，不止学会使用 AI。每个案例清晰标注「已实现 / 演示模拟 / 规划中」，明确区分原型审计与真实效果监测边界，可一键进入 Case Studio、Project Studio 与学习诊断档案。
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage("cases")}
+                  className="px-4 py-2 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  浏览完整案例库 →
+                </button>
+                {onEnterDiagnosis && (
+                  <button
+                    type="button"
+                    onClick={onEnterDiagnosis}
+                    className="px-3.5 py-2 rounded-lg border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs text-emerald-200 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    体验 KeyMaster 学习诊断
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {VERIFIED_CASE_STUDIES.map((cs) => (
-                <article
-                  key={cs.id}
-                  className="p-5 rounded-xl border border-white/10 bg-[#0b101d] flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-gemini-cyan">{cs.code}</span>
-                      <span className="text-slate-400">{cs.background}</span>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {CASE_STUDY_RECORDS.filter((c) => c.isPrimaryPillar).map((cs) => {
+                const maturity = MATURITY_BADGE_MAP[cs.maturityStatus];
+                return (
+                  <article
+                    key={cs.id}
+                    className="p-5 rounded-2xl border border-white/12 bg-[#0b101d] flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                        <span className="text-slate-400">
+                          <span className="text-gemini-cyan font-semibold">{cs.code}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{cs.domainLabel}</span>
+                        </span>
+                        <span className={maturity.textClass}>{cs.maturityLabel}</span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg font-bold text-white">{cs.title}</h3>
+                        <p className="text-xs text-slate-300 mt-1">{cs.subtitle}</p>
+                      </div>
+
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-white/10">
+                        <div>
+                          <dt className="text-slate-400 font-mono">遇到的问题</dt>
+                          <dd className="text-slate-200 mt-0.5 leading-relaxed">
+                            {cs.template.problem}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-slate-400 font-mono">学员负责与交付</dt>
+                          <dd className="text-slate-200 mt-0.5 leading-relaxed">
+                            {cs.template.deliverables}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-emerald-300 font-mono">如何验证</dt>
+                          <dd className="text-slate-200 mt-0.5 leading-relaxed">
+                            {cs.template.verificationMethod}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-amber-300 font-mono">阶段与限制</dt>
+                          <dd className="text-slate-300 mt-0.5 leading-relaxed">
+                            {cs.template.currentStageAndLimits}
+                          </dd>
+                        </div>
+                      </dl>
                     </div>
-                    <h3 className="text-base font-bold text-white">{cs.title}</h3>
-                    <dl className="space-y-2 text-xs">
-                      <div>
-                        <dt className="text-slate-400 font-mono">项目范围</dt>
-                        <dd className="text-slate-200 mt-0.5">{cs.scope}</dd>
+
+                    <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="font-mono text-purple-200 truncate">
+                        {cs.patternTags.join(" · ")}
+                      </span>
+                      <div className="flex items-center gap-3 shrink-0">
+                        {onEnterCaseStudio && (
+                          <button
+                            type="button"
+                            onClick={() => onEnterCaseStudio(cs.id)}
+                            className="font-mono font-semibold text-gemini-cyan hover:underline cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            进入 Case Studio →
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onNavigatePage("cases")}
+                          className="font-mono text-slate-300 hover:text-white cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          详情
+                        </button>
                       </div>
-                      <div>
-                        <dt className="text-slate-400 font-mono">AI 工具链边界</dt>
-                        <dd className="text-slate-300 mt-0.5">{cs.aiBoundary}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-emerald-300 font-mono">人工核验内容</dt>
-                        <dd className="text-slate-200 mt-0.5">{cs.humanVerified}</dd>
-                      </div>
-                    </dl>
-                  </div>
-                  <div className="pt-2.5 border-t border-white/10 text-[11px] font-mono text-purple-200">
-                    对应模块：{cs.modulesUsed}
-                  </div>
-                </article>
-              ))}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>

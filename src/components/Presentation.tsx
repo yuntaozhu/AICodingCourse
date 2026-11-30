@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import Reveal from "reveal.js";
-import { BookOpen, Check, ChevronDown, FlaskConical, LayoutGrid, PanelLeft } from "lucide-react";
+import { BookOpen, Check, ChevronDown, FlaskConical, Layers, LayoutGrid, PanelLeft } from "lucide-react";
 import CourseNavSidebar from "@/components/CourseNavSidebar";
 import KnowledgeBaseSidebar from "@/components/KnowledgeBaseSidebar";
+import RevealBlueprintSidebar from "@/components/RevealBlueprintSidebar";
 import SidebarPerformanceMonitor from "@/components/SidebarPerformanceMonitor";
 import { AI_BOOKS_KNOWLEDGE_BASE } from "@/data/aiBooksKnowledgeBase";
 import {
@@ -10,6 +11,8 @@ import {
   recordInteractionLatency,
   resetSandboxTelemetryScore,
 } from "@/lib/performanceTelemetry";
+
+import { recordModuleParticipationApi } from "@/lib/apiClient";
 
 export interface ModuleNavItem {
   id: string;
@@ -36,12 +39,13 @@ interface PresentationProps {
 
 type RevealInstance = InstanceType<typeof Reveal>;
 
-const COMPLETED_MODULES_STORAGE_KEY = "cursor_course_completed_modules_v1";
+// Strictly tracks slide viewing participation only (NEVER implies verified mastery or instructor approval)
+const VIEWED_MODULES_STORAGE_KEY = "cursor_course_viewed_slide_modules_v1";
 
-function loadCompletedModules(): string[] {
+function loadViewedModules(): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(COMPLETED_MODULES_STORAGE_KEY);
+    const raw = window.localStorage.getItem(VIEWED_MODULES_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
@@ -50,10 +54,10 @@ function loadCompletedModules(): string[] {
   }
 }
 
-function saveCompletedModules(ids: string[]) {
+function saveViewedModules(ids: string[]) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(COMPLETED_MODULES_STORAGE_KEY, JSON.stringify(ids));
+    window.localStorage.setItem(VIEWED_MODULES_STORAGE_KEY, JSON.stringify(ids));
   } catch {
     // Ignore storage quota errors
   }
@@ -92,11 +96,12 @@ export default function Presentation({
   const [navVisible, setNavVisible] = useState(true);
   const [labMenuOpen, setLabMenuOpen] = useState(false);
   const [kbSidebarOpen, setKbSidebarOpen] = useState(false);
+  const [blueprintSidebarOpen, setBlueprintSidebarOpen] = useState(false);
   const [courseSidebarOpen, setCourseSidebarOpen] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 1024 : true
   );
   const [completedModuleIds, setCompletedModuleIds] = useState<string[]>(() =>
-    loadCompletedModules()
+    loadViewedModules()
   );
 
   useEffect(() => {
@@ -148,32 +153,26 @@ export default function Presentation({
           const modIdx = currentModules.reduce((acc, mod, idx) => {
             return nextH >= mod.startIndex ? idx : acc;
           }, 0);
+          const activeMod = currentModules[modIdx];
+
+          if (activeMod) {
+            void recordModuleParticipationApi({
+              moduleId: activeMod.id,
+              eventType: "reveal_slide_viewed",
+              refKey: `slide-${nextH}-${indices.v ?? 0}`,
+            }).catch(() => {});
+          }
 
           setCompletedModuleIds((prev) => {
             const next = new Set(prev);
-            for (let i = 0; i < modIdx; i += 1) {
-              if (currentModules[i]) {
-                next.add(currentModules[i].id);
-              }
-            }
-            const activeMod = currentModules[modIdx];
-            if (activeMod && nextTotalH > 0) {
-              const nextMod = currentModules[modIdx + 1];
-              const modEndIndex =
-                typeof activeMod.slideCount === "number"
-                  ? activeMod.startIndex + activeMod.slideCount - 1
-                  : nextMod
-                  ? nextMod.startIndex - 1
-                  : nextTotalH - 1;
-              if (nextH >= modEndIndex && nextH <= modEndIndex) {
-                next.add(activeMod.id);
-              }
+            if (activeMod) {
+              next.add(activeMod.id);
             }
             const nextArr = Array.from(next);
             if (nextArr.length === prev.length && nextArr.every((id, i) => id === prev[i])) {
               return prev;
             }
-            saveCompletedModules(nextArr);
+            saveViewedModules(nextArr);
             return nextArr;
           });
         }
@@ -282,7 +281,7 @@ export default function Presentation({
       }
     }, 220);
     return () => window.clearTimeout(timer);
-  }, [courseSidebarOpen]);
+  }, [courseSidebarOpen, blueprintSidebarOpen, kbSidebarOpen]);
 
   // Real interaction-to-frame response timing + initial server readiness probe
   useEffect(() => {
@@ -341,7 +340,7 @@ export default function Presentation({
 
   const handleResetProgress = () => {
     setCompletedModuleIds([]);
-    saveCompletedModules([]);
+    saveViewedModules([]);
     resetSandboxTelemetryScore();
     handleJumpTo(0, 0);
   };
@@ -459,7 +458,26 @@ export default function Presentation({
                   <button
                     type="button"
                     onClick={() => {
+                      setBlueprintSidebarOpen((prev) => !prev);
+                      setKbSidebarOpen(false);
+                      setLabMenuOpen(false);
+                    }}
+                    aria-expanded={blueprintSidebarOpen}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
+                      blueprintSidebarOpen
+                        ? "bg-emerald-400 text-slate-950 font-semibold"
+                        : "text-emerald-200 hover:text-white hover:bg-white/10"
+                    }`}
+                    title="展开或收起当前模块的统一课程蓝图、课堂同步与先验预测侧栏"
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>蓝图</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
                       setKbSidebarOpen((prev) => !prev);
+                      setBlueprintSidebarOpen(false);
                       setLabMenuOpen(false);
                     }}
                     aria-expanded={kbSidebarOpen}
@@ -542,6 +560,14 @@ export default function Presentation({
           <div className="slides">{children}</div>
         </div>
       </div>
+
+      <RevealBlueprintSidebar
+        isOpen={blueprintSidebarOpen}
+        activeModuleId={activeModuleIndex >= 0 ? modules[activeModuleIndex]?.id : undefined}
+        activeModuleLabel={activeModuleIndex >= 0 ? modules[activeModuleIndex]?.label : undefined}
+        onClose={() => setBlueprintSidebarOpen(false)}
+        onOpenCourseSystem={onOpenCourseSystem}
+      />
 
       <KnowledgeBaseSidebar
         isOpen={kbSidebarOpen}

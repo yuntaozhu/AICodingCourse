@@ -28,7 +28,10 @@ export async function checkAndRunGuardedAiCall(input: {
     | "/api/kb/synthesize"
     | "/api/craft-rules"
     | "/api/tutor/ask"
-    | "/api/instructor/prereview";
+    | "/api/instructor/prereview"
+    | "/api/diagnosis/analyze"
+    | "/api/blueprints/draft"
+    | "/api/classroom/hint";
   prompt: string;
   systemInstruction: string;
   onEmptyFallbackError: string;

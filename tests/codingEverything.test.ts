@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import JSZip from "jszip";
 import {
   buildEvidenceTraceabilityChain,
   buildStudioFlowReadiness,
@@ -44,6 +45,33 @@ import {
   getAuthorizedModuleDetail,
 } from "../src/server/services/curriculumService.ts";
 import type { AuthContext } from "../src/server/auth.ts";
+import {
+  CASE_STUDY_RECORDS,
+  CORE_TEACHING_FLOW_STEPS,
+  DESIGN_PATTERN_LINES,
+  getCaseStudyById,
+  MATURITY_BADGE_MAP,
+  PATTERN_REFLECTION_QUESTIONS,
+} from "../src/data/caseStudies.ts";
+import {
+  evaluateQuestionDeterministic,
+  mapTopicToCourseModule,
+  normalizeDeterministicAnswer,
+} from "../src/server/services/diagnosisService.ts";
+import { COURSE_MODULES } from "../src/data/courseCurriculum.ts";
+import {
+  ARCHETYPE_BY_MODULE_ID,
+  runDeterministicBlueprintQualityAudit,
+} from "../src/data/lessonBlueprints.ts";
+import {
+  SERVER_SEED_LESSON_BLUEPRINTS,
+  sanitizeBlueprintForRole,
+} from "../src/server/data/blueprintSeeds.ts";
+import {
+  generateBlueprintPptxBuffer,
+  sanitizePptxFilename,
+} from "../src/server/services/pptxExportService.ts";
+import { formatStageProgressReportMarkdown } from "../src/server/services/classroomService.ts";
 
 test("staticAuditService blocks secrets, SQL concat, reward hacking, blocked/out-of-allowlist files, and GEO overclaims", () => {
   const secretHit = runDeterministicStaticAudit({
@@ -912,6 +940,310 @@ test("Curriculum expansion covers all 6 design pattern groups (10 modules), 7-st
   assert.equal(indexHtml.includes("企二代"), false);
 });
 
+test("4-case case-driven system: core pillars, 6-part public template, 5 design patterns, and starter kits", () => {
+  const coreIds = ["keymaster", "himcm", "ece-brain", "geo"];
+  for (const id of coreIds) {
+    const found = getCaseStudyById(id);
+    assert.ok(found, `Missing core case study: ${id}`);
+    assert.equal(found!.isPrimaryPillar, true);
+    assert.ok(MATURITY_BADGE_MAP[found!.maturityStatus]);
+    assert.ok(found!.simulationVsRealNote.trim().length > 10);
+    assert.ok(found!.template.problem.trim().length > 0);
+    assert.ok(found!.template.whatWasBuilt.trim().length > 0);
+    assert.ok(found!.template.learnerRoleAndContribution.trim().length > 0);
+    assert.ok(found!.template.deliverables.trim().length > 0);
+    assert.ok(found!.template.verificationMethod.trim().length > 0);
+    assert.ok(found!.template.currentStageAndLimits.trim().length > 0);
+  }
 
+  assert.equal(CORE_TEACHING_FLOW_STEPS.length, 7);
+  assert.equal(DESIGN_PATTERN_LINES.length, 5);
+  assert.equal(PATTERN_REFLECTION_QUESTIONS.length, 4);
 
+  const patternIds = new Set(DESIGN_PATTERN_LINES.map((p) => p.id));
+  for (const pid of ["state-machine", "strategy-adapter", "chain-pipeline", "repository-facade", "pub-sub"]) {
+    assert.ok(patternIds.has(pid), `Missing design pattern mainline: ${pid}`);
+  }
+
+  const templateSlugs = new Set(SEED_PROJECT_TEMPLATES.map((t) => t.slug));
+  for (const slug of [
+    "keymaster-diagnosis-lab",
+    "himcm-modeling-lab",
+    "ece-brain-meeting-lab",
+    "geo-evidence-lab",
+  ]) {
+    assert.ok(templateSlugs.has(slug), `Missing starter kit slug: ${slug}`);
+  }
+
+  const allCasesText = JSON.stringify(CASE_STUDY_RECORDS);
+  assert.equal(allCasesText.includes("企二代"), false);
+  assert.equal(allCasesText.includes("sk-"), false);
+});
+
+test("KeyMaster diagnosis evaluation: deterministic standard-key grading vs AI suggestion disclaimer, and schema isolation", () => {
+  assert.equal(normalizeDeterministicAnswer("  X = 2 ,  Y = 3 "), "x = 2 , y = 3");
+  assert.equal(mapTopicToCourseModule("状态机迁移约束", "ECE-Brain"), "m11");
+  assert.equal(mapTopicToCourseModule("多元函数导数极值", "高等数学"), "m5");
+
+  const exactPass = evaluateQuestionDeterministic({
+    studentAnswer: "  2x + 3 ",
+    standardAnswer: "2x + 3",
+    topicTag: "一元微积分求导",
+    subject: "数学",
+  });
+  assert.equal(exactPass.hasStandardKey, true);
+  assert.equal(exactPass.isCorrect, true);
+  assert.equal(exactPass.remediationStatus, "reassessed_passed");
+  assert.equal(exactPass.deterministicSuggestion, null);
+
+  const exactFail = evaluateQuestionDeterministic({
+    studentAnswer: "2x",
+    standardAnswer: "2x + 3",
+    topicTag: "一元微积分求导",
+    subject: "数学",
+    errorCategory: "calculation_slip",
+  });
+  assert.equal(exactFail.hasStandardKey, true);
+  assert.equal(exactFail.isCorrect, false);
+  assert.equal(exactFail.remediationStatus, "pending");
+  assert.ok(exactFail.deterministicSuggestion);
+  assert.equal(exactFail.deterministicSuggestion!.mappedModuleId, "m5");
+
+  const noKey = evaluateQuestionDeterministic({
+    studentAnswer: "因为边界没有加锁，所以可能重复触发",
+    standardAnswer: "",
+    topicTag: "并发状态约束",
+    subject: "软件工程",
+  });
+  assert.equal(noKey.hasStandardKey, false);
+  assert.equal(noKey.isCorrect, null);
+  assert.equal(noKey.remediationStatus, "pending");
+  assert.ok(noKey.deterministicSuggestion);
+  assert.equal(
+    noKey.deterministicSuggestion!.label,
+    "AI 诊断建议（无标准答案，非官方阅卷）"
+  );
+
+  // Verify schema & service isolation from quizAttempts / examSessions and default privacy consent
+  const schemaRaw = fs.readFileSync(path.resolve(process.cwd(), "src/db/schema.ts"), "utf8");
+  assert.ok(schemaRaw.includes("diagnostic_assessments"));
+  assert.ok(schemaRaw.includes("diagnostic_question_attempts"));
+  assert.ok(schemaRaw.includes("case_showcase_consents"));
+  assert.ok(schemaRaw.includes("consent_shared_with_instructor"));
+
+  const diagnosisSvcRaw = fs.readFileSync(
+    path.resolve(process.cwd(), "src/server/services/diagnosisService.ts"),
+    "utf8"
+  );
+  assert.equal(diagnosisSvcRaw.includes("quizAttempts"), false);
+  assert.equal(diagnosisSvcRaw.includes("examSessions"), false);
+  assert.ok(diagnosisSvcRaw.includes("consentSharedWithInstructor"));
+});
+
+test("LessonBlueprint 14-module pedagogical coverage, 5-gate audit enforcement, and role sanitization", () => {
+  assert.equal(SERVER_SEED_LESSON_BLUEPRINTS.length, COURSE_MODULES.length);
+
+  for (const mod of COURSE_MODULES) {
+    assert.ok(ARCHETYPE_BY_MODULE_ID[mod.id], `Missing archetype mapping for ${mod.id}`);
+    const bp = SERVER_SEED_LESSON_BLUEPRINTS.find((item) => item.moduleId === mod.id);
+    assert.ok(bp, `Missing blueprint seed for ${mod.id}`);
+    assert.equal(bp!.archetype, ARCHETYPE_BY_MODULE_ID[mod.id]);
+
+    const audit = runDeterministicBlueprintQualityAudit(bp!);
+    assert.equal(audit.passed, true, `Seed blueprint ${mod.id} failed audit: ${JSON.stringify(audit.checks)}`);
+    assert.equal(audit.scorePct, 100);
+  }
+
+  // M9 V4 tailored interactive error prediction check
+  const m9 = SERVER_SEED_LESSON_BLUEPRINTS.find((b) => b.moduleId === "m9")!;
+  const m9Prediction = m9.phases.find((p) => p.phaseType === "error_prediction");
+  assert.ok(m9Prediction && m9Prediction.predictionChallenge);
+  assert.ok(m9Prediction!.predictionChallenge!.codeOrScenarioSnippet.includes("VITE_GEMINI_KEY"));
+  assert.ok(m9Prediction!.predictionChallenge!.codeOrScenarioSnippet.includes("price"));
+
+  // Deterministic 5-gate audit blocks missing citations, wrong rubric sum, missing prediction, bad DAG, and leaked secret
+  const brokenCitations = structuredClone(m9);
+  brokenCitations.sourceCitations = [];
+  const resCitations = runDeterministicBlueprintQualityAudit(brokenCitations);
+  assert.equal(resCitations.passed, false);
+  assert.equal(resCitations.checks.find((c) => c.key === "source_traceability")?.passed, false);
+
+  const brokenRubric = structuredClone(m9);
+  brokenRubric.rubric[0].weightPct = 10;
+  const resRubric = runDeterministicBlueprintQualityAudit(brokenRubric);
+  assert.equal(resRubric.passed, false);
+  assert.equal(resRubric.checks.find((c) => c.key === "objective_alignment")?.passed, false);
+
+  const brokenPrediction = structuredClone(m9);
+  brokenPrediction.phases = brokenPrediction.phases.filter((p) => p.phaseType !== "error_prediction");
+  const resPrediction = runDeterministicBlueprintQualityAudit(brokenPrediction);
+  assert.equal(resPrediction.passed, false);
+  assert.equal(resPrediction.checks.find((c) => c.key === "misconceptions_covered")?.passed, false);
+
+  const brokenDag = structuredClone(m9);
+  brokenDag.prerequisiteModuleIds = ["m9"];
+  const resDag = runDeterministicBlueprintQualityAudit(brokenDag);
+  assert.equal(resDag.passed, false);
+  assert.equal(resDag.checks.find((c) => c.key === "dag_prerequisites")?.passed, false);
+
+  const leakedSecret = structuredClone(m9);
+  leakedSecret.phases[0].slideSummaryBullets.push('const apiKey = "sk-liveSecret1234567890";');
+  const resSecret = runDeterministicBlueprintQualityAudit(leakedSecret);
+  assert.equal(resSecret.passed, false);
+  assert.equal(resSecret.checks.find((c) => c.key === "static_structure_safety")?.passed, false);
+
+  // Sanitization strips instructor scripts and answerIndex/explanation for learners, preserves for instructors
+  const learnerView = sanitizeBlueprintForRole(m9, false);
+  const learnerPred = learnerView.phases.find((p) => p.phaseType === "error_prediction")!;
+  assert.equal(learnerPred.instructorPrompt, undefined);
+  assert.equal(learnerPred.speakerNotes, undefined);
+  assert.equal(learnerPred.predictionChallenge?.answerIndex, undefined);
+  assert.equal(learnerPred.predictionChallenge?.explanation, "");
+
+  const staffView = sanitizeBlueprintForRole(m9, true);
+  const staffPred = staffView.phases.find((p) => p.phaseType === "error_prediction")!;
+  assert.ok(typeof staffPred.instructorPrompt === "string" && staffPred.instructorPrompt.length > 0);
+  assert.equal(typeof staffPred.predictionChallenge?.answerIndex, "number");
+  assert.ok((staffPred.predictionChallenge?.explanation.length ?? 0) > 5);
+
+  // Client lessonBlueprints.ts hygiene check
+  const clientBlueprintSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/data/lessonBlueprints.ts"),
+    "utf8"
+  );
+  assert.equal(clientBlueprintSrc.includes("SERVER_SEED_LESSON_BLUEPRINTS"), false);
+  assert.equal(clientBlueprintSrc.includes("VITE_GEMINI_KEY"), false);
+});
+
+test("Phase 2 MIT PptxGenJS export produces valid editable PPTX buffers and isolates instructor notes", async () => {
+  assert.equal(
+    sanitizePptxFilename("m9", "v1.2-draft"),
+    "coding-everything-m9-v1.2-draft.pptx"
+  );
+
+  const m9 = SERVER_SEED_LESSON_BLUEPRINTS.find((b) => b.moduleId === "m9")!;
+  const staffBuf = await generateBlueprintPptxBuffer({
+    payload: m9,
+    versionLabel: "v1.0",
+    auditSummary: { passed: true, scorePct: 100 },
+    includeInstructorNotes: true,
+  });
+
+  // OOXML .pptx is a valid PKZIP archive starting with 'PK' (0x50, 0x4b)
+  assert.ok(Buffer.isBuffer(staffBuf));
+  assert.ok(staffBuf.length > 10_000);
+  assert.equal(staffBuf[0], 0x50);
+  assert.equal(staffBuf[1], 0x4b);
+
+  const staffZip = await JSZip.loadAsync(staffBuf);
+  const staffSlide1Xml = await staffZip.files["ppt/slides/slide1.xml"]?.async("string");
+  assert.ok(staffSlide1Xml && staffSlide1Xml.includes("M9"));
+  const staffNoteTexts = await Promise.all(
+    Object.keys(staffZip.files)
+      .filter((k) => k.startsWith("ppt/notesSlides/notesSlide") && k.endsWith(".xml"))
+      .map((k) => staffZip.files[k].async("string"))
+  );
+  const combinedStaffNotes = staffNoteTexts.join("\n");
+  assert.ok(combinedStaffNotes.includes("教师总览讲稿"));
+  assert.ok(combinedStaffNotes.includes("[教师引导提示]"));
+  assert.ok(combinedStaffNotes.includes("[标准答案参考]"));
+
+  const sanitizedBuf = await generateBlueprintPptxBuffer({
+    payload: sanitizeBlueprintForRole(m9, false),
+    versionLabel: "v1.0",
+    auditSummary: { passed: true, scorePct: 100 },
+    includeInstructorNotes: false,
+  });
+  assert.ok(Buffer.isBuffer(sanitizedBuf));
+  assert.equal(sanitizedBuf[0], 0x50);
+  assert.equal(sanitizedBuf[1], 0x4b);
+
+  const sanitizedZip = await JSZip.loadAsync(sanitizedBuf);
+  const sanitizedNoteTexts = await Promise.all(
+    Object.keys(sanitizedZip.files)
+      .filter((k) => k.startsWith("ppt/notesSlides/notesSlide") && k.endsWith(".xml"))
+      .map((k) => sanitizedZip.files[k].async("string"))
+  );
+  const combinedSanitizedNotes = sanitizedNoteTexts.join("\n");
+  assert.equal(combinedSanitizedNotes.includes("教师总览讲稿"), false);
+  assert.equal(combinedSanitizedNotes.includes("[教师引导提示]"), false);
+  assert.equal(combinedSanitizedNotes.includes("[标准答案参考]"), false);
+
+  // License firewall check: uses MIT pptxgenjs, zero AGPL slide libraries
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "package.json"), "utf8"));
+  assert.ok(pkg.dependencies.pptxgenjs);
+  assert.equal(Boolean(pkg.dependencies["banana-slides"]), false);
+  assert.equal(Boolean(pkg.dependencies["courseworkspace"]), false);
+});
+
+test("Stage 6 three-state stage progress report strictly separates participation, verified mastery, and instructor verdicts", () => {
+  const md = formatStageProgressReportMarkdown({
+    generatedAt: "2026-11-26T12:00:00.000Z",
+    learnerName: "测试学员",
+    learnerEmail: "learner@example.com",
+    accessTier: "cohort_mentored",
+    accessTierLabel: "小班带教版（全课解锁 + 班级中控 + 人工审校与技能认证）",
+    totalModules: 2,
+    participatedModules: 2,
+    verifiedMasteryModules: 1,
+    instructorApprovedModules: 1,
+    grantedSkillsTotal: 1,
+    modules: [
+      {
+        moduleId: "m1",
+        participation: {
+          viewedSlidesCount: 5,
+          visitedUnitsCount: 3,
+          submittedCheckinsCount: 2,
+          hasParticipation: true,
+          label: "已参与（幻灯片 5 次 · 单元 3 · 预测 2）",
+        },
+        masteryEvidence: {
+          quizPassed: true,
+          bestQuizScorePct: 90,
+          staticAuditPassedCount: 1,
+          evalPassedCount: 0,
+          hasVerifiedMastery: true,
+          label: "已有实证（测验最高 90% · 审计通过 1 · Eval通过 0）",
+        },
+        instructorVerdict: {
+          latestDecision: "approved",
+          grantedSkillsCount: 1,
+          feedbackSummary: "边界拆解清楚，Spec 与 Diff 对照完整",
+          label: "教师已通过（授予技能 1 项）",
+        },
+      },
+      {
+        moduleId: "m9",
+        participation: {
+          viewedSlidesCount: 8,
+          visitedUnitsCount: 0,
+          submittedCheckinsCount: 0,
+          hasParticipation: true,
+          label: "已参与（幻灯片 8 次 · 单元 0 · 预测 0）",
+        },
+        masteryEvidence: {
+          quizPassed: false,
+          bestQuizScorePct: null,
+          staticAuditPassedCount: 0,
+          evalPassedCount: 0,
+          hasVerifiedMastery: false,
+          label: "待实证验证（需过测验或静态/Eval 门禁）",
+        },
+        instructorVerdict: {
+          latestDecision: "none",
+          grantedSkillsCount: 0,
+          feedbackSummary: "",
+          label: "尚未提交人工评审",
+        },
+      },
+    ],
+  });
+
+  assert.ok(md.includes("浏览 PPT 幻灯片或调用 AI 提示不计入章节掌握度"));
+  assert.ok(md.includes("| 1. 参与完成 (Participation) | 2 / 2 |"));
+  assert.ok(md.includes("| 2. 实证掌握 (Mastery Evidence) | 1 / 2 |"));
+  assert.ok(md.includes("| 3. 教师评价 (Instructor Verdict) | 1 / 2（累计签发技能 1 项） |"));
+  assert.ok(md.includes("M9 | 已参与（幻灯片 8 次 · 单元 0 · 预测 0） | 待实证验证"));
+});
 

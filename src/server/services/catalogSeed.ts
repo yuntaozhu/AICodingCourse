@@ -48,6 +48,11 @@ async function seedProjectTemplatesAndEvals(): Promise<void> {
         set: {
           title: tpl.title,
           subtitle: tpl.subtitle,
+          trackType: tpl.trackType,
+          targetModuleId: tpl.targetModuleId,
+          starterSpecMarkdown: tpl.starterSpecMarkdown,
+          starterRulesContent: tpl.starterRulesContent,
+          boundaryDisclaimer: tpl.boundaryDisclaimer,
         },
       });
   }

@@ -7,7 +7,14 @@ export interface SeedProjectTemplate {
   slug: string;
   title: string;
   subtitle: string;
-  trackType: "geo-evidence" | "enterprise-heir" | "runtime-kb" | "general-agent";
+  trackType:
+    | "geo-evidence"
+    | "enterprise-heir"
+    | "runtime-kb"
+    | "general-agent"
+    | "research-modeling"
+    | "meeting-workflow"
+    | "learning-diagnosis";
   targetModuleId: string;
   allowedGlobs: string[];
   blockedPaths: string[];
@@ -52,6 +59,99 @@ alwaysApply: false
 - VERIFY: npx tsc --noEmit && npm test`,
     firstHourChecklist: FIRST_HOUR_DEFAULT_CHECKLIST,
     boundaryDisclaimer: GEO_EVIDENCE_LAB_DISCLAIMER,
+  },
+  {
+    slug: "keymaster-diagnosis-lab",
+    title: "KeyMaster Diagnosis Lab · 考试错题档案与确定性判核复测工作台",
+    subtitle:
+      "AI 个性化学习与考试诊断实践路径：严格隔离考试档案与课程测验，存在标准答案时服务端确定性判核，无标准答案标注为 AI 诊断建议并保留授权与删除权。",
+    trackType: "learning-diagnosis",
+    targetModuleId: "m11",
+    allowedGlobs: ["app/**", "src/**", "specs/**", "tests/**", "eval/**", "rules/20-*", "handoff/**"],
+    blockedPaths: ["rules/00-core-redlines.mdc", ".env", ".env.local", ".env.production"],
+    starterSpecMarkdown: `# SPEC.md · KeyMaster 考试诊断与复测闭环
+## 1. 核心目标与隐私边界
+- 建立“试卷错题录入 -> 标准答案确定性判核 / AI 诊断建议 -> 知识点补救映射 -> 二次复测对比”闭环。
+- 必须与平台课程认证测验（quiz_attempts / exam_sessions）彻底分库分表隔离。
+
+## 2. 判分诚实性与授权门禁
+- 当存在标准答案或清晰 Rubric 时，必须由服务端确定性代码计算对错与分数。
+- 当缺少标准答案时，界面与数据库必须显式标明「AI 诊断建议（非正式成绩判定）」。
+- \`consentSharedWithInstructor\` 默认为 false，且学员必须拥有一键永久删除个人答题与图片档案的权限。`,
+    starterRulesContent: `---
+description: "KeyMaster 判分边界、授权隔离与删除权规则"
+globs: ["src/**", "specs/**", "tests/**"]
+alwaysApply: false
+---
+- DO: 标准答案存在时使用确定性比对计算 score，不允许交由 LLM 猜测分数。
+- DO: 教师端仅读取 consentSharedWithInstructor === true 的诊断档案。
+- DON'T: 严禁把 AI 诊断建议包装为官方判卷成绩或承诺提分幅度。
+- VERIFY: npx tsc --noEmit && npm test`,
+    firstHourChecklist: FIRST_HOUR_DEFAULT_CHECKLIST,
+    boundaryDisclaimer:
+      "边界声明：本模板属于个人学习诊断与教学实践项目，不代表学校正式阅卷分数；AI 诊断建议仅供参考，实际能力验证以确定性复测记录为准。",
+  },
+  {
+    slug: "himcm-modeling-lab",
+    title: "HiMCM Modeling Lab · 数学建模物理内核锁定与敏感性分析工作台",
+    subtitle:
+      "研究与计算建模实践路径：从开放赛题假设出发，用规则锁死物理计算内核，完成敏感性实验并支撑论文论证。",
+    trackType: "research-modeling",
+    targetModuleId: "m5",
+    allowedGlobs: ["app/**", "src/**", "specs/**", "tests/**", "eval/**", "rules/20-*", "handoff/**"],
+    blockedPaths: ["rules/00-core-redlines.mdc", ".env", ".env.local", ".env.production"],
+    starterSpecMarkdown: `# SPEC.md · HiMCM 数学建模计算实验工作流
+## 1. 研究目标与可验证约束
+- 将开放题目拆解为“假设清单 -> 数据来源与口径 -> 基线物理/数学计算函数 -> 参数敏感性分析 -> 论文引用绑定”。
+- 严禁让 AI 在文本中编造未由计算脚本跑出的实验数值。
+
+## 2. 验收标准 (DoD)
+- 每个关键指标必须可由确定性计算脚本复现并记录输入参数快照。
+- 必须包含至少两组极端工况或边界敏感性对照测试，核查是否存在跳变或饱和缺陷。
+- 教师 Review 重点检查“论文结论是否被实验结果真实支撑”。`,
+    starterRulesContent: `---
+description: "HiMCM 计算建模脚本防编造与实验复现规范"
+globs: ["src/**", "specs/**", "tests/**"]
+alwaysApply: false
+---
+- DO: 所有核心数值与敏感性表格必须源自独立可复跑的计算脚本。
+- DO: 论文中必须明确说明模型前提假设与失效边界限制。
+- DON'T: 严禁使用硬编码 mock 曲线或让模型替写未验证的实验结论。
+- VERIFY: npx tsc --noEmit && npm test`,
+    firstHourChecklist: FIRST_HOUR_DEFAULT_CHECKLIST,
+    boundaryDisclaimer:
+      "边界声明：本模板聚焦 HiMCM 等开放题目的建模工程化与数据验真规范，不作任何竞赛获奖或名次承诺。",
+  },
+  {
+    slug: "ece-brain-meeting-lab",
+    title: "ECE-Brain Meeting Lab · AI 会议状态机、发言决策链与 ACL 检索台",
+    subtitle:
+      "企业 AI 产品实践路径：演练 State Machine 会议生命周期、Chain of Responsibility AI 发言门控、Provider Adapter 与回归评测。",
+    trackType: "meeting-workflow",
+    targetModuleId: "m12",
+    allowedGlobs: ["app/**", "src/**", "specs/**", "tests/**", "eval/**", "rules/20-*", "handoff/**"],
+    blockedPaths: ["rules/00-core-redlines.mdc", ".env", ".env.local", ".env.production"],
+    starterSpecMarkdown: `# SPEC.md · ECE-Brain AI 会议工作流与模式决策
+## 1. 系统边界与架构决策 (ADR)
+- **State Machine**：明确定义会议生命周期（\`scheduled -> active -> voting -> archived\`），禁止已归档会议继续触发 AI 发言或改写纪要。
+- **Chain of Responsibility**：AI 发言前依次经过“议程匹配 -> 发言静默期检查 -> ACL 知识权限检查 -> 证据锚点检查”。
+- **Strategy / Adapter**：抽象模型 Provider 接口，切换模型或降级本地规则时零侵入核心状态机。
+
+## 2. 验收标准 (DoD)
+- 覆盖至少 3 类失败场景（未授权会议资料查询、已归档会议触发、模型超时降级）的回归用例。
+- 在 HANDOFF 中清楚区分“课程模拟演示能力”与“真实企业实时音视频部署前置条件”。`,
+    starterRulesContent: `---
+description: "ECE-Brain 会议状态机、发言门控与 Provider 边界规则"
+globs: ["src/**", "eval/**", "specs/**"]
+alwaysApply: false
+---
+- DO: 状态迁移统一由状态机函数校验并输出明确原因码。
+- DO: 检索会议关联知识前先执行 tenantId / role / status === "active" Pre-filter。
+- DON'T: 严禁将单一模型 SDK 细节硬编码耦合到状态机与 UI 组件中。
+- VERIFY: npx tsc --noEmit && npm test`,
+    firstHourChecklist: FIRST_HOUR_DEFAULT_CHECKLIST,
+    boundaryDisclaimer:
+      "边界声明：本模板基于开源原型 -ECE-Brain-Meeting 教学拆解，含固定评测集回归演练；生产环境接入实时会议音频与内部纪要前需独立完成权限映射与审计部署。",
   },
   {
     slug: "enterprise-kb-workbench",

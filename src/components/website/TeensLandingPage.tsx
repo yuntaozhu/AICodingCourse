@@ -115,6 +115,12 @@ const STUDENT_CASES = [
 
 const CASE_COMPARISON_ROWS = [
   {
+    name: "案例 0 · KeyMaster 考试诊断",
+    origin: "个人学习与考后错题复盘工具（开源原型 + 学习诊断档案）",
+    deliverable: "标准答案确定性判核 + AI 诊断建议 + 复测闭环与隐私授权开关",
+    growth: "不把 AI 建议当学校正式评分，通过二次复测验证知识点是否真正补齐",
+  },
+  {
     name: "案例 1 · HiMCM #19243",
     origin: "备战国际数模竞赛的学生团队（真实参赛归档）",
     deliverable: "开源仿真仓库 + 25 页全英文参赛论文 19243.pdf",

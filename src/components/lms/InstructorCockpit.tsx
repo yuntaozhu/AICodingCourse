@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bot,
   CheckCircle2,
+  Download,
   ExternalLink,
   RotateCcw,
   ShieldCheck,
@@ -20,19 +21,36 @@ import {
 } from "@/data/projectTemplatesPublic";
 import {
   fetchInstructorCockpit,
+  fetchInstructorSharedDiagnosticsApi,
+  fetchStaffLearnerStageReportApi,
   generateInstructorAiPrereviewApi,
   reviewSubmission,
   type InstructorCockpitResponse,
   type InstructorCockpitSubmission,
+  type InstructorSharedDiagnosticRecord,
 } from "@/lib/apiClient";
+import BlueprintAuthoringWorkbench from "./BlueprintAuthoringWorkbench";
+import ClassroomTimelineConsole from "./ClassroomTimelineConsole";
 
+type CockpitMode = "classroom" | "blueprints" | "grading";
 type QueueTab = "submitted" | "overdue" | "changes_requested" | "approved";
 
-export default function InstructorCockpit() {
+interface InstructorCockpitProps {
+  onSwitchToReveal?: (target: { moduleId?: string; labId?: string; slideOffset?: number }) => void;
+  onOpenModule?: (moduleId: string) => void;
+  onOpenProjects?: (moduleId?: string) => void;
+}
+
+export default function InstructorCockpit({
+  onSwitchToReveal,
+  onOpenModule,
+  onOpenProjects,
+}: InstructorCockpitProps = {}) {
   const { session } = useAuth();
   const [data, setData] = useState<InstructorCockpitResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cockpitMode, setCockpitMode] = useState<CockpitMode>("classroom");
   const [activeTab, setActiveTab] = useState<QueueTab>("submitted");
   const [selectedSub, setSelectedSub] = useState<InstructorCockpitSubmission | null>(null);
 
@@ -42,13 +60,20 @@ export default function InstructorCockpit() {
   const [submitting, setSubmitting] = useState(false);
   const [generatingPrereview, setGeneratingPrereview] = useState(false);
   const [reviewMsg, setReviewMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [sharedDiagnostics, setSharedDiagnostics] = useState<
+    InstructorSharedDiagnosticRecord[]
+  >([]);
 
   const loadCockpit = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchInstructorCockpit();
+      const [res, diagRes] = await Promise.all([
+        fetchInstructorCockpit(),
+        fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
+      ]);
       setData(res);
+      setSharedDiagnostics(diagRes.records);
       const firstSub = res.queues[activeTab];
       if (activeTab !== "overdue" && Array.isArray(firstSub) && firstSub.length > 0) {
         setSelectedSub(firstSub[0] as InstructorCockpitSubmission);
@@ -174,8 +199,8 @@ export default function InstructorCockpit() {
               key={c.id}
               className="px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] font-mono text-[11px] text-slate-200 inline-flex items-center gap-1.5"
             >
-              <Users className="w-3.5 h-3.5 text-gemini-purple" />
-              <span>
+              <Users className="w-3.5 h-3.5 text-gemini-purple shrink-0" />
+              <span className="whitespace-nowrap">
                 {c.code} · {c.learnerCount} 人
               </span>
             </div>
@@ -183,12 +208,64 @@ export default function InstructorCockpit() {
         </div>
       </div>
 
-      {data && data.scopedCohortCount === 0 ? (
-        <div className="p-8 rounded-2xl border border-white/10 bg-[#0b0f19] text-center text-slate-400">
-          您当前尚未被分配到任何具体班期（cohort_instructors），请联系教务管理员分配负责班级。
-        </div>
-      ) : (
-        <>
+      {/* Top-Level Cockpit Workbench Switcher */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+        <button
+          type="button"
+          onClick={() => setCockpitMode("classroom")}
+          className={`px-3.5 py-2 rounded-xl font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "classroom"
+              ? "bg-gemini-cyan text-slate-950 font-semibold"
+              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+          }`}
+        >
+          课堂时间线中控
+        </button>
+        <button
+          type="button"
+          onClick={() => setCockpitMode("blueprints")}
+          className={`px-3.5 py-2 rounded-xl font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "blueprints"
+              ? "bg-gemini-purple text-white font-semibold"
+              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+          }`}
+        >
+          课件蓝图工坊
+        </button>
+        <button
+          type="button"
+          onClick={() => setCockpitMode("grading")}
+          className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "grading"
+              ? "bg-emerald-500 text-slate-950 font-semibold"
+              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+          }`}
+        >
+          <span>作业审校与诊断档案</span>
+          <span className="font-mono tabular-nums text-[11px] opacity-85">
+            ({data?.queues.submitted.length ?? 0})
+          </span>
+        </button>
+      </div>
+
+      {cockpitMode === "classroom" && (
+        <ClassroomTimelineConsole
+          cohorts={data?.cohorts ?? []}
+          onSwitchToReveal={onSwitchToReveal}
+          onOpenModule={onOpenModule}
+          onOpenProjects={onOpenProjects}
+        />
+      )}
+
+      {cockpitMode === "blueprints" && <BlueprintAuthoringWorkbench />}
+
+      {cockpitMode === "grading" && (
+        data && data.scopedCohortCount === 0 ? (
+          <div className="p-8 rounded-2xl border border-white/10 bg-[#0b0f19] text-center text-slate-400">
+            您当前尚未被分配到任何具体班期（cohort_instructors），请联系教务管理员分配负责班级；教研期间仍可使用上方的「课堂时间线中控」与「课件蓝图工坊」。
+          </div>
+        ) : (
+          <>
           {/* 4-Queue Tabs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
             {tabs.map((tab) => (
@@ -321,17 +398,52 @@ export default function InstructorCockpit() {
                           提交人：{selectedSub.learnerName} ({selectedSub.learnerEmail})
                         </div>
                       </div>
-                      {selectedSub.artifactUrl && (
-                        <a
-                          href={selectedSub.artifactUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-gemini-cyan inline-flex items-center gap-1 font-mono"
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const res = await fetchStaffLearnerStageReportApi(selectedSub.userId);
+                              const blob = new Blob([res.markdown], {
+                                type: "text/markdown;charset=utf-8",
+                              });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement("a");
+                              a.href = url;
+                              a.download = `learner-${selectedSub.userId}-stage-report.md`;
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              URL.revokeObjectURL(url);
+                              setReviewMsg({
+                                ok: true,
+                                text: `已导出「${selectedSub.learnerName}」的三态阶段实证报告（含参与度、实证掌握度与教师评定）。`,
+                              });
+                            } catch (err) {
+                              setReviewMsg({
+                                ok: false,
+                                text:
+                                  err instanceof Error ? err.message : "导出学员阶段实证报告失败。",
+                              });
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-gemini-cyan/40 bg-gemini-cyan/10 hover:bg-gemini-cyan/20 text-gemini-cyan inline-flex items-center gap-1.5 font-mono cursor-pointer whitespace-nowrap"
                         >
-                          <span>查看外链</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
+                          <Download className="w-3.5 h-3.5" />
+                          <span>导出三态实证报告</span>
+                        </button>
+                        {selectedSub.artifactUrl && (
+                          <a
+                            href={selectedSub.artifactUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-gemini-cyan inline-flex items-center gap-1 font-mono"
+                          >
+                            <span>查看外链</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
                     </div>
 
                     {selectedSub.simulationDisclaimer && (
@@ -722,7 +834,67 @@ export default function InstructorCockpit() {
               </div>
             </div>
           )}
-        </>
+
+          {/* Consented KeyMaster Student Diagnostics (strictly filtered by consentSharedWithInstructor === true) */}
+          <div className="p-5 rounded-2xl border border-emerald-400/25 bg-[#09121a] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="font-mono text-[11px] text-emerald-300">
+                  KEYMASTER CONSENTED DIAGNOSTICS · 仅显示学员显式授权档案
+                </div>
+                <h2 className="text-base font-bold text-white mt-0.5">
+                  已获学员授权的学习诊断与薄弱知识点档案（{sharedDiagnostics.length} 份）
+                </h2>
+              </div>
+              <span className="font-mono text-[11px] text-slate-400">
+                未勾选「授权老师查看」的学员私密错题档案不会出现在此列表
+              </span>
+            </div>
+
+            {sharedDiagnostics.length === 0 ? (
+              <p className="text-slate-400">
+                当前暂无学员授权公开给带教老师查看的 KeyMaster 考试诊断档案。
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {sharedDiagnostics.map((rec) => (
+                  <div
+                    key={rec.id}
+                    className="p-4 rounded-xl border border-white/10 bg-black/30 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                      <span className="text-gemini-cyan">
+                        {rec.learnerName || rec.learnerEmail}
+                      </span>
+                      <span className="text-slate-400">
+                        {rec.subject}
+                        {rec.totalScore !== null ? ` · 核对分 ${rec.totalScore}/100` : " · AI 诊断建议"}
+                      </span>
+                    </div>
+                    <div className="text-sm font-bold text-white">{rec.title}</div>
+                    <div className="space-y-1 text-[11px] text-slate-300">
+                      {rec.questions.slice(0, 3).map((q) => (
+                        <div key={q.id} className="flex items-center justify-between gap-2">
+                          <span className="truncate">
+                            {q.questionNo} · {q.topicTag}
+                          </span>
+                          <span className="font-mono text-emerald-300 shrink-0">
+                            {q.remediationStatus === "reassessed_passed"
+                              ? "复测已过"
+                              : q.isCorrect === true
+                              ? "初次通过"
+                              : "待补救"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          </>
+        )
       )}
     </div>
   );

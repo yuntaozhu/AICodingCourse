@@ -1,7 +1,7 @@
 import { ArrowRight, CreditCard, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 
-export type WebsitePageRoute = "home" | "teens" | "teams";
+export type WebsitePageRoute = "home" | "cases" | "teens" | "teams";
 
 interface WebsiteNavbarProps {
   currentPage: WebsitePageRoute;
@@ -66,17 +66,21 @@ export default function WebsiteNavbar({
             </button>
             <button
               type="button"
+              onClick={() => onNavigatePage("cases")}
+              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                currentPage === "cases"
+                  ? "text-gemini-cyan font-semibold"
+                  : "hover:text-gemini-cyan"
+              }`}
+            >
+              案例库
+            </button>
+            <button
+              type="button"
               onClick={() => handleAnchor("curriculum")}
               className="whitespace-nowrap shrink-0 hover:text-gemini-cyan transition-colors cursor-pointer"
             >
               课程体系
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnchor("pricing")}
-              className="whitespace-nowrap shrink-0 hover:text-gemini-cyan transition-colors cursor-pointer"
-            >
-              学习方案
             </button>
             <button
               type="button"
@@ -160,17 +164,19 @@ export default function WebsiteNavbar({
           </button>
           <button
             type="button"
+            onClick={() => onNavigatePage("cases")}
+            className={`whitespace-nowrap shrink-0 cursor-pointer ${
+              currentPage === "cases" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
+            }`}
+          >
+            案例库
+          </button>
+          <button
+            type="button"
             onClick={() => handleAnchor("curriculum")}
             className="whitespace-nowrap shrink-0 hover:text-gemini-cyan cursor-pointer"
           >
             课程体系
-          </button>
-          <button
-            type="button"
-            onClick={() => handleAnchor("pricing")}
-            className="whitespace-nowrap shrink-0 hover:text-gemini-cyan cursor-pointer"
-          >
-            学习方案
           </button>
           <button
             type="button"

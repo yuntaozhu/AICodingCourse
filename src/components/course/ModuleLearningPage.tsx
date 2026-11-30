@@ -88,6 +88,7 @@ import {
   type SingleQuestionCheckResponse,
 } from "@/lib/apiClient";
 import { getPilotGroupForModule } from "@/data/designPatternPilots";
+import BlueprintLearningStage from "./BlueprintLearningStage";
 import DesignPatternPilotStudio from "./DesignPatternPilotStudio";
 
 interface ModuleLearningPageProps {
@@ -1191,6 +1192,16 @@ export default function ModuleLearningPage({
             </div>
           )}
         </div>
+      )}
+
+      {/* Unified LessonBlueprint Stage: 3-State Progress, Predictions & Attempt-First Grounded Hints */}
+      {serverModuleAllowed && (
+        <BlueprintLearningStage
+          moduleId={moduleRecord.id}
+          isSignedIn={isSignedIn}
+          onSwitchToReveal={onSwitchToReveal}
+          onOpenProjectHub={onOpenProjectHub}
+        />
       )}
 
       {/* Stage 1 Design Pattern Pilot Studio (M9/M3 & M5/M8) */}

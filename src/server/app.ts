@@ -95,6 +95,50 @@ import {
   runDeterministicStaticAudit,
 } from "./services/staticAuditService.ts";
 import { askCourseGroundedTutor } from "./services/tutorService.ts";
+import {
+  CASE_STUDY_RECORDS,
+  CORE_TEACHING_FLOW_STEPS,
+  DESIGN_PATTERN_LINES,
+  PATTERN_REFLECTION_QUESTIONS,
+} from "../data/caseStudies.ts";
+import {
+  analyzeDiagnosticAssessmentWithAi,
+  createDiagnosticAssessment,
+  deleteDiagnosticAssessment,
+  listApprovedPublicPortfolioHighlights,
+  listInstructorConsentedDiagnostics,
+  listUserDiagnosticAssessments,
+  listUserPortfolioConsents,
+  recordQuestionReassessment,
+  updateDiagnosticConsent,
+  upsertPortfolioConsent,
+} from "./services/diagnosisService.ts";
+import { caseShowcaseConsents } from "../db/schema.ts";
+import {
+  createDraftBlueprintVersion,
+  getBlueprintDetailForModule,
+  getBlueprintVersionForStaffExport,
+  getPublishedBlueprintForStaffExport,
+  listPublishedBlueprints,
+  publishBlueprintVersion,
+  runAndSaveBlueprintQualityAudit,
+  updateDraftBlueprintVersion,
+} from "./services/blueprintService.ts";
+import {
+  generateBlueprintPptxBuffer,
+  sanitizePptxFilename,
+} from "./services/pptxExportService.ts";
+import {
+  getActiveClassroomSession,
+  getClassroomLiveTelemetry,
+  getThreeStateProgressForUser,
+  getUserStageProgressReport,
+  recordParticipationEvent,
+  requestGroundedPhaseHint,
+  submitLearnerPhaseCheckin,
+  upsertLiveClassroomSession,
+} from "./services/classroomService.ts";
+import type { LessonBlueprintPayload } from "../data/lessonBlueprints.ts";
 
 interface RawBodyRequest extends Request {
   rawBody?: string;
@@ -2290,3 +2334,805 @@ ${constraintsText}`;
     remainingToday: result.remainingToday,
   });
 });
+
+// Public Case Library & Consented Showcase Boundary (never leaks workspace files or private exam records)
+app.get("/api/cases", async (_req: Request, res: Response) => {
+  try {
+    const publicHighlights = await listApprovedPublicPortfolioHighlights();
+    res.json({
+      ok: true,
+      cases: CASE_STUDY_RECORDS,
+      designPatterns: DESIGN_PATTERN_LINES,
+      patternReflectionQuestions: PATTERN_REFLECTION_QUESTIONS,
+      teachingFlowSteps: CORE_TEACHING_FLOW_STEPS,
+      publicPortfolioHighlights: publicHighlights,
+    });
+  } catch (err) {
+    console.error("[/api/cases GET] error:", err);
+    res.status(500).json({ error: "加载公开案例库失败。" });
+  }
+});
+
+// KeyMaster Learning Diagnosis & Exam Archive (strictly separated from quiz_attempts / exam_sessions)
+const createAssessmentSchema = z.object({
+  title: z.string().trim().min(2, "请填写考试或练习标题").max(120),
+  subject: z.string().trim().min(1).max(40).default("数学"),
+  assessmentType: z.enum(["exam", "homework", "practice"]).default("exam"),
+  notes: z.string().max(1500).optional().default(""),
+  questions: z
+    .array(
+      z.object({
+        questionNo: z.string().trim().min(1).max(30),
+        topicTag: z.string().trim().min(1).max(60),
+        promptText: z.string().trim().min(2, "请填写题目描述或题干摘要").max(2000),
+        studentAnswer: z.string().max(1000).default(""),
+        standardAnswer: z.string().max(1000).optional().default(""),
+        errorCategory: z
+          .enum(["concept_gap", "calculation_slip", "reading_misstep", "unstructured_approach", "none"])
+          .optional()
+          .default("concept_gap"),
+      })
+    )
+    .min(1, "请至少录入 1 道题目")
+    .max(20),
+});
+
+app.get("/api/diagnosis/assessments", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const data = await listUserDiagnosticAssessments(req.authContext!.user.id);
+    res.json({ ok: true, ...data });
+  } catch (err) {
+    console.error("[/api/diagnosis/assessments GET] error:", err);
+    res.status(500).json({ error: "读取学习诊断档案失败。" });
+  }
+});
+
+app.post("/api/diagnosis/assessments", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = createAssessmentSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "诊断档案提交格式不正确。" });
+    return;
+  }
+  try {
+    const assessment = await createDiagnosticAssessment({
+      userId: req.authContext!.user.id,
+      ...parsed.data,
+    });
+    res.status(201).json({ ok: true, assessment });
+  } catch (err) {
+    console.error("[/api/diagnosis/assessments POST] error:", err);
+    res.status(500).json({ error: "保存学习诊断档案失败。" });
+  }
+});
+
+app.post(
+  "/api/diagnosis/assessments/:assessmentId/ai-analyze",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const assessmentId = Number(req.params.assessmentId);
+    if (!Number.isInteger(assessmentId) || assessmentId <= 0) {
+      res.status(400).json({ error: "诊断档案 ID 无效。" });
+      return;
+    }
+    try {
+      const result = await analyzeDiagnosticAssessmentWithAi({
+        userId: req.authContext!.user.id,
+        assessmentId,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/diagnosis/assessments/:id/ai-analyze] error:", err);
+      res.status(500).json({ error: "生成 AI 诊断建议失败。" });
+    }
+  }
+);
+
+const reassessmentSchema = z.object({
+  reassessedAnswer: z.string().trim().min(1, "请输入复测作答内容").max(1000),
+});
+
+app.post(
+  "/api/diagnosis/questions/:questionId/reassess",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const questionId = Number(req.params.questionId);
+    const parsed = reassessmentSchema.safeParse(req.body);
+    if (!Number.isInteger(questionId) || questionId <= 0 || !parsed.success) {
+      res.status(400).json({
+        error: !parsed.success
+          ? parsed.error.issues[0]?.message || "复测作答无效。"
+          : "题目 ID 无效。",
+      });
+      return;
+    }
+    try {
+      const result = await recordQuestionReassessment({
+        userId: req.authContext!.user.id,
+        questionId,
+        reassessedAnswer: parsed.data.reassessedAnswer,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/diagnosis/questions/:id/reassess] error:", err);
+      res.status(500).json({ error: "保存复测结果失败。" });
+    }
+  }
+);
+
+const consentToggleSchema = z.object({
+  consentSharedWithInstructor: z.boolean(),
+});
+
+app.patch(
+  "/api/diagnosis/assessments/:assessmentId/consent",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const assessmentId = Number(req.params.assessmentId);
+    const parsed = consentToggleSchema.safeParse(req.body);
+    if (!Number.isInteger(assessmentId) || assessmentId <= 0 || !parsed.success) {
+      res.status(400).json({ error: "授权参数不合法。" });
+      return;
+    }
+    try {
+      const result = await updateDiagnosticConsent({
+        userId: req.authContext!.user.id,
+        assessmentId,
+        consentSharedWithInstructor: parsed.data.consentSharedWithInstructor,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/diagnosis/assessments/:id/consent] error:", err);
+      res.status(500).json({ error: "更新教师查看授权失败。" });
+    }
+  }
+);
+
+app.delete(
+  "/api/diagnosis/assessments/:assessmentId",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const assessmentId = Number(req.params.assessmentId);
+    if (!Number.isInteger(assessmentId) || assessmentId <= 0) {
+      res.status(400).json({ error: "诊断档案 ID 无效。" });
+      return;
+    }
+    try {
+      const result = await deleteDiagnosticAssessment({
+        userId: req.authContext!.user.id,
+        assessmentId,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/diagnosis/assessments/:id DELETE] error:", err);
+      res.status(500).json({ error: "删除诊断档案失败。" });
+    }
+  }
+);
+
+// Instructor-scoped endpoint: strictly returns assessments where student granted consentSharedWithInstructor === true
+app.get(
+  "/api/instructor/diagnosis-shared",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师、助教或教务管理员可查看已授权诊断档案。" });
+      return;
+    }
+    try {
+      const records = await listInstructorConsentedDiagnostics();
+      res.json({ ok: true, records });
+    } catch (err) {
+      console.error("[/api/instructor/diagnosis-shared GET] error:", err);
+      res.status(500).json({ error: "加载已授权学员诊断档案失败。" });
+    }
+  }
+);
+
+// Learner Portfolio & Case Consent Management
+app.get("/api/portfolio/consents", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const consents = await listUserPortfolioConsents(req.authContext!.user.id);
+    res.json({ ok: true, consents });
+  } catch (err) {
+    console.error("[/api/portfolio/consents GET] error:", err);
+    res.status(500).json({ error: "加载作品集公开授权配置失败。" });
+  }
+});
+
+const portfolioConsentSchema = z.object({
+  workspaceId: z.number().int().positive(),
+  caseKey: z.string().trim().min(1).max(60).default("custom"),
+  publicTitle: z.string().trim().min(2, "请填写公开展示标题").max(120),
+  publicSummary: z.string().trim().min(10, "请填写不少于 10 字的脱敏成果说明").max(1200),
+  visibilityScope: z.enum(["private", "cohort_only", "public_sanitized"]).default("private"),
+  hideSourceCode: z.boolean().default(true),
+  creditName: z.string().trim().min(1).max(60).default("匿名学员（脱敏）"),
+});
+
+app.put("/api/portfolio/consents", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = portfolioConsentSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "作品集授权参数无效。" });
+    return;
+  }
+  try {
+    const result = await upsertPortfolioConsent({
+      userId: req.authContext!.user.id,
+      ...parsed.data,
+    });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error("[/api/portfolio/consents PUT] error:", err);
+    res.status(500).json({ error: "保存作品集公开授权设置失败。" });
+  }
+});
+
+// Staff approval for sanitized public portfolio items
+app.patch(
+  "/api/instructor/portfolio-consents/:consentId/approve",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅讲师或教务管理员可审核作品集公开授权。" });
+      return;
+    }
+    const consentId = Number(req.params.consentId);
+    if (!Number.isInteger(consentId) || consentId <= 0) {
+      res.status(400).json({ error: "授权记录 ID 无效。" });
+      return;
+    }
+    try {
+      const [updated] = await db
+        .update(caseShowcaseConsents)
+        .set({
+          approvedByStaffUserId: req.authContext!.user.id,
+          updatedAt: new Date(),
+        })
+        .where(eq(caseShowcaseConsents.id, consentId))
+        .returning();
+      if (!updated) {
+        res.status(404).json({ error: "未找到对应作品集授权申请。" });
+        return;
+      }
+      res.json({ ok: true, consent: updated });
+    } catch (err) {
+      console.error("[/api/instructor/portfolio-consents/:id/approve] error:", err);
+      res.status(500).json({ error: "审核作品集公开授权失败。" });
+    }
+  }
+);
+
+// Unified LessonBlueprint Read Endpoints (role-sanitized: strips instructorPrompt, speakerNotes & answerIndex for learners)
+app.get("/api/blueprints", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const isStaff = canViewInstructorMaterials(req.authContext);
+    const items = await listPublishedBlueprints(isStaff);
+    res.json({ ok: true, blueprints: items });
+  } catch (err) {
+    console.error("[/api/blueprints GET] error:", err);
+    res.status(500).json({ error: "加载统一课程蓝图列表失败。" });
+  }
+});
+
+app.get("/api/blueprints/:moduleId", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  const moduleId = String(req.params.moduleId || "").trim();
+  if (!moduleId) {
+    res.status(400).json({ error: "缺少模块 ID。" });
+    return;
+  }
+  try {
+    const isStaff = canViewInstructorMaterials(req.authContext);
+    const detail = await getBlueprintDetailForModule(moduleId, isStaff);
+    if (!detail) {
+      res.status(404).json({ error: "未找到对应模块的课程蓝图。" });
+      return;
+    }
+    res.json({ ok: true, ...detail });
+  } catch (err) {
+    console.error("[/api/blueprints/:moduleId GET] error:", err);
+    res.status(500).json({ error: "加载模块课程蓝图失败。" });
+  }
+});
+
+// Teacher-Controlled AI Content Production Pipeline (Draft -> Human Review -> 5-Gate Audit -> Publish / Rollback)
+const createDraftBlueprintSchema = z.object({
+  sourceNotes: z.string().max(4000).optional().default(""),
+  targetFocus: z.string().max(300).optional().default(""),
+  targetPhaseId: z.string().max(80).optional(),
+  useAiDraft: z.boolean().default(true),
+});
+
+app.post(
+  "/api/staff/blueprints/:moduleId/draft",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师或教务管理员可创建课程蓝图草案。" });
+      return;
+    }
+    const parsed = createDraftBlueprintSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "草案参数无效。" });
+      return;
+    }
+    try {
+      const result = await createDraftBlueprintVersion({
+        moduleId: String(req.params.moduleId || "").trim(),
+        userId: req.authContext!.user.id,
+        ...parsed.data,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.status(201).json(result);
+    } catch (err) {
+      console.error("[/api/staff/blueprints/:moduleId/draft POST] error:", err);
+      res.status(500).json({ error: "创建蓝图草案版本失败。" });
+    }
+  }
+);
+
+const updateDraftBlueprintSchema = z.object({
+  payload: z.record(z.string(), z.unknown()).optional(),
+  lockedSections: z.array(z.string().max(80)).optional(),
+  changeSummary: z.string().max(400).optional(),
+  status: z.enum(["draft", "in_review"]).optional(),
+});
+
+app.patch(
+  "/api/staff/blueprint-versions/:versionId",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师或教务管理员可审修蓝图草案。" });
+      return;
+    }
+    const versionId = Number(req.params.versionId);
+    const parsed = updateDraftBlueprintSchema.safeParse(req.body);
+    if (!Number.isInteger(versionId) || versionId <= 0 || !parsed.success) {
+      res.status(400).json({ error: "蓝图版本 ID 或修订参数无效。" });
+      return;
+    }
+    try {
+      const result = await updateDraftBlueprintVersion({
+        versionId,
+        userId: req.authContext!.user.id,
+        payload: parsed.data.payload as unknown as LessonBlueprintPayload | undefined,
+        lockedSections: parsed.data.lockedSections,
+        changeSummary: parsed.data.changeSummary,
+        status: parsed.data.status,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/staff/blueprint-versions/:id PATCH] error:", err);
+      res.status(500).json({ error: "保存蓝图修订失败。" });
+    }
+  }
+);
+
+app.post(
+  "/api/staff/blueprint-versions/:versionId/audit",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师或教务管理员可运行蓝图质量门禁。" });
+      return;
+    }
+    const versionId = Number(req.params.versionId);
+    if (!Number.isInteger(versionId) || versionId <= 0) {
+      res.status(400).json({ error: "蓝图版本 ID 无效。" });
+      return;
+    }
+    try {
+      const result = await runAndSaveBlueprintQualityAudit(versionId, req.authContext!.user.id);
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/staff/blueprint-versions/:id/audit POST] error:", err);
+      res.status(500).json({ error: "执行质量门禁检查失败。" });
+    }
+  }
+);
+
+app.post(
+  "/api/staff/blueprint-versions/:versionId/publish",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师或教务管理员可发布或回滚课程蓝图。" });
+      return;
+    }
+    const versionId = Number(req.params.versionId);
+    if (!Number.isInteger(versionId) || versionId <= 0) {
+      res.status(400).json({ error: "蓝图版本 ID 无效。" });
+      return;
+    }
+    try {
+      const result = await publishBlueprintVersion(versionId, req.authContext!.user.id);
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error, report: result.report });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/staff/blueprint-versions/:id/publish POST] error:", err);
+      res.status(500).json({ error: "发布蓝图版本失败。" });
+    }
+  }
+);
+
+app.get(
+  "/api/staff/blueprint-versions/:versionId/export-pptx",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师或教务管理员可导出课程 PPTX 讲义包。" });
+      return;
+    }
+    const versionId = Number(req.params.versionId);
+    if (!Number.isInteger(versionId) || versionId <= 0) {
+      res.status(400).json({ error: "蓝图版本 ID 无效。" });
+      return;
+    }
+    try {
+      const record = await getBlueprintVersionForStaffExport(versionId);
+      if (!record) {
+        res.status(404).json({ error: "未找到对应的蓝图版本。" });
+        return;
+      }
+      const buffer = await generateBlueprintPptxBuffer({
+        payload: record.payload,
+        versionLabel: record.version.versionLabel,
+        auditSummary: record.auditSummary,
+        includeInstructorNotes: true,
+      });
+      const filename = sanitizePptxFilename(
+        record.payload.moduleId,
+        record.version.versionLabel
+      );
+      res.setHeader(
+        "Content-Type",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      );
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send(buffer);
+    } catch (err) {
+      console.error("[/api/staff/blueprint-versions/:id/export-pptx GET] error:", err);
+      res.status(500).json({ error: "导出可编辑 PPTX 失败。" });
+    }
+  }
+);
+
+app.get(
+  "/api/staff/blueprints/:moduleId/export-pptx",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师或教务管理员可导出课程 PPTX 讲义包。" });
+      return;
+    }
+    const moduleId = String(req.params.moduleId || "").trim();
+    try {
+      const record = await getPublishedBlueprintForStaffExport(moduleId);
+      if (!record) {
+        res.status(404).json({ error: "未找到对应模块的已发布课程蓝图。" });
+        return;
+      }
+      const buffer = await generateBlueprintPptxBuffer({
+        payload: record.payload,
+        versionLabel: record.version.versionLabel,
+        auditSummary: record.auditSummary,
+        includeInstructorNotes: true,
+      });
+      const filename = sanitizePptxFilename(
+        record.payload.moduleId,
+        record.version.versionLabel
+      );
+      res.setHeader(
+        "Content-Type",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      );
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send(buffer);
+    } catch (err) {
+      console.error("[/api/staff/blueprints/:moduleId/export-pptx GET] error:", err);
+      res.status(500).json({ error: "导出模块 PPTX 失败。" });
+    }
+  }
+);
+
+// Single Source of Truth: 3-State Orthogonal Progress, Stage Report & Participation Logging
+app.get("/api/progress/three-state", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const moduleIdParam =
+      typeof req.query.moduleId === "string" && req.query.moduleId.trim()
+        ? [req.query.moduleId.trim()]
+        : undefined;
+    const progress = await getThreeStateProgressForUser(req.authContext!.user.id, moduleIdParam);
+    res.json({ ok: true, progress });
+  } catch (err) {
+    console.error("[/api/progress/three-state GET] error:", err);
+    res.status(500).json({ error: "加载三态学习进度失败。" });
+  }
+});
+
+app.get("/api/progress/stage-report", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    const data = await getUserStageProgressReport({
+      userId: req.authContext!.user.id,
+      learnerName: req.authContext!.user.displayName,
+      learnerEmail: req.authContext!.user.email,
+      accessTier: snapshot.accessTier,
+    });
+    res.json({ ok: true, ...data });
+  } catch (err) {
+    console.error("[/api/progress/stage-report GET] error:", err);
+    res.status(500).json({ error: "生成三态阶段实证报告失败。" });
+  }
+});
+
+app.get(
+  "/api/staff/learners/:userId/stage-report",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师、助教或教务管理员可导出学员阶段报告。" });
+      return;
+    }
+    const targetUserId = Number(req.params.userId);
+    if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
+      res.status(400).json({ error: "学员 ID 无效。" });
+      return;
+    }
+    try {
+      if (!req.authContext!.isAdmin) {
+        const assignedSet = new Set(req.authContext!.assignedCohortIds || []);
+        const enrollments = await db
+          .select({ cohortId: cohortEnrollments.cohortId })
+          .from(cohortEnrollments)
+          .where(eq(cohortEnrollments.userId, targetUserId));
+        const inAssignedCohort = enrollments.some((e) => assignedSet.has(e.cohortId));
+        if (!inAssignedCohort) {
+          res.status(403).json({
+            error: "该学员不在您负责的带教班期内，无法跨班导出学习档案。",
+          });
+          return;
+        }
+      }
+
+      const [targetUser] = await db
+        .select({
+          id: users.id,
+          email: users.email,
+          displayName: users.displayName,
+        })
+        .from(users)
+        .where(eq(users.id, targetUserId))
+        .limit(1);
+
+      if (!targetUser) {
+        res.status(404).json({ error: "未找到目标学员账号。" });
+        return;
+      }
+
+      const targetEnts = await db
+        .select({ status: entitlements.status, validUntil: entitlements.validUntil })
+        .from(entitlements)
+        .where(eq(entitlements.userId, targetUserId));
+      const now = Date.now();
+      const hasValidEnt = targetEnts.some(
+        (e) => e.status === "active" && e.validUntil.getTime() > now
+      );
+
+      const data = await getUserStageProgressReport({
+        userId: targetUser.id,
+        learnerName: targetUser.displayName,
+        learnerEmail: targetUser.email,
+        accessTier: hasValidEnt ? "cohort_mentored" : "free",
+      });
+      res.json({ ok: true, ...data });
+    } catch (err) {
+      console.error("[/api/staff/learners/:userId/stage-report GET] error:", err);
+      res.status(500).json({ error: "导出学员三态阶段实证报告失败。" });
+    }
+  }
+);
+
+const participationEventSchema = z.object({
+  moduleId: z.string().trim().min(1).max(40),
+  eventType: z.enum(["reveal_slide_viewed", "unit_visited", "phase_checkin"]),
+  refKey: z.string().trim().min(1).max(120),
+});
+
+app.post("/api/progress/participation", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = participationEventSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "参与记录参数无效。" });
+    return;
+  }
+  try {
+    await recordParticipationEvent({
+      userId: req.authContext!.user.id,
+      ...parsed.data,
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[/api/progress/participation POST] error:", err);
+    res.status(500).json({ error: "记录课程参与状态失败。" });
+  }
+});
+
+// Live Classroom Timeline Console & Learner Action Endpoints
+app.get("/api/classroom/session", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const moduleId = typeof req.query.moduleId === "string" ? req.query.moduleId.trim() : undefined;
+    const cohortId =
+      typeof req.query.cohortId === "string" && req.query.cohortId.trim()
+        ? Number(req.query.cohortId)
+        : undefined;
+    const session = await getActiveClassroomSession({
+      moduleId,
+      cohortId: Number.isInteger(cohortId) ? cohortId : undefined,
+    });
+    res.json({ ok: true, session });
+  } catch (err) {
+    console.error("[/api/classroom/session GET] error:", err);
+    res.status(500).json({ error: "查询当前课堂同步状态失败。" });
+  }
+});
+
+const liveSessionSchema = z.object({
+  cohortId: z.number().int().positive().nullable().optional().default(null),
+  moduleId: z.string().trim().min(1).max(40),
+  activePhaseId: z.string().trim().min(1).max(80),
+  activeViewMode: z.enum(["reveal", "sandbox", "repo_diff", "student_work"]).default("reveal"),
+  promptQuestion: z.string().max(400).optional().default(""),
+  status: z.enum(["live", "ended"]).default("live"),
+});
+
+app.post(
+  "/api/staff/classroom/session",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师、助教或教务管理员可控制课堂时间线。" });
+      return;
+    }
+    const parsed = liveSessionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "课堂指令参数无效。" });
+      return;
+    }
+    try {
+      const session = await upsertLiveClassroomSession({
+        instructorUserId: req.authContext!.user.id,
+        ...parsed.data,
+      });
+      const telemetry = await getClassroomLiveTelemetry(parsed.data.moduleId);
+      res.json({ ok: true, session, telemetry });
+    } catch (err) {
+      console.error("[/api/staff/classroom/session POST] error:", err);
+      res.status(500).json({ error: "更新课堂时间线状态失败。" });
+    }
+  }
+);
+
+app.get(
+  "/api/staff/classroom/telemetry",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅授权讲师、助教或教务管理员可查看课堂实时数据。" });
+      return;
+    }
+    const moduleId = String(req.query.moduleId || "m9").trim();
+    try {
+      const telemetry = await getClassroomLiveTelemetry(moduleId);
+      res.json({ ok: true, telemetry });
+    } catch (err) {
+      console.error("[/api/staff/classroom/telemetry GET] error:", err);
+      res.status(500).json({ error: "加载课堂实时学情统计失败。" });
+    }
+  }
+);
+
+const learnerCheckinSchema = z.object({
+  sessionId: z.number().int().positive().nullable().optional(),
+  moduleId: z.string().trim().min(1).max(40),
+  phaseId: z.string().trim().min(1).max(80),
+  predictionAnswer: z.string().max(120).default(""),
+  attemptReflection: z.string().trim().min(2, "请写下你的判断依据或观察结论").max(1200),
+});
+
+app.post("/api/classroom/checkin", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = learnerCheckinSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "提交参数无效。" });
+    return;
+  }
+  try {
+    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    if (!snapshot.hasModuleAccess(parsed.data.moduleId)) {
+      res.status(403).json({
+        error: "当前模块属于付费解锁课程（M1 可免费体验），请先开通会员或指导班权益后再提交课堂预测。",
+        code: "ENTITLEMENT_REQUIRED",
+      });
+      return;
+    }
+    const result = await submitLearnerPhaseCheckin({
+      userId: req.authContext!.user.id,
+      ...parsed.data,
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    console.error("[/api/classroom/checkin POST] error:", err);
+    res.status(500).json({ error: "保存课堂预测与行动记录失败。" });
+  }
+});
+
+const groundedHintSchema = z.object({
+  moduleId: z.string().trim().min(1).max(40),
+  phaseId: z.string().trim().min(1).max(80),
+  attemptText: z.string().trim().min(8, "请先写下不少于 8 个字的个人尝试，再解锁带来源提示").max(1500),
+});
+
+app.post("/api/classroom/hint", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = groundedHintSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "请求提示参数无效。" });
+    return;
+  }
+  try {
+    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    if (!snapshot.hasModuleAccess(parsed.data.moduleId)) {
+      res.status(403).json({
+        error: "当前模块属于付费解锁课程（M1 可免费体验），请先开通对应订阅或班期权益后再使用带出处 AI 提示。",
+        code: "ENTITLEMENT_REQUIRED",
+      });
+      return;
+    }
+    const result = await requestGroundedPhaseHint({
+      userId: req.authContext!.user.id,
+      ...parsed.data,
+    });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error("[/api/classroom/hint POST] error:", err);
+    res.status(500).json({ error: "生成带来源课程提示失败。" });
+  }
+});
+
+
