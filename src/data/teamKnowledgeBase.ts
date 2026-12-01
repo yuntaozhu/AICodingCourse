@@ -596,6 +596,31 @@ Step 2: 单独传入 Navbar 展开态 + 移动端截图补齐响应式与交互�
     copyableSnippet: `type HealingState = "pending" | "verifying" | "circuit_broken" | "passed";
 // 硬门禁: maxAttempts = 3; 连续同错即 circuit_broken; git diff tests/ 禁止被自动改写`,
   },
+  {
+    id: "kb-m5-data-sanity-check",
+    title: "Case 07 工程沉淀：Data Sanity Check 与 SQLite 显式标量契约",
+    kbTrack: "engineering",
+    category: "checklist",
+    validationStatus: "verified",
+    modules: ["M5", "M8"],
+    version: "v1.0",
+    updatedAt: "2026-11-29",
+    owner: "个人域 AI 教练与 CV 工程实践组",
+    source: "Case 07（AI 壁球教练）真实 AI Studio 排错实录",
+    scope: "视觉追踪、传感器采集或科学计算数据写入 SQLite/Postgres 并交由上游汇总分析前",
+    summary:
+      "在向 AI 汇总模块输送分析表之前，先跑确定性 Data Sanity Check（FPS、有效点数、帧间隔连续性、typeof(col) != 'blob' 与物理极限上界 <= 9.0 m/s），彻底杜绝 NumPy float64 隐式存成 <BLOB> 和坐标跨人跳变欺骗大模型。",
+    whenToUse: "遇到数据库看起来有表有行但统计结果荒谬、或视觉追踪目标出现交叉互换（ID Switch）时。",
+    antiPatternOrWarning: "不要因为 Markdown 表格里印出了漂亮小数就以为流水线准确；必须用 CLI 脚本对库表类型与物理量纲做硬断言。",
+    migrationNotes: "写入 SQLite 前显式调用 float(x) 标量化，并将 track_id 演进为带外观特征校验的 stable_track_id。",
+    feedbackLoop: "每修掉一类数据污染（如像素未标定、frame_id 缺口），立即在 sanity_check.py 增加一条不变量断言。",
+    repoPath: "docs/knowledge-base/templates-and-checklists.md",
+    copyableSnippet: `def assert_sqlite_scalar_and_physics(conn, max_speed_mps=9.0):
+    blobs = conn.execute("SELECT COUNT(*) FROM keypoints WHERE typeof(x)='blob' OR typeof(y)='blob'").fetchone()[0]
+    assert blobs == 0, f"Detected {blobs} BLOB coordinate rows; cast np.float64 -> float()"
+    # Check physical upper bound after 10-point homography calibration
+    assert max_observed_speed <= max_speed_mps, "Exceeds physical human court sprint limit"`,
+  },
 ];
 
 export const ENGINEERING_MODULE_CODES: KnowledgeModuleCode[] = [

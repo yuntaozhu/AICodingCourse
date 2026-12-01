@@ -53,6 +53,10 @@ Guardrails (.cursor/rules):
 DoD:
 - npx tsc --noEmit 0 errors
 - Playwright MCP 验证支付成功跳转与空状态`}</pre>
+            <div className="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-slate-300 leading-relaxed">
+              <span className="font-mono text-gemini-cyan">个人域迁移（Case 07 AI 壁球教练）：</span>
+              先精读运动科学论文定义 <code className="text-white">T-Dominance</code> KPI，再在 Plan 中锁定单应性标定与 <code className="text-white">0 BLOB</code> 物理边界。
+            </div>
           </div>
         </div>
       </div>

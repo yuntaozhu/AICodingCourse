@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { db } from "../../db/index.ts";
+import { db, withDbRetry } from "../../db/index.ts";
 import {
   cohortEnrollments,
   cohorts,
@@ -30,11 +30,13 @@ export function formatBillingIntervalLabel(interval: string, durationDays: numbe
 
 export async function getPublicCatalogProducts() {
   await ensureCatalogSeeded();
-  const [productRows, priceRows, cohortRows] = await Promise.all([
-    db.select().from(products).where(eq(products.active, true)),
-    db.select().from(prices).where(eq(prices.active, true)),
-    db.select().from(cohorts).where(eq(cohorts.status, "active")),
-  ]);
+  const [productRows, priceRows, cohortRows] = await withDbRetry(() =>
+    Promise.all([
+      db.select().from(products).where(eq(products.active, true)),
+      db.select().from(prices).where(eq(prices.active, true)),
+      db.select().from(cohorts).where(eq(cohorts.status, "active")),
+    ])
+  );
 
   return {
     products: productRows.map((p) => ({

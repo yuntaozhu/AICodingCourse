@@ -35,7 +35,12 @@ export async function checkAndRunGuardedAiCall(input: {
   prompt: string;
   systemInstruction: string;
   onEmptyFallbackError: string;
+  dailyLimitOverride?: number;
 }) {
+  const effectiveLimit =
+    typeof input.dailyLimitOverride === "number" && input.dailyLimitOverride > 0
+      ? input.dailyLimitOverride
+      : DAILY_QUOTA_LIMIT;
   const requestId =
     input.requestId?.trim() ||
     `ai-${input.userId}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
@@ -50,7 +55,7 @@ export async function checkAndRunGuardedAiCall(input: {
     return {
       ok: false as const,
       status: 429,
-      error: "今日服务端 AI 辅助次数已达上限，请先使用左侧 0-Token 静态审计器练习。",
+      error: "今日服务端 AI 辅助次数已达上限，已降级为仅展示课程与个人知识库相关资料链接。",
     };
   }
 
@@ -68,7 +73,7 @@ export async function checkAndRunGuardedAiCall(input: {
       )
     );
 
-  if (todayCount >= DAILY_QUOTA_LIMIT) {
+  if (todayCount >= effectiveLimit) {
     await db
       .insert(aiUsageLogs)
       .values({
@@ -85,7 +90,7 @@ export async function checkAndRunGuardedAiCall(input: {
     return {
       ok: false as const,
       status: 429,
-      error: `今日服务端 AI 调用已达 ${DAILY_QUOTA_LIMIT} 次上限，请优先使用确定性本地规则自检。`,
+      error: `今日服务端 AI 调用已达 ${effectiveLimit} 次上限，请优先参考下方检索依据或明天再试。`,
     };
   }
 

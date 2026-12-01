@@ -73,9 +73,9 @@ export default function AgentHarnessSlide() {
             </div>
           </div>
 
-          <div className="mt-5 p-4 rounded-xl bg-[#0b0f19] border border-white/15 flex items-center justify-between text-xs text-slate-300">
+          <div className="mt-5 p-4 rounded-xl bg-[#0b0f19] border border-white/15 flex items-center justify-between gap-4 text-xs text-slate-300">
             <span>
-              论文核心实践启示：<strong className="text-white">工具输出才是上下文膨胀主因</strong>（非聊天记录），用惰性加载 + ACC + 结构化状态账本可让 30 轮长程编码免于“越写越蠢”。
+              论文核心实践启示：<strong className="text-white">工具输出才是上下文膨胀主因</strong>（非聊天记录），用惰性加载 + ACC + 结构化状态账本（如 <code className="text-white">feature_list.json</code> 与 Case 07 显式 Schema 交接表）可让 30 轮长程编码免于“越写越蠢”或退回 <code className="text-amber-300">&lt;BLOB&gt;</code>。
             </span>
             <span className="font-mono text-gemini-cyan shrink-0">arXiv:2603.05344 · 向上返回交互沙盘</span>
           </div>

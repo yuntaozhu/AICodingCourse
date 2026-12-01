@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { eq, sql } from "drizzle-orm";
-import { db } from "../db/index.ts";
+import { db, withDbRetry } from "../db/index.ts";
 import { cohortInstructors, entitlements, userRoles, users } from "../db/schema.ts";
 import { getOrCreateUser, getUserRoles } from "../db/users.ts";
 import { getAdminAuth } from "../lib/firebase-admin.ts";
@@ -47,7 +47,9 @@ export async function resolveAuthFromHeader(
   // 1. Primary auth channel: Email OTP HMAC-SHA256 Bearer session token
   const jwtSession = await verifyToken(token);
   if (jwtSession) {
-    const [dbUser] = await db.select().from(users).where(eq(users.id, jwtSession.userId)).limit(1);
+    const [dbUser] = await withDbRetry(() =>
+      db.select().from(users).where(eq(users.id, jwtSession.userId)).limit(1)
+    );
     if (dbUser) {
       email = dbUser.email;
       uid = dbUser.uid;
@@ -85,10 +87,12 @@ export async function resolveAuthFromHeader(
   });
 
   const roles = await getUserRoles(dbUser.id);
-  const assignedRows = await db
-    .select({ cohortId: cohortInstructors.cohortId })
-    .from(cohortInstructors)
-    .where(eq(cohortInstructors.userId, dbUser.id));
+  const assignedRows = await withDbRetry(() =>
+    db
+      .select({ cohortId: cohortInstructors.cohortId })
+      .from(cohortInstructors)
+      .where(eq(cohortInstructors.userId, dbUser.id))
+  );
 
   const assignedCohortIds = assignedRows.map((r) => r.cohortId);
   const isAdmin = roles.includes("admin");

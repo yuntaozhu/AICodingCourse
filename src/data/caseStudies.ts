@@ -1,5 +1,6 @@
 export type CaseDomainKey =
   | "personal-learning"
+  | "personal-coach"
   | "research-modeling"
   | "enterprise-product"
   | "enterprise-growth";
@@ -15,6 +16,29 @@ export interface CaseSixPartTemplate {
   deliverables: string;
   verificationMethod: string;
   currentStageAndLimits: string;
+}
+
+export interface CasePaperReference {
+  title: string;
+  authors: string;
+  url: string;
+  keyFinding: string;
+}
+
+export interface CaseEvidenceSnapshot {
+  step: string;
+  stageLabel: string;
+  title: string;
+  imageUrl: string;
+  observation: string;
+  fixOrTakeaway: string;
+}
+
+export interface CaseCourseBranchStep {
+  moduleId: string;
+  moduleCode: string;
+  branchFocus: string;
+  artifactOrGate: string;
 }
 
 export interface CaseStudyRecord {
@@ -38,6 +62,9 @@ export interface CaseStudyRecord {
   isPrimaryPillar: boolean;
   template: CaseSixPartTemplate;
   workflowSteps: string[];
+  paperReference?: CasePaperReference;
+  evidenceSnapshots?: CaseEvidenceSnapshot[];
+  courseBranchSteps?: CaseCourseBranchStep[];
 }
 
 export interface DesignPatternLine {
@@ -74,10 +101,12 @@ export const DESIGN_PATTERN_LINES: DesignPatternLine[] = [
     id: "state-machine",
     name: "状态机",
     englishName: "State Machine",
-    caseChangePoint: "会议生命周期、作业提交状态（draft → submitted → changes_requested → approved）与复测闭环",
-    relatedCaseIds: ["ece-brain", "keymaster"],
+    caseChangePoint:
+      "会议生命周期、作业提交状态（draft → submitted → changes_requested → approved）、复测闭环与多目标跨帧 Track ID 状态锁定",
+    relatedCaseIds: ["ece-brain", "keymaster", "ai-squash-coach"],
     relatedModuleIds: ["m3", "m8", "m11"],
-    withoutPatternRisk: "散落的 boolean 开关导致“未审过直接发布”或会议已结束仍触发 AI 抢话",
+    withoutPatternRisk:
+      "散落的 boolean 开关或无约束跟踪编号导致“未审过直接发布”、会议已结束仍抢话或选手交叉瞬间 Track ID 1↔2 静默对调",
     abstractionCost: "需要维护显式状态转换表与非法流转拦截测试",
     simplerAlternative: "仅有 2 个固定阶段且无回退分支时，可直接用枚举字段 + 单函数校验",
   },
@@ -85,34 +114,40 @@ export const DESIGN_PATTERN_LINES: DesignPatternLine[] = [
     id: "strategy-adapter",
     name: "策略与适配器",
     englishName: "Strategy / Adapter",
-    caseChangePoint: "多模型 Provider 边界切换、不同检索器与多渠道发布接口解耦",
-    relatedCaseIds: ["ece-brain", "geo", "himcm"],
+    caseChangePoint:
+      "多模型 Provider 边界切换、不同检索器、多渠道发布接口解耦，以及 CV 像素坐标系 → 单应性（Homography）真实米制场域标定适配器",
+    relatedCaseIds: ["ece-brain", "geo", "himcm", "ai-squash-coach"],
     relatedModuleIds: ["m4", "m9", "m12"],
-    withoutPatternRisk: "业务逻辑直接耦合单一模型 SDK，换模型或降级回放时全仓库重写",
-    abstractionCost: "需定义统一请求/响应契约，增加一层接口映射代码",
+    withoutPatternRisk:
+      "业务逻辑直接耦合单一模型 SDK 或裸像素坐标（跑出 9431 px/s 伪指标），换模型或换场地机位时全仓重写",
+    abstractionCost: "需定义统一请求/响应与坐标标定契约，增加一层接口映射代码",
     simplerAlternative: "明确只调用单个固定内置客户端时，先用单个 service 函数封装即可",
   },
   {
     id: "chain-pipeline",
     name: "责任链 / 流水线",
     englishName: "Chain of Responsibility / Pipeline",
-    caseChangePoint: "AI 发言决策门槛、GEO 内容规则审计+人工复核门禁、KeyMaster 确定性判核+诊断建议流",
-    relatedCaseIds: ["ece-brain", "geo", "keymaster", "himcm"],
+    caseChangePoint:
+      "AI 发言决策门槛、GEO 内容规则审计+人工复核门禁、KeyMaster 确定性判核+诊断流，以及 AI 教练「Data Sanity Check → 物理上界过滤（≤ 9 m/s）→ LLM 建议」串行门控",
+    relatedCaseIds: ["ece-brain", "geo", "keymaster", "himcm", "ai-squash-coach"],
     relatedModuleIds: ["m5", "m11", "m13-eng"],
-    withoutPatternRisk: "权限检查、敏感词审计与模型生成揉成千行长函数，难以单独开关或单测",
-    abstractionCost: "多步上下文传递变长，需清晰记录每一步中断原因",
+    withoutPatternRisk:
+      "权限检查、数据健康度断言与大模型总结揉成一团，SQLite <BLOB> 脏数据直接被模型编造成一本正经的教练分析",
+    abstractionCost: "多步上下文传递变长，需清晰记录每一步中断原因与 Sanity 退出码",
     simplerAlternative: "只有 2 步固定校验（如先鉴权后查询）时，顺序调用两个纯函数更直观",
   },
   {
     id: "repository-facade",
     name: "仓储与门面边界",
     englishName: "Repository / Facade",
-    caseChangePoint: "企业知识库 ACL Pre-filter 检索隔离、KeyMaster 考试档案与课程测验隔离",
-    relatedCaseIds: ["geo", "keymaster", "ece-brain"],
+    caseChangePoint:
+      "企业知识库 ACL Pre-filter 检索隔离、KeyMaster 考试档案隔离与 AI 教练 SQLite 显式标量落库（杜绝 NumPy 对象隐式写入 <BLOB>）",
+    relatedCaseIds: ["geo", "keymaster", "ece-brain", "ai-squash-coach"],
     relatedModuleIds: ["m9", "m12", "m13-gov"],
-    withoutPatternRisk: "前端或模型直接拼接 SQL/检索条件，导致跨租户或未授权学生隐私数据泄露",
-    abstractionCost: "多一层数据访问边界，要求所有查询经由统一仓储入口",
-    simplerAlternative: "公开静态数据表无需多租户隔离，可直接只读查询",
+    withoutPatternRisk:
+      "前端或推理脚本直接操作原始数据库写入对象，导致跨租户隐私泄露或 SQLite 把 float64 存成不可聚合的 <BLOB>",
+    abstractionCost: "多一层数据访问与 Schema 类型边界，要求所有查询和入库经由统一仓储入口",
+    simplerAlternative: "公开静态只读字典表无需多租户或复杂序列化校验，可直接查询",
   },
   {
     id: "pub-sub",
@@ -124,6 +159,51 @@ export const DESIGN_PATTERN_LINES: DesignPatternLine[] = [
     withoutPatternRisk: "主流程同步等待通知、归档和日志写入，接口阻塞且高度耦合",
     abstractionCost: "异步事件排查链路变长，需幂等标识与失败重试记录",
     simplerAlternative: "低频单步同步场景直接在事务返回后执行轻量记录即可",
+  },
+];
+
+export const AI_COACH_COURSE_BRANCH: CaseCourseBranchStep[] = [
+  {
+    moduleId: "m1",
+    moduleCode: "M1",
+    branchFocus: "领域论文先于代码：从《Quantifying Motion and 'T' Dominance》提炼真实有效指标与 SPEC 边界",
+    artifactOrGate: "锁定“有效指标 = T 点控制率 / 动态速度 (>1.0 m/s)”，拒绝“像素总位移”等虚荣指标",
+  },
+  {
+    moduleId: "m2",
+    moduleCode: "M2",
+    branchFocus: "上下文切片与领域知识输入：只喂给 AI 10 个球场标定角点、脚踝关键点契约与 SQLite 表结构",
+    artifactOrGate: "排除长视频日志与无关实验目录，防止 Context Rot 导致标定矩阵被改乱",
+  },
+  {
+    moduleId: "m5",
+    moduleCode: "M5",
+    branchFocus: "Data Sanity Check 与物理不变量测试：揪出 SQLite <BLOB> 静默损坏与 > 9.0 m/s 物理违和",
+    artifactOrGate: "编写独立诊断脚手架（FPS/点数/独立帧/时长/非 BLOB 断言），禁止只看表格有数字就算通过",
+  },
+  {
+    moduleId: "m8",
+    moduleCode: "M8",
+    branchFocus: "长程迭代 Harness 与 Schema 演进：从 track_id 错位演进到 stable_track_id + feature_list 交接",
+    artifactOrGate: "用最小迁移脚本与前后帧对照证据消除 Track ID 1↔2 翻转与 9/22/25 漂移",
+  },
+  {
+    moduleId: "m11",
+    moduleCode: "M11",
+    branchFocus: "确定性算子 vs LLM 教练解耦：策略模式标定物理世界 + 责任链前置门控 + 教练角色诚实边界",
+    artifactOrGate: "明确 Data PRD（视频帧隐私与原始轨迹隔离）与 Prompt PRD（仅解说已验证数据，不编造动作）",
+  },
+  {
+    moduleId: "m12",
+    moduleCode: "M12",
+    branchFocus: "运动科学知识库引用溯源与 ACL 隔离：把专业论文条款、场域规则注入 AI 教练建议并附引用",
+    artifactOrGate: "未命中有效论文依据或 Sanity 未过时强制拒答训练处方，严格隔离不同学员训练视频",
+  },
+  {
+    moduleId: "m13-eng",
+    moduleCode: "M13-Eng",
+    branchFocus: "个人 AI 教练端到端工程 Capstone：跨项目迁移至网球/健身/口语/琴房等个人领域教练",
+    artifactOrGate: "交付可运行分析管线 + coach-sanity-eval-v1 回归评测 + 明确的非医疗诊断免责声明",
   },
 ];
 
@@ -374,6 +454,129 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       "建立概念定义与原典出处白名单，剥离二创解读噪音",
       "测试未收录文献请求下的安全拒答与人工复核提示",
     ],
+  },
+  {
+    id: "ai-squash-coach",
+    code: "CASE 07",
+    title: "AI Squash Coach · 论文对齐的个人 AI 壁球教练与分支模板",
+    subtitle:
+      "从 CV 跟踪 ID 翻转、SQLite <BLOB> 静默类型损坏与像素伪指标排障，到依据运动生物力学论文打造可信个人 AI 教练",
+    domain: "personal-coach",
+    domainLabel: "AI 教练与个人域赋能",
+    audienceLane: "both",
+    maturityStatus: "implemented",
+    maturityLabel: "已实现（AI Studio 真实排障实录 · 含论文实证）",
+    simulationVsRealNote:
+      "基于真实 Google AI Studio 开发对话实录与 12 份工程调试截图构建；视频跟踪片段（24.95 FPS / 18 独立帧 / 0.72 秒测试窗）与论文《Quantifying Motion and 'T' Dominance》（Buote et al., 2016）数值基线真实可核查。课程中确定性计算器严守 ≤ 9.0 m/s 物理上界，AI 教练仅依据通过 Sanity Check 的表格给出训练建议，不替代专业教练现场指导或运动医学损伤评估。",
+    coursePathLabel: "AI 教练共创分支（M1 → M2 → M5 → M8 → M11 → M12 → M13-Eng）",
+    moduleIds: ["m1", "m2", "m5", "m8", "m11", "m12", "m13-eng"],
+    starterTemplateSlug: "ai-coach-biomechanics-lab",
+    patternTags: [
+      "Chain of Responsibility / Pipeline",
+      "Strategy / Adapter",
+      "State Machine",
+      "Repository / Facade",
+    ],
+    publicUrl:
+      "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221bqMQrjJfc6fas6RjfL_2nx3nLYAEThJq%22%5D,%22action%22:%22open%22,%22userId%22:%22115297251971795371362%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing",
+    publicUrlLabel: "打开 Google AI Studio 真实开发实录",
+    consentBoundary:
+      "训练视频、关键点轨迹数据库与个人复盘档案默认按学员租户严格隔离并支持删除；论文 PDF 仅作运动科学方法论对照引用。",
+    isPrimaryPillar: true,
+    paperReference: {
+      title: "Quantifying Motion and 'T' Dominance of Elite Squash Players",
+      authors: "Buote K, Jomha N & Adeeb S (2016) · Journal of Sport and Human Performance",
+      url: "/assets/aistudio/QUANTIFYING_MOTION_AND_T_DOMINANCE_2902a567.pdf",
+      keyFinding:
+        "研究利用球场 10 个标定角点计算单应性矩阵（Homography），结合脚踝平面质心与 >9 m/s 异常速度过滤验证：单纯总移动距离（537±182 m）与平均速度（1.88 m/s）并不显著区分胜负，真正显著相关的是控制前场 'T' 点并将对手压向后场的 T Dominance（r = 0.64, p < 0.001）。",
+    },
+    template: {
+      problem:
+        "业余或进阶训练者用 AI 辅助写运动视频分析教练时，AI 极易写出表面能运行却物理失真的代码：跟踪 ID 交叉翻转（1↔2）、直接算像素距离（13390 px / 9431 px/s）、NumPy 对象静默写进 SQLite <BLOB>，以及初版米制跑到 6.46 m/s（违背壁球 ~1.88–2.52 m/s 常规均值）仍被直接用来生成似是而非的教练点评。",
+      whatWasBuilt:
+        "建立“论文基线提炼（M1）→ 脚踝关键点与球场 Homography 标定（M9/Strategy）→ Data Sanity Check 健康度诊断脚手架与 SQLite 非 BLOB 强类型入库（M5/Repository）→ 跨帧 stable_track_id 状态锁定（M8/State Machine）→ 先确定性物理校验（≤ 9.0 m/s）再交由 Grounded AI 教练生成训练建议（M11–M13-Eng）”完整分支体系。",
+      learnerRoleAndContribution:
+        "学习者先读懂目标领域的权威资料或论文（提炼真正有效的 KPI，如 T 点控制而非虚荣总跑动距离），亲自观察原始视频与数据库表、编写 Data Sanity Check 拆穿 AI 的伪指标与 <BLOB> 静默损坏，再用工程约束管住 AI 教练只说有实证依据的话。",
+      deliverables:
+        "可验证的领域指标 Spec、SQLite Schema 强类型持久化与 Sanity Check 诊断脚本、前后排障证据截图集，以及可迁移至个人兴趣（球类/健身/钢琴/口语）的 AI 教练工作台原型。",
+      verificationMethod:
+        "1) 数据库非 <BLOB> 与 stable_track_id 断言；2) Data Sanity Check（FPS / 总点数 / 独立帧 / 分析时长）对照；3) 对齐论文速度区间（均值 ~1.8–2.6 m/s、过滤 >9 m/s 噪点）；4) coach-sanity-eval-v1 确定性门禁评测。",
+      currentStageAndLimits:
+        "已完成壁球 CV+SQLite 排障闭环实录并抽象为全课标准「AI 教练共创分支」与 Starter Kit；生产级实时 60fps 相机标定与多角度 3D 动作捕捉不在课程零门槛沙盘范围，且严禁将输出当作医学诊断依据。",
+    },
+    workflowSteps: [
+      "读透领域论文/专业基准，拒绝直接让 AI 自由发挥定义“像素距离”等无效虚荣指标",
+      "先跑 Data Sanity Check 与 SQLite 裸表抽查，拦截 <BLOB> 静默写入与帧数/时长异常",
+      "用脚踝关键点 + 单应性标定（Homography）与 stable_track_id 消除 ID 翻转与飘移",
+      "校准物理指标落入人体运动合理区间（如 1.58 m / 2.47 m/s）后，再启用 AI 教练引用解读",
+    ],
+    evidenceSnapshots: [
+      {
+        step: "01",
+        stageLabel: "初始追踪看似可用",
+        title: "双人检测框初始分配（Player ID: 1 / ID: 2）",
+        imageUrl: "/assets/aistudio/image_c6791953.png",
+        observation: "静止或分开站位时，黑衣选手标为 Player ID: 1，白衣选手标为 Player ID: 2，一切看似正常。",
+        fixOrTakeaway: "教学警示：绝对不能仅凭首帧几张“能框出人”的截图就宣布追踪模块验收通过。",
+      },
+      {
+        step: "02",
+        stageLabel: "故障 1 · 交叉遮挡 ID 翻转与漂移",
+        title: "选手交错时重叠混淆，随后黑衣变成 ID: 2 / 9 / 25",
+        imageUrl: "/assets/aistudio/image_4337bff9.png",
+        observation: "当两名选手在球场中路交叉后，黑衣选手瞬间被标成 Player ID: 2，白衣变为 ID: 1；继续运行还出现 ID 漂移成 9、22、25。",
+        fixOrTakeaway: "若不锁死状态机，败者的失误和跑位统计会悄悄累加到胜者名下，导致整份 AI 教练战报南辕北辙。",
+      },
+      {
+        step: "03",
+        stageLabel: "对齐论文 · 脚踝接地质心模型",
+        title: "引入 left_ankle / right_ankle 足底关键点抑制边界框晃动",
+        imageUrl: "/assets/aistudio/image_e1d6a7f6.png",
+        observation: "挥拍大幅度后仰会让全身检测框中心乱跳；对照 Buote 等人（2016）论文，改以双脚脚踝接地平面估计真实场地坐标。",
+        fixOrTakeaway: "用专业领域论文替换拍脑袋的几何启发式，是 AI 教练开发中最值钱的一步架构决策。",
+      },
+      {
+        step: "04",
+        stageLabel: "故障 2 · 像素虚荣指标幻觉",
+        title: "未做场域标定，输出「13390.55 px / 峰值 9431.89 px/s」",
+        imageUrl: "/assets/aistudio/image_deecacf2.png",
+        observation: "初版报告把像素欧氏距离直接包装成运动表现对比表，甚至标出 9431.89 像素/秒这种无法与任何真实运动科学对话的数字。",
+        fixOrTakeaway: "对应 M7 & M11：单位不具有物理可读性的指标都是虚荣指标，严禁喂给大模型编故事。",
+      },
+      {
+        step: "05",
+        stageLabel: "故障 3 · 初版米制物理失真",
+        title: "平均速度 6.46 m/s、动态均速 8.88 m/s 严重违背人体常识",
+        imageUrl: "/assets/aistudio/image_b2fc962c.png",
+        observation: "虽然表头换成了“米”和“米/秒”，但 8.88 m/s 接近世界短跑百米速度，远超论文实测精英壁球均值 1.88 m/s。",
+        fixOrTakeaway: "即使格式精致像专业报告，也要拿物理上界（论文过滤 >9 m/s 噪点）反手校验 AI 的输出。",
+      },
+      {
+        step: "06",
+        stageLabel: "转折点 · Data Sanity Check",
+        title: "构建数据健康度诊断脚本查出 FPS 24.95 / 34 点 / 0.72 秒",
+        imageUrl: "/assets/aistudio/image_e4541804.png",
+        observation: "强制先输出视频帧率、数据库总行数、独立视频帧数（18 帧）与总分析时长（0.72 秒），瞬间定位异常源头并非算法微调问题。",
+        fixOrTakeaway: "对应 M5 DoD 闭环：先让确定性脚本打印输入/中间态健康检查，再排查下游业务公式。",
+      },
+      {
+        step: "07",
+        stageLabel: "根因 · SQLite <BLOB> 静默损坏与 Schema 演进",
+        title: "x / y（及早期 track_id）竟存成 NumPy 原生 <BLOB> 字节流",
+        imageUrl: "/assets/aistudio/image_c5bc92da.png",
+        observation: "开库直查发现 `x`、`y`、`track_id` 全部显示为 `<BLOB>` 而非浮点数/整数，且存在 `frame_id` 跳帧；随后显式转 float/int 并引入 `stable_track_id`。",
+        fixOrTakeaway: "对应 M5/M9：NumPy float64 直接进 SQLite 会静默存成 BLOB；必须有 Schema 强类型断言测试。",
+      },
+      {
+        step: "08",
+        stageLabel: "验收 · 校准回归人类真实运动区间",
+        title: "校准后输出：1.58 m vs 1.74 m，均速 2.47 m/s（动态 3.36 m/s）",
+        imageUrl: "/assets/aistudio/image_aa6e6919.png",
+        observation: "修复 `<BLOB>` 反序列化、脚踝点坐标转换与单应性标定后，0.72 秒窗口移动 1.58–1.74 m、均速 ~2.47 m/s，完全符合精英壁球物理量级。",
+        fixOrTakeaway: "确定性物理表格通过全部门禁后，才交给 AI 教练按论文 T-Dominance 框架生成有出处的训练建议。",
+      },
+    ],
+    courseBranchSteps: AI_COACH_COURSE_BRANCH,
   },
 ];
 

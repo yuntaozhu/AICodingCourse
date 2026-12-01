@@ -3,6 +3,8 @@ import CourseSystemApp, { type CourseSubView } from "@/components/course/CourseS
 import BillingModal from "@/components/lms/BillingModal";
 import EmailLoginModal from "@/components/lms/EmailLoginModal";
 import Presentation, { type LabJumpItem, type ModuleNavItem } from "@/components/Presentation";
+import BlogHubPage from "@/components/website/BlogHubPage";
+import BlogPostDetailPage from "@/components/website/BlogPostDetailPage";
 import CaseLibraryPage from "@/components/website/CaseLibraryPage";
 import OfficialHomePage from "@/components/website/OfficialHomePage";
 import TeensLandingPage from "@/components/website/TeensLandingPage";
@@ -44,32 +46,69 @@ import V5d from "@/components/slides/Module9/V5d";
 import RuntimeKbSlide from "@/components/slides/Module12/RuntimeKbSlide";
 import AgentLoopSlide from "@/components/slides/Module12/AgentLoopSlide";
 import GovEvalSlide from "@/components/slides/Module13Gov/GovEvalSlide";
+import { useAuth } from "@/context/authContextCore";
 import { AI_BOOKS_KNOWLEDGE_BASE } from "@/data/aiBooksKnowledgeBase";
+import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "@/data/blogPosts";
+import { consumePendingVaultClip } from "@/data/personalVaultStore";
+import { upsertPersonalVaultItemApi } from "@/lib/apiClient";
+import { syncRouteSeoMetadata } from "@/lib/seoMeta";
 
-type AppViewMode = "website" | "cases" | "teens" | "teams" | "workspace" | "slides";
+type AppViewMode =
+  | "website"
+  | "blog"
+  | "blog-detail"
+  | "cases"
+  | "teens"
+  | "teams"
+  | "workspace"
+  | "slides";
 
-function detectInitialView(): AppViewMode {
-  if (typeof window === "undefined") return "website";
+function detectInitialRoute(): {
+  mode: AppViewMode;
+  blogSlug?: string;
+  blogPreview?: boolean;
+} {
+  if (typeof window === "undefined") return { mode: "website" };
   if (window.location.hash.startsWith("#/")) {
-    return "slides";
+    return { mode: "slides" };
   }
-  if (window.location.pathname.startsWith("/app")) {
-    return "workspace";
+  const path = window.location.pathname;
+  if (path.startsWith("/app")) {
+    return { mode: "workspace" };
   }
-  if (window.location.pathname.startsWith("/cases")) {
-    return "cases";
+  if (path.startsWith("/blog/")) {
+    const slug = decodeURIComponent(path.slice("/blog/".length).replace(/\/+$/, ""));
+    const preview = new URLSearchParams(window.location.search).get("preview") === "1";
+    if (slug) return { mode: "blog-detail", blogSlug: slug, blogPreview: preview };
+    return { mode: "blog" };
   }
-  if (window.location.pathname.startsWith("/teens")) {
-    return "teens";
+  if (path === "/blog" || path === "/blog/") {
+    return { mode: "blog" };
   }
-  if (window.location.pathname.startsWith("/teams")) {
-    return "teams";
+  if (path.startsWith("/cases")) {
+    return { mode: "cases" };
   }
-  return "website";
+  if (path.startsWith("/teens")) {
+    return { mode: "teens" };
+  }
+  if (path.startsWith("/teams")) {
+    return { mode: "teams" };
+  }
+  return { mode: "website" };
 }
 
 function App() {
-  const [appMode, setAppMode] = useState<AppViewMode>(detectInitialView);
+  const { session } = useAuth();
+  const initialRoute = detectInitialRoute();
+  const [appMode, setAppMode] = useState<AppViewMode>(initialRoute.mode);
+  const [activeBlogSlug, setActiveBlogSlug] = useState<string>(initialRoute.blogSlug || "");
+  const [activeBlogPreview, setActiveBlogPreview] = useState<boolean>(
+    Boolean(initialRoute.blogPreview)
+  );
+  const [activeBlogPostForSeo, setActiveBlogPostForSeo] = useState<BlogPostRecord | undefined>(
+    undefined
+  );
+
   const [workspaceModuleId, setWorkspaceModuleId] = useState<string | undefined>(undefined);
   const [workspaceSubView, setWorkspaceSubView] = useState<CourseSubView | undefined>(undefined);
   const [workspaceTemplateSlug, setWorkspaceTemplateSlug] = useState<string | undefined>(undefined);
@@ -81,18 +120,99 @@ function App() {
     v?: number;
   } | null>(null);
 
+  // Resume pending Blog/Unit clip save into Personal Vault right after login
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    const pendingClip = consumePendingVaultClip();
+    if (!pendingClip) return;
+    void upsertPersonalVaultItemApi(pendingClip).catch(() => null);
+  }, [session?.user?.id]);
+
+  // Sync route SEO metadata & JSON-LD
+  useEffect(() => {
+    const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+    if (appMode === "blog-detail" && activeBlogPostForSeo) {
+      syncRouteSeoMetadata({
+        title: `${activeBlogPostForSeo.title} · ${AUTHOR_PROFILE_CONFIG.displayName}`,
+        description: activeBlogPostForSeo.summary,
+        pathname,
+        blogPost: activeBlogPostForSeo,
+      });
+      return;
+    }
+    if (appMode === "blog") {
+      syncRouteSeoMetadata({
+        title: `公开专栏 Blog · ${AUTHOR_PROFILE_CONFIG.displayName}`,
+        description: "持续更新 AI Coding 工程实践长文、案例实录视频、读者问答与可收藏知识条目。",
+        pathname: "/blog",
+      });
+      return;
+    }
+    syncRouteSeoMetadata({
+      title: "主讲人专栏与 AI 学习工作台 · 把阅读与实操沉淀成可带走的个人知识资产",
+      description: AUTHOR_PROFILE_CONFIG.tagline,
+      pathname,
+    });
+  }, [appMode, activeBlogPostForSeo]);
+
+  const handleOpenCourseSystem = (
+    moduleId?: string,
+    subView?: CourseSubView,
+    options?: { templateSlug?: string; caseId?: string }
+  ) => {
+    setWorkspaceModuleId(moduleId);
+    setWorkspaceSubView(subView);
+    setWorkspaceTemplateSlug(options?.templateSlug);
+    setWorkspaceCaseId(options?.caseId);
+    if (typeof window !== "undefined") {
+      if (window.location.hash.startsWith("#/") || window.location.pathname !== "/app") {
+        window.history.pushState(null, "", "/app");
+      }
+      window.scrollTo({ top: 0 });
+    }
+    setAppMode("workspace");
+  };
+
+  const handleOpenBlogPost = (slug: string, preview = false) => {
+    setActiveBlogSlug(slug);
+    setActiveBlogPreview(preview);
+    setActiveBlogPostForSeo(undefined);
+    const targetPath = `/blog/${encodeURIComponent(slug)}${preview ? "?preview=1" : ""}`;
+    if (typeof window !== "undefined") {
+      window.history.pushState(null, "", targetPath);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    setAppMode("blog-detail");
+  };
+
   useEffect(() => {
     const handleOpenBilling = () => setBillingOpen(true);
     const handleOpenLogin = () => setEmailLoginOpen(true);
+    const handleOpenVault = () => {
+      handleOpenCourseSystem(undefined, "vault");
+    };
+    const handleOpenBlogPostEvent = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ slug?: string; preview?: boolean }>;
+      if (customEv.detail?.slug) {
+        handleOpenBlogPost(customEv.detail.slug, Boolean(customEv.detail.preview));
+      }
+    };
     const handlePopState = () => {
-      setAppMode(detectInitialView());
+      const next = detectInitialRoute();
+      setAppMode(next.mode);
+      if (next.blogSlug) setActiveBlogSlug(next.blogSlug);
+      setActiveBlogPreview(Boolean(next.blogPreview));
     };
     window.addEventListener("app:open-billing", handleOpenBilling);
     window.addEventListener("app:open-login", handleOpenLogin);
+    window.addEventListener("app:open-vault", handleOpenVault);
+    window.addEventListener("app:open-blog-post", handleOpenBlogPostEvent);
     window.addEventListener("popstate", handlePopState);
     return () => {
       window.removeEventListener("app:open-billing", handleOpenBilling);
       window.removeEventListener("app:open-login", handleOpenLogin);
+      window.removeEventListener("app:open-vault", handleOpenVault);
+      window.removeEventListener("app:open-blog-post", handleOpenBlogPostEvent);
       window.removeEventListener("popstate", handlePopState);
     };
   }, []);
@@ -181,27 +301,11 @@ function App() {
     setAppMode("slides");
   };
 
-  const handleOpenCourseSystem = (
-    moduleId?: string,
-    subView?: CourseSubView,
-    options?: { templateSlug?: string; caseId?: string }
-  ) => {
-    setWorkspaceModuleId(moduleId);
-    setWorkspaceSubView(subView);
-    setWorkspaceTemplateSlug(options?.templateSlug);
-    setWorkspaceCaseId(options?.caseId);
-    if (typeof window !== "undefined") {
-      if (window.location.hash.startsWith("#/") || window.location.pathname !== "/app") {
-        window.history.pushState(null, "", "/app");
-      }
-      window.scrollTo({ top: 0 });
-    }
-    setAppMode("workspace");
-  };
-
   const handleNavigateWebsitePage = (page: WebsitePageRoute) => {
     const targetPath =
-      page === "cases"
+      page === "blog"
+        ? "/blog"
+        : page === "cases"
         ? "/cases"
         : page === "teens"
         ? "/teens"
@@ -233,7 +337,9 @@ function App() {
       {appMode === "website" && (
         <OfficialHomePage
           onNavigatePage={handleNavigateWebsitePage}
+          onOpenBlogPost={(slug) => handleOpenBlogPost(slug)}
           onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
+          onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
           onEnterProjects={() => handleOpenCourseSystem(undefined, "projects")}
           onEnterCaseStudio={(caseId) => handleOpenCourseSystem(undefined, "cases", { caseId })}
           onEnterDiagnosis={() => handleOpenCourseSystem(undefined, "diagnosis")}
@@ -242,6 +348,35 @@ function App() {
           onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
           onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
           onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
+        />
+      )}
+
+      {appMode === "blog" && (
+        <BlogHubPage
+          onNavigatePage={handleNavigateWebsitePage}
+          onOpenBlogPost={(slug, preview) => handleOpenBlogPost(slug, preview)}
+          onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
+          onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onOpenBilling={() => setBillingOpen(true)}
+          onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
+          onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
+          onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
+        />
+      )}
+
+      {appMode === "blog-detail" && (
+        <BlogPostDetailPage
+          slug={activeBlogSlug}
+          preview={activeBlogPreview}
+          onBackToBlog={() => handleNavigateWebsitePage("blog")}
+          onNavigatePage={handleNavigateWebsitePage}
+          onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
+          onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onOpenBilling={() => setBillingOpen(true)}
+          onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
+          onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
+          onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
+          onPostLoaded={(loaded) => setActiveBlogPostForSeo(loaded)}
         />
       )}
 

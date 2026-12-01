@@ -45,6 +45,7 @@ import {
   fetchThreeStateProgressApi,
 } from "@/lib/apiClient";
 import type { ThreeStateModuleProgress } from "@/data/lessonBlueprints";
+import { AI_COACH_COURSE_BRANCH } from "@/data/caseStudies";
 import { DESIGN_PATTERN_CURRICULUM_GROUPS } from "@/data/designPatternPilots";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "@/data/runtimeKnowledgeBase";
 import { TEAM_KNOWLEDGE_BASE, type KnowledgeBaseTrack } from "@/data/teamKnowledgeBase";
@@ -59,6 +60,8 @@ interface CourseCatalogHomeProps {
   isInstructorAuthorized?: boolean;
   onOpenBilling?: () => void;
   onOpenProjects?: () => void;
+  onOpenCaseStudio?: (caseId?: string) => void;
+  onLaunchProjectTemplate?: (templateSlug: string, moduleId: string) => void;
   onOpenModule: (moduleId: string, unitId?: string, planId?: string) => void;
   onApplyPlanPresetAll: (preset: "double" | "short" | "workshop" | "self") => void;
   onOpenKnowledgeBase: (moduleCode?: string, track?: KnowledgeBaseTrack) => void;
@@ -75,6 +78,8 @@ export default function CourseCatalogHome({
   isInstructorAuthorized = false,
   onOpenBilling,
   onOpenProjects,
+  onOpenCaseStudio,
+  onLaunchProjectTemplate,
   onOpenModule,
   onApplyPlanPresetAll,
   onOpenKnowledgeBase,
@@ -412,7 +417,7 @@ export default function CourseCatalogHome({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => setSelectedPathId("all")}
@@ -422,7 +427,10 @@ export default function CourseCatalogHome({
                 : "bg-[#0b0f19] border-white/10 text-slate-300 hover:border-white/25"
             }`}
           >
-            <div className="text-xs font-semibold">完整全栈路径 (M1–M13-Eng)</div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold">完整全栈路径 (M1–M13-Eng)</span>
+              <span className="text-[10px] font-mono text-slate-300 tabular-nums">14 模块</span>
+            </div>
             <div className="text-[11px] text-slate-400 leading-relaxed">
               浏览全部 {COURSE_MODULE_RECORDS.length} 个模块、{COURSE_LABS.length} 个沙盘与双轨 Capstone。
             </div>
@@ -488,6 +496,82 @@ export default function CourseCatalogHome({
             </button>
           </div>
         )}
+
+        {/* Featured Course Branch Integration: Personal AI Coach */}
+        <div className="p-4 sm:p-5 rounded-2xl border border-emerald-400/30 bg-[#08121b] space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="space-y-1 max-w-3xl">
+              <div className="font-mono text-[11px] text-emerald-300 font-semibold">
+                COURSE BRANCH · 个人 AI 教练共创分支（Case 07 · 壁球生物力学实证范本）
+              </div>
+              <h3 className="text-base font-bold text-white">
+                通过 AI Coding 创建自己的 AI 教练：把《课程模块 M1–M13-Eng》串成个人训练引擎
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                无论你的场景是壁球/网球动作分析、健身配速还是语言/乐器陪练，核心难点都相同：必须先读领域论文定义有效指标，再用 Data Sanity Check 拦截 &lt;BLOB&gt;、ID 翻转与失真速度，最后让大模型仅基于核验表输出有出处的教练建议。
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onOpenCaseStudio && (
+                <button
+                  type="button"
+                  onClick={() => onOpenCaseStudio("ai-squash-coach")}
+                  className="px-3.5 py-2 rounded-lg bg-emerald-400 text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  查看 Case 07 排障实录与论文 →
+                </button>
+              )}
+              {onLaunchProjectTemplate && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLaunchProjectTemplate("ai-coach-biomechanics-lab", "m12")
+                  }
+                  className="px-3.5 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  启动 AI 教练 Starter Kit
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            {AI_COACH_COURSE_BRANCH.slice(0, 4).map((step) => (
+              <button
+                key={step.moduleId}
+                type="button"
+                onClick={() => onOpenModule(step.moduleId)}
+                className="p-3 rounded-xl border border-white/10 bg-black/35 hover:border-gemini-cyan/45 text-left transition-colors cursor-pointer space-y-1"
+              >
+                <div className="font-mono text-[11px] text-gemini-cyan font-semibold">
+                  {step.moduleCode} · 点击进入
+                </div>
+                <div className="text-white font-semibold leading-snug">{step.branchFocus}</div>
+                <div className="text-[11px] text-slate-400 leading-relaxed">
+                  {step.artifactOrGate}
+                </div>
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            {AI_COACH_COURSE_BRANCH.slice(4).map((step) => (
+              <button
+                key={step.moduleId}
+                type="button"
+                onClick={() => onOpenModule(step.moduleId)}
+                className="p-3 rounded-xl border border-white/10 bg-black/35 hover:border-gemini-cyan/45 text-left transition-colors cursor-pointer space-y-1"
+              >
+                <div className="font-mono text-[11px] text-emerald-300 font-semibold">
+                  {step.moduleCode} · 点击进入
+                </div>
+                <div className="text-white font-semibold leading-snug">{step.branchFocus}</div>
+                <div className="text-[11px] text-slate-400 leading-relaxed">
+                  {step.artifactOrGate}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Track 3 Dual-Capstone Comparison Strip */}

@@ -13,7 +13,8 @@ export type LearnerPersonaId =
   | "indie-dev"
   | "eng-team"
   | "non-tech"
-  | "cs-student";
+  | "cs-student"
+  | "ai-coach";
 
 export type TrackId = "foundation" | "coding-harness" | "agent-runtime";
 
@@ -225,6 +226,21 @@ export const LEARNER_PATHS: LearnerPathDefinition[] = [
     estimatedTotalHours: "6.5 - 8.5 小时（含沙盘）",
     focusBoundary: "不跳过人工阅读与测试验证直接提交 AI 代码；M3 完成后须提交可核验 Starter 测试结果或诊断通过，方解锁 M12。",
   },
+  {
+    id: "ai-coach",
+    label: "AI 教练共创（个人域分支）",
+    shortLabel: "AI 教练分支",
+    targetAudience: "运动/技能训练者、教师教练与希望打造专属 AI 教练的自学者",
+    goal: "以壁球 AI 教练案例为模板，打通「领域论文 KPI 提炼 → Data Sanity Check 拦截 <BLOB> 与物理越界 → 确定性领域算子 → Grounded AI 教练建议」工程分支。",
+    recommendedModuleIds: ["m1", "m2", "m9", "m3", "m4", "m5", "m8", "m11", "m12", "m13-eng"],
+    assumedBaselineIds: [],
+    assumedBaselineSkillIds: ["skill-cli-basics"],
+    capstoneTargetId: "m13-eng",
+    starterLabId: "plan-prompt",
+    keyMilestone: "完成 Case 07 壁球生物力学排障闭环（Track ID 稳态锁定 + Homography 米制标定 + 非 BLOB SQLite），迁移打造个人兴趣域 AI 教练 Capstone。",
+    estimatedTotalHours: "7 - 9 小时（含 AI 教练案例分支实操）",
+    focusBoundary: "严格隔离“确定性物理/领域计算”与“AI 教练语言建议”：禁止 AI 编造速度、坐标或心率数值，也不替代专业教练现场指导或运动医学伤病诊断。",
+  },
 ];
 
 export const COURSE_MODULES: CourseModule[] = [
@@ -390,6 +406,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "loop-engineering",
       "learn-ai-coding",
       "vibe-coding-guide",
+      "ai-coach-squash-session",
     ],
     status: "verified",
     lastReviewedAt: COURSE_LAST_REVIEWED_AT,
@@ -617,6 +634,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "haystack-tutorials",
       "rag-from-scratch",
       "ragas",
+      "ai-coach-squash-session",
     ],
     status: "verified",
     lastReviewedAt: COURSE_LAST_REVIEWED_AT,
@@ -1467,6 +1485,21 @@ export const COURSE_RESOURCES: CourseResource[] = [
     relatedModules: ["M11", "M13-Gov", "M13-Eng"],
     reviewedAt: COURSE_LAST_REVIEWED_AT,
     status: "verified",
+  },
+  {
+    id: "ai-coach-squash-session",
+    title: "AI 壁球教练共创开发实录（Google AI Studio · 对照 Buote 2016 论文）",
+    url: "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221bqMQrjJfc6fas6RjfL_2nx3nLYAEThJq%22%5D,%22action%22:%22open%22,%22userId%22:%22115297251971795371362%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing",
+    sourceType: "engineering-repo",
+    organization: "Coding Everything Case Studio",
+    license: "待核验",
+    licenseVerified: false,
+    summary: "完整记录通过 AI Coding 构建个人壁球教练时经历的 Track ID 翻转、像素伪指标、SQLite <BLOB> 静默损坏与论文对齐校准过程。",
+    useInCourse: "支撑 M1（论文 KPI 提炼）、M5（Data Sanity Check 与非 BLOB 断言）、M11–M13-Eng（AI 教练共创分支）。",
+    relatedModules: ["M1", "M5", "M8", "M11", "M12", "M13-Eng"],
+    reviewedAt: COURSE_LAST_REVIEWED_AT,
+    status: "verified",
+    cautions: "本地教学案例附带 Buote et al. (2016) 论文 PDF 对照归档；AI 教练建议不替代专业体育教练或医学损伤判断。",
   },
 ];
 

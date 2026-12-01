@@ -139,6 +139,31 @@ import {
   upsertLiveClassroomSession,
 } from "./services/classroomService.ts";
 import type { LessonBlueprintPayload } from "../data/lessonBlueprints.ts";
+import {
+  createBlogComment,
+  getBlogAuthorProfile,
+  getBlogPostDetailForViewer,
+  ingestKbCandidateFromUrl,
+  listBlogPostsForViewer,
+  listCommentsForPost,
+  listKbCandidates,
+  listRecentBlogCommentsForStaff,
+  reviewKbCandidate,
+  setBlogCommentModerationStatus,
+} from "./services/blogService.ts";
+import {
+  applyVaultProposal,
+  batchImportUserVaultItems,
+  deleteUserVaultItem,
+  exportUserVaultBundle,
+  generateVaultOrganizerProposals,
+  listUserVaultItems,
+  listUserVaultProposals,
+  resolveVaultSourceUpdate,
+  revertVaultProposal,
+  updateUserVaultItem,
+  upsertUserVaultItem,
+} from "./services/vaultService.ts";
 
 interface RawBodyRequest extends Request {
   rawBody?: string;
@@ -197,6 +222,9 @@ app.get("/api/catalog", optionalAuth, async (req: AuthedRequest, res: Response) 
       accessTier: accessSnapshot.accessTier,
       unlockedModuleIds: accessSnapshot.unlockedModuleIds,
       canSubmitToCohort: accessSnapshot.canSubmitToCohortAny,
+      hasExpiredPaidEntitlement: accessSnapshot.hasExpiredPaidEntitlement,
+      latestExpiredAt: accessSnapshot.latestExpiredAt,
+      canAccessPersonalVault: accessSnapshot.canAccessPersonalVault,
     });
   } catch (err) {
     console.error("[/api/catalog] error:", err);
@@ -334,6 +362,9 @@ app.get("/api/auth/me", requireAuth, async (req: AuthedRequest, res: Response) =
       unlockedModuleIds: accessSnapshot.unlockedModuleIds,
       canSubmitToCohort: accessSnapshot.canSubmitToCohortAny,
       allowedCohortCodes: accessSnapshot.allowedCohortCodes,
+      hasExpiredPaidEntitlement: accessSnapshot.hasExpiredPaidEntitlement,
+      latestExpiredAt: accessSnapshot.latestExpiredAt,
+      canAccessPersonalVault: accessSnapshot.canAccessPersonalVault,
       entitlements: enrichedEntitlements,
       cohortEnrolled: cohortView.enrolled,
       cohorts: cohortView.cohorts,
@@ -1418,9 +1449,10 @@ app.post("/api/eval/runs", requireAuth, async (req: AuthedRequest, res: Response
   }
 });
 
-// Coding Everything: Course-grounded Tutor (read-only, unlocked modules only, cited, never mutates progress/skills)
+// Coding Everything: Course-grounded Tutor (read-only, unlocked modules + blog + own vault, honest fallback)
 const tutorAskSchema = z.object({
   question: z.string().trim().min(2, "请输入想请教的课程问题").max(1500),
+  learnerAttempt: z.string().trim().max(1500).optional(),
   moduleId: z.string().trim().max(40).optional(),
   requestId: z.string().max(120).optional(),
 });
@@ -1436,8 +1468,10 @@ app.post("/api/tutor/ask", optionalAuth, async (req: AuthedRequest, res: Respons
     const result = await askCourseGroundedTutor({
       userId: req.authContext?.user.id ?? null,
       question: parsed.data.question,
+      learnerAttempt: parsed.data.learnerAttempt,
       moduleId: parsed.data.moduleId,
       hasPaidAccess: snapshot.hasPaidAccess,
+      accessTier: snapshot.accessTier,
       unlockedModuleIds: snapshot.unlockedModuleIds,
       requestId: parsed.data.requestId,
     });
@@ -3134,5 +3168,507 @@ app.post("/api/classroom/hint", requireAuth, async (req: AuthedRequest, res: Res
     res.status(500).json({ error: "生成带来源课程提示失败。" });
   }
 });
+
+// ============================================================
+// Public Blog, Comments, Instructor KB Candidates & Personal Vault
+// ============================================================
+
+app.get("/api/blog/posts", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  const isStaff = canViewInstructorMaterials(req.authContext);
+  const includeDrafts = isStaff && req.query.includeDrafts === "1";
+  const contentType =
+    req.query.type === "article" || req.query.type === "video" || req.query.type === "qa"
+      ? req.query.type
+      : undefined;
+  const tag = typeof req.query.tag === "string" ? req.query.tag : undefined;
+  const query = typeof req.query.q === "string" ? req.query.q : undefined;
+
+  const posts = listBlogPostsForViewer({
+    isStaff,
+    includeDrafts,
+    contentType,
+    tag,
+    query,
+  });
+
+  res.json({
+    ok: true,
+    posts,
+    authorProfile: getBlogAuthorProfile(),
+  });
+});
+
+app.get("/api/blog/posts/:slug", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  const slug = String(req.params.slug || "").trim();
+  const isStaff = canViewInstructorMaterials(req.authContext);
+  const previewRequested = req.query.preview === "1";
+
+  const result = getBlogPostDetailForViewer({
+    slug,
+    isStaff,
+    previewRequested,
+  });
+
+  if (!result.found) {
+    res.status(404).json({ error: "未找到该专栏内容。" });
+    return;
+  }
+  if (result.forbidden || !result.post) {
+    res.status(403).json({ error: "该文章处于草稿或预览状态，仅作者与助教可查看。" });
+    return;
+  }
+
+  try {
+    const comments = await listCommentsForPost(slug, isStaff);
+    res.json({
+      ok: true,
+      post: result.post,
+      comments,
+      authorProfile: getBlogAuthorProfile(),
+    });
+  } catch (err) {
+    console.error("[/api/blog/posts/:slug GET] error:", err);
+    res.status(500).json({ error: "加载专栏文章与互动回复失败。" });
+  }
+});
+
+const blogCommentCreateSchema = z.object({
+  content: z.string().trim().min(2, "请输入至少 2 个字的留言或问题").max(1200),
+  authorName: z.string().trim().min(1).max(48).optional(),
+  parentId: z.number().int().positive().nullable().optional(),
+});
+
+app.post("/api/blog/posts/:slug/comments", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const slug = String(req.params.slug || "").trim();
+  const isStaff = canViewInstructorMaterials(req.authContext);
+  const detail = getBlogPostDetailForViewer({ slug, isStaff, previewRequested: isStaff });
+  if (!detail.found || !detail.post || detail.post.status !== "published") {
+    res.status(404).json({ error: "仅可对已公开发布的专栏内容发表互动回复。" });
+    return;
+  }
+
+  const parsed = blogCommentCreateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "评论内容格式无效。" });
+    return;
+  }
+
+  try {
+    const user = req.authContext!.user;
+    const displayName =
+      parsed.data.authorName ||
+      user.displayName ||
+      user.email.split("@")[0] ||
+      "学习者";
+    const created = await createBlogComment({
+      postSlug: slug,
+      userId: user.id,
+      authorName: displayName,
+      authorEmail: user.email,
+      content: parsed.data.content,
+      parentId: parsed.data.parentId ?? null,
+      isAuthorReply: isStaff,
+    });
+    res.status(201).json({ ok: true, comment: created });
+  } catch (err) {
+    console.error("[/api/blog/posts/:slug/comments POST] error:", err);
+    res.status(500).json({ error: "发表评论失败，请稍后重试。" });
+  }
+});
+
+app.get(
+  "/api/instructor/blog-comments",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅主讲人与助教可管理专栏互动回复。" });
+      return;
+    }
+    try {
+      const comments = await listRecentBlogCommentsForStaff();
+      res.json({ ok: true, comments });
+    } catch (err) {
+      console.error("[/api/instructor/blog-comments GET] error:", err);
+      res.status(500).json({ error: "加载专栏评论失败。" });
+    }
+  }
+);
+
+const commentModerationSchema = z.object({
+  status: z.enum(["visible", "hidden"]),
+});
+
+app.patch(
+  "/api/instructor/blog-comments/:id",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅主讲人与助教可审核专栏评论。" });
+      return;
+    }
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: "评论 ID 无效。" });
+      return;
+    }
+    const parsed = commentModerationSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "审核状态无效。" });
+      return;
+    }
+    try {
+      const updated = await setBlogCommentModerationStatus(id, parsed.data.status);
+      if (!updated) {
+        res.status(404).json({ error: "未找到对应评论。" });
+        return;
+      }
+      res.json({ ok: true, comment: updated });
+    } catch (err) {
+      console.error("[/api/instructor/blog-comments/:id PATCH] error:", err);
+      res.status(500).json({ error: "更新评论状态失败。" });
+    }
+  }
+);
+
+// Controlled Teacher KB Ingestion Queue
+app.get("/api/kb/approved-additions", optionalAuth, async (_req: Request, res: Response) => {
+  try {
+    const items = await listKbCandidates("approved");
+    res.json({ ok: true, items });
+  } catch (err) {
+    console.error("[/api/kb/approved-additions GET] error:", err);
+    res.status(500).json({ error: "加载已审校补充条目失败。" });
+  }
+});
+
+app.get(
+  "/api/instructor/kb-candidates",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅主讲人或教务管理员可查看知识采集候选队列。" });
+      return;
+    }
+    try {
+      const statusParam =
+        req.query.status === "pending" ||
+        req.query.status === "approved" ||
+        req.query.status === "rejected"
+          ? req.query.status
+          : undefined;
+      const items = await listKbCandidates(statusParam);
+      res.json({ ok: true, items });
+    } catch (err) {
+      console.error("[/api/instructor/kb-candidates GET] error:", err);
+      res.status(500).json({ error: "加载知识采集候选列表失败。" });
+    }
+  }
+);
+
+const kbCandidateFetchSchema = z.object({
+  sourceUrl: z.string().trim().min(8).max(600),
+  manualTitle: z.string().trim().max(160).optional(),
+  manualSummary: z.string().trim().max(1000).optional(),
+  targetTrack: z.enum(["engineering", "runtime-domain"]).default("engineering"),
+  proposedModules: z.array(z.string().trim().max(24)).max(8).default(["M1"]),
+  versionTag: z.string().trim().max(32).optional(),
+});
+
+app.post(
+  "/api/instructor/kb-candidates/fetch",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅主讲人或助教可执行教师知识库采集入库。" });
+      return;
+    }
+    const parsed = kbCandidateFetchSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "采集参数无效。" });
+      return;
+    }
+    try {
+      const result = await ingestKbCandidateFromUrl(parsed.data);
+      if (result.ok === false) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.status(201).json(result);
+    } catch (err) {
+      console.error("[/api/instructor/kb-candidates/fetch POST] error:", err);
+      res.status(500).json({ error: "抓取候选知识条目失败。" });
+    }
+  }
+);
+
+const kbCandidateReviewSchema = z.object({
+  reviewStatus: z.enum(["approved", "rejected"]),
+  title: z.string().trim().max(160).optional(),
+  extractedSummary: z.string().trim().max(1000).optional(),
+  versionTag: z.string().trim().max(32).optional(),
+});
+
+app.patch(
+  "/api/instructor/kb-candidates/:id",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅主讲人可审校并发布教师知识库补充条目。" });
+      return;
+    }
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: "候选条目 ID 无效。" });
+      return;
+    }
+    const parsed = kbCandidateReviewSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "审校参数无效。" });
+      return;
+    }
+    try {
+      const updated = await reviewKbCandidate({
+        candidateId: id,
+        reviewStatus: parsed.data.reviewStatus,
+        reviewedByUserId: req.authContext!.user.id,
+        title: parsed.data.title,
+        extractedSummary: parsed.data.extractedSummary,
+        versionTag: parsed.data.versionTag,
+      });
+      if (!updated) {
+        res.status(404).json({ error: "未找到该采集候选条目。" });
+        return;
+      }
+      res.json({ ok: true, candidate: updated });
+    } catch (err) {
+      console.error("[/api/instructor/kb-candidates/:id PATCH] error:", err);
+      res.status(500).json({ error: "审校候选条目失败。" });
+    }
+  }
+);
+
+// Student Personal Knowledge Vault (always accessible while user account exists, even if paid pass expired)
+app.get("/api/vault/items", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const items = await listUserVaultItems(req.authContext!.user.id);
+    res.json({ ok: true, items });
+  } catch (err) {
+    console.error("[/api/vault/items GET] error:", err);
+    res.status(500).json({ error: "加载个人知识库失败。" });
+  }
+});
+
+const vaultUpsertSchema = z.object({
+  id: z.string().trim().max(120).optional(),
+  title: z.string().trim().min(1, "请填写笔记标题").max(160),
+  entryKind: z.enum(["concept", "project_note", "mistake", "clip", "qa"]).optional(),
+  moduleCode: z.string().trim().max(32).optional(),
+  tags: z.array(z.string().trim().max(32)).max(16).optional(),
+  personalNotes: z.string().max(24000).optional(),
+  personalQuestions: z.string().max(8000).optional(),
+  sourceType: z.enum(["blog", "teacher_kb", "unit", "tutor", "manual"]).optional(),
+  sourceId: z.string().trim().max(160).optional(),
+  sourceTitle: z.string().trim().max(200).optional(),
+  sourceUrl: z.string().trim().max(300).optional(),
+  sourceVersion: z.string().trim().max(40).optional(),
+  sourceSnapshot: z.string().max(24000).optional(),
+  archived: z.boolean().optional(),
+});
+
+app.post("/api/vault/items", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = vaultUpsertSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "个人知识条目格式无效。" });
+    return;
+  }
+  try {
+    const item = await upsertUserVaultItem(req.authContext!.user.id, {
+      clientItemId: parsed.data.id,
+      ...parsed.data,
+    });
+    res.status(201).json({ ok: true, item });
+  } catch (err) {
+    console.error("[/api/vault/items POST] error:", err);
+    res.status(500).json({ error: "保存个人知识条目失败。" });
+  }
+});
+
+const vaultPatchSchema = z.object({
+  title: z.string().trim().min(1).max(160).optional(),
+  entryKind: z.enum(["concept", "project_note", "mistake", "clip", "qa"]).optional(),
+  moduleCode: z.string().trim().max(32).optional(),
+  tags: z.array(z.string().trim().max(32)).max(16).optional(),
+  personalNotes: z.string().max(24000).optional(),
+  personalQuestions: z.string().max(8000).optional(),
+  archived: z.boolean().optional(),
+});
+
+app.patch("/api/vault/items/:clientItemId", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const clientItemId = String(req.params.clientItemId || "").trim();
+  const parsed = vaultPatchSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "更新参数无效。" });
+    return;
+  }
+  try {
+    const item = await updateUserVaultItem(req.authContext!.user.id, clientItemId, parsed.data);
+    if (!item) {
+      res.status(404).json({ error: "未找到对应的个人知识条目。" });
+      return;
+    }
+    res.json({ ok: true, item });
+  } catch (err) {
+    console.error("[/api/vault/items/:id PATCH] error:", err);
+    res.status(500).json({ error: "更新个人知识条目失败。" });
+  }
+});
+
+app.delete("/api/vault/items/:clientItemId", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const clientItemId = String(req.params.clientItemId || "").trim();
+  try {
+    const deleted = await deleteUserVaultItem(req.authContext!.user.id, clientItemId);
+    if (!deleted) {
+      res.status(404).json({ error: "未找到对应的个人知识条目。" });
+      return;
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[/api/vault/items/:id DELETE] error:", err);
+    res.status(500).json({ error: "删除个人知识条目失败。" });
+  }
+});
+
+const vaultResolveUpdateSchema = z.object({
+  action: z.enum(["snapshot_only", "append_to_notes"]),
+});
+
+app.post(
+  "/api/vault/items/:clientItemId/resolve-update",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const clientItemId = String(req.params.clientItemId || "").trim();
+    const parsed = vaultResolveUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "版本同步动作参数无效。" });
+      return;
+    }
+    try {
+      const item = await resolveVaultSourceUpdate({
+        userId: req.authContext!.user.id,
+        clientItemId,
+        action: parsed.data.action,
+      });
+      if (!item) {
+        res.status(404).json({ error: "未找到对应的个人知识条目。" });
+        return;
+      }
+      res.json({ ok: true, item });
+    } catch (err) {
+      console.error("[/api/vault/items/:id/resolve-update POST] error:", err);
+      res.status(500).json({ error: "同步来源版本快照失败。" });
+    }
+  }
+);
+
+const vaultImportSchema = z.object({
+  items: z.array(vaultUpsertSchema).max(100),
+});
+
+app.post("/api/vault/import", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = vaultImportSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "导入数据结构不合法，每次最多导入 100 条。" });
+    return;
+  }
+  try {
+    const imported = await batchImportUserVaultItems(req.authContext!.user.id, parsed.data.items);
+    res.status(201).json({ ok: true, importedCount: imported.length, items: imported });
+  } catch (err) {
+    console.error("[/api/vault/import POST] error:", err);
+    res.status(500).json({ error: "导入个人知识库失败。" });
+  }
+});
+
+app.get("/api/vault/export", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const format = req.query.format === "json" ? "json" : "markdown";
+  try {
+    const bundle = await exportUserVaultBundle(req.authContext!.user.id, format);
+    res.setHeader("Content-Type", bundle.contentType);
+    res.setHeader("Content-Disposition", `attachment; filename="${bundle.filename}"`);
+    res.send(bundle.body);
+  } catch (err) {
+    console.error("[/api/vault/export GET] error:", err);
+    res.status(500).json({ error: "导出个人知识库失败。" });
+  }
+});
+
+app.get("/api/vault/proposals", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const proposals = await listUserVaultProposals(req.authContext!.user.id);
+    res.json({ ok: true, proposals });
+  } catch (err) {
+    console.error("[/api/vault/proposals GET] error:", err);
+    res.status(500).json({ error: "加载梳理建议列表失败。" });
+  }
+});
+
+app.post("/api/vault/proposals/generate", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    const dailyLimitOverride =
+      snapshot.accessTier === "free"
+        ? 5
+        : snapshot.accessTier === "single_course"
+        ? 15
+        : 40;
+    const result = await generateVaultOrganizerProposals({
+      userId: req.authContext!.user.id,
+      dailyLimitOverride,
+    });
+    res.status(201).json({ ok: true, ...result });
+  } catch (err) {
+    console.error("[/api/vault/proposals/generate POST] error:", err);
+    res.status(500).json({ error: "生成个人知识梳理建议失败。" });
+  }
+});
+
+app.post("/api/vault/proposals/:id/apply", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "建议 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await applyVaultProposal(req.authContext!.user.id, id);
+    if (!result) {
+      res.status(404).json({ error: "建议不存在或已处理。" });
+      return;
+    }
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    console.error("[/api/vault/proposals/:id/apply POST] error:", err);
+    res.status(500).json({ error: "应用梳理建议失败。" });
+  }
+});
+
+app.post("/api/vault/proposals/:id/revert", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "建议 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await revertVaultProposal(req.authContext!.user.id, id);
+    if (!result) {
+      res.status(404).json({ error: "建议不存在或无法撤销。" });
+      return;
+    }
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    console.error("[/api/vault/proposals/:id/revert POST] error:", err);
+    res.status(500).json({ error: "撤销梳理建议失败。" });
+  }
+});
+
 
 

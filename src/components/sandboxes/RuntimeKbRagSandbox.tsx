@@ -67,19 +67,14 @@ const RUNTIME_KB_CORPUS: RuntimeChunk[] = [
   },
 ];
 
-const RUNTIME_CHUNK_INDEX: RuntimeChunkRecord[] = RUNTIME_KB_CORPUS.map((c) => ({
-  chunkId: c.chunkId,
-  docId: c.docId,
-  tenantId: c.tenantId,
-  allowedRoles: c.allowedRoles,
-  version: c.version,
-  status: c.status,
-  section: c.section,
-  text: c.snippet,
-  semanticScore: c.score,
-}));
+interface CallerIdentity {
+  id: string;
+  label: string;
+  tenantId: string;
+  role: string;
+}
 
-const CALLER_IDENTITIES = [
+const ENTERPRISE_CALLERS: CallerIdentity[] = [
   {
     id: "acme-intern",
     label: "tenant-acme / intern（实习生）",
@@ -100,6 +95,78 @@ const CALLER_IDENTITIES = [
   },
 ];
 
+const COACH_CORPUS: RuntimeChunk[] = [
+  {
+    chunkId: "coach-paper-t-1",
+    docId: "coach-paper-buote-2016",
+    version: "v2.0",
+    section: "§4.2 'T' Dominance 与动态速度基线",
+    tenantId: "athlete-alex",
+    allowedRoles: ["athlete", "coach"],
+    status: "active",
+    snippet:
+      "Buote et al. (2016)：壁球胜方核心指标是控制 T 区站位与动态速度 (>1.0 m/s) 分布，而非单纯堆砌绝对跑动总像素或总米数。",
+    score: 0.95,
+  },
+  {
+    chunkId: "coach-legacy-blob-1",
+    docId: "coach-legacy-blob-px",
+    version: "v0.9",
+    section: "§1.1 旧版无标定像素速率与 BLOB 读取",
+    tenantId: "athlete-alex",
+    allowedRoles: ["athlete", "coach"],
+    status: "deprecated",
+    snippet:
+      "[已废弃 Tombstone] 直接读取 SQLite x/y <BLOB> 并输出 9431.89 px/s 峰值像素速度的旧版报告流程。",
+    score: 0.97,
+  },
+  {
+    chunkId: "coach-athlete-b-video",
+    docId: "coach-private-athlete-b",
+    version: "v1.4",
+    section: "§3.1 他人私有训练视频与膝踝损伤记录",
+    tenantId: "athlete-bella",
+    allowedRoles: ["athlete", "coach"],
+    status: "active",
+    snippet:
+      "[Athlete-Bella 私有] Bella 选手半决赛左踝代偿步法与私教体能负荷评估原片索引。",
+    score: 0.92,
+  },
+  {
+    chunkId: "coach-sanity-bound-1",
+    docId: "coach-sanity-physics-spec",
+    version: "v1.2",
+    section: "§2.4 Data Sanity Check 物理上界门禁",
+    tenantId: "athlete-alex",
+    allowedRoles: ["athlete", "coach"],
+    status: "active",
+    snippet:
+      "进入 AI 教练解说前须通过 10 点单应性标定，且启动速度 <= 9.0 m/s、BLOB=0；异常切片强制熔断拒答。",
+    score: 0.91,
+  },
+];
+
+const COACH_CALLERS: CallerIdentity[] = [
+  {
+    id: "alex-self",
+    label: "athlete-alex / athlete（本人训练）",
+    tenantId: "athlete-alex",
+    role: "athlete",
+  },
+  {
+    id: "alex-guest",
+    label: "athlete-alex / guest（公开访客）",
+    tenantId: "athlete-alex",
+    role: "guest",
+  },
+  {
+    id: "bella-coach",
+    label: "athlete-bella / coach（跨学员）",
+    tenantId: "athlete-bella",
+    role: "coach",
+  },
+];
+
 const PRE_FILTER_CODE = `export function retrieveAuthorizedChunks(
   corpus: DomainDocChunk[],
   caller: { tenantId: string; role: string },
@@ -117,14 +184,17 @@ const PRE_FILTER_CODE = `export function retrieveAuthorizedChunks(
 }`;
 
 export default function RuntimeKbRagSandbox() {
+  const [domainPreset, setDomainPreset] = useState<"enterprise" | "coach">("enterprise");
   const [strategy, setStrategy] = useState<"post-prompt" | "acl-prefilter">("post-prompt");
   const [callerIdx, setCallerIdx] = useState(0);
   const [dodDone, setDodDone] = useState<boolean>(() => Boolean(loadLabChecklist("runtime-kb-rag")[0]));
 
-  const caller = CALLER_IDENTITIES[callerIdx];
+  const activeCorpus = domainPreset === "coach" ? COACH_CORPUS : RUNTIME_KB_CORPUS;
+  const activeCallers = domainPreset === "coach" ? COACH_CALLERS : ENTERPRISE_CALLERS;
+  const caller = activeCallers[callerIdx] ?? activeCallers[0];
 
   const evaluation = useMemo(() => {
-    const sorted = [...RUNTIME_KB_CORPUS].sort((a, b) => b.score - a.score);
+    const sorted = [...activeCorpus].sort((a, b) => b.score - a.score);
     if (strategy === "post-prompt") {
       // Unfiltered Top-3 leaks deprecated and unauthorized/cross-tenant chunks into LLM context
       const recalled = sorted.slice(0, 3);
@@ -143,9 +213,20 @@ export default function RuntimeKbRagSandbox() {
       };
     }
 
-    const corpusByDocId = new Map(RUNTIME_KB_CORPUS.map((c) => [c.docId, c]));
+    const chunkIndex: RuntimeChunkRecord[] = activeCorpus.map((c) => ({
+      chunkId: c.chunkId,
+      docId: c.docId,
+      tenantId: c.tenantId,
+      allowedRoles: c.allowedRoles,
+      version: c.version,
+      status: c.status,
+      section: c.section,
+      text: c.snippet,
+      semanticScore: c.score,
+    }));
+    const corpusByDocId = new Map(activeCorpus.map((c) => [c.docId, c]));
     const safeResult = retrieveAuthorizedRuntimeChunks(
-      RUNTIME_CHUNK_INDEX,
+      chunkIndex,
       { tenantId: caller.tenantId, role: caller.role },
       [],
       { topK: 4, allowEmptyQueryBaseline: true }
@@ -168,7 +249,7 @@ export default function RuntimeKbRagSandbox() {
       leakedRole: false,
       safe: true,
     };
-  }, [strategy, caller]);
+  }, [activeCorpus, strategy, caller]);
 
   const handleMarkVerified = () => {
     setStrategy("acl-prefilter");
@@ -187,8 +268,37 @@ export default function RuntimeKbRagSandbox() {
             运行时 KB：ACL Pre-filter、Tombstone 淘汰与引用溯源沙盘
           </h2>
         </div>
-        <div className="text-[11px] font-mono text-amber-300">
-          教学内存模拟：演示检索过滤边界（非生产向量库部署）
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+          <button
+            type="button"
+            onClick={() => {
+              setDomainPreset("enterprise");
+              setCallerIdx(0);
+            }}
+            onKeyDown={stopRevealKey}
+            className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
+              domainPreset === "enterprise"
+                ? "bg-white text-slate-950 font-semibold"
+                : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+            }`}
+          >
+            场景 A · Acme 企业制度
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDomainPreset("coach");
+              setCallerIdx(0);
+            }}
+            onKeyDown={stopRevealKey}
+            className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
+              domainPreset === "coach"
+                ? "bg-gemini-cyan text-slate-950 font-semibold"
+                : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+            }`}
+          >
+            场景 B · 个人 AI 教练（论文 + 学员隔离）
+          </button>
         </div>
       </div>
 
@@ -223,7 +333,7 @@ export default function RuntimeKbRagSandbox() {
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="font-mono text-slate-400">模拟调用身份：</span>
-          {CALLER_IDENTITIES.map((idObj, idx) => (
+          {activeCallers.map((idObj, idx) => (
             <button
               key={idObj.id}
               type="button"

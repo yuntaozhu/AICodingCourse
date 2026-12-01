@@ -111,6 +111,23 @@ return hits.filter(doc => doc.dept === user.dept && !doc.archived);`,
     };
   }
 
+  if (mod.id === "m13-eng") {
+    return {
+      prompt:
+        "【M13-Eng 生产交付与个人 AI 教练实证预测】某壁球 AI 教练系统在终端打印出胜方速度 6.46 m/s、峰值 8.88 m/s，数据库里也有表有行，但底层 SQLite 坐标列实际存储为 <BLOB> 且选手 ID 1↔2 交叉翻转。交付评审应如何裁决？",
+      codeOrScenarioSnippet: `SELECT typeof(x), typeof(y), stable_track_id FROM keypoints LIMIT 2;
+-- actual: ('blob', 'blob', 1)  # NumPy float64 未转 float() 且交叉遮挡 ID 互换`,
+      options: [
+        "必须阻断上线（No-Go）：先过 Data Sanity Check（0 BLOB + 单应性标定 + <= 9.0 m/s 物理边界）与 coach-sanity-eval 门禁",
+        "Markdown 表格能正常打印数字就说明数据管线已经可用，微调 AI 教练提示词语气即可上线",
+        "只要用更高参数的视觉模型重跑视频，SQLite 字段类型就会自动变成浮点数且不再串号",
+      ],
+      answerIndex: 0,
+      explanation:
+        "确定性数据契约与物理不变量检查优先于模型解说：不经过 typeof!='blob'、单应性标定与物理极限门禁，上游 AI 教练只会一本正经地基于脏数据编造建议。",
+    };
+  }
+
   const pilotGroup = getPilotGroupForModule(mod.id);
   if (pilotGroup) {
     const drill = pilotGroup.faultDrill;

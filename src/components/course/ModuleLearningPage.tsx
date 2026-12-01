@@ -19,6 +19,7 @@ import {
   FolderGit2,
   GraduationCap,
   Layers,
+  NotebookPen,
   Play,
   Presentation as PresentationIcon,
   RotateCcw,
@@ -72,6 +73,7 @@ import {
   type KnowledgeModuleCode,
 } from "@/data/teamKnowledgeBase";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "@/data/runtimeKnowledgeBase";
+import { createVaultClientId, upsertLocalVaultItem } from "@/data/personalVaultStore";
 
 import {
   checkSingleQuizQuestionApi,
@@ -82,12 +84,15 @@ import {
   previewSkillDiagnosticApi,
   submitQuizAnswers,
   submitSkillDiagnostic,
+  upsertPersonalVaultItemApi,
   type InstructorPatternPilotScriptPayload,
   type QuizGradeResponse,
   type SanitizedQuizQuestion,
   type SingleQuestionCheckResponse,
 } from "@/lib/apiClient";
 import { getPilotGroupForModule } from "@/data/designPatternPilots";
+import { AI_COACH_COURSE_BRANCH } from "@/data/caseStudies";
+import AiCoachSanityLab from "@/components/sandboxes/AiCoachSanityLab";
 import BlueprintLearningStage from "./BlueprintLearningStage";
 import DesignPatternPilotStudio from "./DesignPatternPilotStudio";
 
@@ -114,7 +119,12 @@ interface ModuleLearningPageProps {
   onVerifySkill: (record: SkillVerificationRecord) => void;
   onToggleViewMode: () => void;
   onOpenKnowledgeBase: (moduleCode?: string, track?: KnowledgeBaseTrack) => void;
-  onOpenProjectHub?: (tab: "workspace" | "eval" | "tutor" | "exam", moduleId?: string) => void;
+  onOpenPersonalVault?: () => void;
+  onOpenProjectHub?: (
+    tab: "workspace" | "eval" | "tutor" | "exam",
+    moduleId?: string,
+    templateSlug?: string
+  ) => void;
   onSwitchToReveal: (target: { moduleId?: string; labId?: string; slideOffset?: number }) => void;
   onScrollTop?: () => void;
 }
@@ -176,6 +186,7 @@ export default function ModuleLearningPage({
   onVerifySkill,
   onToggleViewMode,
   onOpenKnowledgeBase,
+  onOpenPersonalVault,
   onOpenProjectHub,
   onSwitchToReveal,
   onScrollTop,
@@ -192,6 +203,8 @@ export default function ModuleLearningPage({
   const [authorizedPatternScript, setAuthorizedPatternScript] =
     useState<InstructorPatternPilotScriptPayload | null>(null);
   const [exportingPlan, setExportingPlan] = useState(false);
+  const [showCoachLab, setShowCoachLab] = useState(false);
+  const aiCoachBranchStep = AI_COACH_COURSE_BRANCH.find((s) => s.moduleId === moduleRecord.id);
 
   useEffect(() => {
     setServerModuleAllowed(isModuleUnlocked);
@@ -683,16 +696,82 @@ export default function ModuleLearningPage({
     }));
   };
 
+  const saveNoteToPersonalVault = (payload: {
+    title: string;
+    personalNotes: string;
+    sourceType: "unit" | "teacher_kb";
+    sourceId: string;
+    sourceTitle: string;
+    sourceVersion: string;
+    sourceSnapshot: string;
+    tags: string[];
+  }) => {
+    const now = new Date().toISOString();
+    const id = createVaultClientId("unit");
+    upsertLocalVaultItem({
+      id,
+      title: payload.title,
+      entryKind: payload.sourceType === "unit" ? "project_note" : "clip",
+      moduleCode: moduleRecord.code,
+      tags: payload.tags,
+      wikilinks: [],
+      personalNotes: payload.personalNotes,
+      personalQuestions: "",
+      sourceType: payload.sourceType,
+      sourceId: payload.sourceId,
+      sourceTitle: payload.sourceTitle,
+      sourceUrl: `/app?module=${moduleRecord.id}`,
+      sourceVersion: payload.sourceVersion,
+      sourceSnapshot: payload.sourceSnapshot,
+      archived: false,
+      syncState: "local_only",
+      createdAt: now,
+      updatedAt: now,
+    });
+    if (isSignedIn) {
+      void upsertPersonalVaultItemApi({
+        id,
+        title: payload.title,
+        entryKind: payload.sourceType === "unit" ? "project_note" : "clip",
+        moduleCode: moduleRecord.code,
+        tags: payload.tags,
+        personalNotes: payload.personalNotes,
+        personalQuestions: "",
+        sourceType: payload.sourceType,
+        sourceId: payload.sourceId,
+        sourceTitle: payload.sourceTitle,
+        sourceUrl: `/app?module=${moduleRecord.id}`,
+        sourceVersion: payload.sourceVersion,
+        sourceSnapshot: payload.sourceSnapshot,
+      }).catch(() => {});
+    }
+  };
+
   const handleSubmitQuickKb = (e: React.FormEvent) => {
     e.preventDefault();
     if (!kbTitle.trim() || !kbContent.trim()) return;
+    const cleanTitle = kbTitle.trim();
+    const cleanScope = kbScope.trim() || `${moduleRecord.code} 实战项目试用`;
+    const cleanContent = kbContent.trim();
     onAddCustomKb({
-      title: kbTitle.trim(),
+      title: cleanTitle,
       moduleCode: moduleRecord.code as KnowledgeModuleCode,
       category: kbCategory,
-      scope: kbScope.trim() || `${moduleRecord.code} 实战项目试用`,
-      content: kbContent.trim(),
+      scope: cleanScope,
+      content: cleanContent,
       cautionNote: "",
+    });
+    saveNoteToPersonalVault({
+      title: cleanTitle,
+      personalNotes: `适用范围：${cleanScope}\n\n${cleanContent}`,
+      sourceType: "unit",
+      sourceId: activeUnit?.id || moduleRecord.id,
+      sourceTitle: activeUnit
+        ? `${moduleRecord.code} · ${activeUnit.title}`
+        : moduleRecord.title,
+      sourceVersion: "2026.11",
+      sourceSnapshot: activeUnit?.knowledgeSedimentNote || moduleRecord.boundaryNote || moduleRecord.title,
+      tags: [moduleRecord.code, KNOWLEDGE_CATEGORY_LABELS[kbCategory]],
     });
     setKbTitle("");
     setKbScope("");
@@ -1226,6 +1305,50 @@ export default function ModuleLearningPage({
             onSavePracticeNote(practiceUnit.id, { artifactDraft: nextDraft });
           }}
         />
+      )}
+
+      {/* Personal AI Coach Course Branch Context & Inline Lab (M1, M5, M8, M11, M12, M13-Eng) */}
+      {serverModuleAllowed && aiCoachBranchStep && (
+        <div className="p-4 rounded-2xl border border-gemini-cyan/30 bg-[#08101d] space-y-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1 max-w-4xl">
+              <div className="font-mono text-[11px] text-gemini-cyan">
+                AI COACH BRANCH · {moduleRecord.code} 与个人 AI 教练分支结合点 (Case 07 · 壁球生物力学范本)
+              </div>
+              <div className="font-semibold text-white text-sm">
+                {aiCoachBranchStep.branchFocus}
+              </div>
+              <div className="text-[11px] text-slate-300">
+                本节实证门禁：{aiCoachBranchStep.artifactOrGate}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {["m5", "m8", "m12", "m13-eng"].includes(moduleRecord.id) && (
+                <button
+                  type="button"
+                  onClick={() => setShowCoachLab((v) => !v)}
+                  className="px-3 py-1.5 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap"
+                >
+                  {showCoachLab ? "收起 Data Sanity 实验室" : "启动 AI 教练 Data Sanity 实验室"}
+                </button>
+              )}
+              {onOpenProjectHub && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenProjectHub("eval", moduleRecord.id, "ai-coach-biomechanics-lab")
+                  }
+                  className="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs text-slate-200 cursor-pointer whitespace-nowrap"
+                >
+                  运行 coach-sanity-eval
+                </button>
+              )}
+            </div>
+          </div>
+
+          {showCoachLab && <AiCoachSanityLab compact />}
+        </div>
       )}
 
       {/* Main Split: Left Unit Nav + Right Unit Workspace */}
@@ -2055,13 +2178,25 @@ export default function ModuleLearningPage({
                       知识库关联条目与沉淀 ({relatedKbEntries.length + moduleCustomKbs.length})
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => onOpenKnowledgeBase(moduleRecord.code, kbTrackForModule)}
-                    className="text-xs font-mono text-gemini-cyan hover:underline cursor-pointer"
-                  >
-                    打开{isRuntimeModule ? "链路 B 运行时工作坊" : "链路 A 工程知识库"} →
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {onOpenPersonalVault && (
+                      <button
+                        type="button"
+                        onClick={onOpenPersonalVault}
+                        className="text-xs font-mono text-emerald-300 hover:underline cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <NotebookPen className="w-3.5 h-3.5" />
+                        <span>查看「我的知识库」→</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onOpenKnowledgeBase(moduleRecord.code, kbTrackForModule)}
+                      className="text-xs font-mono text-gemini-cyan hover:underline cursor-pointer"
+                    >
+                      打开{isRuntimeModule ? "链路 B 运行时工作坊" : "链路 A 教师工程库"} →
+                    </button>
+                  </div>
                 </div>
 
                 <div className="text-xs text-slate-300">{activeUnit.knowledgeSedimentNote}</div>
@@ -2082,7 +2217,7 @@ export default function ModuleLearningPage({
                                 : "text-purple-200"
                             }
                           >
-                            {kb.kbTrack === "runtime-domain" ? "运行时工作坊" : "研发工程 KB"}
+                            {kb.kbTrack === "runtime-domain" ? "运行时工作坊" : "教师工程 KB"}
                           </span>{" "}
                           · {KNOWLEDGE_CATEGORY_LABELS[kb.category]} ·{" "}
                           {KNOWLEDGE_STATUS_LABELS[kb.validationStatus]} · {kb.version}
@@ -2096,6 +2231,42 @@ export default function ModuleLearningPage({
                         </div>
                       </div>
                       <div className="flex items-center justify-end gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            saveNoteToPersonalVault({
+                              title: kb.title,
+                              personalNotes: "",
+                              sourceType: "teacher_kb",
+                              sourceId: kb.id,
+                              sourceTitle: kb.title,
+                              sourceVersion: kb.version,
+                              sourceSnapshot: `${kb.summary}\n\n适用场景：${kb.scope}\n注意：${kb.antiPatternOrWarning}`,
+                              tags: [moduleRecord.code, KNOWLEDGE_CATEGORY_LABELS[kb.category]],
+                            });
+                            setCopiedId(`vault-${kb.id}`);
+                            window.setTimeout(
+                              () =>
+                                setCopiedId((prev) =>
+                                  prev === `vault-${kb.id}` ? null : prev
+                                ),
+                              1800
+                            );
+                          }}
+                          className="px-2 py-1 rounded bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-[10px] font-mono text-gemini-cyan inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          {copiedId === `vault-${kb.id}` ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span>已存入我的库</span>
+                            </>
+                          ) : (
+                            <>
+                              <NotebookPen className="w-3 h-3" />
+                              <span>存入我的库</span>
+                            </>
+                          )}
+                        </button>
                         <button
                           type="button"
                           onClick={() => void handleCopy(`kb-${kb.id}`, kb.copyableSnippet)}

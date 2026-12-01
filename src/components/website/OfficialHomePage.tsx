@@ -7,10 +7,8 @@ import {
   ChevronDown,
   FlaskConical,
   FolderGit2,
-  GraduationCap,
   Layers,
   Lock,
-  Presentation as PresentationIcon,
   Send,
   ShieldCheck,
   Users,
@@ -37,11 +35,17 @@ import {
   type CatalogResponse,
   type PreviewM1QuizResponse,
 } from "@/lib/apiClient";
+import {
+  AUTHOR_PROFILE_CONFIG,
+  getPublishedBlogPosts,
+} from "@/data/blogPosts";
 import WebsiteNavbar, { type WebsitePageRoute } from "./WebsiteNavbar";
 
 interface OfficialHomePageProps {
   onNavigatePage: (page: WebsitePageRoute) => void;
+  onOpenBlogPost?: (slug: string) => void;
   onEnterWorkspace: (moduleId?: string) => void;
+  onEnterPersonalVault?: () => void;
   onEnterProjects?: () => void;
   onEnterCaseStudio?: (caseId?: string) => void;
   onEnterDiagnosis?: () => void;
@@ -194,7 +198,9 @@ function formatCents(cents: number): string {
 
 export default function OfficialHomePage({
   onNavigatePage,
+  onOpenBlogPost,
   onEnterWorkspace,
+  onEnterPersonalVault,
   onEnterProjects,
   onEnterCaseStudio,
   onEnterDiagnosis,
@@ -292,6 +298,7 @@ export default function OfficialHomePage({
         hasPaidAccess={hasPaidAccess}
         onNavigatePage={onNavigatePage}
         onEnterWorkspace={onEnterWorkspace}
+        onEnterPersonalVault={onEnterPersonalVault}
         onEnterProjects={onEnterProjects}
         onOpenBilling={onOpenBilling}
         onOpenCohortPanel={onOpenCohortPanel}
@@ -299,84 +306,71 @@ export default function OfficialHomePage({
         onOpenAdminConsole={onOpenAdminConsole}
       />
 
-      {/* 1. Hero: Outcome-focused positioning for non-tech creators & indie developers */}
+      {/* 1. Hero: Plain-language personal teaching brand + ONE focal CTA */}
       <section className="relative overflow-hidden border-b border-white/10 cyber-grid">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between gap-6">
             <div className="space-y-5">
               <div className="text-xs font-mono text-gemini-cyan tracking-wide">
-                CODING EVERYTHING 项目学院 · 可运行 · 可验证 · 可交付
+                个人教学品牌 · 公开专栏 + AI 学习工作台 + 本地个人知识库
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.14] [text-wrap:balance]">
-                把真实业务问题变成
-                <span className="text-gemini-cyan">可运行、可验证</span>的数字资产
+                用边界与可验证思维学 AI 编程，把每一步沉淀成
+                <span className="text-gemini-cyan">能带走的个人知识资产</span>
               </h1>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                不止于“学 Prompt”或“背 IDE 操作”。围绕{" "}
-                <strong className="text-white font-semibold">
-                  业务问题 → 系统边界 → AI 协作实现 → 确定性验证 → 人工批准 → 可维护数字资产
-                </strong>{" "}
-                打造项目型培训平台，服务数字创变者真实业务项目营、独立开发者、企业内训与青少年科创营。
-              </p>
+              <div className="space-y-2 text-sm text-slate-300 leading-relaxed max-w-2xl">
+                <p>
+                  <strong className="text-white">我教什么：</strong>
+                  如何在需求拆解、边界控制、测试验证与 AI 助教引导下，把想法做成可运行项目（从壁球 AI 教练到企业私有知识库）。
+                </p>
+                <p>
+                  <strong className="text-white">适合谁与能完成什么：</strong>
+                  适合不想停留在“随机聊天试错”的开发者与创作者。读文章、做沙盘、先思考再向 AI 提问，并把踩坑和复盘永久存进你自己的本地知识库。
+                </p>
+              </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <button
                   type="button"
                   onClick={() => onEnterWorkspace("m1")}
-                  className="px-5 py-3 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-3 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>免费体验 M1 课程</span>
+                  <span>免费体验 M1 实战闭环</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => (onEnterProjects ? onEnterProjects() : onEnterWorkspace("m1"))}
-                  className="px-5 py-3 rounded-xl border border-emerald-400/45 bg-emerald-400/10 hover:bg-emerald-400/20 text-sm font-semibold text-emerald-200 inline-flex items-center gap-2 cursor-pointer"
+                  onClick={() => onNavigatePage("blog")}
+                  className="text-sm font-medium text-slate-200 hover:text-gemini-cyan underline underline-offset-4 cursor-pointer"
                 >
-                  <FolderGit2 className="w-4 h-4" />
-                  <span>进入项目学院 (Starter Kit / Eval)</span>
-                </button>
-                <a
-                  href="#pricing"
-                  className="px-4 py-3 rounded-xl border border-white/20 bg-white/[0.04] hover:bg-white/[0.08] text-sm font-medium text-white inline-flex items-center gap-2"
-                >
-                  <GraduationCap className="w-4 h-4 text-gemini-purple" />
-                  <span>学习方案</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => onEnterSlides("m1")}
-                  className="px-4 py-3 rounded-xl border border-white/10 text-xs font-mono text-slate-300 hover:text-white hover:bg-white/5 inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <PresentationIcon className="w-4 h-4 text-gemini-cyan" />
-                  <span>幻灯片模式</span>
+                  先阅读主讲人专栏与视频 →
                 </button>
               </div>
             </div>
 
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 border-t border-white/10">
               <div>
-                <dt className="text-[11px] font-mono text-slate-400">Starter Kit 模板</dt>
+                <dt className="text-[11px] font-mono text-slate-400">公开专栏与实录</dt>
                 <dd className="text-lg sm:text-xl font-bold font-mono text-white tabular-nums mt-0.5">
-                  3 套真实业务基座
+                  图文 · 视频 · 问答
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-mono text-slate-400">课程模块与沙盘</dt>
+                <dt className="text-[11px] font-mono text-slate-400">课程体系与沙盘</dt>
                 <dd className="text-lg sm:text-xl font-bold font-mono text-gemini-cyan tabular-nums mt-0.5">
                   {metrics.moduleCount} 模块 · {metrics.labCount} 沙盘
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-mono text-slate-400">服务端双门禁</dt>
+                <dt className="text-[11px] font-mono text-slate-400">个人知识资产</dt>
                 <dd className="text-lg sm:text-xl font-bold font-mono text-emerald-300 tabular-nums mt-0.5">
-                  静态审计 + Eval
+                  本地优先 · MD导出
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-mono text-slate-400">助教与能力认证</dt>
+                <dt className="text-[11px] font-mono text-slate-400">AI 随学助教</dt>
                 <dd className="text-lg sm:text-xl font-bold font-mono text-purple-300 tabular-nums mt-0.5">
-                  Tutor · Exam · 三锁
+                  真实引用 · 不编造
                 </dd>
               </div>
             </dl>
@@ -387,15 +381,153 @@ export default function OfficialHomePage({
               <div className="flex-1 min-h-[240px] w-full overflow-hidden bg-gradient-to-br from-[#0b1120] to-[#130d24]">
                 <img
                   src={heroImg}
-                  alt="Coding Everything 项目学院：从业务问题到可验证数字资产"
+                  alt="主讲人专栏与 AI 学习工作台"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="px-4 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
-                <span>交付资产：README · SPEC · .cursorrules · tests/ · evidence/ · handoff.md</span>
-                <span className="text-gemini-cyan">M1 与 Starter Kit 预览开放</span>
+                <span>学习闭环：读文章 → AI 助教引导 → 实操验证 → 存个人库 → 导出带走</span>
+                <span className="text-gemini-cyan">M1 免费开放</span>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 1b. Author Profile Placeholder & Chinese Social Matrix + Featured Blog Feed */}
+      <section className="border-b border-white/10 bg-[#05070e]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-10">
+          {/* Instructor Bio Placeholder Slot */}
+          <div className="rounded-2xl border border-white/12 bg-[#0b0f19] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="text-xs font-mono text-[#00d2ff]">
+                关于主讲人 · ABOUT THE AUTHOR（详细介绍预留区）
+              </div>
+              <h2 className="text-2xl font-bold text-white">
+                {AUTHOR_PROFILE_CONFIG.displayName}
+              </h2>
+              <p className="text-xs font-mono text-slate-400">
+                {AUTHOR_PROFILE_CONFIG.roleTitle}
+              </p>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                {AUTHOR_PROFILE_CONFIG.tagline}
+              </p>
+              <p className="text-xs text-amber-200/90 border border-amber-400/25 bg-amber-500/5 rounded-md px-3 py-2 leading-relaxed">
+                {AUTHOR_PROFILE_CONFIG.bioPlaceholderNote}
+              </p>
+              <div className="grid sm:grid-cols-3 gap-3 pt-2">
+                {AUTHOR_PROFILE_CONFIG.teachingPillars.map((pillar) => (
+                  <div
+                    key={pillar.title}
+                    className="rounded-lg border border-white/[0.08] bg-[#05070e] p-3"
+                  >
+                    <div className="text-xs font-semibold text-white">{pillar.title}</div>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                      {pillar.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3">
+              <div className="text-xs font-semibold text-white">
+                关注国内社交媒体与持续更新频道
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {AUTHOR_PROFILE_CONFIG.socialChannels.map((ch) => (
+                  <a
+                    key={ch.id}
+                    href={ch.href}
+                    target={ch.href.startsWith("http") ? "_blank" : undefined}
+                    rel={ch.href.startsWith("http") ? "noreferrer" : undefined}
+                    onClick={(e) => {
+                      if (ch.href.startsWith("/blog")) {
+                        e.preventDefault();
+                        onNavigatePage("blog");
+                      }
+                    }}
+                    className="rounded-lg border border-white/[0.08] bg-[#05070e] px-3 py-2.5 hover:border-[#00d2ff]/50 transition-colors"
+                  >
+                    <div className="flex items-center justify-between text-xs font-semibold text-white">
+                      <span>{ch.label}</span>
+                      <span className="text-[10px] font-mono text-[#00d2ff]">
+                        {ch.statusLabel}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-slate-400 truncate">
+                      {ch.handle}
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Featured Public Blog & Video Feed */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div className="text-xs font-mono text-emerald-300">
+                  最新公开专栏 · 文章 / 视频实录 / 专题答疑
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
+                  先从这几篇代表性内容了解我的教学方式
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigatePage("blog")}
+                className="text-xs font-semibold text-[#00d2ff] hover:text-cyan-300 cursor-pointer"
+              >
+                浏览全部专栏文章与视频 →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {getPublishedBlogPosts()
+                .slice(0, 3)
+                .map((post) => (
+                  <article
+                    key={post.slug}
+                    className="rounded-xl border border-white/10 bg-[#0b0f19] p-5 flex flex-col justify-between gap-4 hover:border-white/25 transition-colors"
+                  >
+                    <div>
+                      <div className="text-[11px] font-mono text-slate-400 tabular-nums">
+                        <span className="text-[#00d2ff]">
+                          {post.contentType === "video"
+                            ? "视频讲解"
+                            : post.contentType === "qa"
+                            ? "专题答疑"
+                            : "图文专栏"}
+                        </span>{" "}
+                        · {post.version} · {post.updatedAt}
+                      </div>
+                      <h3 className="mt-2 text-base font-bold text-white leading-snug">
+                        {post.title}
+                      </h3>
+                      <p className="mt-2 text-xs text-slate-300 leading-relaxed line-clamp-3">
+                        {post.summary}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] text-xs">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenBlogPost ? onOpenBlogPost(post.slug) : onNavigatePage("blog")
+                        }
+                        className="font-semibold text-[#00d2ff] hover:underline cursor-pointer"
+                      >
+                        阅读与收藏到知识库 →
+                      </button>
+                      <span className="text-[11px] font-mono text-slate-500">
+                        {post.readingMinutes} min
+                      </span>
+                    </div>
+                  </article>
+                ))}
             </div>
           </div>
         </div>
@@ -865,6 +997,39 @@ export default function OfficialHomePage({
                 </div>
               </div>
             )}
+
+            {/* Personal Domain Branch: Build Your Own AI Coach */}
+            <div className="p-5 rounded-2xl border border-gemini-cyan/30 bg-[#08101e] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="space-y-2 max-w-3xl">
+                <div className="text-[11px] font-mono text-gemini-cyan">
+                  COURSE BRANCH · 个人域进阶分支（M1 → M5 → M8 → M11 → M12 → M13-Eng）
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-white">
+                  通过 AI Coding 创建个人 AI 教练（以 Case 07 壁球生物力学分析为实证范本）
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  把学术论文 KPI（<span className="font-mono text-slate-200">&apos;T&apos; Dominance</span>）+ 确定性 Data Sanity Check（<span className="font-mono text-slate-200">&lt;= 9.0 m/s</span>、单应性标定、SQLite 字段强类型）+ 只读归因式 AI 教练建议串成一条真实训练分支；模型只解释算准的数据表，不编造指标、不替代专业教练判断。
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {onEnterCaseStudio && (
+                  <button
+                    type="button"
+                    onClick={() => onEnterCaseStudio("ai-squash-coach")}
+                    className="px-4 py-2 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    查看 AI 教练案例工作台 →
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace("m12")}
+                  className="px-3.5 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs text-slate-200 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  跳至 M12 领域知识库
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* 3-Track 14 Modules Matrix */}
@@ -956,15 +1121,15 @@ export default function OfficialHomePage({
             </div>
           </div>
 
-          {/* Evidence-Based 4-Pillar Case Studies */}
+          {/* Evidence-Based 5-Pillar Case Studies */}
           <div id="cases" className="space-y-6 pt-4">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="space-y-2 max-w-3xl">
                 <div className="text-xs font-mono text-gemini-cyan">
-                  FOUR PILLAR CASES · REAL PROJECTS &amp; BOUNDARIES
+                  FIVE PILLAR CASES · REAL PROJECTS &amp; BOUNDARIES
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                  四大真实实战案例：从问题拆解、模式权衡到可核验交付
+                  五大真实实战案例：从问题拆解、模式权衡到可核验交付
                 </h2>
                 <p className="text-sm text-slate-300 leading-relaxed">
                   真实项目，不止学会使用 AI。每个案例清晰标注「已实现 / 演示模拟 / 规划中」，明确区分原型审计与真实效果监测边界，可一键进入 Case Studio、Project Studio 与学习诊断档案。
@@ -994,52 +1159,104 @@ export default function OfficialHomePage({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {CASE_STUDY_RECORDS.filter((c) => c.isPrimaryPillar).map((cs) => {
                 const maturity = MATURITY_BADGE_MAP[cs.maturityStatus];
+                const isFeaturedWide = cs.id === "ai-squash-coach";
+                const previewSnaps = cs.evidenceSnapshots?.slice(0, 4) ?? [];
                 return (
                   <article
                     key={cs.id}
-                    className="p-5 rounded-2xl border border-white/12 bg-[#0b101d] flex flex-col justify-between gap-4"
+                    className={`p-5 rounded-2xl border bg-[#0b101d] flex flex-col justify-between gap-4 ${
+                      isFeaturedWide
+                        ? "lg:col-span-2 border-gemini-cyan/35 bg-[#0a1222]"
+                        : "border-white/12"
+                    }`}
                   >
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                        <span className="text-slate-400">
-                          <span className="text-gemini-cyan font-semibold">{cs.code}</span>
-                          <span aria-hidden="true"> · </span>
-                          <span>{cs.domainLabel}</span>
-                        </span>
-                        <span className={maturity.textClass}>{cs.maturityLabel}</span>
+                    <div className={isFeaturedWide ? "grid grid-cols-1 lg:grid-cols-12 gap-5 items-start" : "space-y-3"}>
+                      <div className={isFeaturedWide ? "lg:col-span-7 space-y-3" : "space-y-3"}>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                          <span className="text-slate-400">
+                            <span className="text-gemini-cyan font-semibold">{cs.code}</span>
+                            <span aria-hidden="true"> · </span>
+                            <span>{cs.domainLabel}</span>
+                          </span>
+                          <span className={maturity.textClass}>{cs.maturityLabel}</span>
+                        </div>
+
+                        <div>
+                          <h3 className="text-lg font-bold text-white">{cs.title}</h3>
+                          <p className="text-xs text-slate-300 mt-1">{cs.subtitle}</p>
+                        </div>
+
+                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-white/10">
+                          <div>
+                            <dt className="text-slate-400 font-mono">遇到的问题</dt>
+                            <dd className="text-slate-200 mt-0.5 leading-relaxed">
+                              {cs.template.problem}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-slate-400 font-mono">学员负责与交付</dt>
+                            <dd className="text-slate-200 mt-0.5 leading-relaxed">
+                              {cs.template.deliverables}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-emerald-300 font-mono">如何验证</dt>
+                            <dd className="text-slate-200 mt-0.5 leading-relaxed">
+                              {cs.template.verificationMethod}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-amber-300 font-mono">阶段与限制</dt>
+                            <dd className="text-slate-300 mt-0.5 leading-relaxed">
+                              {cs.template.currentStageAndLimits}
+                            </dd>
+                          </div>
+                        </dl>
                       </div>
 
-                      <div>
-                        <h3 className="text-lg font-bold text-white">{cs.title}</h3>
-                        <p className="text-xs text-slate-300 mt-1">{cs.subtitle}</p>
-                      </div>
+                      {isFeaturedWide && (
+                        <div className="lg:col-span-5 space-y-3 p-4 rounded-xl border border-white/10 bg-[#070b14]">
+                          {cs.paperReference && (
+                            <div className="space-y-1">
+                              <div className="text-[11px] font-mono text-emerald-300">
+                                领域论文依据 · {cs.paperReference.authors}
+                              </div>
+                              <div className="text-xs text-slate-200 font-medium leading-snug">
+                                {cs.paperReference.title}
+                              </div>
+                              <a
+                                href={cs.paperReference.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-block text-[11px] font-mono text-gemini-cyan hover:underline pt-0.5"
+                              >
+                                查看原论文 PDF →
+                              </a>
+                            </div>
+                          )}
 
-                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-white/10">
-                        <div>
-                          <dt className="text-slate-400 font-mono">遇到的问题</dt>
-                          <dd className="text-slate-200 mt-0.5 leading-relaxed">
-                            {cs.template.problem}
-                          </dd>
+                          {previewSnaps.length > 0 && (
+                            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                              {previewSnaps.map((snap) => (
+                                <figure
+                                  key={snap.step}
+                                  className="rounded-lg border border-white/10 bg-black/50 overflow-hidden"
+                                >
+                                  <img
+                                    src={snap.imageUrl}
+                                    alt={snap.title}
+                                    referrerPolicy="no-referrer"
+                                    className="w-full h-24 object-cover object-top"
+                                  />
+                                  <figcaption className="px-2 py-1 text-[10px] text-slate-300 truncate">
+                                    {snap.stageLabel}
+                                  </figcaption>
+                                </figure>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                        <div>
-                          <dt className="text-slate-400 font-mono">学员负责与交付</dt>
-                          <dd className="text-slate-200 mt-0.5 leading-relaxed">
-                            {cs.template.deliverables}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-emerald-300 font-mono">如何验证</dt>
-                          <dd className="text-slate-200 mt-0.5 leading-relaxed">
-                            {cs.template.verificationMethod}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-amber-300 font-mono">阶段与限制</dt>
-                          <dd className="text-slate-300 mt-0.5 leading-relaxed">
-                            {cs.template.currentStageAndLimits}
-                          </dd>
-                        </div>
-                      </dl>
+                      )}
                     </div>
 
                     <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -1073,16 +1290,59 @@ export default function OfficialHomePage({
         </div>
       </section>
 
-      {/* 6. Two Product Lines: Self-Serve vs Mentored Cohort */}
+      {/* 6. Four-Tier Product Matrix: Free Trial, Single Course, Self-Paced, Mentored Cohort */}
       <section id="pricing" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-10">
         <div className="space-y-2 max-w-3xl">
-          <div className="text-xs font-mono text-gemini-purple">LEARNING PLANS</div>
+          <div className="text-xs font-mono text-gemini-purple">LEARNING PLANS · 四层学习方案</div>
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            两种学习服务：按自己节奏自主学习，或加入小班由老师批改带教
+            透明清晰的四层学习方案：按需选择免费体验、单课专题、全课自学或主讲实战营
           </h2>
           <p className="text-sm text-slate-300 leading-relaxed">
-            支持先免登录免费体验 M1，确认课程节奏后再决定开通完整自学权益或预约小班席位。
+            支持先免登录阅读公开 Blog 与体验 M1 实战闭环；无论您选择哪一层方案，在账号正常存在期间，「我的知识库」中的所有笔记始终归您本人访问与导出。
           </p>
+        </div>
+
+        {/* Tier 1 & Tier 2 Highlight Strip (Free + Single Course) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="p-5 rounded-2xl border border-white/12 bg-[#080c15] flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <div className="text-xs font-mono text-slate-400">TIER 1 · 免费公开层与 M1 体验</div>
+              <h3 className="text-lg font-bold text-white">公开专栏 + M1 实战闭环 + 本地个人知识库</h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                免费阅读全部公开文章、视频与问答；完整体验 M1 规格蓝图与测验；在浏览器本地保存与导出个人 Markdown 笔记。
+              </p>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-white/[0.08]">
+              <span className="font-mono text-base font-bold text-emerald-300 tabular-nums">¥0 · 无需绑卡</span>
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace("m1")}
+                className="px-3.5 py-2 rounded-lg border border-emerald-400/40 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10 cursor-pointer"
+              >
+                立即体验 M1 →
+              </button>
+            </div>
+          </div>
+
+          <div className="p-5 rounded-2xl border border-cyan-400/35 bg-[#0a111e] flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <div className="text-xs font-mono text-[#00d2ff]">TIER 2 · 单课 / 专题购买（SINGLE COURSE）</div>
+              <h3 className="text-lg font-bold text-white">按专题一次性解锁（AI 教练案例线 / 企业 KB 与 GEO 线）</h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                只想深入某一个具体场景？可单独开通对应专题模块（如 M7/M8/M12/M13-Eng），解锁完整讲义、实操模板、专题检索与 180 天助教额度。
+              </p>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-white/[0.08]">
+              <span className="font-mono text-base font-bold text-white tabular-nums">¥299 / 专题 · 180 天</span>
+              <button
+                type="button"
+                onClick={onOpenBilling}
+                className="px-3.5 py-2 rounded-lg bg-[#00d2ff] text-xs font-semibold text-slate-950 hover:bg-cyan-300 cursor-pointer"
+              >
+                查看单课专题 →
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1258,24 +1518,24 @@ export default function OfficialHomePage({
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-3 border-t border-white/10 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <div className="px-4 py-3 border-t border-white/10 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>
-              当前开通说明：支持邮箱验证码登录后下单登记并由教务核销开通，或使用激活码即时兑换；线上三方直付网关将在后续版本开放。
+              会员到期与账号数据说明：订阅到期后仅暂停付费课程更新与 AI 助教调用；在您的平台账号正常存在期间，您保存在「我的知识库」中的所有内容仍可随时访问、编辑、检索并导出带走（Markdown / JSON）。若主动注销账号或触发长期闲置清理流程，云端数据将按注销规则清除，建议定期一键导出本地备份。
             </span>
-            <div className="flex items-center gap-4 font-mono">
+            <div className="flex items-center gap-4 font-mono shrink-0">
               <button
                 type="button"
                 onClick={() => onNavigatePage("teens")}
                 className="text-gemini-cyan hover:underline cursor-pointer"
               >
-                查看青少年营 →
+                青少年营 →
               </button>
               <button
                 type="button"
                 onClick={() => onNavigatePage("teams")}
                 className="text-purple-300 hover:underline cursor-pointer"
               >
-                查看团队内训 →
+                团队内训 →
               </button>
             </div>
           </div>

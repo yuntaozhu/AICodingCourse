@@ -5,9 +5,11 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  MessageSquare,
   RotateCcw,
   ShieldCheck,
   Users,
+  XCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import {
@@ -20,19 +22,26 @@ import {
   VERIFICATION_MODES,
 } from "@/data/projectTemplatesPublic";
 import {
+  fetchInstructorBlogCommentsApi,
   fetchInstructorCockpit,
+  fetchInstructorKbCandidatesApi,
   fetchInstructorSharedDiagnosticsApi,
   fetchStaffLearnerStageReportApi,
   generateInstructorAiPrereviewApi,
+  moderateInstructorBlogCommentApi,
+  postBlogCommentApi,
+  reviewKbCandidateApi,
   reviewSubmission,
+  type BlogCommentItem,
   type InstructorCockpitResponse,
   type InstructorCockpitSubmission,
   type InstructorSharedDiagnosticRecord,
+  type TeacherKbCandidateItem,
 } from "@/lib/apiClient";
 import BlueprintAuthoringWorkbench from "./BlueprintAuthoringWorkbench";
 import ClassroomTimelineConsole from "./ClassroomTimelineConsole";
 
-type CockpitMode = "classroom" | "blueprints" | "grading";
+type CockpitMode = "classroom" | "blueprints" | "grading" | "content";
 type QueueTab = "submitted" | "overdue" | "changes_requested" | "approved";
 
 interface InstructorCockpitProps {
@@ -63,17 +72,25 @@ export default function InstructorCockpit({
   const [sharedDiagnostics, setSharedDiagnostics] = useState<
     InstructorSharedDiagnosticRecord[]
   >([]);
+  const [blogComments, setBlogComments] = useState<BlogCommentItem[]>([]);
+  const [kbCandidates, setKbCandidates] = useState<TeacherKbCandidateItem[]>([]);
+  const [replyDraftById, setReplyDraftById] = useState<Record<number, string>>({});
+  const [contentMsg, setContentMsg] = useState<string | null>(null);
 
   const loadCockpit = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [res, diagRes] = await Promise.all([
+      const [res, diagRes, commentsRes, candidatesRes] = await Promise.all([
         fetchInstructorCockpit(),
         fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
+        fetchInstructorBlogCommentsApi().catch(() => ({ ok: true as const, comments: [] })),
+        fetchInstructorKbCandidatesApi().catch(() => ({ ok: true as const, items: [] })),
       ]);
       setData(res);
       setSharedDiagnostics(diagRes.records);
+      setBlogComments(commentsRes.comments);
+      setKbCandidates(candidatesRes.items);
       const firstSub = res.queues[activeTab];
       if (activeTab !== "overdue" && Array.isArray(firstSub) && firstSub.length > 0) {
         setSelectedSub(firstSub[0] as InstructorCockpitSubmission);
@@ -91,6 +108,44 @@ export default function InstructorCockpit({
     void loadCockpit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.user?.id]);
+
+  const handleAuthorReplyComment = async (comment: BlogCommentItem) => {
+    const text = (replyDraftById[comment.id] || "").trim();
+    if (!text) return;
+    setContentMsg(null);
+    try {
+      const res = await postBlogCommentApi(comment.postSlug, {
+        content: text,
+        parentId: comment.id,
+      });
+      setBlogComments((prev) => [res.comment, ...prev]);
+      setReplyDraftById((prev) => ({ ...prev, [comment.id]: "" }));
+      setContentMsg("已发布作者回复。");
+    } catch (err) {
+      setContentMsg(err instanceof Error ? err.message : "回复失败。");
+    }
+  };
+
+  const handleModerateComment = async (commentId: number, status: "visible" | "hidden") => {
+    try {
+      const res = await moderateInstructorBlogCommentApi(commentId, status);
+      setBlogComments((prev) => prev.map((c) => (c.id === commentId ? res.comment : c)));
+    } catch (err) {
+      setContentMsg(err instanceof Error ? err.message : "操作失败。");
+    }
+  };
+
+  const handleReviewKbCandidate = async (
+    candidateId: number,
+    reviewStatus: "approved" | "rejected"
+  ) => {
+    try {
+      const res = await reviewKbCandidateApi(candidateId, { reviewStatus });
+      setKbCandidates((prev) => prev.map((c) => (c.id === candidateId ? res.candidate : c)));
+    } catch (err) {
+      setContentMsg(err instanceof Error ? err.message : "审校失败。");
+    }
+  };
 
   const handleReview = async (decision: "changes_requested" | "approved") => {
     if (!selectedSub) return;
@@ -246,6 +301,21 @@ export default function InstructorCockpit({
             ({data?.queues.submitted.length ?? 0})
           </span>
         </button>
+        <button
+          type="button"
+          onClick={() => setCockpitMode("content")}
+          className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "content"
+              ? "bg-amber-400 text-slate-950 font-semibold"
+              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>专栏评论回复 & 教师库采集审校</span>
+          <span className="font-mono tabular-nums text-[11px] opacity-85">
+            ({blogComments.length + kbCandidates.filter((c) => c.reviewStatus === "pending").length})
+          </span>
+        </button>
       </div>
 
       {cockpitMode === "classroom" && (
@@ -258,6 +328,157 @@ export default function InstructorCockpit({
       )}
 
       {cockpitMode === "blueprints" && <BlueprintAuthoringWorkbench />}
+
+      {cockpitMode === "content" && (
+        <div className="space-y-5">
+          {contentMsg && (
+            <div className="p-3 rounded-xl border border-gemini-cyan/35 bg-gemini-cyan/10 text-gemini-cyan">
+              {contentMsg}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            {/* Column 1: Blog Reader Comments & Author Reply */}
+            <section className="p-5 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-3">
+              <div className="space-y-1">
+                <div className="font-mono text-[11px] text-amber-300">
+                  BLOG READER COMMENTS & AUTHOR REPLIES
+                </div>
+                <h2 className="text-base font-bold text-white">
+                  专栏读者互动回复与管理（{blogComments.length} 条）
+                </h2>
+              </div>
+
+              {blogComments.length === 0 ? (
+                <div className="p-6 text-center text-slate-400">暂无专栏留言记录。</div>
+              ) : (
+                <div className="space-y-3 max-h-[34rem] overflow-y-auto custom-scrollbar pr-1">
+                  {blogComments.map((c) => (
+                    <div
+                      key={c.id}
+                      className="p-3.5 rounded-xl border border-white/10 bg-black/35 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                        <span className="text-white font-semibold">
+                          {c.authorName}
+                          {c.isAuthorReply ? " [作者回复]" : ""}
+                        </span>
+                        <span className="text-slate-400">
+                          {c.postSlug} · {c.createdAt.slice(0, 10)} ·{" "}
+                          {c.status === "hidden" ? "已隐藏" : "公开可见"}
+                        </span>
+                      </div>
+                      <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">
+                        {c.content}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <input
+                          type="text"
+                          value={replyDraftById[c.id] || ""}
+                          onChange={(e) =>
+                            setReplyDraftById((prev) => ({ ...prev, [c.id]: e.target.value }))
+                          }
+                          placeholder="输入作者回复..."
+                          className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-slate-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleAuthorReplyComment(c)}
+                          className="px-3 py-1.5 rounded-lg bg-gemini-cyan text-slate-950 font-semibold cursor-pointer whitespace-nowrap"
+                        >
+                          作者回复
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleModerateComment(
+                              c.id,
+                              c.status === "hidden" ? "visible" : "hidden"
+                            )
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 cursor-pointer whitespace-nowrap"
+                        >
+                          {c.status === "hidden" ? "恢复展示" : "隐藏"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Column 2: Teacher KB Crawler Candidate Queue */}
+            <section className="p-5 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-3">
+              <div className="space-y-1">
+                <div className="font-mono text-[11px] text-gemini-cyan">
+                  TEACHER KB CRAWLER REVIEW QUEUE
+                </div>
+                <h2 className="text-base font-bold text-white">
+                  外部技术文档采集待审队列（{kbCandidates.length} 条）
+                </h2>
+              </div>
+
+              {kbCandidates.length === 0 ? (
+                <div className="p-6 text-center text-slate-400">
+                  暂无待审采集条目；可在「教师课程知识库 → 知识采集与审校」添加外链 URL。
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-[34rem] overflow-y-auto custom-scrollbar pr-1">
+                  {kbCandidates.map((cand) => (
+                    <div
+                      key={cand.id}
+                      className="p-3.5 rounded-xl border border-white/10 bg-black/35 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                        <span className="text-gemini-cyan">
+                          {cand.targetTrack} · {cand.proposedModulesJson.join("/")} ·{" "}
+                          {cand.versionTag}
+                        </span>
+                        <span
+                          className={
+                            cand.reviewStatus === "approved"
+                              ? "text-emerald-300"
+                              : cand.reviewStatus === "rejected"
+                              ? "text-rose-300"
+                              : "text-amber-300"
+                          }
+                        >
+                          {cand.reviewStatus}
+                        </span>
+                      </div>
+                      <div className="font-semibold text-white">{cand.title}</div>
+                      <div className="text-[11px] text-slate-400 truncate">{cand.sourceUrl}</div>
+                      <p className="text-slate-300 leading-relaxed line-clamp-3">
+                        {cand.extractedSummary}
+                      </p>
+                      {cand.reviewStatus === "pending" && (
+                        <div className="flex justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => void handleReviewKbCandidate(cand.id, "rejected")}
+                            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <XCircle className="w-3 h-3" />
+                            <span>拒绝</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleReviewKbCandidate(cand.id, "approved")}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>批准发布</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
 
       {cockpitMode === "grading" && (
         data && data.scopedCohortCount === 0 ? (

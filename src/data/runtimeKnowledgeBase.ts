@@ -208,6 +208,32 @@ export const RUNTIME_WORKSHOP_KNOWLEDGE_BASE: RuntimeKnowledgeEntry[] = [
 - 检索 Recall@3: >= 0.85 | 引用锚点准确率: >= 0.90
 - Agent 步数与费用熔断测试: 100% 触发可控终止`,
   },
+  {
+    id: "kb-m12-ai-coach-paper-rag",
+    title: "个人 AI 教练运行时契约：论文 KPI 溯源 + 物理 Sanity 前置门禁",
+    kbTrack: "runtime-domain",
+    pipelineStage: "citation-grounding",
+    category: "starter-rule",
+    validationStatus: "verified",
+    modules: ["M11", "M12", "M13-Eng"],
+    version: "v1.0",
+    updatedAt: "2026-11-29",
+    owner: "个人域 Agent 与运动科学实践组",
+    source: "Case 07（AI 壁球教练）与 Buote et al. (2016) T-Dominance 论文对照",
+    scope: "面向运动训练、康复动作、乐器/口语辅导等个人域 AI 教练 Agent 运行时应用",
+    summary:
+      "AI 教练绝不直接对未校验的视频坐标或像素指标自由发挥；必须先通过确定性物理/Schema 门禁，再检索已授权的运动科学论文条款生成带引用的训练复盘，并按 athleteTenantId 严格隔离私有训练视频。",
+    whenToUse: "设计或上线任何读取个人训练数据并给出改进处方的 AI 教练应用时。",
+    antiPatternOrWarning: "严禁绕过物理上界断言读取旧版 <BLOB> / 像素速率报告，也不得把个人业余分析包装成医疗或职业执教诊断。",
+    evalGate: "coach-sanity-eval-v1 零跨学员视频泄露（0%）｜已废弃 <BLOB> 流程 0 召回 ｜ 物理超速切片触发拒答。",
+    migrationNotes: "参考 Case 07 Starter Kit 中的 Data Sanity 前置校验与 Buote (2016) 引用模板扩展到其他个人训练项目。",
+    feedbackLoop: "把每次发现的新物理异常（如镜头抖动、遮挡丢帧）补充进 Data Sanity Check 与 Tombstone 淘汰清单。",
+    repoPath: "docs/knowledge-base/runtime-domain-kb.md",
+    copyableSnippet: `## AI 教练运行时 3 道硬闸门
+1. Pre-filter ACL: athleteTenantId + active (屏蔽 deprecated <BLOB>/像素报告)
+2. Deterministic Sanity Gate: BLOB == 0 且 maxSpeed <= 9.0 m/s 才允许触发 LLM 解说
+3. Citation + Disclaimer: 建议必须附论文依据 [Buote et al., 2016]，声明不替代专业教练/医学诊断`,
+  },
 ];
 
 export function searchRuntimeKnowledgeBase(options: {

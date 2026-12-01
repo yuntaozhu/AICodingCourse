@@ -236,10 +236,12 @@ export default function BillingModal({ open, onClose, onEntitled }: BillingModal
                       : session.accessTier === "enterprise_training"
                       ? "企业内训专班（Cohort 隔离）"
                       : session.accessTier === "cohort_mentored"
-                      ? "小班指导班（含导师审阅与三锁授证）"
+                      ? "主讲实战营（含导师审阅与三锁授证）"
+                      : session.accessTier === "single_course"
+                      ? "专题单课版（已购专题 + 个人知识库）"
                       : session.accessTier === "self_paced"
-                      ? "全课自学版（个人工作台与自测）"
-                      : "免费试学 M1"}
+                      ? "自主学习会员（全课个人工作台）"
+                      : "免费公开课与 M1 试学"}
                   </span>
                   {session.unlockedModuleIds && (
                     <span className="ml-2 text-slate-400">
@@ -379,6 +381,11 @@ export default function BillingModal({ open, onClose, onEntitled }: BillingModal
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="p-3 rounded-xl border border-white/10 bg-white/[0.02] text-[11px] text-slate-300 leading-relaxed">
+            <span className="font-semibold text-gemini-cyan">知识资产与到期约定：</span>
+            会员到期后暂停付费新课与 AI 助教调用；在您的平台账号正常存在期间，「我的知识库」所有笔记仍可完整访问、编辑与导出为 Markdown/JSON，注销或长期闲置清理条款详见隐私与账号说明。
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

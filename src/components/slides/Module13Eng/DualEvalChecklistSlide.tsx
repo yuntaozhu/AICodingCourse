@@ -64,8 +64,9 @@ export default function DualEvalChecklistSlide() {
             <pre className="p-3.5 rounded-xl bg-black/55 border border-white/10 font-mono text-[11px] text-slate-200 whitespace-pre-wrap leading-relaxed flex-1">
               {DUAL_EVAL_DELIVERY}
             </pre>
-            <div className="text-[11px] text-slate-400">
-              → 右滑完成 M13-Eng 终极工程测验。
+            <div className="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+              <span>个人域分支实证：Case 07 另配 <code className="text-gemini-cyan">coach-sanity-eval-v1</code>（校验 0 BLOB / &lt;= 9.0 m/s）。</span>
+              <span>→ 右滑完成 M13-Eng 终极工程测验。</span>
             </div>
           </div>
         </div>

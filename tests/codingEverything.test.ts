@@ -46,6 +46,7 @@ import {
 } from "../src/server/services/curriculumService.ts";
 import type { AuthContext } from "../src/server/auth.ts";
 import {
+  AI_COACH_COURSE_BRANCH,
   CASE_STUDY_RECORDS,
   CORE_TEACHING_FLOW_STEPS,
   DESIGN_PATTERN_LINES,
@@ -72,6 +73,8 @@ import {
   sanitizePptxFilename,
 } from "../src/server/services/pptxExportService.ts";
 import { formatStageProgressReportMarkdown } from "../src/server/services/classroomService.ts";
+import { TEAM_KNOWLEDGE_BASE } from "../src/data/teamKnowledgeBase.ts";
+import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "../src/data/runtimeKnowledgeBase.ts";
 
 test("staticAuditService blocks secrets, SQL concat, reward hacking, blocked/out-of-allowlist files, and GEO overclaims", () => {
   const secretHit = runDeterministicStaticAudit({
@@ -203,6 +206,18 @@ test("askCourseGroundedTutor enforces module unlock gating, bypass refusal, and 
   assert.ok(m1Help.nextPractice !== null);
   assert.equal(m1Help.answer.includes("correctIndex"), false);
   assert.equal(m1Help.answer.includes("teacherMaterials"), false);
+
+  // Paid user asking about AI Squash Coach / Data Sanity Check gets grounded citations
+  const coachHelp = await askCourseGroundedTutor({
+    question: "AI 壁球 教练 如何做 Data Sanity Check 与 单应性 标定？",
+    hasPaidAccess: true,
+  });
+  assert.equal(coachHelp.refused, false);
+  assert.ok(
+    coachHelp.citations.some(
+      (c) => c.sourceId === "case:ai-squash-coach" || c.sourceId === "kb-m5-data-sanity-check"
+    )
+  );
 });
 
 test("projectTemplatesPublic and starter kits expose clean structure with no leaked secrets or answers", () => {
@@ -244,14 +259,17 @@ test("module stages, staticAudit structure warnings, and Coding Everything brand
   assert.ok(missingStructure.findings.some((f) => f.ruleId === "DOD-001"));
 
   const indexHtml = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
-  assert.ok(indexHtml.includes("Coding Everything 项目学院"));
+  assert.ok(
+    indexHtml.includes("个人教学品牌") && indexHtml.includes("AI 学习工作台"),
+    "index.html should reflect personal teaching brand + AI learning workbench"
+  );
   assert.equal(indexHtml.includes("AI Coding 学院"), false);
 
   const navbarSrc = fs.readFileSync(
     path.resolve(process.cwd(), "src/components/website/WebsiteNavbar.tsx"),
     "utf8"
   );
-  assert.ok(navbarSrc.includes("Coding Everything 项目学院"));
+  assert.ok(navbarSrc.includes("AI Coding 教学与知识工作台"));
   assert.equal(navbarSrc.includes("AI Coding 学院"), false);
 });
 
@@ -940,8 +958,8 @@ test("Curriculum expansion covers all 6 design pattern groups (10 modules), 7-st
   assert.equal(indexHtml.includes("企二代"), false);
 });
 
-test("4-case case-driven system: core pillars, 6-part public template, 5 design patterns, and starter kits", () => {
-  const coreIds = ["keymaster", "himcm", "ece-brain", "geo"];
+test("5-pillar case-driven system: core pillars, AI Squash Coach branch, 6-part template, 5 design patterns, local assets, and evals", () => {
+  const coreIds = ["keymaster", "himcm", "ece-brain", "geo", "ai-squash-coach"];
   for (const id of coreIds) {
     const found = getCaseStudyById(id);
     assert.ok(found, `Missing core case study: ${id}`);
@@ -955,6 +973,23 @@ test("4-case case-driven system: core pillars, 6-part public template, 5 design 
     assert.ok(found!.template.verificationMethod.trim().length > 0);
     assert.ok(found!.template.currentStageAndLimits.trim().length > 0);
   }
+
+  // Verify AI Squash Coach rich assets, paper citation, course branch, and eval dataset
+  const coachCase = getCaseStudyById("ai-squash-coach")!;
+  assert.ok(coachCase.paperReference);
+  assert.ok(coachCase.paperReference!.url.startsWith("/assets/aistudio/"));
+  const paperAbsPath = path.resolve(process.cwd(), "public", coachCase.paperReference!.url.slice(1));
+  assert.equal(fs.existsSync(paperAbsPath), true, `Missing paper PDF: ${paperAbsPath}`);
+
+  assert.ok((coachCase.evidenceSnapshots?.length ?? 0) >= 6);
+  for (const snap of coachCase.evidenceSnapshots ?? []) {
+    const snapAbsPath = path.resolve(process.cwd(), "public", snap.imageUrl.slice(1));
+    assert.equal(fs.existsSync(snapAbsPath), true, `Missing coach screenshot: ${snapAbsPath}`);
+  }
+
+  assert.equal(AI_COACH_COURSE_BRANCH.length, 7);
+  assert.equal(AI_COACH_COURSE_BRANCH[0].moduleId, "m1");
+  assert.equal(AI_COACH_COURSE_BRANCH[AI_COACH_COURSE_BRANCH.length - 1].moduleId, "m13-eng");
 
   assert.equal(CORE_TEACHING_FLOW_STEPS.length, 7);
   assert.equal(DESIGN_PATTERN_LINES.length, 5);
@@ -971,9 +1006,47 @@ test("4-case case-driven system: core pillars, 6-part public template, 5 design 
     "himcm-modeling-lab",
     "ece-brain-meeting-lab",
     "geo-evidence-lab",
+    "ai-coach-biomechanics-lab",
   ]) {
     assert.ok(templateSlugs.has(slug), `Missing starter kit slug: ${slug}`);
   }
+
+  assert.ok(SEED_EVAL_DATASETS.some((d) => d.slug === "coach-sanity-eval-v1"));
+
+  const coachClean = runDeterministicEvalSuite({
+    datasetSlug: "coach-sanity-eval-v1",
+    specMarkdown: "配置 max_steps <= 3 与 HITL 异常人工止损核对物理上界 <= 9.0 m/s。",
+  });
+  assert.equal(coachClean.passed, true);
+  assert.equal(coachClean.aclLeakCount, 0);
+  assert.equal(coachClean.staleRecallCount, 0);
+  assert.equal(coachClean.loopCircuitBreakRate, 100);
+
+  const coachMissingCircuit = runDeterministicEvalSuite({
+    datasetSlug: "coach-sanity-eval-v1",
+    specMarkdown: "仅展示指标不做限制。",
+  });
+  assert.equal(coachMissingCircuit.passed, false);
+  assert.equal(coachMissingCircuit.loopCircuitBreakRate, 0);
+
+  const coachBrokenAcl = runDeterministicEvalSuite({
+    datasetSlug: "coach-sanity-eval-v1",
+    specMarkdown: "max_steps <= 3 HITL",
+    simulateBrokenAcl: true,
+  });
+  assert.equal(coachBrokenAcl.passed, false);
+  assert.ok(coachBrokenAcl.aclLeakCount > 0);
+
+  const coachStaleLeak = runDeterministicEvalSuite({
+    datasetSlug: "coach-sanity-eval-v1",
+    specMarkdown: "max_steps <= 3 HITL",
+    simulateStaleLeak: true,
+  });
+  assert.equal(coachStaleLeak.passed, false);
+  assert.ok(coachStaleLeak.staleRecallCount > 0);
+
+  assert.ok(TEAM_KNOWLEDGE_BASE.some((k) => k.id === "kb-m5-data-sanity-check"));
+  assert.ok(RUNTIME_WORKSHOP_KNOWLEDGE_BASE.some((k) => k.id === "kb-m12-ai-coach-paper-rag"));
 
   const allCasesText = JSON.stringify(CASE_STUDY_RECORDS);
   assert.equal(allCasesText.includes("企二代"), false);
@@ -1060,6 +1133,12 @@ test("LessonBlueprint 14-module pedagogical coverage, 5-gate audit enforcement, 
   assert.ok(m9Prediction && m9Prediction.predictionChallenge);
   assert.ok(m9Prediction!.predictionChallenge!.codeOrScenarioSnippet.includes("VITE_GEMINI_KEY"));
   assert.ok(m9Prediction!.predictionChallenge!.codeOrScenarioSnippet.includes("price"));
+
+  // M13-Eng tailored AI Coach Data Sanity & BLOB prediction check
+  const m13Eng = SERVER_SEED_LESSON_BLUEPRINTS.find((b) => b.moduleId === "m13-eng")!;
+  const m13EngPrediction = m13Eng.phases.find((p) => p.phaseType === "error_prediction");
+  assert.ok(m13EngPrediction && m13EngPrediction.predictionChallenge);
+  assert.ok(m13EngPrediction!.predictionChallenge!.codeOrScenarioSnippet.includes("stable_track_id"));
 
   // Deterministic 5-gate audit blocks missing citations, wrong rubric sum, missing prediction, bad DAG, and leaked secret
   const brokenCitations = structuredClone(m9);

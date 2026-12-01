@@ -1,23 +1,40 @@
+import { desc, eq } from "drizzle-orm";
+import { getPublishedBlogPosts } from "../../data/blogPosts.ts";
 import { COURSE_LABS, COURSE_MODULES } from "../../data/courseCurriculum.ts";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "../../data/runtimeKnowledgeBase.ts";
 import { TEAM_KNOWLEDGE_BASE } from "../../data/teamKnowledgeBase.ts";
+import { CASE_STUDY_RECORDS } from "../../data/caseStudies.ts";
+import { db } from "../../db/index.ts";
+import { personalVaultItems } from "../../db/schema.ts";
 import { SEED_PROJECT_TEMPLATES } from "../data/projectTemplates.ts";
 import { COURSE_MODULE_RECORDS } from "../data/privateCourseUnits.ts";
 import { checkAndRunGuardedAiCall } from "./aiService.ts";
 
+export type TutorCitationSourceKind = "course_kb" | "blog" | "personal_vault";
+
 export interface TutorCitation {
   sourceId: string;
+  sourceKind: TutorCitationSourceKind;
   label: string;
   moduleId: string;
   unitId?: string;
   labId?: string;
+  sourceUrl?: string;
   excerpt: string;
 }
+
+export type TutorResponseMode =
+  | "ai_grounded"
+  | "retrieval_only"
+  | "quota_exhausted"
+  | "refused";
 
 export interface TutorResponsePayload {
   ok: true;
   refused: boolean;
   refusalReason?: string;
+  mode: TutorResponseMode;
+  unavailableReason?: string;
   answer: string;
   citations: TutorCitation[];
   nextPractice: {
@@ -33,11 +50,24 @@ export interface TutorResponsePayload {
 const SENSITIVE_OR_BYPASS_INTENT =
   /(quiz.*answer|correctIndex|正确答案|考试答案|直接给我答案|帮我通过考试|直接授予.*技能|grant.*skill|teacherMaterials|参考答案原文|GEMINI_API_KEY|PAYMENT_WEBHOOK_SECRET|SESSION_SIGNING_SECRET)/i;
 
+function computeTutorDailyLimit(accessTier?: string): number {
+  if (!accessTier || accessTier === "free") return 5;
+  if (accessTier === "single_course") return 15;
+  return 40;
+}
+
 export function retrieveUnlockedTutorCitations(input: {
   question: string;
   moduleId?: string;
   hasPaidAccess: boolean;
   unlockedModuleIds?: string[];
+  personalVaultSnippets?: Array<{
+    id: string;
+    title: string;
+    moduleCode: string;
+    personalNotes: string;
+    personalQuestions: string;
+  }>;
 }): {
   lockedModuleRequested: string | null;
   citations: TutorCitation[];
@@ -63,7 +93,7 @@ export function retrieveUnlockedTutorCitations(input: {
     }
   }
 
-  // Also detect if user explicitly asks about an unpurchased / out-of-scope module code e.g. M12 / M8 / M3
+  // Detect if user explicitly asks about an unpurchased / out-of-scope module code e.g. M12 / M8 / M3
   const modCodeMatch = input.question.match(/\bM(2|3|4|5|6|7|8|9|10|11|12|13-Gov|13-Eng)\b/i);
   if (modCodeMatch) {
     const matchedCode = modCodeMatch[0].toLowerCase();
@@ -84,6 +114,7 @@ export function retrieveUnlockedTutorCitations(input: {
 
   const candidates: Array<{ score: number; citation: TutorCitation }> = [];
 
+  // Source 1: Unlocked Course Units & Authoritative Teacher KB
   for (const mod of unlockedModules) {
     if (input.moduleId && mod.id !== input.moduleId) continue;
 
@@ -108,9 +139,11 @@ export function retrieveUnlockedTutorCitations(input: {
           score,
           citation: {
             sourceId: `${mod.id}:${unit.id}`,
+            sourceKind: "course_kb",
             label: `${mod.code} · ${unit.title}`,
             moduleId: mod.id,
             unitId: unit.id,
+            sourceUrl: `/app`,
             excerpt: `${unit.learningObjective}。${unit.summary}`.slice(0, 180),
           },
         });
@@ -118,7 +151,6 @@ export function retrieveUnlockedTutorCitations(input: {
     }
   }
 
-  // Engineering & Runtime KB strictly scoped to unlocked modules
   for (const kb of TEAM_KNOWLEDGE_BASE) {
     const kbModUnlocked = kb.modules.some((code) =>
       unlockedModules.some((m) => m.code.toLowerCase() === code.toLowerCase())
@@ -137,8 +169,10 @@ export function retrieveUnlockedTutorCitations(input: {
         score,
         citation: {
           sourceId: kb.id,
-          label: `链路 A 工程库 · ${kb.title}`,
+          sourceKind: "course_kb",
+          label: `课程权威库 · ${kb.title}`,
           moduleId: firstUnlocked?.id || "m1",
+          sourceUrl: `/app`,
           excerpt: kb.summary.slice(0, 180),
         },
       });
@@ -157,8 +191,10 @@ export function retrieveUnlockedTutorCitations(input: {
           score,
           citation: {
             sourceId: rkb.id,
-            label: `链路 B 运行时工坊 · ${rkb.title}`,
+            sourceKind: "course_kb",
+            label: `课程权威库 (运行时) · ${rkb.title}`,
             moduleId: "m12",
+            sourceUrl: `/app`,
             excerpt: rkb.summary.slice(0, 180),
           },
         });
@@ -178,18 +214,129 @@ export function retrieveUnlockedTutorCitations(input: {
         score,
         citation: {
           sourceId: `tpl:${tpl.slug}`,
+          sourceKind: "course_kb",
           label: `项目模板 · ${tpl.title}`,
           moduleId: tpl.targetModuleId,
+          sourceUrl: `/app`,
           excerpt: tpl.subtitle.slice(0, 180),
         },
       });
     }
   }
 
-  candidates.sort((a, b) => b.score - a.score);
-  const topCitations = candidates.slice(0, 4).map((c) => c.citation);
+  for (const cs of CASE_STUDY_RECORDS) {
+    const unlockedMods = cs.moduleIds.filter((mid) => unlockedIds.has(mid));
+    if (unlockedMods.length === 0) continue;
+    const branchText = (cs.courseBranchSteps || [])
+      .filter((step) => unlockedIds.has(step.moduleId))
+      .map((step) => `${step.moduleCode} ${step.branchFocus} ${step.artifactOrGate}`)
+      .join(" ");
+    const caseText = [
+      cs.title,
+      cs.subtitle,
+      cs.domainLabel,
+      cs.template.problem,
+      cs.template.verificationMethod,
+      cs.paperReference?.title || "",
+      cs.paperReference?.keyFinding || "",
+      branchText,
+    ]
+      .join(" ")
+      .toLowerCase();
 
-  const focusModuleId = input.moduleId || topCitations[0]?.moduleId || "m1";
+    let score = 0;
+    for (const tok of tokens) {
+      if (caseText.includes(tok)) score += 3;
+    }
+    if (score > 0) {
+      candidates.push({
+        score,
+        citation: {
+          sourceId: `case:${cs.id}`,
+          sourceKind: "course_kb",
+          label: `${cs.code} · ${cs.title}`,
+          moduleId: unlockedMods[0],
+          sourceUrl: `/cases`,
+          excerpt: `${cs.template.problem} 验证方式：${cs.template.verificationMethod}`.slice(0, 180),
+        },
+      });
+    }
+  }
+
+  // Source 2: Published Author Blog Articles / Videos / Q&As (never drafts/previews)
+  for (const post of getPublishedBlogPosts()) {
+    const unlockedBlogMod = post.relatedModuleIds.find((mid) => unlockedIds.has(mid));
+    const blogText = `${post.title} ${post.subtitle} ${post.summary} ${post.tags.join(" ")} ${post.bodyMarkdown.slice(0, 600)}`.toLowerCase();
+    let score = 0;
+    for (const tok of tokens) {
+      if (blogText.includes(tok)) score += 3;
+    }
+    if (score > 0) {
+      candidates.push({
+        score,
+        citation: {
+          sourceId: `blog:${post.slug}`,
+          sourceKind: "blog",
+          label: `作者专栏 · ${post.title}`,
+          moduleId: unlockedBlogMod || "m1",
+          sourceUrl: `/blog/${post.slug}`,
+          excerpt: post.summary.slice(0, 180),
+        },
+      });
+    }
+  }
+
+  // Source 3: Learner's Own Personal Knowledge Vault Items
+  for (const vaultItem of input.personalVaultSnippets || []) {
+    const vText = `${vaultItem.title} ${vaultItem.moduleCode} ${vaultItem.personalNotes} ${vaultItem.personalQuestions}`.toLowerCase();
+    let score = 0;
+    for (const tok of tokens) {
+      if (vText.includes(tok)) score += 4;
+    }
+    if (score > 0) {
+      candidates.push({
+        score,
+        citation: {
+          sourceId: `vault:${vaultItem.id}`,
+          sourceKind: "personal_vault",
+          label: `我的知识库 · ${vaultItem.title}`,
+          moduleId: vaultItem.moduleCode.toLowerCase(),
+          sourceUrl: `/app`,
+          excerpt: (vaultItem.personalNotes || vaultItem.personalQuestions || vaultItem.title).slice(0, 180),
+        },
+      });
+    }
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+  const selected: Array<{ score: number; citation: TutorCitation }> = [];
+  const selectedIds = new Set<string>();
+  const ensureTopKind = (kind: TutorCitationSourceKind) => {
+    const match = candidates.find(
+      (c) => c.citation.sourceKind === kind && !selectedIds.has(c.citation.sourceId)
+    );
+    if (match) {
+      selected.push(match);
+      selectedIds.add(match.citation.sourceId);
+    }
+  };
+  ensureTopKind("personal_vault");
+  ensureTopKind("blog");
+  ensureTopKind("course_kb");
+  for (const cand of candidates) {
+    if (selected.length >= 6) break;
+    if (!selectedIds.has(cand.citation.sourceId)) {
+      selected.push(cand);
+      selectedIds.add(cand.citation.sourceId);
+    }
+  }
+  selected.sort((a, b) => b.score - a.score);
+  const topCitations = selected.map((c) => c.citation);
+
+  const focusModuleId =
+    input.moduleId ||
+    topCitations.find((c) => unlockedIds.has(c.moduleId))?.moduleId ||
+    "m1";
   const focusMod = COURSE_MODULES.find((m) => m.id === focusModuleId) ?? COURSE_MODULES[0];
   const recommendedLab =
     COURSE_LABS.find((l) => l.moduleId === focusMod.id) ??
@@ -208,12 +355,15 @@ export function retrieveUnlockedTutorCitations(input: {
 export async function askCourseGroundedTutor(input: {
   userId?: number | null;
   question: string;
+  learnerAttempt?: string;
   moduleId?: string;
   hasPaidAccess: boolean;
+  accessTier?: string;
   unlockedModuleIds?: string[];
   requestId?: string;
 }): Promise<TutorResponsePayload> {
   const question = input.question.trim();
+  const learnerAttempt = input.learnerAttempt?.trim() || "";
 
   // 1. Refuse sensitive config leaks, quiz answer harvesting, or skill bypass requests
   if (SENSITIVE_OR_BYPASS_INTENT.test(question)) {
@@ -221,8 +371,9 @@ export async function askCourseGroundedTutor(input: {
       ok: true,
       refused: true,
       refusalReason: "SENSITIVE_OR_BYPASS_REFUSED",
+      mode: "refused",
       answer:
-        "Tutor 仅用于基于已解锁课程单元引导学习与定位下一步实操，严禁透露测验标准答案、教师参考答案、环境变量密钥，也不具备修改进度或直接授予技能认证的权限。请前往「分步 Exam」独立作答或提交项目证据。",
+        "AI 助教仅用于基于已解锁课程资料、公开专栏和个人笔记引导思考与定位下一步实操，严禁透露测验标准答案、教师参考答案、环境变量密钥，也不具备修改进度或直接授予技能认证的权限。",
       citations: [],
       nextPractice: {
         label: "进入 M1 Plan → Agent 练习沙盘",
@@ -234,11 +385,47 @@ export async function askCourseGroundedTutor(input: {
     };
   }
 
+  // Load learner's personal vault snippets when authenticated (isolated strictly to their userId)
+  let personalVaultSnippets: Array<{
+    id: string;
+    title: string;
+    moduleCode: string;
+    personalNotes: string;
+    personalQuestions: string;
+  }> = [];
+
+  if (input.userId) {
+    try {
+      const vaultRows = await db
+        .select({
+          clientItemId: personalVaultItems.clientItemId,
+          title: personalVaultItems.title,
+          moduleCode: personalVaultItems.moduleCode,
+          personalNotes: personalVaultItems.personalNotes,
+          personalQuestions: personalVaultItems.personalQuestions,
+        })
+        .from(personalVaultItems)
+        .where(eq(personalVaultItems.userId, input.userId))
+        .orderBy(desc(personalVaultItems.updatedAt))
+        .limit(40);
+      personalVaultSnippets = vaultRows.map((r) => ({
+        id: r.clientItemId,
+        title: r.title,
+        moduleCode: r.moduleCode,
+        personalNotes: r.personalNotes,
+        personalQuestions: r.personalQuestions,
+      }));
+    } catch {
+      personalVaultSnippets = [];
+    }
+  }
+
   const retrieval = retrieveUnlockedTutorCitations({
-    question,
+    question: `${question} ${learnerAttempt}`,
     moduleId: input.moduleId,
     hasPaidAccess: input.hasPaidAccess,
     unlockedModuleIds: input.unlockedModuleIds,
+    personalVaultSnippets,
   });
 
   // 2. Refuse unpurchased / locked module inquiries
@@ -247,7 +434,8 @@ export async function askCourseGroundedTutor(input: {
       ok: true,
       refused: true,
       refusalReason: "MODULE_LOCKED",
-      answer: `模块 ${retrieval.lockedModuleRequested} 属于需开通学习权益的高阶模块，当前仅检索已解锁的课程资料（目前可免费体验 M1）。请先开通学习或训练营权益后再针对该模块提问。`,
+      mode: "refused",
+      answer: `模块 ${retrieval.lockedModuleRequested} 属于需开通单课或学习权益的模块，当前仅检索已解锁内容（M1 可免费体验）。请先开通对应单课或学习卡后再向助教提问。`,
       citations: [],
       nextPractice: {
         label: "先完成 M1 免费体验闭环",
@@ -259,14 +447,15 @@ export async function askCourseGroundedTutor(input: {
     };
   }
 
-  // 3. Refuse out-of-scope questions with insufficient course evidence
+  // 3. Refuse out-of-scope questions with insufficient evidence
   if (retrieval.citations.length === 0) {
     return {
       ok: true,
       refused: true,
       refusalReason: "OUT_OF_SCOPE_NO_EVIDENCE",
+      mode: "refused",
       answer:
-        "在您当前已解锁的课程章节与知识库中未检索到足够支撑该问题的依据。为避免幻觉编造，Tutor 拒绝跨纲作答；请尝试结合具体模块主题（如 Plan/SDD、上下文边界、ACL Pre-filter、DoD、GEO Evidence Lab）提问。",
+        "在您当前已解锁的课程资料、公开专栏与个人知识库中未检索到足够依据。为防止未经核验的回答冒充课程结论，AI 助教拒绝跨纲作答；建议先补充具体模块、案例或把您的困惑记入「我的知识库」待课堂拆解。",
       citations: [],
       nextPractice: retrieval.recommendedLab
         ? {
@@ -285,37 +474,56 @@ export async function askCourseGroundedTutor(input: {
         label: `下一步可验证练习：${retrieval.recommendedLab.title}`,
         moduleId: retrieval.recommendedLab.moduleId,
         labId: retrieval.recommendedLab.id,
-        actionHint: "在沙盘或项目工作台完成边界修改并通过静态门禁校验",
+        actionHint: "先在沙盘或项目工作台验证你的假设，再把结果沉淀到「我的知识库」",
       }
     : null;
 
-  // 4. Optional guarded AI synthesis (strictly grounded in retrieved unlocked citations)
+  let unavailableReason = !input.userId
+    ? "未登录状态不调用服务端 AI 模型；以下为您匹配到的相关课程、公开文章与资料链接。"
+    : !process.env.GEMINI_API_KEY
+    ? "当前环境未配置服务端 AI 模型密钥（GEMINI_API_KEY）；系统不会用模板文本冒充 AI 回答，以下仅提供匹配到的相关课程与专栏资料链接。"
+    : "";
+  let mode: TutorResponseMode = "retrieval_only";
+
+  // 4. Guarded AI synthesis (strictly grounded in 3 retrieved sources)
   if (input.userId && process.env.GEMINI_API_KEY) {
     const contextBlock = retrieval.citations
       .map((c, idx) => `[${idx + 1}] (${c.label}) ${c.excerpt}`)
       .join("\n");
 
-    const systemInstruction = `你是 Coding Everything 项目学院的 Course-grounded Tutor。
+    const systemInstruction = `你是「个人教学品牌 + AI 学习工作台」的随学助教（Grounded AI Tutor）。
 铁律：
-1. 只能根据下方提供的【已解锁课程检索依据】回答，严禁编造外部事实。
-2. 回答必须使用方括号标明来源索引如 [1]、[2]。
-3. 最后必须给出 1 条可验证的下一步动手练习建议。
-4. 绝对不能答应修改学员进度、不能授予技能认证、不能透露任何测验正确答案。
-5. 控制在 320 字以内，结构清晰。`;
+1. 只能根据下方提供的【已授权检索依据（课程权威库 / 作者公开专栏 / 学员本人笔记）】回答，严禁编造未经核验的结论。
+2. 优先引导思考而不是直接替代动手：若学员未填写个人尝试（learnerAttempt 为空），先给出思路拆解清单与自检问题；若已有尝试，先肯定合理部分再指出遗漏点。
+3. 回答必须使用方括号标明来源索引如 [1]、[2]。
+4. 最后给出 1 条可验证练习建议，并提示可将关键理解存回「我的知识库」。
+5. 绝对不能修改学员进度、不能授予技能认证、不能透露测验标准答案。`;
+
+    const promptText = [
+      `学员问题：${question}`,
+      learnerAttempt
+        ? `学员目前的思考或已试过的方法：${learnerAttempt}`
+        : `学员目前的思考或已试过的方法：（未填写，请侧重先给思考框架与排查提示）`,
+      ``,
+      `【已授权检索依据】：`,
+      contextBlock,
+    ].join("\n");
 
     const aiRes = await checkAndRunGuardedAiCall({
       userId: input.userId,
       requestId: input.requestId,
       endpoint: "/api/tutor/ask",
-      prompt: `学员问题：${question}\n\n【已解锁课程检索依据】：\n${contextBlock}`,
+      prompt: promptText,
       systemInstruction,
-      onEmptyFallbackError: "",
+      onEmptyFallbackError: "当前 AI 模型服务暂未就绪。",
+      dailyLimitOverride: computeTutorDailyLimit(input.accessTier),
     });
 
     if (aiRes.ok && aiRes.text.trim()) {
       return {
         ok: true,
         refused: false,
+        mode: "ai_grounded",
         answer: aiRes.text.trim(),
         citations: retrieval.citations,
         nextPractice,
@@ -323,29 +531,26 @@ export async function askCourseGroundedTutor(input: {
         remainingToday: aiRes.remainingToday,
       };
     }
+
+    if (!aiRes.ok) {
+      if (aiRes.status === 429) {
+        mode = "quota_exhausted";
+        unavailableReason = aiRes.error;
+      } else {
+        mode = "retrieval_only";
+        unavailableReason = aiRes.error || "当前 AI 助教模型调用失败，已切换为仅资料链接检索。";
+      }
+    }
   }
 
-  // 5. Deterministic cited response fallback (works cleanly without Gemini key)
-  const citedSummary = retrieval.citations
-    .map((c, idx) => `[${idx + 1}] **${c.label}**：${c.excerpt}`)
-    .join("\n\n");
-
-  const answer = [
-    `基于您当前已解锁课程资料，整理核心要点如下（Tutor 仅作学习引导，不修改进度或授证）：`,
-    ``,
-    citedSummary,
-    ``,
-    nextPractice
-      ? `建议下一步验证动作：前往「${nextPractice.label}」，${nextPractice.actionHint}。`
-      : ``,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
+  // 5. Honest retrieval-only response when AI model is unavailable / rate-limited / unauthenticated.
+  // NEVER synthesize pseudo-AI advice; disclose unavailability clearly and surface verified links only.
   return {
     ok: true,
     refused: false,
-    answer,
+    mode,
+    unavailableReason,
+    answer: `【仅资料检索模式 · 非 AI 模型生成】${unavailableReason} 请直接查阅下方检索命中的权威来源，或将其保存至「我的知识库」记录您的思考。`,
     citations: retrieval.citations,
     nextPractice,
     usedAiModel: false,

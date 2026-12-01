@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   ClipboardCheck,
   ExternalLink,
+  FileText,
   FolderGit2,
   Layers,
   Lock,
@@ -23,6 +25,7 @@ import {
   type PortfolioConsentRecord,
   type ProjectWorkspaceRecord,
 } from "@/lib/apiClient";
+import AiCoachSanityLab from "@/components/sandboxes/AiCoachSanityLab";
 
 interface CaseStudioPanelProps {
   initialCaseId?: string;
@@ -43,6 +46,7 @@ export default function CaseStudioPanel({
       ? initialCaseId
       : "keymaster"
   );
+  const [activeEvidenceIdx, setActiveEvidenceIdx] = useState(0);
 
   // Portfolio Consent state
   const [workspaces, setWorkspaces] = useState<ProjectWorkspaceRecord[]>([]);
@@ -61,6 +65,7 @@ export default function CaseStudioPanel({
   useEffect(() => {
     if (initialCaseId && CASE_STUDY_RECORDS.some((c) => c.id === initialCaseId)) {
       setSelectedCaseId(initialCaseId);
+      setActiveEvidenceIdx(0);
     }
   }, [initialCaseId]);
 
@@ -167,7 +172,10 @@ export default function CaseStudioPanel({
             <button
               key={cs.id}
               type="button"
-              onClick={() => setSelectedCaseId(cs.id)}
+              onClick={() => {
+                setSelectedCaseId(cs.id);
+                setActiveEvidenceIdx(0);
+              }}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                 selectedCaseId === cs.id
                   ? "bg-gemini-cyan text-slate-950 font-semibold"
@@ -292,6 +300,138 @@ export default function CaseStudioPanel({
               </a>
             )}
           </div>
+
+          {/* Domain Paper Baseline Card (e.g. Buote 2016 Squash T-Dominance PDF) */}
+          {activeCase.paperReference && (
+            <div className="p-4 rounded-xl border border-gemini-cyan/30 bg-[#07111e] space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono text-[11px] text-gemini-cyan inline-flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>领域科学论文基线（先于编码定义 KPI）</span>
+                </div>
+                <a
+                  href={activeCase.paperReference.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono text-[11px] text-white hover:text-gemini-cyan inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                >
+                  <span>打开论文 PDF 原文</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <div className="font-semibold text-white">{activeCase.paperReference.title}</div>
+              <div className="text-[11px] font-mono text-slate-400">
+                {activeCase.paperReference.authors}
+              </div>
+              <p className="text-slate-200 leading-relaxed">{activeCase.paperReference.keyFinding}</p>
+            </div>
+          )}
+
+          {/* Authentic Debugging Evidence Gallery */}
+          {activeCase.evidenceSnapshots && activeCase.evidenceSnapshots.length > 0 && (() => {
+            const snapshots = activeCase.evidenceSnapshots!;
+            const activeShot = snapshots[activeEvidenceIdx] || snapshots[0];
+            return (
+              <div className="pt-4 border-t border-white/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-mono text-[11px] text-emerald-300 font-semibold">
+                    AI CODING 排障演化实录（{snapshots.length} 个关键实证节点）
+                  </div>
+                  <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                    第 {activeShot.step} 步 / 共 0{snapshots.length} 步
+                  </span>
+                </div>
+
+                {/* Step Selector Strip */}
+                <div className="flex flex-wrap gap-1.5">
+                  {snapshots.map((snap, idx) => (
+                    <button
+                      key={snap.step}
+                      type="button"
+                      onClick={() => setActiveEvidenceIdx(idx)}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono cursor-pointer transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                        idx === activeEvidenceIdx
+                          ? "bg-emerald-400 text-slate-950 font-semibold"
+                          : "bg-white/[0.04] border border-white/10 text-slate-300 hover:bg-white/[0.08]"
+                      }`}
+                    >
+                      {snap.step} · {snap.stageLabel}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Active Evidence Detail */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-3.5 rounded-xl border border-white/12 bg-black/40">
+                  <div className="sm:col-span-6 rounded-lg overflow-hidden border border-white/10 bg-[#050811] flex items-center justify-center min-h-[180px]">
+                    <img
+                      src={activeShot.imageUrl}
+                      alt={`${activeShot.step} ${activeShot.title}`}
+                      referrerPolicy="no-referrer"
+                      className="w-full max-h-64 object-contain"
+                    />
+                  </div>
+                  <div className="sm:col-span-6 flex flex-col justify-between gap-3">
+                    <div className="space-y-2">
+                      <div className="font-mono text-[11px] text-gemini-cyan">
+                        {activeShot.stageLabel}
+                      </div>
+                      <h4 className="text-sm font-bold text-white leading-snug">
+                        {activeShot.title}
+                      </h4>
+                      <p className="text-slate-200 leading-relaxed">{activeShot.observation}</p>
+                    </div>
+                    <div className="p-2.5 rounded-lg border border-emerald-400/25 bg-emerald-500/5 text-[11px] text-emerald-200 leading-relaxed">
+                      <span className="font-mono font-semibold text-emerald-300 block mb-0.5">
+                        工程排障要点：
+                      </span>
+                      {activeShot.fixOrTakeaway}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Course Branch Integration Roadmap */}
+          {activeCase.courseBranchSteps && activeCase.courseBranchSteps.length > 0 && (
+            <div className="pt-4 border-t border-white/10 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono text-[11px] text-gemini-purple font-semibold inline-flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>通过 AI CODING 创建个人 AI 教练 · 课程模块结合路线</span>
+                </div>
+                <span className="text-[11px] text-slate-400">点击模块直达学习工作台</span>
+              </div>
+
+              <div className="space-y-2">
+                {activeCase.courseBranchSteps.map((step) => (
+                  <div
+                    key={step.moduleId}
+                    className="p-3 rounded-xl border border-white/10 bg-[#070b14] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-bold text-gemini-cyan">
+                          {step.moduleCode}
+                        </span>
+                        <span className="text-white font-semibold">{step.branchFocus}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        门禁 / 交付物：{step.artifactOrGate}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenModule(step.moduleId)}
+                      className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-gemini-cyan hover:text-slate-950 border border-white/15 text-[11px] font-mono text-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-center"
+                    >
+                      进入 {step.moduleCode} →
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column: Design Pattern Trade-offs & Reflection */}
@@ -513,6 +653,8 @@ export default function CaseStudioPanel({
           </div>
         </div>
       </div>
+
+      {activeCase.id === "ai-squash-coach" && <AiCoachSanityLab />}
     </div>
   );
 }

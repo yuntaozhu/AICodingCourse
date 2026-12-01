@@ -11,6 +11,8 @@ import {
   TEAM_KNOWLEDGE_BASE,
   type KnowledgeBaseTrack,
 } from "./teamKnowledgeBase.ts";
+import { getPublishedBlogPosts } from "./blogPosts.ts";
+import type { PersonalVaultItem } from "./personalVaultStore.ts";
 import {
   RUNTIME_PIPELINE_STAGE_LABELS,
   RUNTIME_WORKSHOP_KNOWLEDGE_BASE,
@@ -20,6 +22,7 @@ export type GlobalSearchResultKind =
   | "module"
   | "unit"
   | "custom-kb"
+  | "blog"
   | "team-kb"
   | "runtime-kb"
   | "book";
@@ -33,6 +36,7 @@ export interface GlobalSearchResult {
   moduleId: string;
   moduleCode: string;
   unitId?: string;
+  blogSlug?: string;
   kbQuery?: string;
   kbSection?: "all" | "rules" | "books";
   kbTrack?: KnowledgeBaseTrack;
@@ -48,9 +52,10 @@ export interface GlobalSearchResponse {
 export const SEARCH_KIND_LABELS: Record<GlobalSearchResultKind, string> = {
   module: "课程模块",
   unit: "教学单元",
-  "custom-kb": "自建知识库",
-  "team-kb": "研发工程 KB",
-  "runtime-kb": "运行时工作坊",
+  "custom-kb": "我的知识库",
+  blog: "公开专栏",
+  "team-kb": "教师工程库",
+  "runtime-kb": "运行时工坊",
   book: "AI 书籍库",
 };
 
@@ -109,6 +114,7 @@ export function searchCourseWorkspace(
   query: string,
   options: {
     customKbEntries: CustomKnowledgeDraft[];
+    personalVaultItems?: PersonalVaultItem[];
     includeInstructorMaterials?: boolean;
     limit?: number;
   }
@@ -123,6 +129,7 @@ export function searchCourseWorkspace(
     module: 0,
     unit: 0,
     "custom-kb": 0,
+    blog: 0,
     "team-kb": 0,
     "runtime-kb": 0,
     book: 0,
@@ -215,8 +222,42 @@ export function searchCourseWorkspace(
     }
   }
 
-  // 3. Search Learner Custom Knowledge Base Entries
+  // 3. Search Learner Personal Knowledge Vault + Legacy Custom Entries
+  const vaultItems = options.personalVaultItems || [];
+  const indexedVaultIds = new Set<string>();
+  for (const vItem of vaultItems) {
+    indexedVaultIds.add(vItem.id);
+    const bodyFields = [
+      vItem.personalNotes,
+      vItem.personalQuestions,
+      vItem.sourceTitle,
+      vItem.sourceSnapshot,
+      vItem.tags.join(" "),
+    ];
+    const score = scoreMatch(
+      vItem.title,
+      `${vItem.moduleCode} 我的知识库 ${vItem.sourceVersion}`,
+      bodyFields,
+      terms
+    );
+    if (score !== null) {
+      allMatches.push({
+        id: `vault-${vItem.id}`,
+        kind: "custom-kb",
+        title: vItem.title,
+        subtitle: `${vItem.moduleCode} · 我的知识库 · ${vItem.sourceVersion}`,
+        snippet: buildMatchSnippet(bodyFields, terms, vItem.personalNotes || vItem.sourceSnapshot),
+        moduleId: vItem.moduleCode.toLowerCase(),
+        moduleCode: vItem.moduleCode,
+        kbQuery: vItem.title,
+        kbSection: "all",
+        score: score + 24,
+      });
+    }
+  }
+
   for (const entry of options.customKbEntries) {
+    if (indexedVaultIds.has(entry.id) || indexedVaultIds.has(`legacy-${entry.id}`)) continue;
     const categoryLabel = KNOWLEDGE_CATEGORY_LABELS[entry.category];
     const bodyFields = [entry.scope, entry.content, entry.cautionNote];
     const score = scoreMatch(
@@ -238,6 +279,31 @@ export function searchCourseWorkspace(
         kbSection: "all",
         kbTrack: "engineering",
         score: score + 20,
+      });
+    }
+  }
+
+  // 3b. Search Published Author Blog Articles / Videos / Q&As
+  for (const post of getPublishedBlogPosts()) {
+    const bodyFields = [post.subtitle, post.summary, post.tags.join(" "), post.bodyMarkdown.slice(0, 800)];
+    const score = scoreMatch(
+      post.title,
+      `${post.contentType} ${post.version} ${post.tags.join(" ")}`,
+      bodyFields,
+      terms
+    );
+    if (score !== null) {
+      const firstMod = post.relatedModuleIds[0] || "m1";
+      allMatches.push({
+        id: `blog-${post.slug}`,
+        kind: "blog",
+        title: post.title,
+        subtitle: `公开专栏 · ${post.version} · ${post.updatedAt}`,
+        snippet: buildMatchSnippet(bodyFields, terms, post.summary),
+        moduleId: firstMod,
+        moduleCode: firstMod.toUpperCase(),
+        blogSlug: post.slug,
+        score: score + 14,
       });
     }
   }

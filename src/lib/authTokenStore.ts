@@ -10,6 +10,10 @@ export function getMemoryIdToken(): string | null {
   return inMemoryIdToken;
 }
 
+export function isUserSignedIn(): boolean {
+  return Boolean(auth.currentUser || getMemoryIdToken());
+}
+
 export async function getFreshIdToken(forceRefresh = false): Promise<string | null> {
   try {
     const user = auth.currentUser;

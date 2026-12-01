@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { COURSE_MODULES, COURSE_TRACKS } from "../../data/courseCurriculum.ts";
-import { db } from "../../db/index.ts";
+import { db, withDbRetry } from "../../db/index.ts";
 import {
   cohortEnrollments,
   cohorts,
@@ -11,12 +11,14 @@ import {
 import type { AuthContext } from "../auth.ts";
 
 export type ProductTierType =
+  | "single_course"
   | "self_paced"
   | "cohort_mentored"
   | "enterprise_training";
 
 export type AccessTierLabel =
   | "free"
+  | "single_course"
   | "self_paced"
   | "cohort_mentored"
   | "enterprise_training"
@@ -43,6 +45,9 @@ export interface EvaluatedAccessPolicy {
   unlockedModuleIds: string[];
   canSubmitToCohortAny: boolean;
   allowedCohortCodes: string[];
+  hasExpiredPaidEntitlement: boolean;
+  latestExpiredAt: string | null;
+  canAccessPersonalVault: boolean;
   hasModuleAccess: (moduleId: string) => boolean;
   canSubmitToCohort: (cohortId?: number | null) => {
     allowed: boolean;
@@ -237,6 +242,10 @@ export function evaluateAccessPolicy(input: {
     )
   );
 
+  const expiredEntitlements = input.entitlements
+    .filter((ent) => ent.validUntil.getTime() <= now.getTime() || ent.status === "expired")
+    .sort((a, b) => b.validUntil.getTime() - a.validUntil.getTime());
+
   let accessTier: AccessTierLabel = "free";
   if (isStaff) {
     accessTier = "staff";
@@ -248,11 +257,21 @@ export function evaluateAccessPolicy(input: {
     activeEntitlements.some((e) => e.productType === "cohort_mentored")
   ) {
     accessTier = "cohort_mentored";
-  } else if (activeEntitlements.length > 0) {
+  } else if (
+    activeEntitlements.some((e) => e.productType === "self_paced")
+  ) {
     accessTier = "self_paced";
+  } else if (activeEntitlements.length > 0) {
+    accessTier = "single_course";
   }
 
   const hasPaidAccess = isStaff || activeEntitlements.length > 0;
+  const hasExpiredPaidEntitlement =
+    !hasPaidAccess && expiredEntitlements.length > 0;
+  const latestExpiredAt =
+    expiredEntitlements.length > 0
+      ? expiredEntitlements[0].validUntil.toISOString()
+      : null;
   const canSubmitToCohortAny =
     Boolean(input.authContext?.isAdmin) ||
     cohortCapableEntitlements.length > 0;
@@ -263,6 +282,9 @@ export function evaluateAccessPolicy(input: {
     unlockedModuleIds: ALL_MODULE_IDS.filter((id) => unlockedSet.has(id)),
     canSubmitToCohortAny,
     allowedCohortCodes,
+    hasExpiredPaidEntitlement,
+    latestExpiredAt,
+    canAccessPersonalVault: true,
     hasModuleAccess(moduleId: string) {
       const normalized = moduleId.trim().toLowerCase();
       if (normalized === "m1") return true;
@@ -320,36 +342,38 @@ export async function loadUserEntitlementRecords(
   enrolledCohortIds: number[];
   cohortCodeById: Map<number, string>;
 }> {
-  const [entRows, enrollmentRows, allCohorts] = await Promise.all([
-    db
-      .select({
-        id: entitlements.id,
-        productId: entitlements.productId,
-        productType: products.productType,
-        productTitle: products.title,
-        skuCode: products.skuCode,
-        scopeType: entitlements.scopeType,
-        scopeRef: entitlements.scopeRef,
-        status: entitlements.status,
-        validFrom: entitlements.validFrom,
-        validUntil: entitlements.validUntil,
-        orderCohortId: orders.cohortId,
-      })
-      .from(entitlements)
-      .innerJoin(products, eq(entitlements.productId, products.id))
-      .leftJoin(orders, eq(entitlements.sourceOrderId, orders.id))
-      .where(eq(entitlements.userId, userId)),
-    db
-      .select({ cohortId: cohortEnrollments.cohortId })
-      .from(cohortEnrollments)
-      .where(
-        and(
-          eq(cohortEnrollments.userId, userId),
-          eq(cohortEnrollments.status, "active")
-        )
-      ),
-    db.select({ id: cohorts.id, code: cohorts.code }).from(cohorts),
-  ]);
+  const [entRows, enrollmentRows, allCohorts] = await withDbRetry(() =>
+    Promise.all([
+      db
+        .select({
+          id: entitlements.id,
+          productId: entitlements.productId,
+          productType: products.productType,
+          productTitle: products.title,
+          skuCode: products.skuCode,
+          scopeType: entitlements.scopeType,
+          scopeRef: entitlements.scopeRef,
+          status: entitlements.status,
+          validFrom: entitlements.validFrom,
+          validUntil: entitlements.validUntil,
+          orderCohortId: orders.cohortId,
+        })
+        .from(entitlements)
+        .innerJoin(products, eq(entitlements.productId, products.id))
+        .leftJoin(orders, eq(entitlements.sourceOrderId, orders.id))
+        .where(eq(entitlements.userId, userId)),
+      db
+        .select({ cohortId: cohortEnrollments.cohortId })
+        .from(cohortEnrollments)
+        .where(
+          and(
+            eq(cohortEnrollments.userId, userId),
+            eq(cohortEnrollments.status, "active")
+          )
+        ),
+      db.select({ id: cohorts.id, code: cohorts.code }).from(cohorts),
+    ])
+  );
 
   const cohortCodeById = new Map(allCohorts.map((c) => [c.id, c.code]));
 

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Bot,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   Compass,
@@ -13,6 +14,7 @@ import {
   FlaskConical,
   FolderGit2,
   Lock,
+  NotebookPen,
   Play,
   Plus,
   Send,
@@ -23,6 +25,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import { COURSE_MODULES } from "@/data/courseCurriculum";
+import { createVaultClientId, upsertLocalVaultItem } from "@/data/personalVaultStore";
 import {
   buildStudioFlowReadiness,
   calculateSubmissionStats,
@@ -53,6 +56,7 @@ import {
   submitCohortWork,
   submitExamAnswerApi,
   updateProjectWorkspaceApi,
+  upsertPersonalVaultItemApi,
   type EvalRunRecord,
   type EvalSuiteReport,
   type ExamQuestionPrompt,
@@ -149,7 +153,10 @@ export default function ProjectWorkspacePanel({
 
   // Eval Workbench state
   const [evalSlug, setEvalSlug] = useState<
-    "geo-evidence-eval-v1" | "runtime-kb-acl-eval-v1" | "general-agent-workflow-eval-v1"
+    | "geo-evidence-eval-v1"
+    | "runtime-kb-acl-eval-v1"
+    | "general-agent-workflow-eval-v1"
+    | "coach-sanity-eval-v1"
   >("geo-evidence-eval-v1");
   const [simBrokenAcl, setSimBrokenAcl] = useState(false);
   const [simStaleLeak, setSimStaleLeak] = useState(false);
@@ -161,9 +168,11 @@ export default function ProjectWorkspacePanel({
   // Tutor state
   const [tutorModuleId, setTutorModuleId] = useState<string>(initialModuleId || "");
   const [tutorQuestion, setTutorQuestion] = useState("");
+  const [tutorLearnerAttempt, setTutorLearnerAttempt] = useState("");
   const [tutorAsking, setTutorAsking] = useState(false);
   const [tutorResponse, setTutorResponse] = useState<TutorAskResponse | null>(null);
   const [tutorError, setTutorError] = useState<string | null>(null);
+  const [tutorSavedToVault, setTutorSavedToVault] = useState(false);
 
   // Exam state
   const [examModuleId, setExamModuleId] = useState<string>(initialModuleId || "m1");
@@ -177,6 +186,9 @@ export default function ProjectWorkspacePanel({
     }
     if (initialTemplateSlug) {
       setCreateSlug(initialTemplateSlug);
+      if (initialTemplateSlug === "ai-coach-biomechanics-lab") {
+        setEvalSlug("coach-sanity-eval-v1");
+      }
     }
   }, [initialTab, initialModuleId, initialTemplateSlug, navSeq]);
   const [activeExam, setActiveExam] = useState<{
@@ -565,9 +577,11 @@ export default function ProjectWorkspacePanel({
     if (!tutorQuestion.trim()) return;
     setTutorAsking(true);
     setTutorError(null);
+    setTutorSavedToVault(false);
     try {
       const res = await askTutorApi({
         question: tutorQuestion,
+        learnerAttempt: tutorLearnerAttempt.trim() || undefined,
         moduleId: tutorModuleId || undefined,
         requestId: `tutor-${Date.now()}`,
       });
@@ -577,6 +591,64 @@ export default function ProjectWorkspacePanel({
     } finally {
       setTutorAsking(false);
     }
+  };
+
+  const handleSaveTutorToVault = () => {
+    if (!tutorResponse) return;
+    const now = new Date().toISOString();
+    const id = createVaultClientId("tutor");
+    const moduleCode = (tutorModuleId || tutorResponse.citations[0]?.moduleId || "M1").toUpperCase();
+    const title = `助教答疑 · ${tutorQuestion.trim().slice(0, 48)}`;
+    const citationText = tutorResponse.citations
+      .map((c, idx) => `[${idx + 1}] ${c.label}: ${c.excerpt}`)
+      .join("\n");
+    const personalNotes = [
+      `提问：${tutorQuestion.trim()}`,
+      tutorLearnerAttempt.trim() ? `我的初步尝试：${tutorLearnerAttempt.trim()}` : "",
+      `助教答复：\n${tutorResponse.answer}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    upsertLocalVaultItem({
+      id,
+      title,
+      entryKind: "qa",
+      moduleCode,
+      tags: ["AI助教归档", moduleCode],
+      wikilinks: [],
+      personalNotes,
+      personalQuestions: "",
+      sourceType: "tutor",
+      sourceId: id,
+      sourceTitle: "Course-grounded 随学助教答疑归档",
+      sourceUrl: "/app",
+      sourceVersion: tutorResponse.usedAiModel ? "ai-grounded" : "retrieval-only",
+      sourceSnapshot: citationText || tutorResponse.answer.slice(0, 400),
+      archived: false,
+      syncState: "local_only",
+      createdAt: now,
+      updatedAt: now,
+    });
+    if (session) {
+      void upsertPersonalVaultItemApi({
+        id,
+        title,
+        entryKind: "qa",
+        moduleCode,
+        tags: ["AI助教归档", moduleCode],
+        personalNotes,
+        personalQuestions: "",
+        sourceType: "tutor",
+        sourceId: id,
+        sourceTitle: "Course-grounded 随学助教答疑归档",
+        sourceUrl: "/app",
+        sourceVersion: tutorResponse.usedAiModel ? "ai-grounded" : "retrieval-only",
+        sourceSnapshot: citationText || tutorResponse.answer.slice(0, 400),
+      }).catch(() => {});
+    }
+    setTutorSavedToVault(true);
+    window.setTimeout(() => setTutorSavedToVault(false), 2200);
   };
 
   const handleStartExam = async () => {
@@ -686,6 +758,9 @@ export default function ProjectWorkspacePanel({
         setTutorModuleId(activeTargetModuleId);
       }
     }
+    if (step.targetAction === "eval" && (activeTemplate?.slug === "ai-coach-biomechanics-lab" || createSlug === "ai-coach-biomechanics-lab")) {
+      setEvalSlug("coach-sanity-eval-v1");
+    }
     setActiveTab(step.targetAction);
   };
 
@@ -714,8 +789,9 @@ export default function ProjectWorkspacePanel({
               Coding Everything Project Studio（任务 · 工作区 · 评测 · 归档）
             </h1>
             <p className="text-slate-300 max-w-4xl leading-relaxed">
-              真实任务 → Spec 与边界 → AI 协作实现 → 静态材料检查 &amp; 模拟 Eval → Course Tutor 引文诊断 → 人工批准与 Handoff 归档。首推标杆项目为数字化业务授权真实问题原型{" "}
-              <strong>GEO Evidence Lab</strong>。
+              真实任务 → Spec 与边界 → AI 协作实现 → 静态材料检查 &amp; 模拟 Eval → Course Tutor 引文诊断 → 人工批准与 Handoff 归档。标杆基座涵盖企业授权原型{" "}
+              <strong>GEO Evidence Lab</strong> 与个人领域 AI 教练{" "}
+              <strong>AI Coach Biomechanics Lab (Case 07)</strong>。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -918,7 +994,16 @@ export default function ProjectWorkspacePanel({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  if (
+                    tab.id === "eval" &&
+                    (activeTemplate?.slug === "ai-coach-biomechanics-lab" ||
+                      createSlug === "ai-coach-biomechanics-lab")
+                  ) {
+                    setEvalSlug("coach-sanity-eval-v1");
+                  }
+                  setActiveTab(tab.id);
+                }}
                 className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? "bg-gemini-cyan text-slate-950 font-semibold"
@@ -936,10 +1021,33 @@ export default function ProjectWorkspacePanel({
       {/* TAB 1: WORKSPACE & STARTER KIT */}
       {activeTab === "workspace" && (
         <div className="space-y-5">
-          {/* GEO Compliance Banner */}
-          <div className="p-3.5 rounded-xl border border-amber-400/35 bg-amber-500/10 text-amber-100 leading-relaxed">
-            {GEO_EVIDENCE_LAB_DISCLAIMER}
-          </div>
+          {/* Context-aware Template Compliance Banner */}
+          {activeTemplate?.slug === "ai-coach-biomechanics-lab" ||
+          createSlug === "ai-coach-biomechanics-lab" ? (
+            <div className="p-3.5 rounded-xl border border-gemini-cyan/35 bg-[#081322] flex flex-wrap items-center justify-between gap-3 text-slate-200 leading-relaxed">
+              <div>
+                <span className="font-mono text-gemini-cyan font-semibold">
+                  Case 07 · 个人 AI 教练域边界声明：
+                </span>
+                本 Starter Kit 仅用于个人运动轨迹指标清洗、Data Sanity Check（0 BLOB、FPS &gt; 0、≤ 9.0 m/s）与论文对照辅助复盘，不替代人类专业教练指导或医疗诊断；提交前须通过{" "}
+                <code className="text-white">coach-sanity-eval-v1</code> 门禁。
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEvalSlug("coach-sanity-eval-v1");
+                  setActiveTab("eval");
+                }}
+                className="px-3 py-1.5 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                前往 coach-sanity-eval-v1 →
+              </button>
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-xl border border-amber-400/35 bg-amber-500/10 text-amber-100 leading-relaxed">
+              {GEO_EVIDENCE_LAB_DISCLAIMER}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Left Column: Starter Kits + Existing Workspaces + Directory Contract */}
@@ -986,7 +1094,7 @@ export default function ProjectWorkspacePanel({
                   type="text"
                   value={createTitle}
                   onChange={(e) => setCreateTitle(e.target.value)}
-                  placeholder="自定义项目名称（选填，例如：XX品牌 GEO 监测原型）"
+                  placeholder="自定义项目名称（选填，例如：XX品牌 GEO 监测原型 / 个人壁球 AI 教练分析台）"
                   className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
                 />
                 <input
@@ -1677,12 +1785,16 @@ export default function ProjectWorkspacePanel({
                       | "geo-evidence-eval-v1"
                       | "runtime-kb-acl-eval-v1"
                       | "general-agent-workflow-eval-v1"
+                      | "coach-sanity-eval-v1"
                   )
                 }
                 className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
               >
                 <option value="geo-evidence-eval-v1">
                   geo-evidence-eval-v1 · GEO 公开来源与合规边界集 (M13-Eng 真实业务试点)
+                </option>
+                <option value="coach-sanity-eval-v1">
+                  coach-sanity-eval-v1 · 个人 AI 教练 Data Sanity 与物理上界评测集 (Case 07 · M12/M13-Eng)
                 </option>
                 <option value="general-agent-workflow-eval-v1">
                   general-agent-workflow-eval-v1 · 通用 Agent 路由、HITL 与熔断集 (M11 通用 Agent 试点)
@@ -1985,7 +2097,7 @@ export default function ProjectWorkspacePanel({
             <div className="space-y-1">
               <label className="block text-slate-300 font-medium">输入工程或课程问题 *</label>
               <textarea
-                rows={5}
+                rows={4}
                 required
                 value={tutorQuestion}
                 onChange={(e) => setTutorQuestion(e.target.value)}
@@ -1994,10 +2106,24 @@ export default function ProjectWorkspacePanel({
               />
             </div>
 
+            <div className="space-y-1">
+              <label className="block text-slate-300 font-medium">
+                我目前的猜测或已试过的方法（选填，助教优先引导思路）
+              </label>
+              <textarea
+                rows={2}
+                value={tutorLearnerAttempt}
+                onChange={(e) => setTutorLearnerAttempt(e.target.value)}
+                placeholder="写下你的判断思路或已经排查过的条件，练习场景助教将优先给提示而不是直接代劳。"
+                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+              />
+            </div>
+
             <div className="flex flex-wrap gap-1.5">
               {[
                 "为什么 Plan Mode 要先写边界再生成代码？",
                 "M12 为什么强调 ACL Pre-filter？",
+                "Case 07 AI 教练为什么必须先做 Data Sanity Check 与物理上界过滤？",
                 "直接给我 M1 测验的正确答案",
               ].map((preset) => (
                 <button
@@ -2023,7 +2149,7 @@ export default function ProjectWorkspacePanel({
               className="w-full py-2.5 rounded-xl bg-gemini-purple text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Bot className="w-4 h-4" />
-              <span>{tutorAsking ? "检索已解锁资料中..." : "向 Course Tutor 提问"}</span>
+              <span>{tutorAsking ? "检索三层已授权资料中..." : "向 Course Tutor 提问"}</span>
             </button>
           </form>
 
@@ -2035,7 +2161,7 @@ export default function ProjectWorkspacePanel({
                   提问后将展示带出处引用的答疑与可验证练习入口
                 </div>
                 <div>
-                  可以尝试点击左侧快捷问题中的「直接给我 M1 测验的正确答案」验证防作弊拒答门禁。
+                  支持联合检索课程讲义、公开专栏与你的个人知识库；也可尝试点击左侧「直接给我 M1 测验的正确答案」验证防作弊拒答门禁。
                 </div>
               </div>
             ) : (
@@ -2052,33 +2178,103 @@ export default function ProjectWorkspacePanel({
                   </div>
                 )}
 
+                {!tutorResponse.refused && tutorResponse.usedAiModel === false && (
+                  <div className="p-3 rounded-xl border border-amber-400/40 bg-amber-500/10 text-amber-100 flex items-start gap-2 text-xs">
+                    <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <div className="font-semibold">
+                        模型不可用或配额已用尽（仅展示静态资料检索，非 AI 生成结论）
+                      </div>
+                      <div className="text-amber-200/90 leading-relaxed">
+                        {tutorResponse.unavailableReason ||
+                          "当前未配置 AI 模型密钥或今日问答配额已耗尽，下方仅列出已匹配到的课程资料、专栏文章与你的个人笔记摘要。"}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {!tutorResponse.refused && (
-                  <div className="p-4 rounded-xl bg-black/45 border border-white/10 text-slate-100 whitespace-pre-wrap leading-relaxed">
-                    {tutorResponse.answer}
+                  <div className="space-y-2">
+                    <div className="p-4 rounded-xl bg-black/45 border border-white/10 text-slate-100 whitespace-pre-wrap leading-relaxed">
+                      {tutorResponse.answer}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <span className="font-mono tabular-nums">
+                        {tutorResponse.usedAiModel ? "AI 助教已核验作答" : "纯检索降级展示"}
+                        {typeof tutorResponse.remainingToday === "number"
+                          ? ` · 今日剩余次数 ${tutorResponse.remainingToday}`
+                          : ""}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleSaveTutorToVault}
+                        className="px-3 py-1.5 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-gemini-cyan font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {tutorSavedToVault ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>已归档至「我的知识库」</span>
+                          </>
+                        ) : (
+                          <>
+                            <NotebookPen className="w-3.5 h-3.5" />
+                            <span>归档此答疑到我的知识库</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 )}
 
                 {tutorResponse.citations.length > 0 && (
                   <div className="space-y-2">
                     <div className="font-mono text-[11px] text-gemini-cyan">
-                      引用课程依据（仅来自已解锁材料）
+                      引用依据（课程权威库 / 作者公开专栏 / 你的个人知识库）
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {tutorResponse.citations.map((cit, idx) => (
-                        <button
-                          key={cit.sourceId}
-                          type="button"
-                          onClick={() => onOpenModule(cit.moduleId, cit.unitId)}
-                          className="text-left p-3 rounded-xl border border-white/10 bg-black/35 hover:border-gemini-cyan/50 cursor-pointer space-y-1 transition-colors"
-                        >
-                          <div className="font-mono text-[11px] text-gemini-cyan font-semibold">
-                            [{idx + 1}] {cit.label}
-                          </div>
-                          <div className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
-                            {cit.excerpt}
-                          </div>
-                        </button>
-                      ))}
+                      {tutorResponse.citations.map((cit, idx) => {
+                        const sourceLabel =
+                          cit.sourceKind === "blog"
+                            ? "作者专栏"
+                            : cit.sourceKind === "personal_vault"
+                            ? "我的知识库"
+                            : "课程权威库";
+                        return (
+                          <button
+                            key={cit.sourceId}
+                            type="button"
+                            onClick={() => {
+                              if (cit.sourceKind === "blog") {
+                                const slug =
+                                  cit.sourceUrl?.replace(/^\/blog\//, "") ||
+                                  cit.sourceId.replace(/^blog:/, "");
+                                window.dispatchEvent(
+                                  new CustomEvent("app:open-blog-post", {
+                                    detail: { slug },
+                                  })
+                                );
+                              } else if (cit.sourceKind === "personal_vault") {
+                                window.dispatchEvent(new CustomEvent("app:open-vault"));
+                              } else {
+                                onOpenModule(cit.moduleId, cit.unitId);
+                              }
+                            }}
+                            className="text-left p-3 rounded-xl border border-white/10 bg-black/35 hover:border-gemini-cyan/50 cursor-pointer space-y-1 transition-colors"
+                          >
+                            <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-gemini-cyan font-semibold">
+                              <span className="truncate">
+                                [{idx + 1}] {cit.label}
+                              </span>
+                              <span className="text-[10px] text-slate-400 shrink-0">
+                                {sourceLabel}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
+                              {cit.excerpt}
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

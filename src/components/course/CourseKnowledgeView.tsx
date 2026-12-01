@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -11,11 +11,14 @@ import {
   Download,
   ExternalLink,
   FlaskConical,
-  Plus,
+  Globe,
+  NotebookPen,
   Search,
   ShieldCheck,
   Terminal,
+  XCircle,
 } from "lucide-react";
+import { useAuth } from "@/context/authContextCore";
 import {
   AI_BOOKS_KNOWLEDGE_BASE,
   BOOK_CATEGORY_LIST,
@@ -28,6 +31,11 @@ import {
   buildRuntimeWorkshopMarkdownExport,
   type CustomKnowledgeDraft,
 } from "@/data/courseWorkspaceStore";
+import {
+  createVaultClientId,
+  upsertLocalVaultItem,
+  type PersonalVaultItem,
+} from "@/data/personalVaultStore";
 import {
   ENGINEERING_MODULE_CODES,
   KB_GOVERNANCE_RULES,
@@ -47,6 +55,14 @@ import {
   searchRuntimeKnowledgeBase,
   type RuntimePipelineStage,
 } from "@/data/runtimeKnowledgeBase";
+import {
+  fetchApprovedKbAdditionsApi,
+  fetchInstructorKbCandidatesApi,
+  fetchUrlAsKbCandidateApi,
+  reviewKbCandidateApi,
+  upsertPersonalVaultItemApi,
+  type TeacherKbCandidateItem,
+} from "@/lib/apiClient";
 
 export type KnowledgeSectionFilter = "all" | "rules" | "books";
 
@@ -58,6 +74,7 @@ interface CourseKnowledgeViewProps {
   customEntries: CustomKnowledgeDraft[];
   onAddCustomEntry: (entry: Omit<CustomKnowledgeDraft, "id" | "updatedAt">) => void;
   onDeleteCustomEntry: (id: string) => void;
+  onOpenPersonalVault?: () => void;
   onJumpToModule: (moduleId: string) => void;
   onOpenBookLab?: () => void;
   onOpenRuntimeLab?: (labId: string) => void;
@@ -83,13 +100,13 @@ export default function CourseKnowledgeView({
   initialModuleFilter = "ALL",
   initialSearchQuery = "",
   initialSection = "all",
-  customEntries,
-  onAddCustomEntry,
-  onDeleteCustomEntry,
+  onOpenPersonalVault,
   onJumpToModule,
   onOpenBookLab,
   onOpenRuntimeLab,
 }: CourseKnowledgeViewProps) {
+  const { session } = useAuth();
+  const isStaff = Boolean(session?.isAdmin || session?.isInstructorOrTa);
   const resolvedInitialTrack = inferDefaultTrack(
     initialTrack,
     initialModuleFilter,
@@ -99,7 +116,7 @@ export default function CourseKnowledgeView({
   const [activeTrack, setActiveTrack] = useState<KnowledgeBaseTrack>(resolvedInitialTrack);
 
   // =========================================================================
-  // 链路 A：研发工程知识库独立检索状态（TEAM_KNOWLEDGE_BASE + 自建草稿 + 78 册开源书库）
+  // 链路 A：教师权威工程知识库检索（TEAM_KNOWLEDGE_BASE + 已核验外链增补 + 78 册开源书库）
   // =========================================================================
   const [engSectionFilter, setEngSectionFilter] = useState<KnowledgeSectionFilter>(initialSection);
   const [engModuleFilter, setEngModuleFilter] = useState<string>(
@@ -115,19 +132,19 @@ export default function CourseKnowledgeView({
     resolvedInitialTrack === "engineering" ? initialSearchQuery : ""
   );
   const [showAllBooks, setShowAllBooks] = useState(false);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [savedBookId, setSavedBookId] = useState<string | null>(null);
+  const [savedVaultKey, setSavedVaultKey] = useState<string | null>(null);
+  const [approvedAdditions, setApprovedAdditions] = useState<TeacherKbCandidateItem[]>([]);
 
-  const [newTitle, setNewTitle] = useState("");
-  const [newModuleCode, setNewModuleCode] = useState<KnowledgeModuleCode>(
-    ENGINEERING_MODULE_CODES.includes(initialModuleFilter as KnowledgeModuleCode)
-      ? (initialModuleFilter as KnowledgeModuleCode)
-      : "M1"
-  );
-  const [newCategory, setNewCategory] = useState<KnowledgeCategory>("template");
-  const [newScope, setNewScope] = useState("");
-  const [newContent, setNewContent] = useState("");
-  const [newCaution, setNewCaution] = useState("");
+  // Staff-only URL crawler ingestion & review queue
+  const [crawlerOpen, setCrawlerOpen] = useState(false);
+  const [candidates, setCandidates] = useState<TeacherKbCandidateItem[]>([]);
+  const [crawlUrl, setCrawlUrl] = useState("");
+  const [crawlTrack, setCrawlTrack] = useState<KnowledgeBaseTrack>("engineering");
+  const [crawlModulesText, setCrawlModulesText] = useState("M4, M8");
+  const [crawlManualTitle, setCrawlManualTitle] = useState("");
+  const [crawlManualSummary, setCrawlManualSummary] = useState("");
+  const [crawling, setCrawling] = useState(false);
+  const [crawlNotice, setCrawlNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   // =========================================================================
   // 链路 B：Agent 运行时工作坊独立检索状态（RUNTIME_WORKSHOP_KNOWLEDGE_BASE 独占）
@@ -148,6 +165,19 @@ export default function CourseKnowledgeView({
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  useEffect(() => {
+    void fetchApprovedKbAdditionsApi()
+      .then((res) => setApprovedAdditions(res.items))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!isStaff || !crawlerOpen) return;
+    void fetchInstructorKbCandidatesApi()
+      .then((res) => setCandidates(res.items))
+      .catch(() => {});
+  }, [isStaff, crawlerOpen]);
+
   // 链路 A 独立检索管道（绝不混入 runtime-domain 条目）
   const normalizedEngQuery = engSearchQuery.trim().toLowerCase();
 
@@ -162,18 +192,34 @@ export default function CourseKnowledgeView({
     [engSearchQuery, engModuleFilter, engCategoryFilter, engStatusFilter]
   );
 
-  const filteredCustomEntries = useMemo(() => {
-    return customEntries.filter((item) => {
-      if (engModuleFilter !== "ALL" && item.moduleCode !== engModuleFilter) return false;
-      if (engCategoryFilter !== "ALL" && item.category !== engCategoryFilter) return false;
+  const filteredApprovedEngAdditions = useMemo(() => {
+    return approvedAdditions.filter((item) => {
+      if (item.targetTrack !== "engineering") return false;
+      if (engModuleFilter !== "ALL" && !item.proposedModulesJson.includes(engModuleFilter)) {
+        return false;
+      }
       if (normalizedEngQuery) {
-        const haystack =
-          `${item.title} ${item.scope} ${item.content} ${item.cautionNote}`.toLowerCase();
-        if (!haystack.includes(normalizedEngQuery)) return false;
+        const hay = `${item.title} ${item.extractedSummary} ${item.sourceUrl}`.toLowerCase();
+        if (!hay.includes(normalizedEngQuery)) return false;
       }
       return true;
     });
-  }, [customEntries, engModuleFilter, engCategoryFilter, normalizedEngQuery]);
+  }, [approvedAdditions, engModuleFilter, normalizedEngQuery]);
+
+  const filteredApprovedRuntimeAdditions = useMemo(() => {
+    return approvedAdditions.filter((item) => {
+      if (item.targetTrack !== "runtime-domain") return false;
+      if (runtimeModuleFilter !== "ALL" && !item.proposedModulesJson.includes(runtimeModuleFilter)) {
+        return false;
+      }
+      if (runtimeSearchQuery.trim()) {
+        const q = runtimeSearchQuery.trim().toLowerCase();
+        const hay = `${item.title} ${item.extractedSummary} ${item.sourceUrl}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [approvedAdditions, runtimeModuleFilter, runtimeSearchQuery]);
 
   const filteredEngineeringBooks = useMemo(() => {
     return AI_BOOKS_KNOWLEDGE_BASE.filter((book) => {
@@ -233,35 +279,137 @@ export default function CourseKnowledgeView({
     }
   };
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
+  const handleSaveReferenceToVault = async (params: {
+    key: string;
+    title: string;
+    moduleCode: string;
+    tags: string[];
+    sourceId: string;
+    sourceTitle: string;
+    sourceUrl: string;
+    sourceVersion: string;
+    sourceSnapshot: string;
+  }) => {
+    const now = new Date().toISOString();
+    const vaultItem: PersonalVaultItem = {
+      id: createVaultClientId("kb"),
+      title: params.title,
+      entryKind: "clip",
+      moduleCode: params.moduleCode || "M1",
+      tags: params.tags,
+      wikilinks: [],
+      personalNotes: "",
+      personalQuestions: "",
+      sourceType: "teacher_kb",
+      sourceId: params.sourceId,
+      sourceTitle: params.sourceTitle,
+      sourceUrl: params.sourceUrl,
+      sourceVersion: params.sourceVersion,
+      sourceSnapshot: params.sourceSnapshot,
+      archived: false,
+      syncState: "local_only",
+      createdAt: now,
+      updatedAt: now,
+    };
+    upsertLocalVaultItem(vaultItem);
+    setSavedVaultKey(params.key);
+    window.setTimeout(
+      () => setSavedVaultKey((prev) => (prev === params.key ? null : prev)),
+      2000
+    );
+
+    if (session) {
+      try {
+        await upsertPersonalVaultItemApi({
+          id: vaultItem.id,
+          title: vaultItem.title,
+          entryKind: vaultItem.entryKind,
+          moduleCode: vaultItem.moduleCode,
+          tags: vaultItem.tags,
+          personalNotes: vaultItem.personalNotes,
+          personalQuestions: vaultItem.personalQuestions,
+          sourceType: "teacher_kb",
+          sourceId: vaultItem.sourceId,
+          sourceTitle: vaultItem.sourceTitle,
+          sourceUrl: vaultItem.sourceUrl,
+          sourceVersion: vaultItem.sourceVersion,
+          sourceSnapshot: vaultItem.sourceSnapshot,
+        });
+      } catch {
+        // local-first retention already complete
+      }
+    }
+  };
+
+  const handleCrawlSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim() || !newContent.trim()) return;
-    onAddCustomEntry({
-      title: newTitle.trim(),
-      moduleCode: newModuleCode,
-      category: newCategory,
-      scope: newScope.trim() || "当前个人/项目试行",
-      content: newContent.trim(),
-      cautionNote: newCaution.trim(),
-    });
-    setNewTitle("");
-    setNewScope("");
-    setNewContent("");
-    setNewCaution("");
-    setShowAddForm(false);
+    if (!crawlUrl.trim()) return;
+    setCrawling(true);
+    setCrawlNotice(null);
+    try {
+      const proposedModules = crawlModulesText
+        .split(/[,，\s]+/)
+        .map((m) => m.trim().toUpperCase())
+        .filter(Boolean);
+      const res = await fetchUrlAsKbCandidateApi({
+        sourceUrl: crawlUrl.trim(),
+        targetTrack: crawlTrack,
+        proposedModules: proposedModules.length > 0 ? proposedModules : ["M1"],
+        manualTitle: crawlManualTitle.trim() || undefined,
+        manualSummary: crawlManualSummary.trim() || undefined,
+      });
+      setCandidates((prev) => [res.candidate, ...prev]);
+      setCrawlUrl("");
+      setCrawlManualTitle("");
+      setCrawlManualSummary("");
+      setCrawlNotice({
+        ok: true,
+        text: res.fetchedLive
+          ? "已安全抓取外链页面并入审校队列（需教师批准后才会进入只读教师知识库）。"
+          : "外链已入审校队列（外链正文拉取未完整命中，已按人工摘要入队供复核）。",
+      });
+    } catch (err) {
+      setCrawlNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "URL 采集校验失败。",
+      });
+    } finally {
+      setCrawling(false);
+    }
+  };
+
+  const handleReviewCandidate = async (
+    candidateId: number,
+    reviewStatus: "approved" | "rejected"
+  ) => {
+    try {
+      const res = await reviewKbCandidateApi(candidateId, { reviewStatus });
+      setCandidates((prev) =>
+        prev.map((c) => (c.id === candidateId ? res.candidate : c))
+      );
+      const approvedRes = await fetchApprovedKbAdditionsApi().catch(() => null);
+      if (approvedRes) {
+        setApprovedAdditions(approvedRes.items);
+      }
+    } catch (err) {
+      setCrawlNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : "审校状态更新失败。",
+      });
+    }
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Top Dual-Track Mode Switcher: 两条独立链路彻底分屏，不提供混合视图 */}
+      {/* Top Authoritative Teacher KB Header & Dual-Track Switcher */}
       <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0f19] border border-white/12 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="text-xs font-mono text-slate-400">
-              DUAL-PIPELINE KNOWLEDGE CENTER · 两条知识检索链路在数据源、检索栏与导出产物上彻底分离
+              AUTHORITATIVE TEACHER KB (READ-ONLY) · 教师权威课程库 · 个人笔记与修改请前往「我的知识库」
             </div>
             <h1 className="text-lg sm:text-xl font-bold text-white">
-              知识库双链路工作台：开发期工程规范 vs Agent 运行时领域知识库
+              教师课程知识库（链路 A 工程规范 vs 链路 B 运行时工作坊）
             </h1>
           </div>
 
@@ -286,7 +434,7 @@ export default function CourseKnowledgeView({
                 <span>链路 A：研发工程知识库</span>
               </div>
               <div className="text-[11px] font-mono text-slate-400 mt-0.5 tabular-nums">
-                给开发者 / Coding Agent · 规范 + 草稿 + {AI_BOOKS_KNOWLEDGE_BASE.length} 册书库
+                教师核验发布 · 规范 + 已核验外链 + {AI_BOOKS_KNOWLEDGE_BASE.length} 册书库
               </div>
             </button>
 
@@ -311,10 +459,168 @@ export default function CourseKnowledgeView({
             </button>
           </div>
         </div>
+
+        {/* Staff-only KB Crawler Ingestion & Review Panel */}
+        {isStaff && (
+          <div className="pt-3 border-t border-white/10 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-slate-300 inline-flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-gemini-cyan" />
+                <span>教师采集通道：通过受控 URL 采集外部技术资料，经人工审核后补充到只读教师库</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setCrawlerOpen((prev) => !prev)}
+                className="px-3 py-1.5 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/40 text-gemini-cyan font-semibold cursor-pointer whitespace-nowrap"
+              >
+                {crawlerOpen ? "收起知识采集与审校" : "知识采集与审校"}
+              </button>
+            </div>
+
+            {crawlerOpen && (
+              <div className="p-4 rounded-xl bg-black/45 border border-gemini-cyan/30 space-y-4 text-xs">
+                <form onSubmit={handleCrawlSubmit} className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <input
+                      type="url"
+                      required
+                      value={crawlUrl}
+                      onChange={(e) => setCrawlUrl(e.target.value)}
+                      placeholder="https://...（仅允许公开 HTTPS/HTTP，自动拦截内网地址）"
+                      className="sm:col-span-2 px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-slate-500"
+                    />
+                    <select
+                      value={crawlTrack}
+                      onChange={(e) => setCrawlTrack(e.target.value as KnowledgeBaseTrack)}
+                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-slate-200"
+                    >
+                      <option value="engineering" className="bg-[#090d16]">
+                        链路 A · 工程规范库
+                      </option>
+                      <option value="runtime-domain" className="bg-[#090d16]">
+                        链路 B · 运行时工作坊
+                      </option>
+                    </select>
+                    <input
+                      type="text"
+                      value={crawlModulesText}
+                      onChange={(e) => setCrawlModulesText(e.target.value)}
+                      placeholder="适用模块（如 M4, M12）"
+                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 font-mono text-white"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      value={crawlManualTitle}
+                      onChange={(e) => setCrawlManualTitle(e.target.value)}
+                      placeholder="候选标题（可选，未填时自动提取页面标题）"
+                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-slate-500"
+                    />
+                    <input
+                      type="text"
+                      value={crawlManualSummary}
+                      onChange={(e) => setCrawlManualSummary(e.target.value)}
+                      placeholder="补充摘要或要点（可选，用于无法直接抓取正文时的兜底说明）"
+                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-slate-500"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-400">
+                      防 SSRF 校验会拦截 localhost、127.0.0.1、169.254.* 与私有网段。
+                    </span>
+                    <button
+                      type="submit"
+                      disabled={crawling}
+                      className="px-4 py-2 rounded-lg bg-gemini-cyan text-slate-950 font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                    >
+                      {crawling ? "安全抓取中..." : "采集并进入待审队列"}
+                    </button>
+                  </div>
+                </form>
+
+                {crawlNotice && (
+                  <div
+                    className={`p-2.5 rounded-lg border ${
+                      crawlNotice.ok
+                        ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
+                        : "border-rose-400/35 bg-rose-500/10 text-rose-200"
+                    }`}
+                  >
+                    {crawlNotice.text}
+                  </div>
+                )}
+
+                {candidates.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="font-mono text-[11px] text-slate-400">
+                      审校队列（共 {candidates.length} 条）
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                      {candidates.map((cand) => (
+                        <div
+                          key={cand.id}
+                          className="p-3 rounded-xl border border-white/10 bg-white/[0.02] space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                            <span className="text-gemini-cyan">
+                              {cand.targetTrack === "runtime-domain" ? "链路 B" : "链路 A"} ·{" "}
+                              {cand.proposedModulesJson.join("/")} · {cand.versionTag}
+                            </span>
+                            <span
+                              className={
+                                cand.reviewStatus === "approved"
+                                  ? "text-emerald-300"
+                                  : cand.reviewStatus === "rejected"
+                                  ? "text-rose-300"
+                                  : "text-amber-300"
+                              }
+                            >
+                              {cand.reviewStatus === "approved"
+                                ? "已发布至教师库"
+                                : cand.reviewStatus === "rejected"
+                                ? "已拒绝"
+                                : "待审核"}
+                            </span>
+                          </div>
+                          <div className="font-semibold text-white">{cand.title}</div>
+                          <div className="text-[11px] text-slate-400 truncate">{cand.sourceUrl}</div>
+                          <p className="text-slate-300 line-clamp-3 leading-relaxed">
+                            {cand.extractedSummary}
+                          </p>
+                          {cand.reviewStatus === "pending" && (
+                            <div className="flex justify-end gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => void handleReviewCandidate(cand.id, "rejected")}
+                                className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <XCircle className="w-3 h-3" />
+                                <span>拒绝</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleReviewCandidate(cand.id, "approved")}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Check className="w-3 h-3" />
+                                <span>批准发布至教师库</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* =================================================================== */}
-      {/* 链路 A 视图：研发工程知识库检索与备课流                               */}
+      {/* 链路 A 视图：教师权威研发工程知识库（只读引用，不可直接改写原文）      */}
       {/* =================================================================== */}
       {activeTrack === "engineering" ? (
         <div className="space-y-6" role="tabpanel" aria-label="链路 A 研发工程知识库">
@@ -324,16 +630,15 @@ export default function CourseKnowledgeView({
               <div className="flex items-center gap-2 text-xs font-mono text-purple-200">
                 <BookMarked className="w-4 h-4 text-gemini-purple" />
                 <span>
-                  链路 A · 研发工程知识库 · 对应仓库 {KB_GOVERNANCE_RULES.repoRootPath} · 集成{" "}
+                  链路 A · 教师权威工程库 · 对应仓库 {KB_GOVERNANCE_RULES.repoRootPath} · 集成{" "}
                   {AI_BOOKS_KNOWLEDGE_BASE.length} 册 AI-pdf-books
                 </span>
               </div>
               <h2 className="text-xl font-bold text-white">
-                开发期工程规范、个人沉淀草稿与 AI-pdf-books 开源书库
+                开发期工程规范、外链更新增补与 AI-pdf-books 开源书库（只读）
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
-                {KB_GOVERNANCE_RULES.personalVsTeamBoundary} 用后闭环：
-                {KB_GOVERNANCE_RULES.postUseActions.join(" / ")}。
+                此处内容为教师发布与审核的权威参考来源，学员不可直接改写原文；点击任意卡片的「引用保存到我的知识库」即可带来源版本快照存入个人库。
               </p>
             </div>
 
@@ -342,11 +647,11 @@ export default function CourseKnowledgeView({
                 type="button"
                 onClick={() => {
                   const summaryParts = [
-                    "链路 A（研发工程知识库）",
+                    "链路 A（教师权威研发工程知识库）",
                     engSectionFilter === "all"
                       ? "全部工程资产"
                       : engSectionFilter === "rules"
-                      ? "仅工程规范与自建"
+                      ? "仅工程规范"
                       : "仅 AI-pdf-books 书库",
                     engModuleFilter === "ALL" ? "全部工程模块" : `模块 ${engModuleFilter}`,
                     engCategoryFilter === "ALL"
@@ -360,108 +665,34 @@ export default function CourseKnowledgeView({
                   ].filter(Boolean);
                   const md = buildKnowledgeBaseMarkdownExport({
                     builtInEntries: engSectionFilter === "books" ? [] : filteredEngineeringEntries,
-                    customEntries: engSectionFilter === "books" ? [] : filteredCustomEntries,
+                    customEntries: [],
                     books: engSectionFilter === "rules" ? [] : filteredEngineeringBooks,
                     filterSummary: summaryParts.join(" · "),
                   });
                   triggerMarkdownDownload(
-                    `AICodingCourse-工程知识库-${new Date().toISOString().slice(0, 10)}.md`,
+                    `AICodingCourse-教师工程知识库-${new Date().toISOString().slice(0, 10)}.md`,
                     md
                   );
                 }}
                 className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-                title="仅导出链路 A 研发工程规范、自建草稿与参考书目"
+                title="仅导出链路 A 教师权威工程规范与参考书目"
               >
                 <Download className="w-4 h-4 text-gemini-cyan" />
                 <span>导出工程知识 (.md)</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setShowAddForm((prev) => !prev)}
-                className="px-4 py-2.5 rounded-xl bg-gemini-purple text-white text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4" />
-                <span>{showAddForm ? "收起新增表单" : "新增我的工程沉淀"}</span>
-              </button>
+              {onOpenPersonalVault && (
+                <button
+                  type="button"
+                  onClick={onOpenPersonalVault}
+                  className="px-4 py-2.5 rounded-xl bg-gemini-cyan text-slate-950 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <NotebookPen className="w-4 h-4" />
+                  <span>前往独立「我的知识库」管理个人笔记 →</span>
+                </button>
+              )}
             </div>
           </div>
-
-          {/* Add Learner Engineering KB Draft Form */}
-          {showAddForm && (
-            <form
-              onSubmit={handleCreateSubmit}
-              className="p-5 rounded-2xl bg-[#0d1322] border border-gemini-cyan/40 space-y-3"
-            >
-              <div className="text-sm font-semibold text-white">
-                新建工程知识沉淀条目（保存在浏览器本地，仅归属链路 A 工程知识库）
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input
-                  type="text"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="条目标题（例：订单路由禁改价格舍入规则）"
-                  required
-                  className="sm:col-span-1 px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
-                />
-                <select
-                  value={newModuleCode}
-                  onChange={(e) => setNewModuleCode(e.target.value as KnowledgeModuleCode)}
-                  aria-label="所属工程模块"
-                  className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-xs text-slate-200 focus:outline-none focus:border-gemini-cyan"
-                >
-                  {ENGINEERING_MODULE_CODES.map((m) => (
-                    <option key={m} value={m} className="bg-[#090d16]">
-                      所属模块 {m}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value as KnowledgeCategory)}
-                  aria-label="工程知识分类"
-                  className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-xs text-slate-200 focus:outline-none focus:border-gemini-cyan"
-                >
-                  {(Object.keys(KNOWLEDGE_CATEGORY_LABELS) as KnowledgeCategory[]).map((cat) => (
-                    <option key={cat} value={cat} className="bg-[#090d16]">
-                      {KNOWLEDGE_CATEGORY_LABELS[cat]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <input
-                type="text"
-                value={newScope}
-                onChange={(e) => setNewScope(e.target.value)}
-                placeholder="适用范围（例：仅适用于 src/server/billing/** 支付模块）"
-                className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
-              />
-              <textarea
-                value={newContent}
-                onChange={(e) => setNewContent(e.target.value)}
-                rows={4}
-                required
-                placeholder="粘贴可直接复用的 .mdc 规则、AGENTS.md 模板、失败根因或核对清单（严禁包含真实密钥）"
-                className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
-              />
-              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                <input
-                  type="text"
-                  value={newCaution}
-                  onChange={(e) => setNewCaution(e.target.value)}
-                  placeholder="使用注意事项或避坑提示（可选）"
-                  className="flex-1 px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap"
-                >
-                  保存到工程知识库
-                </button>
-              </div>
-            </form>
-          )}
 
           {/* Engineering Search & Filter Toolbar */}
           <div className="space-y-3">
@@ -471,11 +702,11 @@ export default function CourseKnowledgeView({
                   [
                     {
                       id: "all",
-                      label: `全部工程资产 (${filteredCustomEntries.length + filteredEngineeringEntries.length + filteredEngineeringBooks.length})`,
+                      label: `全部教师资产 (${filteredEngineeringEntries.length + filteredApprovedEngAdditions.length + filteredEngineeringBooks.length})`,
                     },
                     {
                       id: "rules",
-                      label: `工程规范与自建 (${filteredCustomEntries.length + filteredEngineeringEntries.length})`,
+                      label: `工程规范与增补 (${filteredEngineeringEntries.length + filteredApprovedEngAdditions.length})`,
                     },
                     {
                       id: "books",
@@ -613,68 +844,72 @@ export default function CourseKnowledgeView({
               )}
 
               <span className="ml-auto text-xs font-mono text-slate-400 tabular-nums">
-                工程规范 {filteredEngineeringEntries.length} · 自建{" "}
-                {filteredCustomEntries.length} · 书籍 {filteredEngineeringBooks.length}
+                工程规范 {filteredEngineeringEntries.length} · 外链增补{" "}
+                {filteredApprovedEngAdditions.length} · 书籍 {filteredEngineeringBooks.length}
               </span>
             </div>
           </div>
 
-          {/* Learner Custom Engineering Entries */}
-          {engSectionFilter !== "books" && filteredCustomEntries.length > 0 && (
+          {/* Approved Teacher Crawler Additions (Link A) */}
+          {engSectionFilter !== "books" && filteredApprovedEngAdditions.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-gemini-cyan">我的本地工程知识沉淀草稿</h3>
+              <h3 className="text-sm font-semibold text-gemini-cyan">
+                教师审校发布 · 外部工程参考增补（{filteredApprovedEngAdditions.length} 条）
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredCustomEntries.map((item) => (
+                {filteredApprovedEngAdditions.map((item) => (
                   <article
                     key={item.id}
-                    className="p-4 rounded-2xl bg-[#0d1424] border border-gemini-cyan/35 space-y-2.5"
+                    className="p-4 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/25 flex flex-col justify-between gap-3"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-mono text-gemini-cyan">
-                          {item.moduleCode} · {KNOWLEDGE_CATEGORY_LABELS[item.category]} · 本地保存 ·{" "}
-                          {item.updatedAt}
-                        </div>
-                        <h4 className="text-sm font-bold text-white mt-0.5">{item.title}</h4>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-gemini-cyan">
+                        <span>
+                          外链审校增补 · {item.proposedModulesJson.join("/")} · {item.versionTag}
+                        </span>
+                        <span className="text-emerald-300">已核验发布</span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteCustomEntry(item.id)}
-                        className="text-[11px] font-mono text-rose-300 hover:underline cursor-pointer shrink-0"
+                      <h4 className="text-sm font-bold text-white leading-snug">{item.title}</h4>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        {item.extractedSummary}
+                      </p>
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-mono text-slate-400 hover:text-gemini-cyan inline-flex items-center gap-1"
                       >
-                        删除
-                      </button>
+                        <span className="truncate">{item.sourceUrl}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
                     </div>
-                    <div className="text-xs text-slate-300">适用范围：{item.scope}</div>
-                    {item.cautionNote && (
-                      <div className="text-xs text-amber-300">注意事项：{item.cautionNote}</div>
-                    )}
-                    <pre className="p-3 rounded-xl bg-black/55 border border-white/10 font-mono text-[11px] text-slate-200 whitespace-pre-wrap leading-relaxed">
-                      {item.content}
-                    </pre>
-                    <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="pt-2 border-t border-white/10 flex justify-end">
                       <button
                         type="button"
-                        onClick={() => onJumpToModule(item.moduleCode.toLowerCase())}
-                        className="text-xs font-mono text-gemini-cyan hover:underline cursor-pointer inline-flex items-center gap-1"
+                        onClick={() =>
+                          void handleSaveReferenceToVault({
+                            key: `add-${item.id}`,
+                            title: item.title,
+                            moduleCode: item.proposedModulesJson[0] || "M1",
+                            tags: ["教师增补", ...item.proposedModulesJson.slice(0, 2)],
+                            sourceId: `kb-add-${item.id}`,
+                            sourceTitle: item.title,
+                            sourceUrl: item.sourceUrl,
+                            sourceVersion: item.versionTag,
+                            sourceSnapshot: `${item.extractedSummary}\n\n来源：${item.sourceUrl}`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer"
                       >
-                        <span>回到 {item.moduleCode} 学习</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyText(item.id, item.content)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-white cursor-pointer"
-                      >
-                        {copiedId === item.id ? (
+                        {savedVaultKey === `add-${item.id}` ? (
                           <>
                             <Check className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>已复制</span>
+                            <span>已存入我的库</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5 text-gemini-cyan" />
-                            <span>复制模板</span>
+                            <NotebookPen className="w-3.5 h-3.5" />
+                            <span>引用保存到我的知识库</span>
                           </>
                         )}
                       </button>
@@ -771,23 +1006,54 @@ export default function CourseKnowledgeView({
                             </button>
                           ))}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => void handleCopyText(entry.id, entry.copyableSnippet)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer"
-                        >
-                          {copiedId === entry.id ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-400" />
-                              <span>已复制</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5 text-gemini-cyan" />
-                              <span>复制内容</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleSaveReferenceToVault({
+                                key: entry.id,
+                                title: entry.title,
+                                moduleCode: entry.modules[0] || "M1",
+                                tags: [KNOWLEDGE_CATEGORY_LABELS[entry.category], ...entry.modules.slice(0, 2)],
+                                sourceId: entry.id,
+                                sourceTitle: entry.title,
+                                sourceUrl: `/app?view=knowledge&entry=${entry.id}`,
+                                sourceVersion: entry.version,
+                                sourceSnapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n避坑警告：${entry.antiPatternOrWarning}`,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer whitespace-nowrap"
+                          >
+                            {savedVaultKey === entry.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <span>已存入我的库</span>
+                              </>
+                            ) : (
+                              <>
+                                <NotebookPen className="w-3.5 h-3.5" />
+                                <span>引用保存到我的知识库</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyText(entry.id, entry.copyableSnippet)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer whitespace-nowrap"
+                          >
+                            {copiedId === entry.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <span>已复制</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5 text-gemini-cyan" />
+                                <span>复制内容</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </article>
                   );
@@ -916,42 +1182,39 @@ export default function CourseKnowledgeView({
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() => {
-                                  onAddCustomEntry({
+                                onClick={() =>
+                                  void handleSaveReferenceToVault({
+                                    key: book.id,
                                     title: `书目笔记 · ${book.title}`,
                                     moduleCode:
                                       book.targetModules.find((m) =>
                                         ENGINEERING_MODULE_CODES.includes(m)
                                       ) || "M8",
-                                    category: "example",
-                                    scope: `${book.authorOrSource} · ${book.category}`,
-                                    content: [
+                                    tags: ["AI-pdf-books", book.category],
+                                    sourceId: book.id,
+                                    sourceTitle: `${book.title} (${book.authorOrSource})`,
+                                    sourceUrl: bookUrl,
+                                    sourceVersion: "v1.0",
+                                    sourceSnapshot: [
                                       `来源：${bookUrl}`,
                                       `核心要点：${book.coreTakeaways}`,
                                       `课程应用：${book.courseApplication}`,
                                       `关键词：${book.keywords.join(", ")}`,
                                     ].join("\n"),
-                                    cautionNote:
-                                      "开源书目仅作理论与工程设计参考，落地前须结合当前仓库 DoD 门禁验收。",
-                                  });
-                                  setSavedBookId(book.id);
-                                  window.setTimeout(
-                                    () => setSavedBookId((prev) => (prev === book.id ? null : prev)),
-                                    1800
-                                  );
-                                }}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-white cursor-pointer"
-                                title="把此书核心要点存入我的本地工程知识库"
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-[11px] text-gemini-cyan cursor-pointer whitespace-nowrap"
+                                title="引用保存到我的知识库"
                               >
-                                {savedBookId === book.id ? (
+                                {savedVaultKey === book.id ? (
                                   <>
                                     <Check className="w-3 h-3 text-emerald-400" />
-                                    <span>已存入</span>
+                                    <span>已存入我的库</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Plus className="w-3 h-3 text-gemini-cyan" />
-                                    <span>存笔记</span>
+                                    <NotebookPen className="w-3 h-3" />
+                                    <span>存入我的知识库</span>
                                   </>
                                 )}
                               </button>
@@ -977,11 +1240,11 @@ export default function CourseKnowledgeView({
 
           {((engSectionFilter === "rules" &&
             filteredEngineeringEntries.length === 0 &&
-            filteredCustomEntries.length === 0) ||
+            filteredApprovedEngAdditions.length === 0) ||
             (engSectionFilter === "books" && filteredEngineeringBooks.length === 0) ||
             (engSectionFilter === "all" &&
               filteredEngineeringEntries.length === 0 &&
-              filteredCustomEntries.length === 0 &&
+              filteredApprovedEngAdditions.length === 0 &&
               filteredEngineeringBooks.length === 0)) && (
             <div className="p-8 rounded-2xl bg-[#0b0f19] border border-white/10 text-center space-y-3">
               <div className="text-sm font-semibold text-white">
@@ -1261,20 +1524,108 @@ export default function CourseKnowledgeView({
                       ))}
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleSaveReferenceToVault({
+                            key: entry.id,
+                            title: entry.title,
+                            moduleCode: entry.modules[0] || "M11",
+                            tags: ["运行时工作坊", RUNTIME_PIPELINE_STAGE_LABELS[entry.pipelineStage]],
+                            sourceId: entry.id,
+                            sourceTitle: entry.title,
+                            sourceUrl: `/app?view=knowledge&entry=${entry.id}`,
+                            sourceVersion: entry.version,
+                            sourceSnapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n验收门禁：${entry.evalGate}`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer whitespace-nowrap"
+                      >
+                        {savedVaultKey === entry.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>已存入我的库</span>
+                          </>
+                        ) : (
+                          <>
+                            <NotebookPen className="w-3.5 h-3.5" />
+                            <span>引用保存到我的知识库</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyText(entry.id, entry.copyableSnippet)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer whitespace-nowrap"
+                      >
+                        {copiedId === entry.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>已复制</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 text-emerald-300" />
+                            <span>复制契约</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+              {filteredApprovedRuntimeAdditions.map((item) => (
+                <article
+                  key={`rt-add-${item.id}`}
+                  className="p-4 rounded-2xl bg-[#0b0f19] border border-emerald-400/30 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-emerald-300">
+                      <span>
+                        外链审校增补 · {item.proposedModulesJson.join("/")} · {item.versionTag}
+                      </span>
+                      <span>已核验发布</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-white leading-snug">{item.title}</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">{item.extractedSummary}</p>
+                    <a
+                      href={item.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-mono text-slate-400 hover:text-emerald-300 inline-flex items-center gap-1"
+                    >
+                      <span className="truncate">{item.sourceUrl}</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                    </a>
+                  </div>
+                  <div className="pt-2 border-t border-white/10 flex justify-end">
                     <button
                       type="button"
-                      onClick={() => void handleCopyText(entry.id, entry.copyableSnippet)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer"
+                      onClick={() =>
+                        void handleSaveReferenceToVault({
+                          key: `rt-add-${item.id}`,
+                          title: item.title,
+                          moduleCode: item.proposedModulesJson[0] || "M12",
+                          tags: ["运行时增补", ...item.proposedModulesJson.slice(0, 2)],
+                          sourceId: `kb-add-${item.id}`,
+                          sourceTitle: item.title,
+                          sourceUrl: item.sourceUrl,
+                          sourceVersion: item.versionTag,
+                          sourceSnapshot: `${item.extractedSummary}\n\n来源：${item.sourceUrl}`,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer whitespace-nowrap"
                     >
-                      {copiedId === entry.id ? (
+                      {savedVaultKey === `rt-add-${item.id}` ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>已复制</span>
+                          <span>已存入我的库</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5 text-emerald-300" />
-                          <span>复制契约</span>
+                          <NotebookPen className="w-3.5 h-3.5" />
+                          <span>引用保存到我的知识库</span>
                         </>
                       )}
                     </button>

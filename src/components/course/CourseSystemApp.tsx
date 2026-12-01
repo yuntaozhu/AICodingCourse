@@ -14,6 +14,7 @@ import {
   Home,
   LogIn,
   LogOut,
+  NotebookPen,
   Presentation as PresentationIcon,
   Search,
   ShieldAlert,
@@ -28,6 +29,7 @@ import CourseKnowledgeView, {
 } from "@/components/course/CourseKnowledgeView";
 import KeyMasterDiagnosisPanel from "@/components/course/KeyMasterDiagnosisPanel";
 import ModuleLearningPage from "@/components/course/ModuleLearningPage";
+import PersonalVaultWorkspace from "@/components/course/PersonalVaultWorkspace";
 import ProjectWorkspacePanel, { type ProjectHubTab } from "@/components/course/ProjectWorkspacePanel";
 import AdminConsole from "@/components/lms/AdminConsole";
 import CohortLearnerPanel from "@/components/lms/CohortLearnerPanel";
@@ -53,9 +55,15 @@ import {
   type WorkspaceQuizScoreSummary,
 } from "@/data/courseWorkspaceStore";
 import { getCompletedLabIds, loadAllLabDodProgress } from "@/data/labPracticeEngine";
+import {
+  loadLocalPersonalVault,
+  mergeServerVaultWithLocal,
+  type PersonalVaultItem,
+} from "@/data/personalVaultStore";
 import type { KnowledgeBaseTrack } from "@/data/teamKnowledgeBase";
 import {
   deleteCustomKbEntry,
+  fetchPersonalVaultItemsApi,
   fetchWorkspaceCloudState,
   importLegacyWorkspace,
   saveCustomKbEntry,
@@ -69,6 +77,7 @@ export type CourseSubView =
   | "module"
   | "projects"
   | "knowledge"
+  | "vault"
   | "cohort"
   | "instructor"
   | "admin";
@@ -121,6 +130,7 @@ export default function CourseSystemApp({
   const [projectHubTemplateSlug, setProjectHubTemplateSlug] = useState<string | undefined>(
     initialTemplateSlug
   );
+  const [caseStudioCaseId, setCaseStudioCaseId] = useState<string | undefined>(initialCaseId);
   const [projectHubSeq, setProjectHubSeq] = useState(0);
   const [globalQuery, setGlobalQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -142,6 +152,9 @@ export default function CourseSystemApp({
   const [legacyImportPrompt, setLegacyImportPrompt] = useState(false);
   const [legacyImporting, setLegacyImporting] = useState(false);
   const [cloudNotice, setCloudNotice] = useState<string | null>(null);
+  const [personalVaultItems, setPersonalVaultItems] = useState<PersonalVaultItem[]>(() =>
+    loadLocalPersonalVault()
+  );
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
@@ -225,15 +238,31 @@ export default function CourseSystemApp({
     }
   }, [initialSubView]);
 
+  useEffect(() => {
+    if (!session) return;
+    void fetchPersonalVaultItemsApi()
+      .then((res) => {
+        setPersonalVaultItems(mergeServerVaultWithLocal(res.items));
+      })
+      .catch(() => {});
+  }, [session]);
+
   const searchResponse = useMemo(
     () =>
       searchCourseWorkspace(globalQuery, {
         customKbEntries: workspaceState.customKbEntries,
+        personalVaultItems,
         includeInstructorMaterials:
           isInstructorAuthorized && workspaceState.viewMode === "instructor",
         limit: 16,
       }),
-    [globalQuery, workspaceState.customKbEntries, workspaceState.viewMode, isInstructorAuthorized]
+    [
+      globalQuery,
+      workspaceState.customKbEntries,
+      personalVaultItems,
+      workspaceState.viewMode,
+      isInstructorAuthorized,
+    ]
   );
 
   useEffect(() => {
@@ -340,6 +369,17 @@ export default function CourseSystemApp({
 
   const handleSelectSearchResult = (item: GlobalSearchResult) => {
     setSearchOpen(false);
+    if (item.kind === "blog" && item.blogSlug) {
+      window.dispatchEvent(
+        new CustomEvent("app:open-blog-post", { detail: { slug: item.blogSlug } })
+      );
+      return;
+    }
+    if (item.kind === "custom-kb") {
+      setSubView("vault");
+      scrollWorkspaceTop();
+      return;
+    }
     if (item.kind === "module") {
       handleOpenModule(item.moduleId);
     } else if (item.kind === "unit") {
@@ -701,14 +741,30 @@ export default function CourseSystemApp({
             <button
               type="button"
               onClick={() => handleOpenKnowledgeBase()}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 subView === "knowledge"
                   ? "bg-gemini-purple text-white font-semibold"
                   : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <BookMarked className="w-3.5 h-3.5" />
-              <span>知识库</span>
+              <span>教师课程知识库</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSubView("vault");
+                scrollWorkspaceTop();
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                subView === "vault"
+                  ? "bg-gemini-cyan text-slate-950 font-semibold"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <NotebookPen className="w-3.5 h-3.5" />
+              <span>我的知识库</span>
             </button>
 
             <button
@@ -831,8 +887,8 @@ export default function CourseSystemApp({
                         : ""}
                     </span>
                     <span className="tabular-nums">
-                      模块 {searchResponse.counts.module} · 单元 {searchResponse.counts.unit} ·
-                      自建 {searchResponse.counts["custom-kb"]} · 工程{" "}
+                      专栏 {searchResponse.counts.blog} · 模块 {searchResponse.counts.module} · 单元{" "}
+                      {searchResponse.counts.unit} · 我的库 {searchResponse.counts["custom-kb"]} · 工程{" "}
                       {searchResponse.counts["team-kb"]} · 运行时{" "}
                       {searchResponse.counts["runtime-kb"]} · 书籍 {searchResponse.counts.book}
                     </span>
@@ -844,7 +900,7 @@ export default function CourseSystemApp({
                         未找到与 “{globalQuery.trim()}” 匹配的内容
                       </div>
                       <div className="text-slate-400">
-                        可尝试搜索模块编号（如 M4）、工程关键词（如 Plan、MCP、DoD）、书名或自建知识标题
+                        可尝试搜索专栏文章、模块编号（如 M4）、工程关键词（如 Plan、MCP、DoD）、书名或个人知识库标题
                       </div>
                     </div>
                   ) : (
@@ -852,7 +908,9 @@ export default function CourseSystemApp({
                       {searchResponse.results.map((item, idx) => {
                         const isHighlighted = idx === highlightedIdx;
                         const kindTone =
-                          item.kind === "module"
+                          item.kind === "blog"
+                            ? "text-amber-200 border-amber-400/40 bg-amber-500/15"
+                            : item.kind === "module"
                             ? "text-gemini-cyan border-gemini-cyan/35 bg-gemini-cyan/10"
                             : item.kind === "custom-kb"
                             ? "text-sky-300 border-sky-400/35 bg-sky-500/10"
@@ -1077,6 +1135,14 @@ export default function CourseSystemApp({
             isInstructorAuthorized={isInstructorAuthorized}
             onOpenBilling={onOpenBilling}
             onOpenProjects={() => handleOpenProjectHub("workspace")}
+            onOpenCaseStudio={(caseId) => {
+              setCaseStudioCaseId(caseId);
+              setSubView("cases");
+              scrollWorkspaceTop();
+            }}
+            onLaunchProjectTemplate={(slug, moduleId) =>
+              handleOpenProjectHub("workspace", moduleId, slug)
+            }
             onOpenModule={handleOpenModule}
             onApplyPlanPresetAll={handleApplyPlanPresetAll}
             onOpenKnowledgeBase={(modCode, track) =>
@@ -1088,7 +1154,7 @@ export default function CourseSystemApp({
 
         {subView === "cases" && (
           <CaseStudioPanel
-            initialCaseId={initialCaseId}
+            initialCaseId={caseStudioCaseId || initialCaseId}
             onOpenModule={handleOpenModule}
             onLaunchProjectTemplate={(slug, moduleId) =>
               handleOpenProjectHub("workspace", moduleId, slug)
@@ -1146,6 +1212,10 @@ export default function CourseSystemApp({
             onOpenKnowledgeBase={(modCode, track) =>
               handleOpenKnowledgeBase(modCode, "", "all", track)
             }
+            onOpenPersonalVault={() => {
+              setSubView("vault");
+              scrollWorkspaceTop();
+            }}
             onOpenProjectHub={handleOpenProjectHub}
             onSwitchToReveal={onSwitchToReveal}
             onScrollTop={scrollWorkspaceTop}
@@ -1162,9 +1232,22 @@ export default function CourseSystemApp({
             customEntries={workspaceState.customKbEntries}
             onAddCustomEntry={handleAddCustomKb}
             onDeleteCustomEntry={handleDeleteCustomKb}
+            onOpenPersonalVault={() => {
+              setSubView("vault");
+              scrollWorkspaceTop();
+            }}
             onJumpToModule={(modId) => handleOpenModule(modId)}
             onOpenBookLab={() => onSwitchToReveal({ labId: "book-kb" })}
             onOpenRuntimeLab={(labId) => onSwitchToReveal({ labId })}
+          />
+        )}
+
+        {subView === "vault" && (
+          <PersonalVaultWorkspace
+            onOpenModule={(modId, unitId) => handleOpenModule(modId, unitId)}
+            onOpenKnowledgeBase={(modCode) => handleOpenKnowledgeBase(modCode)}
+            onOpenBilling={onOpenBilling}
+            onVaultItemsChanged={setPersonalVaultItems}
           />
         )}
 

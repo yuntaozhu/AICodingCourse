@@ -35,6 +35,7 @@ interface CaseLibraryPageProps {
 const DOMAIN_FILTERS: Array<{ id: "all" | CaseDomainKey; label: string }> = [
   { id: "all", label: "全部案例领域" },
   { id: "personal-learning", label: "个人学习与考试诊断" },
+  { id: "personal-coach", label: "AI 教练与个人域赋能" },
   { id: "research-modeling", label: "研究与计算建模" },
   { id: "enterprise-product", label: "企业 AI 产品项目" },
   { id: "enterprise-growth", label: "企业增长与营销技术" },
@@ -114,8 +115,10 @@ export default function CaseLibraryPage({
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
               我们将 <strong className="text-white">KeyMaster 考试诊断</strong>、
               <strong className="text-white">HiMCM #19243 数学建模</strong>、
-              <strong className="text-white">ECE-Brain AI 会议系统</strong> 与
-              <strong className="text-white">GEO 企业事实工作台</strong> 沉淀为四条可进入课程、Project Studio 与教师评审的项目主线。每个案例清晰标注「已实现 / 演示模拟 / 规划中」，以可核验交付代替空泛宣传。
+              <strong className="text-white">ECE-Brain AI 会议系统</strong>、
+              <strong className="text-white">GEO 企业事实工作台</strong> 与{" "}
+              <strong className="text-white">AI Squash Coach 个人运动教练分支</strong>{" "}
+              沉淀为可进入课程、Project Studio 与教师评审的实证项目主线。每个案例清晰标注「已实现 / 演示模拟 / 规划中」，以可核验交付代替空泛宣传。
             </p>
           </div>
 
@@ -236,6 +239,61 @@ export default function CaseLibraryPage({
                       </dd>
                     </div>
                   </dl>
+
+                  {/* Paper Reference & Authentic Visual Debugging Strip (when present) */}
+                  {(cs.paperReference || (cs.evidenceSnapshots && cs.evidenceSnapshots.length > 0)) && (
+                    <div className="p-3.5 rounded-xl border border-gemini-cyan/25 bg-[#070d18] space-y-3 text-[11px]">
+                      {cs.paperReference && (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-slate-200">
+                            <span className="font-mono text-gemini-cyan">论文对照：</span>
+                            <span>{cs.paperReference.title}</span>
+                          </div>
+                          <a
+                            href={cs.paperReference.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-mono text-gemini-cyan hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          >
+                            <span>查看论文 PDF</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      )}
+
+                      {cs.evidenceSnapshots && cs.evidenceSnapshots.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {[
+                            cs.evidenceSnapshots[1],
+                            cs.evidenceSnapshots[3],
+                            cs.evidenceSnapshots[6],
+                            cs.evidenceSnapshots[7],
+                          ]
+                            .filter((s): s is NonNullable<typeof s> => Boolean(s))
+                            .map((snap) => (
+                              <button
+                                key={snap.step}
+                                type="button"
+                                onClick={() => onEnterCaseStudio(cs.id)}
+                                className="text-left rounded-lg overflow-hidden border border-white/10 bg-black/50 hover:border-gemini-cyan/50 transition-colors cursor-pointer"
+                              >
+                                <div className="h-20 bg-[#04060c] overflow-hidden flex items-center justify-center">
+                                  <img
+                                    src={snap.imageUrl}
+                                    alt={snap.title}
+                                    referrerPolicy="no-referrer"
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                                <div className="px-2 py-1.5 font-mono text-[10px] text-slate-300 truncate">
+                                  {snap.step}. {snap.stageLabel}
+                                </div>
+                              </button>
+                            ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Boundary / Simulation vs Real / Consent Disclosure */}
                   <div className="p-3.5 rounded-xl border border-white/10 bg-black/30 space-y-1.5 text-[11px] leading-relaxed">

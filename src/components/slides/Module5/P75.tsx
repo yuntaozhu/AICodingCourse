@@ -114,6 +114,12 @@ const checkInternalAuth = (code) => {
                 <div className="text-base font-bold mb-1">可解释性</div>
                 <p className="text-xs opacity-60">指标不仅给分，更要给出“为什么扣分”的详细理由，指导 AI 修正。</p>
               </div>
+              <div className="p-4 bg-white/[0.04] rounded-2xl border border-white/15">
+                <div className="text-sm font-bold mb-1 text-gemini-cyan">Case 07 个人 AI 教练域示例</div>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  自定义 <code className="text-white">Data Sanity Check</code>：校验 <code className="text-white">0 BLOB</code>、FPS &gt; 0 与 <code className="text-white">&lt;= 9.0 m/s</code> 物理速度上界，拦截失真指标后再交给大模型。
+                </p>
+              </div>
             </div>
           </div>
         </div>

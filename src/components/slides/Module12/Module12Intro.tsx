@@ -68,7 +68,7 @@ export default function Module12Intro() {
           <span className="inline-flex items-center gap-2">
             <Lock className="w-4 h-4 shrink-0" />
             <span>
-              课堂沙盘边界：接下来 Lab 18 与 Lab 19 为本地确定性教学模拟，用于亲手暴露越权与死循环隐患；真实系统须部署带检索前过滤的向量/关系存储与服务端鉴权。
+              课堂沙盘边界（含 Case 07 个人 AI 教练）：Lab 18/19 同步演示企业多租户与壁球论文溯源 / &lt;BLOB&gt; Tombstone / 学员视频隔离；真实系统须在存储层强过滤与服务端鉴权。
             </span>
           </span>
           <span className="inline-flex items-center gap-1 font-mono text-gemini-cyan shrink-0">

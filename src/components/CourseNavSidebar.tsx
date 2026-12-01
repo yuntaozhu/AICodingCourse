@@ -298,7 +298,7 @@ export default function CourseNavSidebar({
             </div>
 
             <div
-              className="grid grid-cols-5 gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/10"
+              className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/10"
               role="tablist"
               aria-label="学习者角色路径切换"
             >
@@ -335,6 +335,8 @@ export default function CourseNavSidebar({
                     ? "团队"
                     : p.id === "non-tech"
                     ? "PM"
+                    : p.id === "ai-coach"
+                    ? "AI教练"
                     : "学生"}
                 </button>
               ))}

@@ -1,25 +1,29 @@
 import { ArrowRight, CreditCard, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 
-export type WebsitePageRoute = "home" | "cases" | "teens" | "teams";
+export type WebsitePageRoute = "home" | "blog" | "cases" | "teens" | "teams";
 
 interface WebsiteNavbarProps {
-  currentPage: WebsitePageRoute;
-  hasPaidAccess: boolean;
+  currentPage?: WebsitePageRoute;
+  activePage?: WebsitePageRoute;
+  hasPaidAccess?: boolean;
   onNavigatePage: (page: WebsitePageRoute) => void;
   onEnterWorkspace: (moduleId?: string) => void;
+  onEnterPersonalVault?: () => void;
   onEnterProjects?: () => void;
   onOpenBilling: () => void;
-  onOpenCohortPanel: () => void;
-  onOpenInstructorCockpit: () => void;
-  onOpenAdminConsole: () => void;
+  onOpenCohortPanel?: () => void;
+  onOpenInstructorCockpit?: () => void;
+  onOpenAdminConsole?: () => void;
 }
 
 export default function WebsiteNavbar({
   currentPage,
-  hasPaidAccess,
+  activePage,
+  hasPaidAccess: propHasPaidAccess,
   onNavigatePage,
   onEnterWorkspace,
+  onEnterPersonalVault,
   onEnterProjects,
   onOpenBilling,
   onOpenCohortPanel,
@@ -27,9 +31,11 @@ export default function WebsiteNavbar({
   onOpenAdminConsole,
 }: WebsiteNavbarProps) {
   const { session, loading: authLoading, signOutUser } = useAuth();
+  const resolvedPage = activePage ?? currentPage ?? "home";
+  const hasPaidAccess = propHasPaidAccess ?? Boolean(session?.hasPaidAccess);
 
   const handleAnchor = (anchorId: string) => {
-    if (currentPage !== "home") {
+    if (resolvedPage !== "home") {
       onNavigatePage("home");
       window.setTimeout(() => {
         document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth" });
@@ -37,6 +43,14 @@ export default function WebsiteNavbar({
       return;
     }
     document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleGoVault = () => {
+    if (onEnterPersonalVault) {
+      onEnterPersonalVault();
+      return;
+    }
+    window.dispatchEvent(new CustomEvent("app:open-vault"));
   };
 
   return (
@@ -49,7 +63,7 @@ export default function WebsiteNavbar({
             onClick={() => onNavigatePage("home")}
             className="text-base font-bold text-white tracking-tight whitespace-nowrap shrink-0 cursor-pointer hover:text-gemini-cyan transition-colors"
           >
-            Coding Everything 项目学院
+            AI Coding 教学与知识工作台
           </button>
 
           {/* Center Zone: Single-line navigation links (<=5 items) */}
@@ -59,50 +73,50 @@ export default function WebsiteNavbar({
           >
             <button
               type="button"
-              onClick={() => handleAnchor("experience")}
-              className="whitespace-nowrap shrink-0 hover:text-gemini-cyan transition-colors cursor-pointer"
+              onClick={() => onNavigatePage("home")}
+              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                resolvedPage === "home"
+                  ? "text-gemini-cyan font-semibold"
+                  : "hover:text-gemini-cyan"
+              }`}
             >
-              免费体验
+              首页
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigatePage("blog")}
+              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                resolvedPage === "blog"
+                  ? "text-gemini-cyan font-semibold"
+                  : "hover:text-gemini-cyan"
+              }`}
+            >
+              专栏 Blog
             </button>
             <button
               type="button"
               onClick={() => onNavigatePage("cases")}
               className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                currentPage === "cases"
+                resolvedPage === "cases"
                   ? "text-gemini-cyan font-semibold"
                   : "hover:text-gemini-cyan"
               }`}
             >
-              案例库
+              案例与课程
             </button>
             <button
               type="button"
-              onClick={() => handleAnchor("curriculum")}
+              onClick={handleGoVault}
+              className="whitespace-nowrap shrink-0 text-emerald-300 hover:text-emerald-200 transition-colors cursor-pointer"
+            >
+              我的知识库
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAnchor("pricing")}
               className="whitespace-nowrap shrink-0 hover:text-gemini-cyan transition-colors cursor-pointer"
             >
-              课程体系
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigatePage("teens")}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                currentPage === "teens"
-                  ? "text-gemini-cyan font-semibold"
-                  : "hover:text-gemini-cyan"
-              }`}
-            >
-              青少年营
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigatePage("teams")}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                currentPage === "teams"
-                  ? "text-gemini-cyan font-semibold"
-                  : "hover:text-gemini-cyan"
-              }`}
-            >
-              团队内训
+              学习方案
             </button>
           </nav>
 
@@ -157,44 +171,44 @@ export default function WebsiteNavbar({
         <div className="md:hidden border-t border-white/5 px-4 py-2 flex items-center gap-5 overflow-x-auto text-xs text-slate-400">
           <button
             type="button"
-            onClick={() => handleAnchor("experience")}
-            className="whitespace-nowrap shrink-0 hover:text-gemini-cyan cursor-pointer"
+            onClick={() => onNavigatePage("home")}
+            className={`whitespace-nowrap shrink-0 cursor-pointer ${
+              resolvedPage === "home" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
+            }`}
           >
-            免费体验
+            首页
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigatePage("blog")}
+            className={`whitespace-nowrap shrink-0 cursor-pointer ${
+              resolvedPage === "blog" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
+            }`}
+          >
+            专栏 Blog
           </button>
           <button
             type="button"
             onClick={() => onNavigatePage("cases")}
             className={`whitespace-nowrap shrink-0 cursor-pointer ${
-              currentPage === "cases" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
+              resolvedPage === "cases" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
             }`}
           >
-            案例库
+            案例与课程
           </button>
           <button
             type="button"
-            onClick={() => handleAnchor("curriculum")}
+            onClick={handleGoVault}
+            className="whitespace-nowrap shrink-0 text-emerald-300 hover:text-emerald-200 cursor-pointer"
+          >
+            我的知识库
+          </button>
+          <button
+            type="button"
+            onClick={() => handleAnchor("pricing")}
             className="whitespace-nowrap shrink-0 hover:text-gemini-cyan cursor-pointer"
           >
-            课程体系
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigatePage("teens")}
-            className={`whitespace-nowrap shrink-0 cursor-pointer ${
-              currentPage === "teens" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
-            }`}
-          >
-            青少年营
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigatePage("teams")}
-            className={`whitespace-nowrap shrink-0 cursor-pointer ${
-              currentPage === "teams" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
-            }`}
-          >
-            团队内训
+            学习方案
           </button>
         </div>
       </header>
@@ -207,17 +221,30 @@ export default function WebsiteNavbar({
               <span className="text-slate-200">{session.user.email}</span>
               <span>·</span>
               <span className={hasPaidAccess ? "text-emerald-300" : "text-gemini-cyan"}>
-                {hasPaidAccess ? "全课权限已开通" : "M1 免费体验权益"}
+                {session.accessTier === "single_course"
+                  ? "单课专题权益已开通"
+                  : hasPaidAccess
+                  ? "全课权限已开通"
+                  : session.hasExpiredPaidEntitlement
+                  ? "订阅已到期（我的知识库仍可完整访问与导出）"
+                  : "M1 免费体验权益"}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+              <button
+                type="button"
+                onClick={handleGoVault}
+                className="text-emerald-300 hover:text-emerald-200 cursor-pointer"
+              >
+                我的知识库
+              </button>
               {onEnterProjects && (
                 <button
                   type="button"
                   onClick={onEnterProjects}
                   className="text-gemini-cyan hover:text-cyan-200 cursor-pointer"
                 >
-                  项目学院工作台
+                  实操工作台
                 </button>
               )}
               <button
@@ -227,25 +254,25 @@ export default function WebsiteNavbar({
               >
                 权益与订单
               </button>
-              {session.cohortEnrolled && (
+              {session.cohortEnrolled && onOpenCohortPanel && (
                 <button
                   type="button"
                   onClick={onOpenCohortPanel}
                   className="text-emerald-300 hover:text-emerald-200 cursor-pointer"
                 >
-                  我的小班任务
+                  我的实战营任务
                 </button>
               )}
-              {(session.isInstructorOrTa || session.isAdmin) && (
+              {(session.isInstructorOrTa || session.isAdmin) && onOpenInstructorCockpit && (
                 <button
                   type="button"
                   onClick={onOpenInstructorCockpit}
                   className="text-purple-300 hover:text-purple-200 cursor-pointer"
                 >
-                  教师批改台
+                  主讲人控制台
                 </button>
               )}
-              {session.isAdmin && (
+              {session.isAdmin && onOpenAdminConsole && (
                 <button
                   type="button"
                   onClick={onOpenAdminConsole}

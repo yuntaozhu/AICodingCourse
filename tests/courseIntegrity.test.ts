@@ -380,7 +380,7 @@ test("courseCurriculum aligns 14 modules, 20 labs, 3 tracks, dual-layer skill DA
     }
   }
 
-  assert.equal(LEARNER_PATHS.length, 4);
+  assert.equal(LEARNER_PATHS.length, 5);
   for (const lp of LEARNER_PATHS) {
     assert.ok(lp.recommendedModuleIds.length >= 4, `${lp.id} needs recommended modules`);
     for (const mid of lp.recommendedModuleIds) {
@@ -390,7 +390,7 @@ test("courseCurriculum aligns 14 modules, 20 labs, 3 tracks, dual-layer skill DA
   }
 });
 
-test("DAG topological order and dual-layer prerequisite closure hold across all 4 learner paths and reject illegal cycles/orderings", async () => {
+test("DAG topological order and dual-layer prerequisite closure hold across all 5 learner paths and reject illegal cycles/orderings", async () => {
   const { COURSE_LABS, COURSE_MODULES, LEARNER_PATHS } = await import(
     "../src/data/courseCurriculum"
   );
@@ -421,12 +421,13 @@ test("DAG topological order and dual-layer prerequisite closure hold across all 
     }
   }
 
-  // 2. Verify all 4 learner personas (non-tech, indie-dev, eng-team, cs-student) close strictly on both layers
+  // 2. Verify all 5 learner personas (non-tech, indie-dev, eng-team, cs-student, ai-coach) close strictly on both layers
   const expectedCapstones: Record<string, "m13-gov" | "m13-eng"> = {
     "non-tech": "m13-gov",
     "indie-dev": "m13-eng",
     "eng-team": "m13-eng",
     "cs-student": "m13-eng",
+    "ai-coach": "m13-eng",
   };
   assert.deepEqual(
     LEARNER_PATHS.map((p) => p.id).sort(),
@@ -1465,7 +1466,15 @@ test("courseMetrics provides single source of truth and website routes isolate /
     "Teens landing page must present all 4 parent/teacher transparency principles and M13-Gov disclaimer"
   );
   assert.ok(teamsSrc.includes("ECE-Brain-Meeting"), "Teams landing page must cover team engineering cases");
-  assert.ok(navSrc.includes("青少年营") && navSrc.includes("团队内训"), "WebsiteNavbar must expose /teens and /teams links");
+  assert.ok(
+    (homeSrc.includes("青少年营") && homeSrc.includes("团队内训")) ||
+      (navSrc.includes("青少年营") && navSrc.includes("团队内训")),
+    "Public website must expose /teens and /teams links"
+  );
+  assert.ok(
+    navSrc.includes("专栏 Blog") && navSrc.includes("我的知识库"),
+    "WebsiteNavbar must expose Blog and Personal Vault primary links"
+  );
 
   const stalePattern = /10\s*个?\s*模块|16\s*个?\s*(?:交互)?沙盘|111\s*个?\s*单元/;
   for (const [name, content] of [

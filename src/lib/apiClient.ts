@@ -120,9 +120,18 @@ export interface CatalogResponse {
     modules: PublicModuleOverview[];
   };
   hasPaidAccess: boolean;
-  accessTier?: "free" | "self_paced" | "cohort_mentored" | "enterprise_training" | "staff";
+  accessTier?:
+    | "free"
+    | "single_course"
+    | "self_paced"
+    | "cohort_mentored"
+    | "enterprise_training"
+    | "staff";
   unlockedModuleIds?: string[];
   canSubmitToCohort?: boolean;
+  hasExpiredPaidEntitlement?: boolean;
+  latestExpiredAt?: string | null;
+  canAccessPersonalVault?: boolean;
 }
 
 export interface AuthSessionData {
@@ -146,10 +155,19 @@ export interface AuthSessionData {
   canClaimInitialAdmin: boolean;
   adminBootstrapRequiresToken?: boolean;
   hasPaidAccess: boolean;
-  accessTier?: "free" | "self_paced" | "cohort_mentored" | "enterprise_training" | "staff";
+  accessTier?:
+    | "free"
+    | "single_course"
+    | "self_paced"
+    | "cohort_mentored"
+    | "enterprise_training"
+    | "staff";
   unlockedModuleIds?: string[];
   canSubmitToCohort?: boolean;
   allowedCohortCodes?: string[];
+  hasExpiredPaidEntitlement?: boolean;
+  latestExpiredAt?: string | null;
+  canAccessPersonalVault?: boolean;
   entitlements: Array<{
     id: number;
     productId: number;
@@ -1142,10 +1160,12 @@ export interface EvalRunRecord {
 
 export interface TutorCitationItem {
   sourceId: string;
+  sourceKind?: "course_kb" | "blog" | "personal_vault";
   label: string;
   moduleId: string;
   unitId?: string;
   labId?: string;
+  sourceUrl?: string;
   excerpt: string;
 }
 
@@ -1153,6 +1173,8 @@ export interface TutorAskResponse {
   ok: true;
   refused: boolean;
   refusalReason?: string;
+  mode?: "ai_grounded" | "retrieval_only" | "quota_exhausted" | "refused";
+  unavailableReason?: string;
   answer: string;
   citations: TutorCitationItem[];
   nextPractice: {
@@ -1321,6 +1343,7 @@ export function runEvalSuiteApi(payload: {
 
 export function askTutorApi(payload: {
   question: string;
+  learnerAttempt?: string;
   moduleId?: string;
   requestId?: string;
 }) {
@@ -1898,5 +1921,296 @@ export function fetchStaffLearnerStageReportApi(userId: number) {
     `/api/staff/learners/${userId}/stage-report`
   );
 }
+
+// ============================================================
+// Blog, Comments, Teacher KB Candidates & Personal Vault APIs
+// ============================================================
+
+import type {
+  AuthorProfileConfig,
+  BlogContentType,
+  BlogPostRecord,
+} from "@/data/blogPosts";
+import type {
+  PersonalVaultItem,
+  VaultEntryKind,
+  VaultSourceType,
+} from "@/data/personalVaultStore";
+
+export interface BlogCommentItem {
+  id: number;
+  postSlug: string;
+  userId: number | null;
+  authorName: string;
+  parentId: number | null;
+  content: string;
+  isAuthorReply: boolean;
+  status: "visible" | "hidden";
+  createdAt: string;
+}
+
+export interface TeacherKbCandidateItem {
+  id: number;
+  sourceUrl: string;
+  title: string;
+  extractedSummary: string;
+  targetTrack: "engineering" | "runtime-domain";
+  proposedModulesJson: string[];
+  fetchMethod: "url_fetch" | "manual_crawler_note";
+  reviewStatus: "pending" | "approved" | "rejected";
+  versionTag: string;
+  reviewedByUserId: number | null;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+export interface AiVaultProposalRecord {
+  id: number;
+  userId: number;
+  proposalType: string;
+  targetClientItemId: string;
+  title: string;
+  rationale: string;
+  previewPayloadJson: {
+    suggestedTags?: string[];
+    suggestedSummaryAppend?: string;
+    suggestedWikilink?: string;
+  };
+  previousSnapshotJson: {
+    tags: string[];
+    personalNotes: string;
+  } | null;
+  status: "pending" | "applied" | "dismissed" | "reverted";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function fetchBlogPostsApi(params?: {
+  type?: BlogContentType;
+  tag?: string;
+  q?: string;
+  includeDrafts?: boolean;
+}) {
+  const sp = new URLSearchParams();
+  if (params?.type) sp.set("type", params.type);
+  if (params?.tag) sp.set("tag", params.tag);
+  if (params?.q) sp.set("q", params.q);
+  if (params?.includeDrafts) sp.set("includeDrafts", "1");
+  const qs = sp.toString();
+  return apiFetch<{
+    ok: true;
+    posts: BlogPostRecord[];
+    authorProfile: AuthorProfileConfig;
+  }>(`/api/blog/posts${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchBlogPostDetailApi(slug: string, preview = false) {
+  return apiFetch<{
+    ok: true;
+    post: BlogPostRecord;
+    comments: BlogCommentItem[];
+    authorProfile: AuthorProfileConfig;
+  }>(`/api/blog/posts/${encodeURIComponent(slug)}${preview ? "?preview=1" : ""}`);
+}
+
+export function postBlogCommentApi(
+  slug: string,
+  payload: { content: string; authorName?: string; parentId?: number | null }
+) {
+  return apiFetch<{ ok: true; comment: BlogCommentItem }>(
+    `/api/blog/posts/${encodeURIComponent(slug)}/comments`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function fetchInstructorBlogCommentsApi() {
+  return apiFetch<{ ok: true; comments: BlogCommentItem[] }>(
+    "/api/instructor/blog-comments"
+  );
+}
+
+export function moderateInstructorBlogCommentApi(
+  commentId: number,
+  status: "visible" | "hidden"
+) {
+  return apiFetch<{ ok: true; comment: BlogCommentItem }>(
+    `/api/instructor/blog-comments/${commentId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }
+  );
+}
+
+export function fetchApprovedKbAdditionsApi() {
+  return apiFetch<{ ok: true; items: TeacherKbCandidateItem[] }>(
+    "/api/kb/approved-additions"
+  );
+}
+
+export function fetchInstructorKbCandidatesApi(status?: "pending" | "approved" | "rejected") {
+  const qs = status ? `?status=${status}` : "";
+  return apiFetch<{ ok: true; items: TeacherKbCandidateItem[] }>(
+    `/api/instructor/kb-candidates${qs}`
+  );
+}
+
+export function fetchUrlAsKbCandidateApi(payload: {
+  sourceUrl: string;
+  manualTitle?: string;
+  manualSummary?: string;
+  targetTrack: "engineering" | "runtime-domain";
+  proposedModules: string[];
+  versionTag?: string;
+}) {
+  return apiFetch<{
+    ok: true;
+    candidate: TeacherKbCandidateItem;
+    fetchedLive: boolean;
+  }>("/api/instructor/kb-candidates/fetch", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function reviewKbCandidateApi(
+  candidateId: number,
+  payload: {
+    reviewStatus: "approved" | "rejected";
+    title?: string;
+    extractedSummary?: string;
+    versionTag?: string;
+  }
+) {
+  return apiFetch<{ ok: true; candidate: TeacherKbCandidateItem }>(
+    `/api/instructor/kb-candidates/${candidateId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function fetchPersonalVaultItemsApi() {
+  return apiFetch<{ ok: true; items: PersonalVaultItem[] }>("/api/vault/items");
+}
+
+export function upsertPersonalVaultItemApi(payload: {
+  id?: string;
+  title: string;
+  entryKind?: VaultEntryKind;
+  moduleCode?: string;
+  tags?: string[];
+  personalNotes?: string;
+  personalQuestions?: string;
+  sourceType?: VaultSourceType;
+  sourceId?: string;
+  sourceTitle?: string;
+  sourceUrl?: string;
+  sourceVersion?: string;
+  sourceSnapshot?: string;
+  archived?: boolean;
+}) {
+  return apiFetch<{ ok: true; item: PersonalVaultItem }>("/api/vault/items", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function patchPersonalVaultItemApi(
+  clientItemId: string,
+  payload: {
+    title?: string;
+    entryKind?: VaultEntryKind;
+    moduleCode?: string;
+    tags?: string[];
+    personalNotes?: string;
+    personalQuestions?: string;
+    archived?: boolean;
+  }
+) {
+  return apiFetch<{ ok: true; item: PersonalVaultItem }>(
+    `/api/vault/items/${encodeURIComponent(clientItemId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function deletePersonalVaultItemApi(clientItemId: string) {
+  return apiFetch<{ ok: true }>(
+    `/api/vault/items/${encodeURIComponent(clientItemId)}`,
+    { method: "DELETE" }
+  );
+}
+
+export function resolveVaultSourceUpdateApi(
+  clientItemId: string,
+  action: "snapshot_only" | "append_to_notes"
+) {
+  return apiFetch<{ ok: true; item: PersonalVaultItem }>(
+    `/api/vault/items/${encodeURIComponent(clientItemId)}/resolve-update`,
+    {
+      method: "POST",
+      body: JSON.stringify({ action }),
+    }
+  );
+}
+
+export function importPersonalVaultItemsApi(items: PersonalVaultItem[]) {
+  return apiFetch<{
+    ok: true;
+    importedCount: number;
+    items: PersonalVaultItem[];
+  }>("/api/vault/import", {
+    method: "POST",
+    body: JSON.stringify({ items }),
+  });
+}
+
+export function fetchVaultProposalsApi() {
+  return apiFetch<{ ok: true; proposals: AiVaultProposalRecord[] }>(
+    "/api/vault/proposals"
+  );
+}
+
+export function generateVaultProposalsApi() {
+  return apiFetch<{
+    ok: true;
+    proposals: AiVaultProposalRecord[];
+    usedAiModel: boolean;
+    unavailableReason?: string;
+  }>("/api/vault/proposals/generate", {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function applyVaultProposalApi(proposalId: number) {
+  return apiFetch<{
+    ok: true;
+    proposal: AiVaultProposalRecord;
+    item: PersonalVaultItem;
+  }>(`/api/vault/proposals/${proposalId}/apply`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function revertVaultProposalApi(proposalId: number) {
+  return apiFetch<{
+    ok: true;
+    proposal: AiVaultProposalRecord;
+    item: PersonalVaultItem;
+  }>(`/api/vault/proposals/${proposalId}/revert`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
 
 

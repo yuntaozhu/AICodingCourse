@@ -150,6 +150,12 @@ const CASE_COMPARISON_ROWS = [
     deliverable: "按“界定 → 论点 → 反驳 → 出处”定制的概念分析平台",
     growth: "证明文科与人文爱好者的逻辑拆解力，正是驾驭 AI 造软件的强项",
   },
+  {
+    name: "案例 6 · AI 壁球教练（体育 + 论文 + CV）",
+    origin: "基于真实 AI Studio 训练分析对话与 Buote et al. (2016) 壁球运动学论文",
+    deliverable: "YOLO/ByteTrack + 单应性标定 + SQLite + AI 教练归因流水线",
+    growth: "自己写 Data Sanity Check 揪出像素/BLOB/超速假象，用领域论文定义个人 AI 教练",
+  },
 ];
 
 const GRADE_STAGES = [

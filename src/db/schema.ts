@@ -622,3 +622,87 @@ export const moduleParticipationEvents = pgTable(
   },
   (t) => [uniqueIndex("module_part_user_mod_type_ref_uidx").on(t.userId, t.moduleId, t.eventType, t.refKey)]
 );
+
+export const personalVaultItems = pgTable(
+  "personal_vault_items",
+  {
+    id: serial("id").primaryKey(),
+    clientItemId: text("client_item_id").notNull(),
+    userId: integer("user_id")
+      .references(() => users.id)
+      .notNull(),
+    title: text("title").notNull(),
+    entryKind: text("entry_kind").notNull().default("project_note"), // 'concept' | 'project_note' | 'mistake' | 'clip' | 'qa'
+    moduleCode: text("module_code").notNull().default("M1"),
+    tagsJson: jsonb("tags_json").$type<string[]>().notNull().default([]),
+    wikilinksJson: jsonb("wikilinks_json").$type<string[]>().notNull().default([]),
+    personalNotes: text("personal_notes").notNull().default(""),
+    personalQuestions: text("personal_questions").notNull().default(""),
+    sourceType: text("source_type").notNull().default("manual"), // 'blog' | 'teacher_kb' | 'unit' | 'tutor' | 'manual'
+    sourceId: text("source_id").notNull().default(""),
+    sourceTitle: text("source_title").notNull().default(""),
+    sourceUrl: text("source_url").notNull().default(""),
+    sourceVersion: text("source_version").notNull().default("v1.0"),
+    sourceSnapshot: text("source_snapshot").notNull().default(""),
+    archived: boolean("archived").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("personal_vault_user_client_uidx").on(t.userId, t.clientItemId)]
+);
+
+export const aiVaultProposals = pgTable("ai_vault_proposals", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  proposalType: text("proposal_type").notNull(), // 'tag_suggestion' | 'summary_draft' | 'link_suggestion' | 'conflict_alert'
+  targetClientItemId: text("target_client_item_id").notNull().default(""),
+  title: text("title").notNull(),
+  rationale: text("rationale").notNull().default(""),
+  previewPayloadJson: jsonb("preview_payload_json")
+    .$type<{
+      suggestedTags?: string[];
+      suggestedSummaryAppend?: string;
+      suggestedWikilink?: string;
+    }>()
+    .notNull()
+    .default({}),
+  previousSnapshotJson: jsonb("previous_snapshot_json")
+    .$type<{
+      tags: string[];
+      personalNotes: string;
+    } | null>(),
+  status: text("status").notNull().default("pending"), // 'pending' | 'applied' | 'dismissed' | 'reverted'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const blogComments = pgTable("blog_comments", {
+  id: serial("id").primaryKey(),
+  postSlug: text("post_slug").notNull(),
+  userId: integer("user_id").references(() => users.id),
+  authorName: text("author_name").notNull(),
+  authorEmail: text("author_email").notNull().default(""),
+  parentId: integer("parent_id"),
+  content: text("content").notNull(),
+  isAuthorReply: boolean("is_author_reply").notNull().default(false),
+  status: text("status").notNull().default("visible"), // 'visible' | 'hidden'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const teacherKbCandidates = pgTable("teacher_kb_candidates", {
+  id: serial("id").primaryKey(),
+  sourceUrl: text("source_url").notNull(),
+  title: text("title").notNull(),
+  extractedSummary: text("extracted_summary").notNull().default(""),
+  targetTrack: text("target_track").notNull().default("engineering"), // 'engineering' | 'runtime-domain'
+  proposedModulesJson: jsonb("proposed_modules_json").$type<string[]>().notNull().default([]),
+  fetchMethod: text("fetch_method").notNull().default("url_fetch"), // 'url_fetch' | 'manual_crawler_note'
+  reviewStatus: text("review_status").notNull().default("pending"), // 'pending' | 'approved' | 'rejected'
+  versionTag: text("version_tag").notNull().default("v1.0"),
+  reviewedByUserId: integer("reviewed_by_user_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at"),
+});
+
