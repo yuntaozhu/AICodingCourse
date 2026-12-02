@@ -4,14 +4,19 @@ import {
   Bot,
   CheckCircle2,
   Download,
+  Edit3,
   ExternalLink,
+  FileUp,
   MessageSquare,
   RotateCcw,
   ShieldCheck,
   Users,
   XCircle,
 } from "lucide-react";
+import BlogImportStudioModal from "@/components/website/BlogImportStudioModal";
 import { useAuth } from "@/context/authContextCore";
+import type { BlogPostRecord } from "@/data/blogPosts";
+import { auditBlogSeoAndGeo } from "@/data/blogSeoAndImport";
 import {
   getPilotGroupForModule,
   STAGE1_PILOT_RUBRIC,
@@ -22,6 +27,7 @@ import {
   VERIFICATION_MODES,
 } from "@/data/projectTemplatesPublic";
 import {
+  fetchBlogPostsApi,
   fetchInstructorBlogCommentsApi,
   fetchInstructorCockpit,
   fetchInstructorKbCandidatesApi,
@@ -32,6 +38,7 @@ import {
   postBlogCommentApi,
   reviewKbCandidateApi,
   reviewSubmission,
+  upsertBlogPostApi,
   type BlogCommentItem,
   type InstructorCockpitResponse,
   type InstructorCockpitSubmission,
@@ -73,24 +80,29 @@ export default function InstructorCockpit({
     InstructorSharedDiagnosticRecord[]
   >([]);
   const [blogComments, setBlogComments] = useState<BlogCommentItem[]>([]);
+  const [cockpitBlogPosts, setCockpitBlogPosts] = useState<BlogPostRecord[]>([]);
   const [kbCandidates, setKbCandidates] = useState<TeacherKbCandidateItem[]>([]);
   const [replyDraftById, setReplyDraftById] = useState<Record<number, string>>({});
   const [contentMsg, setContentMsg] = useState<string | null>(null);
+  const [blogStudioOpen, setBlogStudioOpen] = useState(false);
+  const [editingBlogPost, setEditingBlogPost] = useState<BlogPostRecord | null>(null);
 
   const loadCockpit = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [res, diagRes, commentsRes, candidatesRes] = await Promise.all([
+      const [res, diagRes, commentsRes, candidatesRes, blogRes] = await Promise.all([
         fetchInstructorCockpit(),
         fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
         fetchInstructorBlogCommentsApi().catch(() => ({ ok: true as const, comments: [] })),
         fetchInstructorKbCandidatesApi().catch(() => ({ ok: true as const, items: [] })),
+        fetchBlogPostsApi({ includeDrafts: true }).catch(() => ({ ok: true as const, posts: [] })),
       ]);
       setData(res);
       setSharedDiagnostics(diagRes.records);
       setBlogComments(commentsRes.comments);
       setKbCandidates(candidatesRes.items);
+      setCockpitBlogPosts(blogRes.posts);
       const firstSub = res.queues[activeTab];
       if (activeTab !== "overdue" && Array.isArray(firstSub) && firstSub.length > 0) {
         setSelectedSub(firstSub[0] as InstructorCockpitSubmission);
@@ -331,6 +343,130 @@ export default function InstructorCockpit({
 
       {cockpitMode === "content" && (
         <div className="space-y-5">
+          <div className="p-4 rounded-2xl border border-gemini-cyan/30 bg-[#0b0f19] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="font-mono text-[11px] text-gemini-cyan">
+                BLOG IMPORTER &amp; GEO/SEO STUDIO
+              </div>
+              <div className="text-sm font-semibold text-white mt-0.5">
+                专栏文章批量导入、URL 抓取转换与 GEO / SEO 结构化发布
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingBlogPost(null);
+                setBlogStudioOpen(true);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <FileUp className="w-3.5 h-3.5" />
+              打开专栏导入与发布台
+            </button>
+          </div>
+
+          {cockpitBlogPosts.length > 0 && (
+            <section className="p-5 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-mono text-[11px] text-gemini-cyan">
+                    BLOG ARTICLES &amp; DRAFTS · SEO/GEO AUDIT
+                  </div>
+                  <h2 className="text-base font-bold text-white">
+                    专栏文章与草稿管理（共 {cockpitBlogPosts.length} 篇）
+                  </h2>
+                </div>
+                <span className="text-[11px] font-mono text-slate-400">
+                  仅 published 状态对公众、/sitemap.xml 与 /llms.txt 开放
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {cockpitBlogPosts.map((post) => {
+                  const audit = auditBlogSeoAndGeo(post);
+                  return (
+                    <div
+                      key={post.slug}
+                      className="p-3.5 rounded-xl border border-white/10 bg-black/35 flex flex-col justify-between gap-2.5"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                          <span
+                            className={
+                              post.status === "published"
+                                ? "text-emerald-300"
+                                : "text-amber-300"
+                            }
+                          >
+                            {post.status === "published" ? "已公开发布" : "草稿 / 未公开"} · {post.version}
+                          </span>
+                          <span className="text-gemini-cyan tabular-nums">
+                            SEO/GEO {audit.passedCount}/{audit.totalCount}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 font-semibold text-white text-sm line-clamp-1">
+                          {post.title}
+                        </div>
+                        <div className="mt-0.5 text-[11px] font-mono text-slate-400 truncate">
+                          /{post.slug} {post.series ? `· ${post.series}` : ""}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.06]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingBlogPost(post);
+                            setBlogStudioOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-white/15 text-xs text-slate-200 hover:border-gemini-cyan/50 cursor-pointer"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          编辑 / SEO
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextStatus = post.status === "published" ? "draft" : "published";
+                            void upsertBlogPostApi({ ...post, status: nextStatus })
+                              .then((res) => {
+                                setCockpitBlogPosts((prev) =>
+                                  prev.map((p) => (p.slug === res.post.slug ? res.post : p))
+                                );
+                                setContentMsg(
+                                  `文章《${res.post.title}》已切换为 ${res.post.status}。`
+                                );
+                              })
+                              .catch((err) =>
+                                setContentMsg(err instanceof Error ? err.message : "状态更新失败。")
+                              );
+                          }}
+                          className="px-2.5 py-1 rounded-lg border border-white/15 text-xs text-slate-300 hover:text-white cursor-pointer"
+                        >
+                          {post.status === "published" ? "转为草稿" : "公开发布"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            window.dispatchEvent(
+                              new CustomEvent("app:open-blog-post", {
+                                detail: { slug: post.slug, preview: post.status !== "published" },
+                              })
+                            )
+                          }
+                          className="ml-auto inline-flex items-center gap-1 text-[11px] text-gemini-cyan hover:underline cursor-pointer"
+                        >
+                          查看全文
+                          <ExternalLink className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {contentMsg && (
             <div className="p-3 rounded-xl border border-gemini-cyan/35 bg-gemini-cyan/10 text-gemini-cyan">
               {contentMsg}
@@ -1117,6 +1253,24 @@ export default function InstructorCockpit({
           </>
         )
       )}
+
+      <BlogImportStudioModal
+        open={blogStudioOpen}
+        isStaff={Boolean(session?.isAdmin || session?.isInstructorOrTa)}
+        initialPost={editingBlogPost}
+        onClose={() => {
+          setBlogStudioOpen(false);
+          setEditingBlogPost(null);
+        }}
+        onImportedOrSaved={(savedPosts) => {
+          setContentMsg(`已保存/导入 ${savedPosts.length} 篇专栏文章并同步 GEO/SEO 索引。`);
+          setBlogStudioOpen(false);
+          setEditingBlogPost(null);
+          void fetchBlogPostsApi({ includeDrafts: true })
+            .then((res) => setCockpitBlogPosts(res.posts))
+            .catch(() => null);
+        }}
+      />
     </div>
   );
 }

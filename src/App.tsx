@@ -377,6 +377,9 @@ function App() {
           onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
           onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
           onPostLoaded={(loaded) => setActiveBlogPostForSeo(loaded)}
+          onOpenOtherBlogPost={(nextSlug, nextPreview) =>
+            handleOpenBlogPost(nextSlug, Boolean(nextPreview))
+          }
         />
       )}
 

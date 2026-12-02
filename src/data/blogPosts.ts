@@ -25,6 +25,11 @@ export interface BlogVersionSnapshot {
   bodyMarkdown: string;
 }
 
+export interface BlogFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface BlogPostRecord {
   slug: string;
   title: string;
@@ -36,6 +41,8 @@ export interface BlogPostRecord {
   publishedAt: string;
   updatedAt: string;
   readingMinutes: number;
+  series?: string;
+  coverImageUrl?: string;
   changelog: string[];
   tags: string[];
   relatedModuleIds: string[];
@@ -43,6 +50,15 @@ export interface BlogPostRecord {
   videoEmbed?: BlogVideoEmbed;
   socialLinks?: BlogSocialLinks;
   previousVersions?: BlogVersionSnapshot[];
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+  geoDirectAnswer?: string;
+  geoKeyTakeaways?: string[];
+  faqItems?: BlogFaqItem[];
+  wikilinks?: string[];
+  sourceOrigin?: "seed" | "imported_md" | "imported_url" | "manual";
+  sourceExternalUrl?: string;
   bodyMarkdown: string;
 }
 
@@ -143,6 +159,7 @@ export const BLOG_POSTS: BlogPostRecord[] = [
     publishedAt: "2026-11-18",
     updatedAt: "2026-11-29",
     readingMinutes: 6,
+    series: "AI Coding 工程边界系列",
     changelog: [
       "v1.2 (2026-11-29)：补充「个人知识库与团队规范分层」章节，强调先写自己的理解再对比原文更新。",
       "v1.1 (2026-11-22)：新增 Plan → Spec → Diff 三步实操清单与 Case 07 坐标检验对照。",
@@ -151,6 +168,35 @@ export const BLOG_POSTS: BlogPostRecord[] = [
     tags: ["M1 工程心智", "Plan模式", "防失控边界", "DoD门禁"],
     relatedModuleIds: ["m1", "m4", "m5"],
     relatedCaseIds: ["ai-squash-coach", "keymaster"],
+    seoTitle: "为什么 AI Coding 总在 70% 失控？Plan 边界与 DoD 门禁实战",
+    seoDescription:
+      "解析 AI Coding 项目 70% 失控的三大工程根因，提供目录白名单、Done Definition 确定性门禁与双层知识库沉淀方法，避免越改越乱。",
+    seoKeywords: ["AI Coding", "Plan模式", "DoD门禁", "防失控边界", "Spec编程"],
+    geoDirectAnswer:
+      "AI Coding 在 70% 阶段失控并非模型变笨，而是缺少目录改动白名单、确定性完成定义（DoD）与跨轮次知识锚点；通过「Plan 定边界 + 确定性检查红绿灯 + 个人知识库版本锚点」即可收敛。",
+    geoKeyTakeaways: [
+      "每次任务先用 5 行明确「目标、允许目录、禁止修改模块」，收回无限制改仓权限",
+      "用 tsc / 单元测试 / 静态审计替代肉眼抽查，红灯不过禁止进入下一轮",
+      "区分只读老师原文与个人笔记区，保留来源版本锚点避免复盘被覆盖",
+    ],
+    faqItems: [
+      {
+        question: "为什么前 30% 原型很快，70% 之后却修一个 bug 崩两个功能？",
+        answer:
+          "因为对话流没有固化允许修改的文件范围和完成定义，AI 默认会顺手重构上下文之外的逻辑，且长对话污染了注意力。",
+      },
+      {
+        question: "个人开发者最少需要设置哪几道 AI Coding 门禁？",
+        answer:
+          "至少保留三道：任务前写清 In/Out of Scope 边界、改动后跑通 TypeScript 与核心单元测试、将踩坑规则写进个人知识库或 .mdc 规则文件。",
+      },
+    ],
+    wikilinks: [
+      "Plan模式与边界收敛",
+      "case-07-ai-squash-coach-deterministic-gates",
+      "geo-private-kb-acl-tombstone-qa",
+    ],
+    sourceOrigin: "seed",
     socialLinks: {
       wechat: "/blog/why-ai-coding-stalls-at-70-percent",
       bilibili: "https://www.bilibili.com/",
@@ -233,6 +279,8 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     publishedAt: "2026-11-24",
     updatedAt: "2026-11-29",
     readingMinutes: 8,
+    series: "领域 AI 实战实录",
+    coverImageUrl: "/assets/aistudio/image_c6791953.png",
     changelog: [
       "v1.1 (2026-11-29)：补全 Case 07 在 M8 长程 Harness 与 M12 领域知识库中的课程分支实验链接。",
       "v1.0 (2026-11-24)：发布壁球 AI 教练视频拆解与 ID 对调故障对照表。",
@@ -240,6 +288,35 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     tags: ["Case 07", "AI教练", "视频讲解", "物理门禁", "M8/M12"],
     relatedModuleIds: ["m8", "m12", "m13-eng"],
     relatedCaseIds: ["ai-squash-coach"],
+    seoTitle: "Case 07 实录：用 AI Coding 自建壁球 AI 教练的物理门禁实践",
+    seoDescription:
+      "拆解视觉 AI 教练中 Track ID 对调与透视像素伪精度故障，展示如何结合单应性米制标定、状态机锁与物理极值熔断打造可信训练系统。",
+    seoKeywords: ["Case 07", "AI教练", "物理门禁", "单应性标定", "Track ID"],
+    geoDirectAnswer:
+      "运动视觉 AI 教练若直接输出原始预测会因交叉换位 Track ID 对调和透视畸变而失真；必须加上「球场单应性米制标定 + 跨帧状态锁 + 物理极值熔断（>12 m/s 退回审核）」四道确定性门禁。",
+    geoKeyTakeaways: [
+      "交叉瞬间 IoU > 0.35 时触发外观连续性状态锁定，严禁静默交换 Player ID",
+      "基于标准 9.75m × 6.40m 壁球场四角 Homography 标定，杜绝像素伪精度",
+      "引入物理极值上界熔断与 SQLite/Markdown 双输出，让战报具备可回放置信度",
+    ],
+    faqItems: [
+      {
+        question: "为什么不能直接用目标检测帧间像素位移估算运动员跑动速度？",
+        answer:
+          "摄像机存在明显透视畸变，前场和后场的 100 像素对应完全不同的真实米制距离，必须先经过球场四角 Homography 单应性变换。",
+      },
+      {
+        question: "这组确定性门禁模式还能迁移到哪些领域 AI 应用？",
+        answer:
+          "可无缝迁移至网球发球分析、深蹲健身姿态评估、工业质检视觉测量以及任何需要物理单位标定与异常熔断的领域 Agent。",
+      },
+    ],
+    wikilinks: [
+      "why-ai-coding-stalls-at-70-percent",
+      "Plan模式与边界收敛",
+      "物理极值熔断",
+    ],
+    sourceOrigin: "seed",
     videoEmbed: {
       platform: "bilibili",
       platformLabel: "B站 / 视频号同步课程实录",
@@ -303,10 +380,45 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     publishedAt: "2026-11-27",
     updatedAt: "2026-11-27",
     readingMinutes: 5,
+    series: "企业知识库与 GEO 工程",
     changelog: ["v1.0 (2026-11-27)：整理 M11/M12 实战营 3 个典型设计问答。"],
     tags: ["专题答疑", "ACL权限过滤", "Tombstone", "M12运行时KB"],
     relatedModuleIds: ["m11", "m12", "m13-gov"],
     relatedCaseIds: ["geo", "enterprise-kb"],
+    seoTitle: "GEO 与企业私有知识库答疑：为什么 ACL 预过滤与 Tombstone 不能省",
+    seoDescription:
+      "解答企业私有 RAG 与 GEO 检索架构两大高频问题：先向量召回再用 Prompt 滤权的安全隐患，以及基于 Tombstone 状态淘汰过期知识分块。",
+    seoKeywords: ["ACL预过滤", "Tombstone", "企业知识库", "GEO检索", "RAG安全"],
+    geoDirectAnswer:
+      "企业知识库检索严禁“先召回 Top-K 再让 Prompt 隐藏无权内容”，必须在相似度检索前执行租户/角色 WHERE 条件（ACL Pre-filter），并通过 version + status（tombstoned）生命周期淘汰过期片段。",
+    geoKeyTakeaways: [
+      "先搜后滤存在上下文注入泄露风险，且无权切片会挤占 Top-K 有权结果",
+      "ACL Pre-filter 在向量/全文查询前硬过滤 tenantId、role 与已解锁模块",
+      "Tombstone 状态标记配合个人知识库版本对比提醒，兼顾旧笔记保护与权威更新",
+    ],
+    faqItems: [
+      {
+        question: "向量搜索之后再用 Prompt 提醒模型隐藏无权内容，不行吗？",
+        answer:
+          "不行。敏感片段一旦进入模型上下文就可能被多轮追问套出，且无权文档会占满 Top-K 位置导致有权限文档召回失败，必须使用检索前 ACL Pre-filter。",
+      },
+      {
+        question: "旧文档删掉后向量库里还有残留怎么处理？",
+        answer:
+          "通过显式 version 与 status（active / deprecated / tombstoned）标记生命周期，检索过滤层默认剔除 tombstoned 切片。",
+      },
+      {
+        question: "普通读者和学习者怎样自己测试这一套流程？",
+        answer:
+          "无需自建向量集群，可直接进入工作台 M12 单元与 Lab 18 ACL Pre-filter 沙盘切换角色验证。",
+      },
+    ],
+    wikilinks: [
+      "why-ai-coding-stalls-at-70-percent",
+      "ACL Pre-filter",
+      "Tombstone",
+    ],
+    sourceOrigin: "seed",
     socialLinks: {
       jike: "/blog?type=qa",
       wechat: "/blog/geo-private-kb-acl-tombstone-qa",

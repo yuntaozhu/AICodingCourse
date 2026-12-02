@@ -706,3 +706,42 @@ export const teacherKbCandidates = pgTable("teacher_kb_candidates", {
   reviewedAt: timestamp("reviewed_at"),
 });
 
+export const blogPosts = pgTable("blog_posts", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  subtitle: text("subtitle").notNull().default(""),
+  summary: text("summary").notNull().default(""),
+  contentType: text("content_type").notNull().default("article"), // 'article' | 'video' | 'qa'
+  status: text("status").notNull().default("draft"), // 'published' | 'preview' | 'draft'
+  version: text("version").notNull().default("v1.0"),
+  publishedAt: text("published_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  readingMinutes: integer("reading_minutes").notNull().default(5),
+  series: text("series").notNull().default(""),
+  coverImageUrl: text("cover_image_url").notNull().default(""),
+  changelogJson: jsonb("changelog_json").$type<string[]>().notNull().default([]),
+  tagsJson: jsonb("tags_json").$type<string[]>().notNull().default([]),
+  relatedModuleIdsJson: jsonb("related_module_ids_json").$type<string[]>().notNull().default([]),
+  relatedCaseIdsJson: jsonb("related_case_ids_json").$type<string[]>().notNull().default([]),
+  videoEmbedJson: jsonb("video_embed_json").$type<Record<string, unknown> | null>(),
+  socialLinksJson: jsonb("social_links_json").$type<Record<string, string> | null>(),
+  seoTitle: text("seo_title").notNull().default(""),
+  seoDescription: text("seo_description").notNull().default(""),
+  seoKeywordsJson: jsonb("seo_keywords_json").$type<string[]>().notNull().default([]),
+  geoDirectAnswer: text("geo_direct_answer").notNull().default(""),
+  geoKeyTakeawaysJson: jsonb("geo_key_takeaways_json").$type<string[]>().notNull().default([]),
+  faqJson: jsonb("faq_json")
+    .$type<Array<{ question: string; answer: string }>>()
+    .notNull()
+    .default([]),
+  wikilinksJson: jsonb("wikilinks_json").$type<string[]>().notNull().default([]),
+  bodyMarkdown: text("body_markdown").notNull(),
+  sourceOrigin: text("source_origin").notNull().default("manual"), // 'seed' | 'imported_md' | 'imported_url' | 'manual'
+  sourceExternalUrl: text("source_external_url").notNull().default(""),
+  createdByUserId: integer("created_by_user_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAtTs: timestamp("updated_at_ts").defaultNow().notNull(),
+});
+
+

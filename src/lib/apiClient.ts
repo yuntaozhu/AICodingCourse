@@ -1932,6 +1932,11 @@ import type {
   BlogPostRecord,
 } from "@/data/blogPosts";
 import type {
+  BlogBacklinkItem,
+  BlogHeadingTocItem,
+  BlogSeoAuditReport,
+} from "@/data/blogSeoAndImport";
+import type {
   PersonalVaultItem,
   VaultEntryKind,
   VaultSourceType,
@@ -1987,12 +1992,14 @@ export interface AiVaultProposalRecord {
 
 export function fetchBlogPostsApi(params?: {
   type?: BlogContentType;
+  series?: string;
   tag?: string;
   q?: string;
   includeDrafts?: boolean;
 }) {
   const sp = new URLSearchParams();
   if (params?.type) sp.set("type", params.type);
+  if (params?.series) sp.set("series", params.series);
   if (params?.tag) sp.set("tag", params.tag);
   if (params?.q) sp.set("q", params.q);
   if (params?.includeDrafts) sp.set("includeDrafts", "1");
@@ -2008,9 +2015,84 @@ export function fetchBlogPostDetailApi(slug: string, preview = false) {
   return apiFetch<{
     ok: true;
     post: BlogPostRecord;
+    toc?: BlogHeadingTocItem[];
+    backlinks?: BlogBacklinkItem[];
+    seoAudit?: BlogSeoAuditReport;
     comments: BlogCommentItem[];
     authorProfile: AuthorProfileConfig;
   }>(`/api/blog/posts/${encodeURIComponent(slug)}${preview ? "?preview=1" : ""}`);
+}
+
+export function upsertBlogPostApi(post: BlogPostRecord) {
+  return apiFetch<{
+    ok: true;
+    post: BlogPostRecord;
+    seoAudit: BlogSeoAuditReport;
+  }>("/api/blog/posts", {
+    method: "POST",
+    body: JSON.stringify(post),
+  });
+}
+
+export function batchImportBlogFilesApi(payload: {
+  files: Array<{ filename: string; content: string }>;
+  defaultStatus: "published" | "preview" | "draft";
+}) {
+  return apiFetch<{
+    ok: true;
+    importedCount: number;
+    posts: BlogPostRecord[];
+  }>("/api/blog/import", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function importBlogFromUrlApi(payload: {
+  url: string;
+  status: "published" | "preview" | "draft";
+  series?: string;
+  persist?: boolean;
+}) {
+  return apiFetch<{
+    ok: true;
+    fetchedLive: boolean;
+    post: BlogPostRecord;
+    seoAudit: BlogSeoAuditReport;
+  }>("/api/blog/import-url", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function optimizeBlogSeoGeoApi(payload: {
+  title: string;
+  subtitle?: string;
+  summary?: string;
+  bodyMarkdown: string;
+  tags: string[];
+  relatedModuleIds: string[];
+  relatedCaseIds: string[];
+  slug?: string;
+  version?: string;
+}) {
+  return apiFetch<{
+    ok: true;
+    post: BlogPostRecord;
+    audit: BlogSeoAuditReport;
+    usedAiModel: boolean;
+    notice: string;
+  }>("/api/blog/seo-optimize", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteBlogPostApi(slug: string) {
+  return apiFetch<{ ok: true; deleted: boolean }>(
+    `/api/blog/posts/${encodeURIComponent(slug)}`,
+    { method: "DELETE" }
+  );
 }
 
 export function postBlogCommentApi(

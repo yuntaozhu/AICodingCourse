@@ -356,3 +356,112 @@ test("DB Pool Resilience: retries transient idle connection drops and skips retr
   }, /syntax error/);
   assert.equal(fatalCalls, 1);
 });
+
+test("Blog Importer, Digital Garden Backlinks & SEO/GEO Audit: parses Markdown/JSON, extracts TOC/FAQ/Wikilinks, and checks readiness", async () => {
+  const {
+    auditBlogSeoAndGeo,
+    computeBlogBacklinks,
+    exportBlogPostAsMarkdownWithFrontmatter,
+    extractBlogToc,
+    MARKDOWN_FRONTMATTER_STARTER,
+    parseImportedBlogBundle,
+  } = await import("../src/data/blogSeoAndImport.ts");
+
+  const importedMd = parseImportedBlogBundle("sample-post.md", MARKDOWN_FRONTMATTER_STARTER, "draft");
+  assert.equal(importedMd.length, 1);
+  const post = importedMd[0];
+  assert.equal(post.slug, "agent-workflow-dod-gate-guide");
+  assert.equal(post.series, "AI Coding 工程边界系列");
+  assert.ok(post.geoDirectAnswer && post.geoDirectAnswer.length >= 35);
+  assert.ok((post.geoKeyTakeaways?.length || 0) >= 3);
+  assert.ok((post.faqItems?.length || 0) >= 1);
+  assert.ok(post.wikilinks?.includes("Plan模式与边界收敛"));
+
+  const exportedMd = exportBlogPostAsMarkdownWithFrontmatter(post);
+  const roundTripped = parseImportedBlogBundle("exported.md", exportedMd, "draft")[0];
+  assert.equal(roundTripped.slug, post.slug);
+  assert.equal(roundTripped.title, post.title);
+  assert.equal(roundTripped.series, post.series);
+  assert.equal(roundTripped.geoDirectAnswer, post.geoDirectAnswer);
+  assert.ok((roundTripped.geoKeyTakeaways?.length || 0) >= 3);
+  assert.ok((roundTripped.faqItems?.length || 0) >= 1);
+
+  const toc = extractBlogToc(post.bodyMarkdown);
+  assert.ok(toc.length >= 2);
+
+  const audit = auditBlogSeoAndGeo(post);
+  assert.ok(audit.passedCount >= 6, `Expected at least 6/8 SEO checks to pass, got ${audit.passedCount}`);
+  assert.equal(audit.readyForPublish, true);
+
+  const jsonBundle = JSON.stringify({
+    posts: [
+      {
+        title: "JSON 批量导入实践笔记",
+        content: "## 一、目录约束\n\n保持最小改动范围与 [[why-ai-coding-stalls-at-70-percent]] 协同。",
+        tags: ["JSON导入", "M4 Rules"],
+        relatedModuleIds: ["m4"],
+        status: "published",
+      },
+    ],
+  });
+  const importedJson = parseImportedBlogBundle("batch.json", jsonBundle, "draft");
+  assert.equal(importedJson.length, 1);
+  assert.equal(importedJson[0].status, "published");
+
+  const backlinks = computeBlogBacklinks(post, BLOG_POSTS);
+  assert.ok(backlinks.length >= 1, "Expected Digital Garden backlinks to match seeded series/modules/wikilinks");
+});
+
+test("SEO/GEO Machine Discovery & URL Importer: emits clean llms.txt, sitemap.xml, robots.txt, rss.xml, feed.json without leaking drafts, and blocks SSRF", async () => {
+  const {
+    buildJsonFeed,
+    buildLlmsFullTxt,
+    buildLlmsTxt,
+    buildRobotsTxt,
+    buildRssXml,
+    buildSitemapXml,
+    extractMarkdownFromHtmlDocument,
+    importBlogPostFromExternalUrl,
+  } = await import("../src/server/services/blogService.ts");
+
+  const baseUrl = "https://example.org";
+  const llms = buildLlmsTxt(baseUrl, BLOG_POSTS);
+  const llmsFull = buildLlmsFullTxt(baseUrl, BLOG_POSTS);
+  const sitemap = buildSitemapXml(baseUrl, BLOG_POSTS);
+  const robots = buildRobotsTxt(baseUrl);
+  const rss = buildRssXml(baseUrl, BLOG_POSTS);
+  const jsonFeed = buildJsonFeed(baseUrl, BLOG_POSTS);
+
+  const draftSlug = BLOG_POSTS.find((p) => p.status === "draft")!.slug;
+
+  assert.ok(llms.includes("why-ai-coding-stalls-at-70-percent"));
+  assert.equal(llms.includes(draftSlug), false, "Draft post must never appear in /llms.txt");
+  assert.equal(llmsFull.includes(draftSlug), false, "Draft post must never appear in /llms-full.txt");
+  assert.ok(sitemap.includes("<loc>https://example.org/blog/why-ai-coding-stalls-at-70-percent</loc>"));
+  assert.equal(sitemap.includes(draftSlug), false, "Draft post must never appear in /sitemap.xml");
+  assert.ok(robots.includes("Sitemap: https://example.org/sitemap.xml"));
+  assert.ok(rss.includes("<rss version=\"2.0\""));
+  assert.equal(rss.includes(draftSlug), false);
+  assert.equal(jsonFeed.version, "https://jsonfeed.org/version/1.1");
+  assert.equal(
+    jsonFeed.items.some((item) => item.url.includes(draftSlug)),
+    false
+  );
+  assert.ok(jsonFeed.items[0]._geo.directAnswer.length > 10);
+
+  const ssrfBlocked = await importBlogPostFromExternalUrl({
+    url: "http://127.0.0.1:3000/api/admin/overview",
+    attemptLiveFetch: false,
+  });
+  assert.equal(ssrfBlocked.ok, false);
+
+  const extracted = extractMarkdownFromHtmlDocument(
+    `<html><head><title>Test Post</title><meta name="description" content="Desc"></head><body><nav>Skip Nav</nav><article><h2>Heading One</h2><p>Hello <strong>World</strong></p><pre><code>const x = 1;</code></pre></article></body></html>`,
+    "https://example.org/test-post"
+  );
+  assert.equal(extracted.title, "Test Post");
+  assert.ok(extracted.bodyMarkdown.includes("## Heading One"));
+  assert.ok(extracted.bodyMarkdown.includes("**World**"));
+  assert.equal(extracted.bodyMarkdown.includes("Skip Nav"), false);
+});
+

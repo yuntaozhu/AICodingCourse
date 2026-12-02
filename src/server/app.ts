@@ -140,16 +140,32 @@ import {
 } from "./services/classroomService.ts";
 import type { LessonBlueprintPayload } from "../data/lessonBlueprints.ts";
 import {
+  auditBlogSeoAndGeo,
+  parseImportedBlogBundle,
+  parseMarkdownWithFrontmatter,
+} from "../data/blogSeoAndImport.ts";
+import {
+  buildJsonFeed,
+  buildLlmsFullTxt,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildRssXml,
+  buildSitemapXml,
   createBlogComment,
+  deleteBlogPostFromDb,
+  enrichBlogSeoGeoWithAi,
+  getAllBlogPostsMerged,
   getBlogAuthorProfile,
-  getBlogPostDetailForViewer,
+  getMergedBlogPostDetailForViewer,
+  importBlogPostFromExternalUrl,
   ingestKbCandidateFromUrl,
-  listBlogPostsForViewer,
   listCommentsForPost,
   listKbCandidates,
+  listMergedBlogPostsForViewer,
   listRecentBlogCommentsForStaff,
   reviewKbCandidate,
   setBlogCommentModerationStatus,
+  upsertBlogPostToDb,
 } from "./services/blogService.ts";
 import {
   applyVaultProposal,
@@ -3170,32 +3186,111 @@ app.post("/api/classroom/hint", requireAuth, async (req: AuthedRequest, res: Res
 });
 
 // ============================================================
-// Public Blog, Comments, Instructor KB Candidates & Personal Vault
+// SEO & GEO Machine Discovery Endpoints (/robots.txt, /sitemap.xml, /llms.txt, /rss.xml, JSON Feed)
+// ============================================================
+
+function resolveRequestBaseUrl(req: Request): string {
+  const proto = req.headers["x-forwarded-proto"]
+    ? String(req.headers["x-forwarded-proto"]).split(",")[0].trim()
+    : req.protocol || "http";
+  const host = req.get("host") || "localhost:3000";
+  return `${proto}://${host}`;
+}
+
+app.get("/robots.txt", (req: Request, res: Response) => {
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.send(buildRobotsTxt(resolveRequestBaseUrl(req)));
+});
+
+app.get("/sitemap.xml", async (req: Request, res: Response) => {
+  try {
+    const posts = await getAllBlogPostsMerged();
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.send(buildSitemapXml(resolveRequestBaseUrl(req), posts));
+  } catch (err) {
+    console.error("[/sitemap.xml] error:", err);
+    res.status(500).send("Failed to generate sitemap.xml");
+  }
+});
+
+app.get("/llms.txt", async (req: Request, res: Response) => {
+  try {
+    const posts = await getAllBlogPostsMerged();
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.send(buildLlmsTxt(resolveRequestBaseUrl(req), posts));
+  } catch (err) {
+    console.error("[/llms.txt] error:", err);
+    res.status(500).send("Failed to generate llms.txt");
+  }
+});
+
+app.get("/llms-full.txt", async (req: Request, res: Response) => {
+  try {
+    const posts = await getAllBlogPostsMerged();
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.send(buildLlmsFullTxt(resolveRequestBaseUrl(req), posts));
+  } catch (err) {
+    console.error("[/llms-full.txt] error:", err);
+    res.status(500).send("Failed to generate llms-full.txt");
+  }
+});
+
+app.get("/rss.xml", async (req: Request, res: Response) => {
+  try {
+    const posts = await getAllBlogPostsMerged();
+    res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+    res.send(buildRssXml(resolveRequestBaseUrl(req), posts));
+  } catch (err) {
+    console.error("[/rss.xml] error:", err);
+    res.status(500).send("Failed to generate rss.xml");
+  }
+});
+
+app.get("/api/blog/feed.json", async (req: Request, res: Response) => {
+  try {
+    const posts = await getAllBlogPostsMerged();
+    res.setHeader("Content-Type", "application/feed+json; charset=utf-8");
+    res.json(buildJsonFeed(resolveRequestBaseUrl(req), posts));
+  } catch (err) {
+    console.error("[/api/blog/feed.json] error:", err);
+    res.status(500).json({ error: "生成 JSON Feed 失败。" });
+  }
+});
+
+// ============================================================
+// Public Blog, CMS Importer, Comments, Instructor KB Candidates & Personal Vault
 // ============================================================
 
 app.get("/api/blog/posts", optionalAuth, async (req: AuthedRequest, res: Response) => {
-  const isStaff = canViewInstructorMaterials(req.authContext);
-  const includeDrafts = isStaff && req.query.includeDrafts === "1";
-  const contentType =
-    req.query.type === "article" || req.query.type === "video" || req.query.type === "qa"
-      ? req.query.type
-      : undefined;
-  const tag = typeof req.query.tag === "string" ? req.query.tag : undefined;
-  const query = typeof req.query.q === "string" ? req.query.q : undefined;
+  try {
+    const isStaff = canViewInstructorMaterials(req.authContext);
+    const includeDrafts = isStaff && req.query.includeDrafts === "1";
+    const contentType =
+      req.query.type === "article" || req.query.type === "video" || req.query.type === "qa"
+        ? req.query.type
+        : undefined;
+    const series = typeof req.query.series === "string" ? req.query.series : undefined;
+    const tag = typeof req.query.tag === "string" ? req.query.tag : undefined;
+    const query = typeof req.query.q === "string" ? req.query.q : undefined;
 
-  const posts = listBlogPostsForViewer({
-    isStaff,
-    includeDrafts,
-    contentType,
-    tag,
-    query,
-  });
+    const posts = await listMergedBlogPostsForViewer({
+      isStaff,
+      includeDrafts,
+      contentType,
+      series,
+      tag,
+      query,
+    });
 
-  res.json({
-    ok: true,
-    posts,
-    authorProfile: getBlogAuthorProfile(),
-  });
+    res.json({
+      ok: true,
+      posts,
+      authorProfile: getBlogAuthorProfile(),
+    });
+  } catch (err) {
+    console.error("[/api/blog/posts GET] error:", err);
+    res.status(500).json({ error: "加载专栏文章列表失败。" });
+  }
 });
 
 app.get("/api/blog/posts/:slug", optionalAuth, async (req: AuthedRequest, res: Response) => {
@@ -3203,32 +3298,278 @@ app.get("/api/blog/posts/:slug", optionalAuth, async (req: AuthedRequest, res: R
   const isStaff = canViewInstructorMaterials(req.authContext);
   const previewRequested = req.query.preview === "1";
 
-  const result = getBlogPostDetailForViewer({
-    slug,
-    isStaff,
-    previewRequested,
-  });
-
-  if (!result.found) {
-    res.status(404).json({ error: "未找到该专栏内容。" });
-    return;
-  }
-  if (result.forbidden || !result.post) {
-    res.status(403).json({ error: "该文章处于草稿或预览状态，仅作者与助教可查看。" });
-    return;
-  }
-
   try {
+    const result = await getMergedBlogPostDetailForViewer({
+      slug,
+      isStaff,
+      previewRequested,
+    });
+
+    if (!result.found) {
+      res.status(404).json({ error: "未找到该专栏内容。" });
+      return;
+    }
+    if (result.forbidden || !result.post) {
+      res.status(403).json({ error: "该文章处于草稿或预览状态，仅作者与助教可查看。" });
+      return;
+    }
+
     const comments = await listCommentsForPost(slug, isStaff);
     res.json({
       ok: true,
       post: result.post,
+      toc: "toc" in result ? result.toc : [],
+      backlinks: "backlinks" in result ? result.backlinks : [],
+      seoAudit: "seoAudit" in result ? result.seoAudit : undefined,
       comments,
       authorProfile: getBlogAuthorProfile(),
     });
   } catch (err) {
     console.error("[/api/blog/posts/:slug GET] error:", err);
     res.status(500).json({ error: "加载专栏文章与互动回复失败。" });
+  }
+});
+
+const blogPostUpsertSchema = z.object({
+  slug: z.string().trim().min(2).max(120),
+  title: z.string().trim().min(2).max(220),
+  subtitle: z.string().trim().max(300).default(""),
+  summary: z.string().trim().max(800).default(""),
+  contentType: z.enum(["article", "video", "qa"]).default("article"),
+  status: z.enum(["published", "preview", "draft"]).default("draft"),
+  version: z.string().trim().max(40).default("v1.0"),
+  publishedAt: z.string().trim().max(32).optional(),
+  updatedAt: z.string().trim().max(32).optional(),
+  readingMinutes: z.number().int().min(1).max(90).optional(),
+  series: z.string().trim().max(120).optional(),
+  coverImageUrl: z.string().trim().max(600).optional(),
+  changelog: z.array(z.string().trim().max(260)).max(20).default([]),
+  tags: z.array(z.string().trim().max(48)).max(12).default([]),
+  relatedModuleIds: z.array(z.string().trim().max(24)).max(12).default([]),
+  relatedCaseIds: z.array(z.string().trim().max(48)).max(12).default([]),
+  videoEmbed: z
+    .object({
+      platform: z.enum(["bilibili", "weixin_channels", "external"]),
+      platformLabel: z.string().trim().max(80),
+      url: z.string().trim().max(600),
+      duration: z.string().trim().max(24),
+      coverCaption: z.string().trim().max(240),
+      coverImageUrl: z.string().trim().max(600).optional(),
+    })
+    .optional(),
+  socialLinks: z.record(z.string(), z.string().max(400)).optional(),
+  seoTitle: z.string().trim().max(140).optional(),
+  seoDescription: z.string().trim().max(320).optional(),
+  seoKeywords: z.array(z.string().trim().max(48)).max(12).optional(),
+  geoDirectAnswer: z.string().trim().max(800).optional(),
+  geoKeyTakeaways: z.array(z.string().trim().max(240)).max(8).optional(),
+  faqItems: z
+    .array(
+      z.object({
+        question: z.string().trim().min(2).max(200),
+        answer: z.string().trim().min(2).max(600),
+      })
+    )
+    .max(10)
+    .optional(),
+  wikilinks: z.array(z.string().trim().max(120)).max(24).optional(),
+  sourceOrigin: z.enum(["seed", "imported_md", "imported_url", "manual"]).default("manual"),
+  sourceExternalUrl: z.string().trim().max(600).optional(),
+  bodyMarkdown: z.string().trim().min(10, "文章正文至少需要 10 个字符").max(120_000),
+});
+
+app.post("/api/blog/posts", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅主讲人或助教可创建、编辑或发布专栏文章。" });
+    return;
+  }
+  const parsed = blogPostUpsertSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "文章字段格式无效。" });
+    return;
+  }
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const saved = await upsertBlogPostToDb(
+      {
+        ...parsed.data,
+        publishedAt: parsed.data.publishedAt || today,
+        updatedAt: parsed.data.updatedAt || today,
+        readingMinutes: parsed.data.readingMinutes || 5,
+      },
+      req.authContext!.user.id
+    );
+    res.status(201).json({
+      ok: true,
+      post: saved,
+      seoAudit: auditBlogSeoAndGeo(saved),
+    });
+  } catch (err) {
+    console.error("[/api/blog/posts POST] error:", err);
+    res.status(500).json({ error: "保存专栏文章失败。" });
+  }
+});
+
+const blogBatchImportSchema = z.object({
+  files: z
+    .array(
+      z.object({
+        filename: z.string().trim().min(1).max(160),
+        content: z.string().min(1).max(300_000),
+      })
+    )
+    .min(1)
+    .max(20),
+  defaultStatus: z.enum(["published", "preview", "draft"]).default("draft"),
+});
+
+app.post("/api/blog/import", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅主讲人或助教可向公开专栏批量导入文章。" });
+    return;
+  }
+  const parsed = blogBatchImportSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "导入文件参数无效。" });
+    return;
+  }
+
+  try {
+    const importedPosts = [];
+    for (const file of parsed.data.files) {
+      const records = parseImportedBlogBundle(
+        file.filename,
+        file.content,
+        parsed.data.defaultStatus
+      );
+      for (const rec of records) {
+        const saved = await upsertBlogPostToDb(rec, req.authContext!.user.id);
+        importedPosts.push(saved);
+      }
+    }
+    res.status(201).json({
+      ok: true,
+      importedCount: importedPosts.length,
+      posts: importedPosts,
+    });
+  } catch (err) {
+    console.error("[/api/blog/import POST] error:", err);
+    res.status(400).json({
+      error: err instanceof Error ? `解析导入文件失败：${err.message}` : "解析导入文件失败。",
+    });
+  }
+});
+
+const blogUrlImportSchema = z.object({
+  url: z.string().trim().min(8).max(600),
+  status: z.enum(["published", "preview", "draft"]).default("draft"),
+  series: z.string().trim().max(120).optional(),
+  persist: z.boolean().default(true),
+});
+
+app.post("/api/blog/import-url", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅主讲人或助教可从外部 URL 导入文章。" });
+    return;
+  }
+  const parsed = blogUrlImportSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "URL 参数无效。" });
+    return;
+  }
+  try {
+    const imported = await importBlogPostFromExternalUrl({
+      url: parsed.data.url,
+      status: parsed.data.status,
+      series: parsed.data.series,
+    });
+    if (imported.ok === false) {
+      res.status(imported.status).json({ error: imported.error });
+      return;
+    }
+    const post = parsed.data.persist
+      ? await upsertBlogPostToDb(imported.post, req.authContext!.user.id)
+      : imported.post;
+
+    res.status(201).json({
+      ok: true,
+      fetchedLive: imported.fetchedLive,
+      post,
+      seoAudit: auditBlogSeoAndGeo(post),
+    });
+  } catch (err) {
+    console.error("[/api/blog/import-url POST] error:", err);
+    res.status(500).json({ error: "URL 抓取与 Markdown 转换失败。" });
+  }
+});
+
+const blogSeoOptimizeSchema = z.object({
+  title: z.string().trim().min(2).max(220),
+  subtitle: z.string().trim().max(300).default(""),
+  summary: z.string().trim().max(800).default(""),
+  bodyMarkdown: z.string().trim().min(10).max(120_000),
+  tags: z.array(z.string().trim().max(48)).max(12).default([]),
+  relatedModuleIds: z.array(z.string().trim().max(24)).max(12).default([]),
+  relatedCaseIds: z.array(z.string().trim().max(48)).max(12).default([]),
+  slug: z.string().trim().max(120).optional(),
+  version: z.string().trim().max(40).default("v1.0"),
+});
+
+app.post("/api/blog/seo-optimize", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅主讲人或助教可调用服务端 SEO / GEO 提炼优化。" });
+    return;
+  }
+  const parsed = blogSeoOptimizeSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "文章内容不足，无法分析。" });
+    return;
+  }
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const seedPost = parseMarkdownWithFrontmatter(parsed.data.bodyMarkdown, {
+      defaultStatus: "draft",
+    });
+    const result = await enrichBlogSeoGeoWithAi({
+      userId: req.authContext!.user.id,
+      post: {
+        ...seedPost,
+        slug: parsed.data.slug || seedPost.slug,
+        title: parsed.data.title,
+        subtitle: parsed.data.subtitle || seedPost.subtitle,
+        summary: parsed.data.summary || seedPost.summary,
+        tags: parsed.data.tags.length > 0 ? parsed.data.tags : seedPost.tags,
+        relatedModuleIds: parsed.data.relatedModuleIds,
+        relatedCaseIds: parsed.data.relatedCaseIds,
+        version: parsed.data.version,
+        publishedAt: today,
+        updatedAt: today,
+        bodyMarkdown: parsed.data.bodyMarkdown,
+      },
+    });
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    console.error("[/api/blog/seo-optimize POST] error:", err);
+    res.status(500).json({ error: "生成 SEO / GEO 优化建议失败。" });
+  }
+});
+
+app.delete("/api/blog/posts/:slug", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅主讲人或助教可删除已导入文章。" });
+    return;
+  }
+  const slug = String(req.params.slug || "").trim();
+  if (!slug) {
+    res.status(400).json({ error: "文章 slug 无效。" });
+    return;
+  }
+  try {
+    const deleted = await deleteBlogPostFromDb(slug);
+    res.json({ ok: true, deleted });
+  } catch (err) {
+    console.error("[/api/blog/posts/:slug DELETE] error:", err);
+    res.status(500).json({ error: "删除文章失败。" });
   }
 });
 
@@ -3241,7 +3582,7 @@ const blogCommentCreateSchema = z.object({
 app.post("/api/blog/posts/:slug/comments", requireAuth, async (req: AuthedRequest, res: Response) => {
   const slug = String(req.params.slug || "").trim();
   const isStaff = canViewInstructorMaterials(req.authContext);
-  const detail = getBlogPostDetailForViewer({ slug, isStaff, previewRequested: isStaff });
+  const detail = await getMergedBlogPostDetailForViewer({ slug, isStaff, previewRequested: isStaff });
   if (!detail.found || !detail.post || detail.post.status !== "published") {
     res.status(404).json({ error: "仅可对已公开发布的专栏内容发表互动回复。" });
     return;

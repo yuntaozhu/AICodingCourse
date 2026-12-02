@@ -31,7 +31,8 @@ export async function checkAndRunGuardedAiCall(input: {
     | "/api/instructor/prereview"
     | "/api/diagnosis/analyze"
     | "/api/blueprints/draft"
-    | "/api/classroom/hint";
+    | "/api/classroom/hint"
+    | "/api/blog/seo-optimize";
   prompt: string;
   systemInstruction: string;
   onEmptyFallbackError: string;
