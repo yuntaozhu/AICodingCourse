@@ -180,6 +180,26 @@ import {
   updateUserVaultItem,
   upsertUserVaultItem,
 } from "./services/vaultService.ts";
+import {
+  acknowledgeProposalWorkspaceVersion,
+  claimGuidanceRequestForStaff,
+  claimProposalForStaff,
+  confirmAndPushProposalByStaff,
+  createAsyncGuidanceRequest,
+  createOrUpdateAiDraftProposal,
+  createWorkspaceFromConfirmedProposal,
+  getUserUnreadCustomAlerts,
+  listGuidanceRequestsForStaff,
+  listProposalsForStaff,
+  listProposalsForUser,
+  listUserGuidanceRequests,
+  markUserCustomAlertsRead,
+  replyAndCompleteGuidanceByStaff,
+  requestProposalClarificationByStaff,
+  submitProposalToTeacherQueue,
+  updateUserGuidanceRequest,
+  withdrawOrDeleteProposal,
+} from "./services/projectCustomService.ts";
 
 interface RawBodyRequest extends Request {
   rawBody?: string;
@@ -3807,7 +3827,17 @@ const vaultUpsertSchema = z.object({
   tags: z.array(z.string().trim().max(32)).max(16).optional(),
   personalNotes: z.string().max(24000).optional(),
   personalQuestions: z.string().max(8000).optional(),
-  sourceType: z.enum(["blog", "teacher_kb", "unit", "tutor", "manual"]).optional(),
+  sourceType: z
+    .enum([
+      "blog",
+      "teacher_kb",
+      "unit",
+      "tutor",
+      "manual",
+      "teacher_pushed_proposal",
+      "guidance_review",
+    ])
+    .optional(),
   sourceId: z.string().trim().max(160).optional(),
   sourceTitle: z.string().trim().max(200).optional(),
   sourceUrl: z.string().trim().max(300).optional(),
@@ -4010,6 +4040,434 @@ app.post("/api/vault/proposals/:id/revert", requireAuth, async (req: AuthedReque
     res.status(500).json({ error: "撤销梳理建议失败。" });
   }
 });
+
+// ---------- Custom Project Proposals, Teacher Confirmation Push & Async Guidance (v2.1) ----------
+
+const draftProposalSchema = z.object({
+  proposalId: z.number().int().positive().optional(),
+  title: z.string().max(140).optional(),
+  projectGoal: z.string().min(6).max(1500),
+  backgroundLevel: z.enum(["non_tech", "beginner", "engineer"]).default("beginner"),
+  expectedOutcome: z.string().max(600).optional(),
+  sourceArticleSlug: z.string().max(160).optional(),
+});
+
+const submitProposalReviewSchema = z.object({
+  title: z.string().max(140).optional(),
+  projectGoal: z.string().min(6).max(1500).optional(),
+  expectedOutcome: z.string().max(600).optional(),
+  clarificationNote: z.string().max(1000).optional(),
+});
+
+const staffClarifyProposalSchema = z.object({
+  note: z.string().min(4).max(1000),
+});
+
+const staffConfirmPushSchema = z.object({
+  summary: z.string().max(800).optional(),
+  recommendedModuleIds: z.array(z.string().min(1).max(32)).min(1).max(14),
+  moduleReasons: z.record(z.string(), z.string().max(300)).optional(),
+  teacherGuidanceNote: z.string().min(4).max(2000),
+  starterSpecOutline: z.string().max(3000).optional(),
+  starterRulesHint: z.string().max(1200).optional(),
+  milestones: z
+    .array(
+      z.object({
+        step: z.number().int().positive(),
+        title: z.string().min(1).max(120),
+        deliverable: z.string().min(1).max(240),
+      })
+    )
+    .max(5)
+    .optional(),
+});
+
+const createGuidanceSchema = z.object({
+  proposalId: z.number().int().positive().nullable().optional(),
+  workspaceId: z.number().int().positive().nullable().optional(),
+  moduleId: z.string().max(32).optional(),
+  guidanceMode: z.enum(["async_review", "milestone_gate", "live_1on1"]).default("async_review"),
+  parentRequestId: z.number().int().positive().nullable().optional(),
+  title: z.string().min(3).max(140),
+  blockerQuestion: z.string().min(8).max(1500),
+  learnerAttempt: z.string().max(1500).optional(),
+  contextSnapshot: z.string().max(2000).optional(),
+});
+
+const patchGuidanceSchema = z.object({
+  action: z.enum(["append", "cancel"]),
+  extraAttempt: z.string().max(1000).optional(),
+});
+
+const staffReplyGuidanceSchema = z.object({
+  replyMarkdown: z.string().min(6).max(4000),
+});
+
+app.get("/api/proposals", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const proposals = await listProposalsForUser(req.authContext!.user.id);
+    res.json({ ok: true, proposals });
+  } catch (err) {
+    console.error("[/api/proposals GET] error:", err);
+    res.status(500).json({ error: "加载我的定制项目列表失败。" });
+  }
+});
+
+app.post("/api/proposals/analyze-draft", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = draftProposalSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "项目描述参数不完整或超过字数上限（最多 1500 字）。" });
+    return;
+  }
+  try {
+    const result = await createOrUpdateAiDraftProposal(req.authContext!.user.id, parsed.data);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.status(201).json({ ok: true, proposal: result.proposal });
+  } catch (err) {
+    console.error("[/api/proposals/analyze-draft POST] error:", err);
+    res.status(500).json({ error: "生成项目分析草案失败。" });
+  }
+});
+
+app.post("/api/proposals/:id/submit-review", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "项目提案 ID 无效。" });
+    return;
+  }
+  const parsed = submitProposalReviewSchema.safeParse(req.body || {});
+  if (!parsed.success) {
+    res.status(400).json({ error: "提交审校的补充字段不合法。" });
+    return;
+  }
+  try {
+    const result = await submitProposalToTeacherQueue(req.authContext!, id, parsed.data);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, proposal: result.proposal });
+  } catch (err) {
+    console.error("[/api/proposals/:id/submit-review POST] error:", err);
+    res.status(500).json({ error: "提交给老师审校失败。" });
+  }
+});
+
+app.post("/api/proposals/:id/launch-workspace", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "项目提案 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await createWorkspaceFromConfirmedProposal(req.authContext!.user.id, id);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.status(result.alreadyExisted ? 200 : 201).json({
+      ok: true,
+      alreadyExisted: result.alreadyExisted,
+      workspace: result.workspace,
+    });
+  } catch (err) {
+    console.error("[/api/proposals/:id/launch-workspace POST] error:", err);
+    res.status(500).json({ error: "从确认方案创建工作区失败。" });
+  }
+});
+
+app.post("/api/workspaces/:id/ack-proposal-version", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "工作区 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await acknowledgeProposalWorkspaceVersion(req.authContext!.user.id, id);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, workspace: result.workspace });
+  } catch (err) {
+    console.error("[/api/workspaces/:id/ack-proposal-version POST] error:", err);
+    res.status(500).json({ error: "确认已查看新版本方案失败。" });
+  }
+});
+
+app.post("/api/proposals/:id/withdraw", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "项目提案 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await withdrawOrDeleteProposal(req.authContext!.user.id, id, "withdraw");
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, proposal: result.proposal });
+  } catch (err) {
+    console.error("[/api/proposals/:id/withdraw POST] error:", err);
+    res.status(500).json({ error: "撤回项目提案失败。" });
+  }
+});
+
+app.delete("/api/proposals/:id", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "项目提案 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await withdrawOrDeleteProposal(req.authContext!.user.id, id, "delete");
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, deleted: true });
+  } catch (err) {
+    console.error("[/api/proposals/:id DELETE] error:", err);
+    res.status(500).json({ error: "删除项目提案失败。" });
+  }
+});
+
+app.get("/api/guidance", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const requests = await listUserGuidanceRequests(req.authContext!.user.id);
+    res.json({ ok: true, requests });
+  } catch (err) {
+    console.error("[/api/guidance GET] error:", err);
+    res.status(500).json({ error: "加载异步指导记录失败。" });
+  }
+});
+
+app.post("/api/guidance", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = createGuidanceSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "请填写有效的指导主题（至少 3 字）与问题描述（8–1500 字）。" });
+    return;
+  }
+  try {
+    const result = await createAsyncGuidanceRequest(req.authContext!.user.id, parsed.data);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.status(201).json({ ok: true, request: result.request });
+  } catch (err) {
+    console.error("[/api/guidance POST] error:", err);
+    res.status(500).json({ error: "提交异步指导请求失败。" });
+  }
+});
+
+app.patch("/api/guidance/:id", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "指导请求 ID 无效。" });
+    return;
+  }
+  const parsed = patchGuidanceSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "更新动作参数无效。" });
+    return;
+  }
+  try {
+    const result = await updateUserGuidanceRequest(
+      req.authContext!.user.id,
+      id,
+      parsed.data.action,
+      parsed.data.extraAttempt
+    );
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, request: result.request });
+  } catch (err) {
+    console.error("[/api/guidance/:id PATCH] error:", err);
+    res.status(500).json({ error: "更新指导请求状态失败。" });
+  }
+});
+
+app.get("/api/custom-alerts", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const summary = await getUserUnreadCustomAlerts(req.authContext!.user.id);
+    res.json({ ok: true, ...summary });
+  } catch (err) {
+    console.error("[/api/custom-alerts GET] error:", err);
+    res.status(500).json({ error: "加载状态提醒失败。" });
+  }
+});
+
+app.post("/api/custom-alerts/mark-read", requireAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    await markUserCustomAlertsRead(req.authContext!.user.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[/api/custom-alerts/mark-read POST] error:", err);
+    res.status(500).json({ error: "标记已读失败。" });
+  }
+});
+
+// Instructor / TA / Admin queues for custom proposals & async guidance
+app.get("/api/instructor/proposals", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可访问定制项目审校队列。" });
+    return;
+  }
+  try {
+    const proposals = await listProposalsForStaff();
+    res.json({ ok: true, proposals });
+  } catch (err) {
+    console.error("[/api/instructor/proposals GET] error:", err);
+    res.status(500).json({ error: "加载教师定制项目队列失败。" });
+  }
+});
+
+app.post("/api/instructor/proposals/:id/claim", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可执行认领操作。" });
+    return;
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "提案 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await claimProposalForStaff(ctx, id);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, proposal: result.proposal });
+  } catch (err) {
+    console.error("[/api/instructor/proposals/:id/claim POST] error:", err);
+    res.status(500).json({ error: "认领提案失败。" });
+  }
+});
+
+app.post("/api/instructor/proposals/:id/clarify", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可退回补充。" });
+    return;
+  }
+  const id = Number(req.params.id);
+  const parsed = staffClarifyProposalSchema.safeParse(req.body);
+  if (!Number.isInteger(id) || id <= 0 || !parsed.success) {
+    res.status(400).json({ error: "退回补充说明参数无效（4–1000 字）。" });
+    return;
+  }
+  try {
+    const result = await requestProposalClarificationByStaff(ctx, id, parsed.data.note);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, proposal: result.proposal });
+  } catch (err) {
+    console.error("[/api/instructor/proposals/:id/clarify POST] error:", err);
+    res.status(500).json({ error: "退回补充操作失败。" });
+  }
+});
+
+app.post("/api/instructor/proposals/:id/confirm-push", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可确认并推送定制方案。" });
+    return;
+  }
+  const id = Number(req.params.id);
+  const parsed = staffConfirmPushSchema.safeParse(req.body);
+  if (!Number.isInteger(id) || id <= 0 || !parsed.success) {
+    res.status(400).json({ error: "确认推送参数无效，请至少选择 1 个模块并填写破局指导。" });
+    return;
+  }
+  try {
+    const result = await confirmAndPushProposalByStaff(ctx, id, parsed.data);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, proposal: result.proposal });
+  } catch (err) {
+    console.error("[/api/instructor/proposals/:id/confirm-push POST] error:", err);
+    res.status(500).json({ error: "确认推送定制方案失败。" });
+  }
+});
+
+app.get("/api/instructor/guidance", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可访问异步指导队列。" });
+    return;
+  }
+  try {
+    const requests = await listGuidanceRequestsForStaff();
+    res.json({ ok: true, requests });
+  } catch (err) {
+    console.error("[/api/instructor/guidance GET] error:", err);
+    res.status(500).json({ error: "加载异步指导队列失败。" });
+  }
+});
+
+app.post("/api/instructor/guidance/:id/claim", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可认领指导请求。" });
+    return;
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "指导请求 ID 无效。" });
+    return;
+  }
+  try {
+    const result = await claimGuidanceRequestForStaff(ctx, id);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, request: result.request });
+  } catch (err) {
+    console.error("[/api/instructor/guidance/:id/claim POST] error:", err);
+    res.status(500).json({ error: "认领指导请求失败。" });
+  }
+});
+
+app.post("/api/instructor/guidance/:id/reply", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可提交指导批复。" });
+    return;
+  }
+  const id = Number(req.params.id);
+  const parsed = staffReplyGuidanceSchema.safeParse(req.body);
+  if (!Number.isInteger(id) || id <= 0 || !parsed.success) {
+    res.status(400).json({ error: "指导批复内容须在 6 到 4000 字之间。" });
+    return;
+  }
+  try {
+    const result = await replyAndCompleteGuidanceByStaff(ctx, id, parsed.data.replyMarkdown);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, request: result.request });
+  } catch (err) {
+    console.error("[/api/instructor/guidance/:id/reply POST] error:", err);
+    res.status(500).json({ error: "发送指导批复失败。" });
+  }
+});
+
 
 
 

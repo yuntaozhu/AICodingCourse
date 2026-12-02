@@ -1,0 +1,117 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { COURSE_MODULES } from "../src/data/courseCurriculum.ts";
+import { VAULT_SOURCE_TYPE_LABELS } from "../src/data/personalVaultStore.ts";
+import {
+  ANALYSIS_SOURCE_LABELS,
+  analyzeProjectDeterministic,
+  GUIDANCE_STATUS_LABELS,
+  PRIVACY_AND_AI_DISCLOSURE,
+  PROPOSAL_STATUS_LABELS,
+} from "../src/data/projectCustomStore.ts";
+
+test("Deterministic project analyzer enforces vague-input honesty and maps real curriculum modules", () => {
+  const vague = analyzeProjectDeterministic({
+    projectGoal: "做个AI工具",
+    backgroundLevel: "non_tech",
+  });
+  assert.equal(vague.insufficientDetail, true);
+  assert.ok(vague.recommendedModules.some((m) => m.moduleId === "m1"));
+  assert.ok(vague.recommendedModules.some((m) => m.moduleId === "m13-gov"));
+  assert.ok(vague.confidenceNotice.includes("补充"));
+
+  const richEngineer = analyzeProjectDeterministic({
+    title: "企业私域知识库与 GEO 引用评测系统",
+    projectGoal:
+      "搭建一个带 ACL 权限预过滤、RAG 检索溯源的知识库系统，要求所有改动必须通过 GitHub PR 静态检查和自动化测试门禁。",
+    backgroundLevel: "engineer",
+    expectedOutcome: "完整可部署的前后端服务、Eval 评测集以及规范化 Cursor Rules",
+  });
+  assert.equal(richEngineer.insufficientDetail, false);
+  const validIds = new Set(COURSE_MODULES.map((m) => m.id));
+  assert.ok(richEngineer.recommendedModules.length >= 3);
+  for (const mod of richEngineer.recommendedModules) {
+    assert.ok(validIds.has(mod.moduleId), `Unknown moduleId ${mod.moduleId}`);
+    assert.ok(mod.reason.length > 8);
+  }
+  assert.ok(
+    richEngineer.recommendedModules.some((m) => m.moduleId === "m12"),
+    "RAG/ACL project should recommend M12"
+  );
+  assert.ok(
+    richEngineer.recommendedModules.some((m) => m.moduleId === "m13-eng"),
+    "Engineer background should recommend M13-Eng capstone"
+  );
+  assert.ok(richEngineer.starterSpecOutline.includes("# SPEC 草案"));
+  assert.equal(richEngineer.milestones.length, 3);
+});
+
+test("Personal Vault labels and project custom workflow statuses stay explicit and non-overwriting", () => {
+  assert.equal(VAULT_SOURCE_TYPE_LABELS.teacher_pushed_proposal, "教师推送资料");
+  assert.equal(VAULT_SOURCE_TYPE_LABELS.guidance_review, "指导复盘批注");
+
+  assert.ok(PROPOSAL_STATUS_LABELS.ai_draft_ready.includes("不") || PROPOSAL_STATUS_LABELS.ai_draft_ready.includes("本人"));
+  assert.ok(PROPOSAL_STATUS_LABELS.needs_clarification.includes("退回"));
+  assert.ok(PROPOSAL_STATUS_LABELS.confirmed_pushed.includes("确认"));
+  assert.ok(GUIDANCE_STATUS_LABELS.completed.includes("单轮"));
+  assert.ok(ANALYSIS_SOURCE_LABELS.rule_preview.includes("本地"));
+  assert.ok(PRIVACY_AND_AI_DISCLOSURE.includes("API 密钥"));
+});
+
+test("Website 5-block streamline, Blog P0/P1/P2 fixes, and non-overwrite workspace invariants hold", () => {
+  const root = process.cwd();
+  const read = (rel: string) => fs.readFileSync(path.resolve(root, rel), "utf8");
+
+  const homeSrc = read("src/components/website/OfficialHomePage.tsx");
+  const blogHubSrc = read("src/components/website/BlogHubPage.tsx");
+  const blogDetailSrc = read("src/components/website/BlogPostDetailPage.tsx");
+  const caseLibSrc = read("src/components/website/CaseLibraryPage.tsx");
+  const intakeSrc = read("src/components/website/ProjectIntakeWidget.tsx");
+  const customPanelSrc = read("src/components/course/CustomProjectsGuidancePanel.tsx");
+  const serviceSrc = read("src/server/services/projectCustomService.ts");
+
+  // 5-block anchors on OfficialHomePage
+  for (const anchor of ['id="hero"', 'id="method-demo"', 'id="custom-project"', 'id="pricing"', 'id="inquiry"']) {
+    assert.ok(homeSrc.includes(anchor), `OfficialHomePage missing 5-block anchor ${anchor}`);
+  }
+  assert.ok(homeSrc.includes("<ProjectIntakeWidget"), "Homepage Block 3 must render ProjectIntakeWidget");
+
+  // CaseLibraryPage curriculum matrix migration
+  assert.ok(caseLibSrc.includes('id="curriculum-matrix"'), "CaseLibraryPage must host #curriculum-matrix");
+  assert.ok(caseLibSrc.includes("STANDARD_STARTER_KIT_TREE"), "CaseLibraryPage must show Starter Kit tree");
+
+  // Blog funnel & P0/P1/P2 fixes
+  assert.ok(blogHubSrc.includes("isStaff &&"), "BlogHubPage import/write button must be gated behind isStaff");
+  assert.equal(blogDetailSrc.includes("#concept-"), false, "BlogPostDetailPage must not emit dead #concept- anchors");
+  assert.ok(blogDetailSrc.includes("/blog?q="), "BlogPostDetailPage must map unmatched wikilinks to /blog?q=");
+  assert.ok(blogDetailSrc.includes("用这篇文章的思路做你的项目"), "BlogPostDetailPage must offer article-to-project funnel CTA");
+
+  // Non-overwrite & Phase 1 guidance backend guardrails
+  assert.ok(
+    serviceSrc.includes("appliedProposalVersion") && serviceSrc.includes("confirmedVersion"),
+    "Backend must track appliedProposalVersion independently of confirmedVersion to avoid overwriting workspace Markdown"
+  );
+  assert.ok(
+    serviceSrc.includes("activeCount >= 2") || serviceSrc.includes("activeRequests.length >= 2"),
+    "Phase 1 async guidance must enforce max 2 concurrent active requests per project"
+  );
+  assert.ok(
+    serviceSrc.includes("将在二期联动正式作业提交流程开放") &&
+      serviceSrc.includes("将在三期按实战营/企业内训容量定向开放"),
+    "Backend must honestly gate unlaunched Phase 2/3 guidance modes"
+  );
+
+  // Zero banned UI patterns in new/refactored components
+  for (const [name, content] of [
+    ["OfficialHomePage", homeSrc],
+    ["BlogHubPage", blogHubSrc],
+    ["BlogPostDetailPage", blogDetailSrc],
+    ["ProjectIntakeWidget", intakeSrc],
+    ["CustomProjectsGuidancePanel", customPanelSrc],
+  ]) {
+    assert.equal(content.includes("animate-pulse"), false, `${name} must not use animate-pulse status dots`);
+    assert.equal(content.includes("border-l-4"), false, `${name} must not use border-l-4 bars`);
+  }
+});

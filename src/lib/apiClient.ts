@@ -1086,7 +1086,9 @@ export interface ProjectTemplateRecord {
 export interface ProjectWorkspaceRecord {
   id: number;
   userId: number;
-  templateId: number;
+  templateId: number | null;
+  proposalId?: number | null;
+  appliedProposalVersion?: number;
   cohortId: number | null;
   title: string;
   repoUrl: string;
@@ -2293,6 +2295,270 @@ export function revertVaultProposalApi(proposalId: number) {
     body: JSON.stringify({}),
   });
 }
+
+// ---------- Custom Project Proposals & Phase 1 Async Guidance APIs ----------
+
+export interface StudentProjectProposalRecord {
+  id: number;
+  userId: number;
+  title: string;
+  projectGoal: string;
+  backgroundLevel: "non_tech" | "beginner" | "engineer";
+  expectedOutcome: string;
+  sourceArticleSlug: string;
+  status:
+    | "ai_draft_ready"
+    | "submitted_pending_review"
+    | "needs_clarification"
+    | "confirmed_pushed"
+    | "in_progress"
+    | "completed"
+    | "withdrawn_or_closed";
+  analysisSource: "ai_model" | "rule_fallback" | "rule_preview";
+  modelUsed: string;
+  fallbackReason: string;
+  confidenceNotice: string;
+  draftPackageJson: import("@/data/projectCustomStore").ProjectKnowledgePackagePayload;
+  confirmedPackageJson:
+    | import("@/data/projectCustomStore").ProjectKnowledgePackagePayload
+    | null;
+  confirmedVersion: number;
+  teacherGuidanceNote: string;
+  clarificationHistoryJson: import("@/data/projectCustomStore").ProposalClarificationEntry[];
+  sourceTeacherId: number | null;
+  sourceTeacherName?: string | null;
+  claimedByUserId: number | null;
+  claimedByName?: string | null;
+  confirmedByName?: string | null;
+  learnerName?: string;
+  learnerEmail?: string;
+  claimedAt: string | null;
+  submittedAt: string | null;
+  confirmedAt: string | null;
+  withdrawnAt: string | null;
+  learnerUnreadUpdate: boolean;
+  linkedWorkspace?: {
+    id: number;
+    proposalId: number | null;
+    appliedProposalVersion: number;
+    title: string;
+  } | null;
+  hasNewerTeacherVersion?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PracticeGuidanceRequestRecord {
+  id: number;
+  userId: number;
+  proposalId: number | null;
+  workspaceId: number | null;
+  moduleId: string;
+  guidanceMode: "async_review" | "milestone_gate" | "live_1on1";
+  parentRequestId: number | null;
+  title: string;
+  blockerQuestion: string;
+  learnerAttempt: string;
+  contextSnapshot: string;
+  status: "pending" | "in_review" | "completed" | "cancelled";
+  claimedByUserId: number | null;
+  claimedByName?: string | null;
+  responderUserId: number | null;
+  responderName?: string | null;
+  learnerName?: string;
+  learnerEmail?: string;
+  claimedAt: string | null;
+  teacherReplyMarkdown: string;
+  firstRespondedAt: string | null;
+  learnerUnreadReply: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function fetchMyProposalsApi() {
+  return apiFetch<{ ok: true; proposals: StudentProjectProposalRecord[] }>("/api/proposals");
+}
+
+export function analyzeProposalDraftApi(payload: {
+  proposalId?: number;
+  title?: string;
+  projectGoal: string;
+  backgroundLevel: "non_tech" | "beginner" | "engineer";
+  expectedOutcome?: string;
+  sourceArticleSlug?: string;
+}) {
+  return apiFetch<{ ok: true; proposal: StudentProjectProposalRecord }>(
+    "/api/proposals/analyze-draft",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function submitProposalReviewApi(
+  proposalId: number,
+  payload: {
+    title?: string;
+    projectGoal?: string;
+    expectedOutcome?: string;
+    clarificationNote?: string;
+  } = {}
+) {
+  return apiFetch<{ ok: true; proposal: StudentProjectProposalRecord }>(
+    `/api/proposals/${proposalId}/submit-review`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function launchWorkspaceFromProposalApi(proposalId: number) {
+  return apiFetch<{
+    ok: true;
+    alreadyExisted: boolean;
+    workspace: ProjectWorkspaceRecord;
+  }>(`/api/proposals/${proposalId}/launch-workspace`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function ackWorkspaceProposalVersionApi(workspaceId: number) {
+  return apiFetch<{ ok: true; workspace: ProjectWorkspaceRecord }>(
+    `/api/workspaces/${workspaceId}/ack-proposal-version`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    }
+  );
+}
+
+export function withdrawProposalApi(proposalId: number) {
+  return apiFetch<{ ok: true; proposal: StudentProjectProposalRecord }>(
+    `/api/proposals/${proposalId}/withdraw`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    }
+  );
+}
+
+export function deleteProposalApi(proposalId: number) {
+  return apiFetch<{ ok: true; deleted: boolean }>(`/api/proposals/${proposalId}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchMyGuidanceRequestsApi() {
+  return apiFetch<{ ok: true; requests: PracticeGuidanceRequestRecord[] }>("/api/guidance");
+}
+
+export function createGuidanceRequestApi(payload: {
+  proposalId?: number | null;
+  workspaceId?: number | null;
+  moduleId?: string;
+  guidanceMode?: "async_review" | "milestone_gate" | "live_1on1";
+  parentRequestId?: number | null;
+  title: string;
+  blockerQuestion: string;
+  learnerAttempt?: string;
+  contextSnapshot?: string;
+}) {
+  return apiFetch<{ ok: true; request: PracticeGuidanceRequestRecord }>("/api/guidance", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function patchGuidanceRequestApi(
+  requestId: number,
+  payload: { action: "append" | "cancel"; extraAttempt?: string }
+) {
+  return apiFetch<{ ok: true; request: PracticeGuidanceRequestRecord }>(
+    `/api/guidance/${requestId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function fetchCustomAlertsSummaryApi() {
+  return apiFetch<{
+    ok: true;
+    unreadProposals: number;
+    unreadGuidanceReplies: number;
+    totalUnread: number;
+  }>("/api/custom-alerts");
+}
+
+export function markCustomAlertsReadApi() {
+  return apiFetch<{ ok: true }>("/api/custom-alerts/mark-read", {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function fetchInstructorProposalsApi() {
+  return apiFetch<{ ok: true; proposals: StudentProjectProposalRecord[] }>(
+    "/api/instructor/proposals"
+  );
+}
+
+export function claimInstructorProposalApi(proposalId: number) {
+  return apiFetch<{ ok: true; proposal: StudentProjectProposalRecord }>(
+    `/api/instructor/proposals/${proposalId}/claim`,
+    { method: "POST", body: JSON.stringify({}) }
+  );
+}
+
+export function clarifyInstructorProposalApi(proposalId: number, note: string) {
+  return apiFetch<{ ok: true; proposal: StudentProjectProposalRecord }>(
+    `/api/instructor/proposals/${proposalId}/clarify`,
+    { method: "POST", body: JSON.stringify({ note }) }
+  );
+}
+
+export function confirmPushInstructorProposalApi(
+  proposalId: number,
+  payload: {
+    summary?: string;
+    recommendedModuleIds: string[];
+    moduleReasons?: Record<string, string>;
+    teacherGuidanceNote: string;
+    starterSpecOutline?: string;
+    starterRulesHint?: string;
+    milestones?: Array<{ step: number; title: string; deliverable: string }>;
+  }
+) {
+  return apiFetch<{ ok: true; proposal: StudentProjectProposalRecord }>(
+    `/api/instructor/proposals/${proposalId}/confirm-push`,
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+}
+
+export function fetchInstructorGuidanceQueueApi() {
+  return apiFetch<{ ok: true; requests: PracticeGuidanceRequestRecord[] }>(
+    "/api/instructor/guidance"
+  );
+}
+
+export function claimInstructorGuidanceApi(requestId: number) {
+  return apiFetch<{ ok: true; request: PracticeGuidanceRequestRecord }>(
+    `/api/instructor/guidance/${requestId}/claim`,
+    { method: "POST", body: JSON.stringify({}) }
+  );
+}
+
+export function replyInstructorGuidanceApi(requestId: number, replyMarkdown: string) {
+  return apiFetch<{ ok: true; request: PracticeGuidanceRequestRecord }>(
+    `/api/instructor/guidance/${requestId}/reply`,
+    { method: "POST", body: JSON.stringify({ replyMarkdown }) }
+  );
+}
+
 
 
 

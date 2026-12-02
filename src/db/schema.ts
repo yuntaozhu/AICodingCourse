@@ -352,9 +352,9 @@ export const projectWorkspaces = pgTable("project_workspaces", {
   userId: integer("user_id")
     .references(() => users.id)
     .notNull(),
-  templateId: integer("template_id")
-    .references(() => projectTemplates.id)
-    .notNull(),
+  templateId: integer("template_id").references(() => projectTemplates.id),
+  proposalId: integer("proposal_id"),
+  appliedProposalVersion: integer("applied_proposal_version").notNull().default(0),
   cohortId: integer("cohort_id").references(() => cohorts.id),
   title: text("title").notNull(),
   repoUrl: text("repo_url").notNull().default(""),
@@ -743,5 +743,109 @@ export const blogPosts = pgTable("blog_posts", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAtTs: timestamp("updated_at_ts").defaultNow().notNull(),
 });
+
+export const studentProjectProposals = pgTable("student_project_proposals", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  title: text("title").notNull(),
+  projectGoal: text("project_goal").notNull(),
+  backgroundLevel: text("background_level").notNull().default("beginner"),
+  expectedOutcome: text("expected_outcome").notNull().default(""),
+  sourceArticleSlug: text("source_article_slug").notNull().default(""),
+  status: text("status").notNull().default("ai_draft_ready"),
+  analysisSource: text("analysis_source").notNull().default("rule_fallback"),
+  modelUsed: text("model_used").notNull().default(""),
+  fallbackReason: text("fallback_reason").notNull().default(""),
+  confidenceNotice: text("confidence_notice").notNull().default(""),
+  draftPackageJson: jsonb("draft_package_json")
+    .$type<{
+      summary: string;
+      controlPlaneThesis: string;
+      insufficientDetail: boolean;
+      confidenceNotice: string;
+      recommendedModules: Array<{
+        moduleId: string;
+        moduleCode: string;
+        title: string;
+        priority: "core" | "recommended" | "optional";
+        reason: string;
+      }>;
+      prerequisiteSkills: string[];
+      starterSpecOutline: string;
+      starterRulesHint: string;
+      milestones: Array<{ step: number; title: string; deliverable: string }>;
+      referenceNoteIds: string[];
+    }>()
+    .notNull(),
+  confirmedPackageJson: jsonb("confirmed_package_json").$type<{
+    summary: string;
+    controlPlaneThesis: string;
+    insufficientDetail: boolean;
+    confidenceNotice: string;
+    recommendedModules: Array<{
+      moduleId: string;
+      moduleCode: string;
+      title: string;
+      priority: "core" | "recommended" | "optional";
+      reason: string;
+    }>;
+    prerequisiteSkills: string[];
+    starterSpecOutline: string;
+    starterRulesHint: string;
+    milestones: Array<{ step: number; title: string; deliverable: string }>;
+    referenceNoteIds: string[];
+  } | null>(),
+  confirmedVersion: integer("confirmed_version").notNull().default(0),
+  teacherGuidanceNote: text("teacher_guidance_note").notNull().default(""),
+  clarificationHistoryJson: jsonb("clarification_history_json")
+    .$type<
+      Array<{
+        at: string;
+        actor: "teacher" | "learner";
+        authorName: string;
+        note: string;
+        amendedGoalSnapshot?: string;
+      }>
+    >()
+    .notNull()
+    .default([]),
+  sourceTeacherId: integer("source_teacher_id").references(() => users.id),
+  claimedByUserId: integer("claimed_by_user_id").references(() => users.id),
+  claimedAt: timestamp("claimed_at"),
+  submittedAt: timestamp("submitted_at"),
+  confirmedAt: timestamp("confirmed_at"),
+  withdrawnAt: timestamp("withdrawn_at"),
+  learnerUnreadUpdate: boolean("learner_unread_update").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const practiceGuidanceRequests = pgTable("practice_guidance_requests", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  proposalId: integer("proposal_id").references(() => studentProjectProposals.id),
+  workspaceId: integer("workspace_id").references(() => projectWorkspaces.id),
+  moduleId: text("module_id").notNull().default("m1"),
+  guidanceMode: text("guidance_mode").notNull().default("async_review"),
+  parentRequestId: integer("parent_request_id"),
+  title: text("title").notNull(),
+  blockerQuestion: text("blocker_question").notNull(),
+  learnerAttempt: text("learner_attempt").notNull().default(""),
+  contextSnapshot: text("context_snapshot").notNull().default(""),
+  status: text("status").notNull().default("pending"),
+  claimedByUserId: integer("claimed_by_user_id").references(() => users.id),
+  claimedAt: timestamp("claimed_at"),
+  teacherReplyMarkdown: text("teacher_reply_markdown").notNull().default(""),
+  responderUserId: integer("responder_user_id").references(() => users.id),
+  firstRespondedAt: timestamp("first_responded_at"),
+  learnerUnreadReply: boolean("learner_unread_reply").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 
 

@@ -4,7 +4,14 @@ import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "./runtimeKnowledgeBase.ts";
 import { TEAM_KNOWLEDGE_BASE } from "./teamKnowledgeBase.ts";
 
 export type VaultEntryKind = "concept" | "project_note" | "mistake" | "clip" | "qa";
-export type VaultSourceType = "blog" | "teacher_kb" | "unit" | "tutor" | "manual";
+export type VaultSourceType =
+  | "blog"
+  | "teacher_kb"
+  | "unit"
+  | "tutor"
+  | "manual"
+  | "teacher_pushed_proposal"
+  | "guidance_review";
 
 export interface PersonalVaultItem {
   id: string; // clientItemId (e.g. "vault-...")
@@ -68,6 +75,8 @@ export const VAULT_SOURCE_TYPE_LABELS: Record<VaultSourceType, string> = {
   unit: "课程单元",
   tutor: "AI 助教归档",
   manual: "个人本地新建",
+  teacher_pushed_proposal: "教师推送资料",
+  guidance_review: "指导复盘批注",
 };
 
 export function extractWikilinks(text: string): string[] {

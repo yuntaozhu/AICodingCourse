@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { ArrowRight, CreditCard, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
+import { fetchCustomAlertsSummaryApi } from "@/lib/apiClient";
 
 export type WebsitePageRoute = "home" | "blog" | "cases" | "teens" | "teams";
 
@@ -33,16 +35,38 @@ export default function WebsiteNavbar({
   const { session, loading: authLoading, signOutUser } = useAuth();
   const resolvedPage = activePage ?? currentPage ?? "home";
   const hasPaidAccess = propHasPaidAccess ?? Boolean(session?.hasPaidAccess);
+  const [unreadCustomCount, setUnreadCustomCount] = useState(0);
+  const displayedUnreadCount = session?.user?.id ? unreadCustomCount : 0;
+
+  useEffect(() => {
+    if (!session?.user?.id) {
+      return;
+    }
+    let active = true;
+    fetchCustomAlertsSummaryApi()
+      .then((res) => {
+        if (active) setUnreadCustomCount(res.totalUnread || 0);
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [session?.user?.id]);
 
   const handleAnchor = (anchorId: string) => {
+    if (anchorId === "curriculum" || anchorId === "cases") {
+      onNavigatePage("cases");
+      return;
+    }
+    const mappedId = anchorId === "experience" ? "method-demo" : anchorId;
     if (resolvedPage !== "home") {
       onNavigatePage("home");
       window.setTimeout(() => {
-        document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById(mappedId)?.scrollIntoView({ behavior: "smooth" });
       }, 80);
       return;
     }
-    document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(mappedId)?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleGoVault = () => {
@@ -242,9 +266,14 @@ export default function WebsiteNavbar({
                 <button
                   type="button"
                   onClick={onEnterProjects}
-                  className="text-gemini-cyan hover:text-cyan-200 cursor-pointer"
+                  className="text-gemini-cyan hover:text-cyan-200 cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  实操工作台
+                  <span>实操工作台</span>
+                  {displayedUnreadCount > 0 && (
+                    <span className="rounded bg-emerald-400/20 border border-emerald-400/40 px-1.5 py-0.2 text-[10px] font-mono text-emerald-200 tabular-nums">
+                      更新 {displayedUnreadCount}
+                    </span>
+                  )}
                 </button>
               )}
               <button

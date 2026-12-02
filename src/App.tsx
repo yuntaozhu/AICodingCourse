@@ -50,7 +50,12 @@ import { useAuth } from "@/context/authContextCore";
 import { AI_BOOKS_KNOWLEDGE_BASE } from "@/data/aiBooksKnowledgeBase";
 import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "@/data/blogPosts";
 import { consumePendingVaultClip } from "@/data/personalVaultStore";
-import { upsertPersonalVaultItemApi } from "@/lib/apiClient";
+import {
+  consumePendingProjectDraft,
+  saveProjectIntakePrefill,
+  type ProjectIntakePrefillPayload,
+} from "@/data/projectCustomStore";
+import { analyzeProposalDraftApi, upsertPersonalVaultItemApi } from "@/lib/apiClient";
 import { syncRouteSeoMetadata } from "@/lib/seoMeta";
 
 type AppViewMode =
@@ -124,8 +129,29 @@ function App() {
   useEffect(() => {
     if (!session?.user?.id) return;
     const pendingClip = consumePendingVaultClip();
-    if (!pendingClip) return;
-    void upsertPersonalVaultItemApi(pendingClip).catch(() => null);
+    if (pendingClip) {
+      void upsertPersonalVaultItemApi(pendingClip).catch(() => null);
+    }
+
+    const pendingProject = consumePendingProjectDraft();
+    if (pendingProject) {
+      void analyzeProposalDraftApi({
+        title: pendingProject.title,
+        projectGoal: pendingProject.projectGoal,
+        backgroundLevel: pendingProject.backgroundLevel,
+        expectedOutcome: pendingProject.expectedOutcome,
+        sourceArticleSlug: pendingProject.sourceArticleSlug,
+      })
+        .then(() => {
+          setWorkspaceSubView("projects");
+          if (typeof window !== "undefined") {
+            window.history.pushState(null, "", "/app");
+            window.scrollTo({ top: 0 });
+          }
+          setAppMode("workspace");
+        })
+        .catch(() => null);
+    }
   }, [session?.user?.id]);
 
   // Sync route SEO metadata & JSON-LD
@@ -326,6 +352,18 @@ function App() {
     handleNavigateWebsitePage("home");
   };
 
+  const handleStartCustomProjectFromWebsite = (prefill?: ProjectIntakePrefillPayload) => {
+    if (prefill) {
+      saveProjectIntakePrefill(prefill);
+    }
+    handleNavigateWebsitePage("home");
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        document.getElementById("custom-project")?.scrollIntoView({ behavior: "smooth" });
+      }, 90);
+    }
+  };
+
   return (
     <main
       className={
@@ -357,6 +395,7 @@ function App() {
           onOpenBlogPost={(slug, preview) => handleOpenBlogPost(slug, preview)}
           onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
           onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onStartCustomProject={handleStartCustomProjectFromWebsite}
           onOpenBilling={() => setBillingOpen(true)}
           onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
           onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
@@ -372,6 +411,7 @@ function App() {
           onNavigatePage={handleNavigateWebsitePage}
           onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
           onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onStartCustomProject={handleStartCustomProjectFromWebsite}
           onOpenBilling={() => setBillingOpen(true)}
           onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
           onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}

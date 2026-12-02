@@ -62,7 +62,15 @@ test("Blog Hub: separates published/preview/draft visibility and includes video,
       AUTHOR_PROFILE_CONFIG.socialChannels.some((c) => c.id === "bilibili") &&
       AUTHOR_PROFILE_CONFIG.socialChannels.some((c) => c.id === "xiaohongshu")
   );
-  assert.ok(AUTHOR_PROFILE_CONFIG.bioPlaceholderNote.includes("预留区"));
+  assert.equal(AUTHOR_PROFILE_CONFIG.bioPlaceholderNote.includes("预留区"), false);
+  assert.ok(AUTHOR_PROFILE_CONFIG.bioPlaceholderNote.length > 40);
+  assert.equal(
+    AUTHOR_PROFILE_CONFIG.socialChannels.some(
+      (c) => c.href === "https://www.bilibili.com/" || c.href === "https://www.xiaohongshu.com/"
+    ),
+    false,
+    "Author socialChannels must not contain generic platform-root URLs"
+  );
 
   // Staff sees drafts when requested
   const staffPosts = listBlogPostsForViewer({ isStaff: true, includeDrafts: true });

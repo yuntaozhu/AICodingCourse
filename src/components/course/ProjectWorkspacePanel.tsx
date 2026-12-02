@@ -41,12 +41,15 @@ import {
   type StudioFlowStepStatus,
   type SubmissionHistoryStatItem,
 } from "@/data/projectTemplatesPublic";
+import CustomProjectsGuidancePanel from "@/components/course/CustomProjectsGuidancePanel";
 import {
+  ackWorkspaceProposalVersionApi,
   ApiError,
   askTutorApi,
   createProjectWorkspaceApi,
   fetchEvalRunsApi,
   fetchExamSessionsApi,
+  fetchMyProposalsApi,
   fetchProjectArchiveApi,
   fetchProjectTemplatesApi,
   fetchProjectWorkspacesApi,
@@ -64,10 +67,11 @@ import {
   type ProjectTemplateRecord,
   type ProjectWorkspaceRecord,
   type StaticAuditResultPayload,
+  type StudentProjectProposalRecord,
   type TutorAskResponse,
 } from "@/lib/apiClient";
 
-export type ProjectHubTab = "workspace" | "eval" | "tutor" | "exam";
+export type ProjectHubTab = "custom" | "workspace" | "eval" | "tutor" | "exam";
 
 interface ProjectWorkspacePanelProps {
   initialTab?: ProjectHubTab;
@@ -115,6 +119,7 @@ export default function ProjectWorkspacePanel({
   );
   const [templates, setTemplates] = useState<ProjectTemplateRecord[]>([]);
   const [workspaces, setWorkspaces] = useState<ProjectWorkspaceRecord[]>([]);
+  const [myProposals, setMyProposals] = useState<StudentProjectProposalRecord[]>([]);
   const [submissionsHistory, setSubmissionsHistory] = useState<SubmissionHistoryStatItem[]>([]);
   const [selectedWsId, setSelectedWsId] = useState<number | null>(null);
   const [loadingWs, setLoadingWs] = useState(false);
@@ -245,13 +250,15 @@ export default function ProjectWorkspacePanel({
         setSubmissionsHistory([]);
         return;
       }
-      const [wsData, evData, exData] = await Promise.all([
+      const [wsData, evData, exData, propData] = await Promise.all([
         fetchProjectWorkspacesApi(),
         fetchEvalRunsApi().catch(() => ({ ok: true as const, runs: [] })),
         fetchExamSessionsApi().catch(() => ({ ok: true as const, sessions: [] })),
+        fetchMyProposalsApi().catch(() => ({ ok: true as const, proposals: [] })),
       ]);
       setTemplates(wsData.templates);
       setWorkspaces(wsData.workspaces);
+      setMyProposals(propData.proposals);
       setSubmissionsHistory(wsData.submissions ?? []);
       if (wsData.curriculumVersion) setCurriculumVersion(wsData.curriculumVersion);
       if (wsData.staticAuditRuleVersion) {
@@ -978,10 +985,11 @@ export default function ProjectWorkspacePanel({
           </div>
         </div>
 
-        {/* 4 Internal Tabs */}
+        {/* 5 Internal Tabs */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
           {(
             [
+              { id: "custom", label: "定制项目与异步指导", icon: Compass },
               { id: "workspace", label: "工作区与静态门禁", icon: FolderGit2 },
               { id: "eval", label: "模拟 Eval 评测台", icon: FlaskConical },
               { id: "tutor", label: "Course Tutor（只读引文）", icon: Bot },
@@ -1018,9 +1026,58 @@ export default function ProjectWorkspacePanel({
         </div>
       </section>
 
+      {/* TAB 0: CUSTOM PROJECTS & PHASE 1 ASYNC GUIDANCE */}
+      {activeTab === "custom" && (
+        <CustomProjectsGuidancePanel
+          onOpenModule={(modId) => onOpenModule(modId)}
+          onRefreshWorkspaces={loadWorkspaceData}
+          onWorkspaceLaunched={(wsId) => {
+            setSelectedWsId(wsId);
+            setActiveTab("workspace");
+          }}
+        />
+      )}
+
       {/* TAB 1: WORKSPACE & STARTER KIT */}
       {activeTab === "workspace" && (
         <div className="space-y-5">
+          {/* Non-overwrite Custom Proposal v2 Alert Banner */}
+          {activeWorkspace?.proposalId && (() => {
+            const linkedProp = myProposals.find((p) => p.id === activeWorkspace.proposalId);
+            if (!linkedProp || linkedProp.confirmedVersion <= activeWorkspace.appliedProposalVersion) {
+              return null;
+            }
+            return (
+              <div className="p-3.5 rounded-xl border border-gemini-cyan/45 bg-gemini-cyan/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="text-cyan-100">
+                  老师已更新关联定制方案「{linkedProp.title}」至 <strong>v{linkedProp.confirmedVersion}</strong>
+                  （当前工作区沿用 v{activeWorkspace.appliedProposalVersion}
+                  ，系统不会覆写你编辑的 SPEC / Rules / Handoff）。
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("custom")}
+                    className="rounded-lg border border-gemini-cyan/50 bg-black/40 px-3 py-1.5 text-gemini-cyan font-semibold cursor-pointer"
+                  >
+                    去对照新版方案
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void ackWorkspaceProposalVersionApi(activeWorkspace.id).then(() =>
+                        loadWorkspaceData()
+                      );
+                    }}
+                    className="rounded-lg bg-gemini-cyan px-3 py-1.5 text-slate-950 font-semibold cursor-pointer"
+                  >
+                    标记已阅
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Context-aware Template Compliance Banner */}
           {activeTemplate?.slug === "ai-coach-biomechanics-lab" ||
           createSlug === "ai-coach-biomechanics-lab" ? (

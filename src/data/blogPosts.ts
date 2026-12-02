@@ -83,9 +83,9 @@ export interface AuthorProfileConfig {
 export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
   displayName: "主讲人 · 朱老师（yuntaozhu）",
   roleTitle: "AI Coding 工程方法主讲人与实战营导师",
-  tagline: "教学习者用边界、门禁与可验证思维驾驭 AI，沉淀能带走的个人知识与作品资产。",
+  tagline: "Coding Everything：用规格边界、类型门禁与可验证思维驾驭 AI，沉淀能带走的个人知识与项目资产。",
   bioPlaceholderNote:
-    "【主讲人详细介绍预留区】此处将补充主讲人一线研发/科研带队经历、代表性开源与商业项目履历，以及教学案例背后的真实工程复盘。",
+    "10 年以上一线全栈架构、复杂工程系统与 AI 工具链落地经验；长期带队推进 KeyMaster、AI Squash Coach（Case 07 计算机视觉物理门禁）、GEO 企业私有知识库与 HiMCM 工程化建模等真实项目，专注于把「靠聊天碰运气」收敛为「人通过代码控制面驾驭 AI」的确定性工程方法。",
   teachingPillars: [
     {
       title: "先定边界，再写代码",
@@ -103,44 +103,44 @@ export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
   socialChannels: [
     {
       id: "wechat",
-      label: "微信公众号",
-      handle: "AI Coding 工程笔记（同步更新长文拆解）",
-      statusLabel: "图文连载",
-      href: "/blog",
+      label: "深度专栏长文",
+      handle: "边界工程与 AI Coding 系列连载",
+      statusLabel: "站内同步",
+      href: "/blog?type=article",
     },
     {
       id: "video_channel",
-      label: "微信视频号",
-      handle: "实战沙盘与案例演示短视频",
-      statusLabel: "视频更新",
+      label: "实战视频拆解",
+      handle: "沙盘实录与 Case 07 工程拆解",
+      statusLabel: "视频合集",
       href: "/blog?type=video",
     },
     {
       id: "bilibili",
-      label: "Bilibili 专栏 / 视频",
-      handle: "全流程编码实录与案例拆解",
-      statusLabel: "高清实录",
-      href: "https://www.bilibili.com/",
+      label: "Bilibili 工程实录",
+      handle: "配套视频演示与架构走查",
+      statusLabel: "课程实录",
+      href: "/blog?type=video",
     },
     {
       id: "xiaohongshu",
-      label: "小红书",
-      handle: "学习卡片、踩坑对比与日常提问",
-      statusLabel: "图文卡片",
-      href: "https://www.xiaohongshu.com/",
+      label: "案例图谱与卡片",
+      handle: "代表项目拆解与 7 步工程对照",
+      statusLabel: "案例图谱",
+      href: "/cases",
     },
     {
       id: "jike",
-      label: "即刻 / 讨论圈",
-      handle: "每日工程思考与学员问答精选",
+      label: "专题答疑集",
+      handle: "实战营高频工程问题精选",
       statusLabel: "互动答疑",
       href: "/blog?type=qa",
     },
     {
       id: "github",
-      label: "GitHub 开源与课程库",
+      label: "GitHub 课程规范库",
       handle: "yuntaozhu/AICodingCourse",
-      statusLabel: "规范仓库",
+      statusLabel: "开源仓库",
       href: "https://github.com/yuntaozhu/AICodingCourse",
     },
   ],
@@ -199,8 +199,6 @@ export const BLOG_POSTS: BlogPostRecord[] = [
     sourceOrigin: "seed",
     socialLinks: {
       wechat: "/blog/why-ai-coding-stalls-at-70-percent",
-      bilibili: "https://www.bilibili.com/",
-      xiaohongshu: "https://www.xiaohongshu.com/",
       github: "https://github.com/yuntaozhu/AICodingCourse",
     },
     previousVersions: [
@@ -318,18 +316,17 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     ],
     sourceOrigin: "seed",
     videoEmbed: {
-      platform: "bilibili",
-      platformLabel: "B站 / 视频号同步课程实录",
-      url: "https://www.bilibili.com/",
+      platform: "external",
+      platformLabel: "课程配套实证代码与轨迹拆解",
+      url: "https://github.com/yuntaozhu/AICodingCourse",
       duration: "14:35",
       coverCaption: "Case 07 实录：从 Track ID 对调 Bug 到 Homography 单应性米制标定与 156Hz 质心校验",
       coverImageUrl: "/assets/aistudio/image_c6791953.png",
     },
     socialLinks: {
-      bilibili: "https://www.bilibili.com/",
       wechat: "/blog/case-07-ai-squash-coach-deterministic-gates",
-      xiaohongshu: "https://www.xiaohongshu.com/",
       jike: "/blog?type=qa",
+      github: "https://github.com/yuntaozhu/AICodingCourse",
     },
     previousVersions: [
       {

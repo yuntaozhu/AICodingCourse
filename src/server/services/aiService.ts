@@ -4,7 +4,8 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { aiUsageLogs } from "../../db/schema.ts";
 
-export const AI_MODEL_ID = "gemini-4-hydrogen";
+export const AI_MODEL_ID =
+  process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
 const DAILY_QUOTA_LIMIT = 40;
 
 export function createGeminiClient() {
@@ -32,7 +33,8 @@ export async function checkAndRunGuardedAiCall(input: {
     | "/api/diagnosis/analyze"
     | "/api/blueprints/draft"
     | "/api/classroom/hint"
-    | "/api/blog/seo-optimize";
+    | "/api/blog/seo-optimize"
+    | "/api/proposals/analyze";
   prompt: string;
   systemInstruction: string;
   onEmptyFallbackError: string;

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  Compass,
   Download,
   Edit3,
-  ExternalLink,
   FileText,
   FileUp,
   HelpCircle,
@@ -26,6 +26,7 @@ import {
   deleteLocalPreviewBlogPost,
   loadLocalPreviewBlogPosts,
 } from "@/data/blogSeoAndImport";
+import type { ProjectIntakePrefillPayload } from "@/data/projectCustomStore";
 import { deleteBlogPostApi, fetchBlogPostsApi } from "@/lib/apiClient";
 import BlogImportStudioModal from "./BlogImportStudioModal";
 import WebsiteNavbar, { type WebsitePageRoute } from "./WebsiteNavbar";
@@ -35,6 +36,7 @@ interface BlogHubPageProps {
   onOpenBlogPost: (slug: string, preview?: boolean) => void;
   onEnterWorkspace: (moduleId?: string) => void;
   onEnterPersonalVault: () => void;
+  onStartCustomProject?: (prefill?: ProjectIntakePrefillPayload) => void;
   onOpenBilling: () => void;
   onOpenCohortPanel?: () => void;
   onOpenInstructorCockpit?: () => void;
@@ -59,6 +61,7 @@ export default function BlogHubPage({
   onOpenBlogPost,
   onEnterWorkspace,
   onEnterPersonalVault,
+  onStartCustomProject,
   onOpenBilling,
   onOpenCohortPanel,
   onOpenInstructorCockpit,
@@ -80,7 +83,10 @@ export default function BlogHubPage({
   });
   const [selectedSeries, setSelectedSeries] = useState<string>("all");
   const [selectedTag, setSelectedTag] = useState<string>("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("q") || "";
+  });
   const [loading, setLoading] = useState(true);
 
   const [studioOpen, setStudioOpen] = useState(false);
@@ -241,74 +247,70 @@ export default function BlogHubPage({
         onOpenAdminConsole={onOpenAdminConsole}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-12">
         {/* Editorial Masthead */}
-        <header className="border-b border-white/[0.08] pb-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <header className="border-b border-white/[0.08] pb-7">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#00d2ff]">
-                Editorial Column &amp; Digital Garden · Articles / Video / Q&amp;A
+                Coding Everything · Editorial Column &amp; Digital Garden
               </div>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 主讲人公开专栏与案例实录
               </h1>
-              <p className="mt-3 max-w-[66ch] text-base leading-relaxed text-slate-300">
-                以边界工程、确定性门禁与领域实证为核心，结合数字花园双向链接、GEO 直答摘要与课程沙盘闭环。每篇文章支持一键收藏进「我的知识库」，并在原文版本演进时保留个人思考快照。
+              <p className="mt-2.5 max-w-[66ch] text-sm sm:text-base leading-relaxed text-slate-300">
+                围绕「通过 AI Coding 驾驭 AI」，拆解边界工程、确定性门禁与领域实证。支持一键收藏进「我的知识库」，或带着文章里的工程方法直接提交你的定制项目需求。
+              </p>
+              <p className="mt-2 text-xs text-slate-400">
+                {AUTHOR_PROFILE_CONFIG.displayName} · {AUTHOR_PROFILE_CONFIG.roleTitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              {isStaff && (
-                <button
-                  type="button"
-                  onClick={() => setIncludeDrafts((v) => !v)}
-                  className={`rounded-md border px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    includeDrafts
-                      ? "border-amber-400/50 bg-amber-500/12 text-amber-200"
-                      : "border-white/[0.12] bg-[#0b0f19] text-slate-300 hover:text-white"
-                  }`}
-                >
-                  {includeDrafts ? "隐藏内部草稿" : "查看草稿 / 预览"}
-                </button>
-              )}
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                onClick={() => handleOpenCreateOrImport(null)}
-                className="inline-flex items-center gap-2 rounded-md bg-[#00d2ff] px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300 whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => onEnterWorkspace("m1")}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#00d2ff] px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <FileUp className="h-4 w-4" />
-                导入 Markdown / URL 与撰写专栏
+                免费体验 M1（完整样板）
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
-            </div>
-          </div>
-
-          {/* Compact Channel Bar */}
-          <div className="mt-7 grid gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-            {AUTHOR_PROFILE_CONFIG.socialChannels.slice(0, 6).map((ch) => (
-              <a
-                key={ch.id}
-                href={ch.href}
-                target={ch.href.startsWith("http") ? "_blank" : undefined}
-                rel={ch.href.startsWith("http") ? "noreferrer" : undefined}
-                onClick={(e) => {
-                  if (ch.href.startsWith("/blog?type=")) {
-                    e.preventDefault();
-                    const typeVal = ch.href.split("type=")[1] as BlogContentType;
-                    setContentFilter(typeVal);
-                  } else if (ch.href === "/blog") {
-                    e.preventDefault();
-                    setContentFilter("article");
-                  }
-                }}
-                className="flex items-center justify-between rounded-md border border-white/[0.08] bg-[#0b0f19] px-3 py-2 text-left transition-colors hover:border-[#00d2ff]/50"
+              <button
+                type="button"
+                onClick={() =>
+                  onStartCustomProject
+                    ? onStartCustomProject()
+                    : onNavigatePage("home")
+                }
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <div className="min-w-0 pr-2">
-                  <div className="text-xs font-semibold text-white truncate">{ch.label}</div>
-                  <div className="mt-0.5 text-[11px] text-slate-400 truncate">{ch.statusLabel}</div>
-                </div>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#00d2ff]" />
-              </a>
-            ))}
+                <Compass className="h-3.5 w-3.5" />
+                提交项目定制路径
+              </button>
+              {isStaff && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIncludeDrafts((v) => !v)}
+                    className={`rounded-md border px-3 py-2.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      includeDrafts
+                        ? "border-amber-400/50 bg-amber-500/12 text-amber-200"
+                        : "border-white/[0.12] bg-[#0b0f19] text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    {includeDrafts ? "隐藏内部草稿" : "查看草稿 / 预览"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCreateOrImport(null)}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#00d2ff]/40 bg-[#0b0f19] px-3.5 py-2.5 text-xs font-semibold text-[#00d2ff] transition-colors hover:border-[#00d2ff] whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <FileUp className="h-3.5 w-3.5" />
+                    导入 Markdown / 撰写
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </header>
 

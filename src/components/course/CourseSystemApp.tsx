@@ -125,7 +125,9 @@ export default function CourseSystemApp({
   const [kbInitialTrack, setKbInitialTrack] = useState<KnowledgeBaseTrack | undefined>(undefined);
   const [kbNavSeq, setKbNavSeq] = useState(0);
   const [moduleNavSeq, setModuleNavSeq] = useState(0);
-  const [projectHubTab, setProjectHubTab] = useState<ProjectHubTab>("workspace");
+  const [projectHubTab, setProjectHubTab] = useState<ProjectHubTab>(
+    initialSubView === "projects" && !initialTemplateSlug ? "custom" : "workspace"
+  );
   const [projectHubModuleId, setProjectHubModuleId] = useState<string | undefined>(undefined);
   const [projectHubTemplateSlug, setProjectHubTemplateSlug] = useState<string | undefined>(
     initialTemplateSlug

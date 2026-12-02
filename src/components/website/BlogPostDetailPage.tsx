@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Compass,
   Copy,
   Download,
   Edit3,
@@ -43,6 +44,7 @@ import {
   savePendingVaultClip,
   upsertLocalVaultItem,
 } from "@/data/personalVaultStore";
+import type { ProjectIntakePrefillPayload } from "@/data/projectCustomStore";
 import {
   fetchBlogPostDetailApi,
   postBlogCommentApi,
@@ -60,6 +62,7 @@ interface BlogPostDetailPageProps {
   onNavigatePage: (page: WebsitePageRoute) => void;
   onEnterWorkspace: (moduleId?: string) => void;
   onEnterPersonalVault: () => void;
+  onStartCustomProject?: (prefill?: ProjectIntakePrefillPayload) => void;
   onOpenBilling: () => void;
   onOpenCohortPanel?: () => void;
   onOpenInstructorCockpit?: () => void;
@@ -87,7 +90,7 @@ function preprocessWikilinks(markdown: string, allKnownPosts: BlogPostRecord[]):
     if (matchedPost) {
       return `[${label}](/blog/${encodeURIComponent(matchedPost.slug)})`;
     }
-    return `[${label}](#concept-${encodeURIComponent(target)})`;
+    return `[${label}](/blog?q=${encodeURIComponent(target)})`;
   });
 }
 
@@ -98,6 +101,7 @@ export default function BlogPostDetailPage({
   onNavigatePage,
   onEnterWorkspace,
   onEnterPersonalVault,
+  onStartCustomProject,
   onOpenBilling,
   onOpenCohortPanel,
   onOpenInstructorCockpit,
@@ -418,7 +422,7 @@ export default function BlogPostDetailPage({
         onOpenAdminConsole={onOpenAdminConsole}
       />
 
-      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-28 sm:px-6">
+      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-10 sm:px-6 sm:pt-12">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
             <button
@@ -837,6 +841,29 @@ export default function BlogPostDetailPage({
                       <td className="border-t border-white/[0.06] px-3.5 py-2.5">{children}</td>
                     ),
                     a: ({ href, children }) => {
+                      if (href?.startsWith("/blog?q=")) {
+                        const qVal = decodeURIComponent(href.slice("/blog?q=".length));
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (typeof window !== "undefined") {
+                                window.history.pushState(
+                                  null,
+                                  "",
+                                  `/blog?q=${encodeURIComponent(qVal)}`
+                                );
+                              }
+                              onNavigatePage("blog");
+                            }}
+                            className="inline-flex items-center gap-0.5 border-b border-dashed border-emerald-400/60 text-emerald-300 hover:text-emerald-200 cursor-pointer"
+                            title={`在专栏检索「${qVal}」相关文章`}
+                          >
+                            {children}
+                            <ArrowUpRight className="inline h-3 w-3" />
+                          </button>
+                        );
+                      }
                       if (href?.startsWith("/blog/")) {
                         const targetSlug = decodeURIComponent(href.slice("/blog/".length));
                         return (
@@ -848,13 +875,6 @@ export default function BlogPostDetailPage({
                             {children}
                             <ArrowUpRight className="inline h-3 w-3" />
                           </button>
-                        );
-                      }
-                      if (href?.startsWith("#concept-")) {
-                        return (
-                          <span className="border-b border-dashed border-emerald-400/50 text-emerald-300">
-                            [[{children}]]
-                          </span>
                         );
                       }
                       return (
@@ -1011,24 +1031,44 @@ export default function BlogPostDetailPage({
                 </nav>
               )}
 
-              {/* Bottom Save CTA */}
+              {/* Bottom Save & Project Conversion CTA */}
               <section className="mt-8 rounded-lg border border-emerald-400/25 bg-[#0b0f19] p-6">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <h2 className="text-base font-bold text-white">把这篇内容变成你自己的知识资产</h2>
+                    <h2 className="text-base font-bold text-white">把这篇方法用到你自己的项目上</h2>
                     <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      保存时系统会把原文摘要与版本号（{post.version}）锁在只读快照区，你可以放心写自己的理解和待解问题。
+                      你可以先保存到「我的知识库」（锁存原文 {post.version} 只读快照），也可以直接提交你想做的项目，让系统与主讲人帮你拆解所需课程模块。
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleSaveToVault}
-                    disabled={savingToVault}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-md bg-emerald-400 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-emerald-300 cursor-pointer"
-                  >
-                    <BookmarkPlus className="h-4 w-4" />
-                    保存到我的知识库
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onStartCustomProject
+                          ? onStartCustomProject({
+                              projectGoal: `参考《${post.title}》的方法，我想做一个：`,
+                              expectedOutcome: post.geoDirectAnswer || "",
+                              sourceArticleSlug: post.slug,
+                              sourceArticleTitle: post.title,
+                              suggestedModuleIds: post.relatedModuleIds,
+                            })
+                          : onNavigatePage("home")
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#00d2ff] px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-cyan-300 cursor-pointer"
+                    >
+                      <Compass className="h-4 w-4" />
+                      用这篇文章的思路做你的项目
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveToVault}
+                      disabled={savingToVault}
+                      className="inline-flex items-center gap-2 rounded-md border border-emerald-400/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20 cursor-pointer"
+                    >
+                      <BookmarkPlus className="h-4 w-4" />
+                      保存到我的知识库
+                    </button>
+                  </div>
                 </div>
               </section>
 
@@ -1046,6 +1086,9 @@ export default function BlogPostDetailPage({
                     <label className="block text-xs font-medium text-slate-300">
                       留下你的实践疑问、踩坑记录或对本篇内容的思考
                     </label>
+                    <p className="mt-1 text-[11px] leading-relaxed text-amber-200/80">
+                      公开讨论区边界：此处留言对所有访客公开且不承诺固定回复时限，请勿粘贴密钥、私有代码库或敏感业务数据；如需针对个人项目的私密实操点评，请在工作台提交「异步指导请求」。
+                    </p>
                     <textarea
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
@@ -1141,42 +1184,18 @@ export default function BlogPostDetailPage({
                   {AUTHOR_PROFILE_CONFIG.tagline}
                 </p>
 
-                {post.socialLinks && (
+                {post.socialLinks?.github && (
                   <div className="mt-4 space-y-2 border-t border-white/[0.06] pt-4">
-                    <div className="text-xs font-semibold text-slate-200">国内社媒同款内容</div>
-                    {post.socialLinks.bilibili && (
-                      <a
-                        href={post.socialLinks.bilibili}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between rounded border border-white/[0.08] bg-[#05070e] px-3 py-2 text-xs text-slate-300 hover:border-[#00d2ff]/50"
-                      >
-                        <span>Bilibili 视频讲解</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#00d2ff]" />
-                      </a>
-                    )}
-                    {post.socialLinks.xiaohongshu && (
-                      <a
-                        href={post.socialLinks.xiaohongshu}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between rounded border border-white/[0.08] bg-[#05070e] px-3 py-2 text-xs text-slate-300 hover:border-[#00d2ff]/50"
-                      >
-                        <span>小红书图解卡片</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#00d2ff]" />
-                      </a>
-                    )}
-                    {post.socialLinks.github && (
-                      <a
-                        href={post.socialLinks.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between rounded border border-white/[0.08] bg-[#05070e] px-3 py-2 text-xs text-slate-300 hover:border-[#00d2ff]/50"
-                      >
-                        <span>GitHub 课程仓库</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#00d2ff]" />
-                      </a>
-                    )}
+                    <div className="text-xs font-semibold text-slate-200">配套规范仓库</div>
+                    <a
+                      href={post.socialLinks.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-between rounded border border-white/[0.08] bg-[#05070e] px-3 py-2 text-xs text-slate-300 hover:border-[#00d2ff]/50"
+                    >
+                      <span>GitHub 课程仓库</span>
+                      <ExternalLink className="h-3.5 w-3.5 text-[#00d2ff]" />
+                    </a>
                   </div>
                 )}
               </div>
@@ -1184,12 +1203,38 @@ export default function BlogPostDetailPage({
               <div className="rounded-lg border border-white/[0.08] bg-[#0b0f19] p-5">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
                   <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-                  继续实操：对应课程与案例
+                  继续实操：定制你的项目或免费试学
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                  读完观点后，建议直接进入关联模块做沙盘验证，或打开「我的知识库」记录自己的思路。
+                  先零门槛体验 M1 沙盘，或直接提交你想做的项目，获取系统初步拆解与老师确认路线。
                 </p>
                 <div className="mt-4 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onStartCustomProject
+                        ? onStartCustomProject({
+                            projectGoal: `参考《${post.title}》的方法，我想做一个：`,
+                            expectedOutcome: post.geoDirectAnswer || "",
+                            sourceArticleSlug: post.slug,
+                            sourceArticleTitle: post.title,
+                            suggestedModuleIds: post.relatedModuleIds,
+                          })
+                        : onNavigatePage("home")
+                    }
+                    className="flex w-full items-center justify-between rounded-md bg-[#00d2ff] px-3 py-2.5 text-left text-xs font-semibold text-slate-950 hover:bg-cyan-300 cursor-pointer"
+                  >
+                    <span>用这篇文章的思路做你的项目</span>
+                    <span>→</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEnterWorkspace("m1")}
+                    className="flex w-full items-center justify-between rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-left text-xs font-medium text-emerald-200 hover:bg-emerald-500/20 cursor-pointer"
+                  >
+                    <span>零门槛先体验 M1 沙盘（免费）</span>
+                    <span>→</span>
+                  </button>
                   {post.relatedModuleIds.map((modId) => (
                     <button
                       key={modId}
@@ -1197,7 +1242,7 @@ export default function BlogPostDetailPage({
                       onClick={() => onEnterWorkspace(modId)}
                       className="flex w-full items-center justify-between rounded-md border border-white/[0.1] bg-[#05070e] px-3 py-2 text-left text-xs font-medium text-slate-200 hover:border-[#00d2ff]/50 hover:text-white cursor-pointer"
                     >
-                      <span>进入模块 {modId.toUpperCase()} 学习</span>
+                      <span>进入关联模块 {modId.toUpperCase()}</span>
                       <span className="text-[#00d2ff]">→</span>
                     </button>
                   ))}
@@ -1207,7 +1252,7 @@ export default function BlogPostDetailPage({
                       onClick={() => onNavigatePage("cases")}
                       className="flex w-full items-center justify-between rounded-md border border-white/[0.1] bg-[#05070e] px-3 py-2 text-left text-xs font-medium text-slate-200 hover:border-emerald-400/50 hover:text-white cursor-pointer"
                     >
-                      <span>查看关联实证案例（Cases）</span>
+                      <span>查看案例与 14 模块体系 (/cases)</span>
                       <span className="text-emerald-400">→</span>
                     </button>
                   )}

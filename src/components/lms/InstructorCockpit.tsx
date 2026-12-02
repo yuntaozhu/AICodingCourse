@@ -3,12 +3,14 @@ import {
   AlertTriangle,
   Bot,
   CheckCircle2,
+  Compass,
   Download,
   Edit3,
   ExternalLink,
   FileUp,
   MessageSquare,
   RotateCcw,
+  Send,
   ShieldCheck,
   Users,
   XCircle,
@@ -17,25 +19,37 @@ import BlogImportStudioModal from "@/components/website/BlogImportStudioModal";
 import { useAuth } from "@/context/authContextCore";
 import type { BlogPostRecord } from "@/data/blogPosts";
 import { auditBlogSeoAndGeo } from "@/data/blogSeoAndImport";
+import { COURSE_MODULES } from "@/data/courseCurriculum";
 import {
   getPilotGroupForModule,
   STAGE1_PILOT_RUBRIC,
 } from "@/data/designPatternPilots";
+import {
+  GUIDANCE_STATUS_LABELS,
+  PROPOSAL_STATUS_LABELS,
+} from "@/data/projectCustomStore";
 import {
   ISOLATED_RUNNER_CONTRACT,
   STATIC_AUDIT_RULE_VERSION,
   VERIFICATION_MODES,
 } from "@/data/projectTemplatesPublic";
 import {
+  claimInstructorGuidanceApi,
+  claimInstructorProposalApi,
+  clarifyInstructorProposalApi,
+  confirmPushInstructorProposalApi,
   fetchBlogPostsApi,
   fetchInstructorBlogCommentsApi,
   fetchInstructorCockpit,
+  fetchInstructorGuidanceQueueApi,
   fetchInstructorKbCandidatesApi,
+  fetchInstructorProposalsApi,
   fetchInstructorSharedDiagnosticsApi,
   fetchStaffLearnerStageReportApi,
   generateInstructorAiPrereviewApi,
   moderateInstructorBlogCommentApi,
   postBlogCommentApi,
+  replyInstructorGuidanceApi,
   reviewKbCandidateApi,
   reviewSubmission,
   upsertBlogPostApi,
@@ -43,12 +57,20 @@ import {
   type InstructorCockpitResponse,
   type InstructorCockpitSubmission,
   type InstructorSharedDiagnosticRecord,
+  type PracticeGuidanceRequestRecord,
+  type StudentProjectProposalRecord,
   type TeacherKbCandidateItem,
 } from "@/lib/apiClient";
 import BlueprintAuthoringWorkbench from "./BlueprintAuthoringWorkbench";
 import ClassroomTimelineConsole from "./ClassroomTimelineConsole";
 
-type CockpitMode = "classroom" | "blueprints" | "grading" | "content";
+type CockpitMode =
+  | "classroom"
+  | "blueprints"
+  | "grading"
+  | "proposals"
+  | "guidance"
+  | "content";
 type QueueTab = "submitted" | "overdue" | "changes_requested" | "approved";
 
 interface InstructorCockpitProps {
@@ -87,22 +109,81 @@ export default function InstructorCockpit({
   const [blogStudioOpen, setBlogStudioOpen] = useState(false);
   const [editingBlogPost, setEditingBlogPost] = useState<BlogPostRecord | null>(null);
 
+  // Student Custom Proposals & Async Guidance state
+  const [staffProposals, setStaffProposals] = useState<StudentProjectProposalRecord[]>([]);
+  const [selectedProposal, setSelectedProposal] = useState<StudentProjectProposalRecord | null>(
+    null
+  );
+  const [propSelectedModuleIds, setPropSelectedModuleIds] = useState<string[]>(["m1"]);
+  const [propSummaryDraft, setPropSummaryDraft] = useState("");
+  const [propGuidanceNoteDraft, setPropGuidanceNoteDraft] = useState("");
+  const [propSpecDraft, setPropSpecDraft] = useState("");
+  const [propRulesDraft, setPropRulesDraft] = useState("");
+  const [propClarifyNote, setPropClarifyNote] = useState("");
+  const [propBusy, setPropBusy] = useState(false);
+  const [propMsg, setPropMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const [staffGuidanceQueue, setStaffGuidanceQueue] = useState<PracticeGuidanceRequestRecord[]>([]);
+  const [selectedGuidance, setSelectedGuidance] = useState<PracticeGuidanceRequestRecord | null>(
+    null
+  );
+  const [guidanceReplyDraft, setGuidanceReplyDraft] = useState("");
+  const [guidanceBusy, setGuidanceBusy] = useState(false);
+  const [guidanceMsg, setGuidanceMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const hydrateProposalEditor = (prop: StudentProjectProposalRecord | null) => {
+    setSelectedProposal(prop);
+    if (!prop) return;
+    const basePkg = prop.confirmedPackageJson || prop.draftPackageJson;
+    setPropSelectedModuleIds(basePkg.recommendedModules.map((m) => m.moduleId));
+    setPropSummaryDraft(basePkg.summary || "");
+    setPropGuidanceNoteDraft(prop.teacherGuidanceNote || "");
+    setPropSpecDraft(basePkg.starterSpecOutline || "");
+    setPropRulesDraft(basePkg.starterRulesHint || "");
+    setPropClarifyNote("");
+  };
+
   const loadCockpit = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [res, diagRes, commentsRes, candidatesRes, blogRes] = await Promise.all([
-        fetchInstructorCockpit(),
-        fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
-        fetchInstructorBlogCommentsApi().catch(() => ({ ok: true as const, comments: [] })),
-        fetchInstructorKbCandidatesApi().catch(() => ({ ok: true as const, items: [] })),
-        fetchBlogPostsApi({ includeDrafts: true }).catch(() => ({ ok: true as const, posts: [] })),
-      ]);
+      const [res, diagRes, commentsRes, candidatesRes, blogRes, propRes, guidRes] =
+        await Promise.all([
+          fetchInstructorCockpit(),
+          fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
+          fetchInstructorBlogCommentsApi().catch(() => ({ ok: true as const, comments: [] })),
+          fetchInstructorKbCandidatesApi().catch(() => ({ ok: true as const, items: [] })),
+          fetchBlogPostsApi({ includeDrafts: true }).catch(() => ({ ok: true as const, posts: [] })),
+          fetchInstructorProposalsApi().catch(() => ({ ok: true as const, proposals: [] })),
+          fetchInstructorGuidanceQueueApi().catch(() => ({ ok: true as const, requests: [] })),
+        ]);
       setData(res);
       setSharedDiagnostics(diagRes.records);
       setBlogComments(commentsRes.comments);
       setKbCandidates(candidatesRes.items);
       setCockpitBlogPosts(blogRes.posts);
+      setStaffProposals(propRes.proposals);
+      setStaffGuidanceQueue(guidRes.requests);
+
+      if (propRes.proposals.length > 0) {
+        const nextProp =
+          (selectedProposal && propRes.proposals.find((p) => p.id === selectedProposal.id)) ||
+          propRes.proposals[0];
+        hydrateProposalEditor(nextProp);
+      } else {
+        hydrateProposalEditor(null);
+      }
+
+      if (guidRes.requests.length > 0) {
+        const nextGuid =
+          (selectedGuidance && guidRes.requests.find((g) => g.id === selectedGuidance.id)) ||
+          guidRes.requests[0];
+        setSelectedGuidance(nextGuid);
+        setGuidanceReplyDraft(nextGuid.teacherReplyMarkdown || "");
+      } else {
+        setSelectedGuidance(null);
+      }
+
       const firstSub = res.queues[activeTab];
       if (activeTab !== "overdue" && Array.isArray(firstSub) && firstSub.length > 0) {
         setSelectedSub(firstSub[0] as InstructorCockpitSubmission);
@@ -120,6 +201,99 @@ export default function InstructorCockpit({
     void loadCockpit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.user?.id]);
+
+  const handleClaimProposal = async (proposalId: number) => {
+    setPropBusy(true);
+    setPropMsg(null);
+    try {
+      const res = await claimInstructorProposalApi(proposalId);
+      hydrateProposalEditor(res.proposal);
+      setPropMsg({ ok: true, text: "已认领该定制项目提案。" });
+      await loadCockpit();
+    } catch (err) {
+      setPropMsg({ ok: false, text: err instanceof Error ? err.message : "认领失败。" });
+    } finally {
+      setPropBusy(false);
+    }
+  };
+
+  const handleClarifyProposal = async (proposalId: number) => {
+    if (!propClarifyNote.trim()) {
+      setPropMsg({ ok: false, text: "请先输入需要学员补充的具体问题说明。" });
+      return;
+    }
+    setPropBusy(true);
+    setPropMsg(null);
+    try {
+      await clarifyInstructorProposalApi(proposalId, propClarifyNote.trim());
+      setPropClarifyNote("");
+      setPropMsg({ ok: true, text: "已退回给学员补充说明（保留历史记录）。" });
+      await loadCockpit();
+    } catch (err) {
+      setPropMsg({ ok: false, text: err instanceof Error ? err.message : "退回失败。" });
+    } finally {
+      setPropBusy(false);
+    }
+  };
+
+  const handleConfirmPushProposal = async (proposalId: number) => {
+    if (propSelectedModuleIds.length === 0) {
+      setPropMsg({ ok: false, text: "请至少保留 1 个推荐学习模块。" });
+      return;
+    }
+    setPropBusy(true);
+    setPropMsg(null);
+    try {
+      const res = await confirmPushInstructorProposalApi(proposalId, {
+        summary: propSummaryDraft.trim() || undefined,
+        recommendedModuleIds: propSelectedModuleIds,
+        teacherGuidanceNote: propGuidanceNoteDraft.trim(),
+        starterSpecOutline: propSpecDraft.trim() || undefined,
+        starterRulesHint: propRulesDraft.trim() || undefined,
+      });
+      setPropMsg({
+        ok: true,
+        text: `已确认并推送到学员工作区（版本号 v${res.proposal.confirmedVersion}，不覆盖学员已有文件与个人笔记）。`,
+      });
+      await loadCockpit();
+    } catch (err) {
+      setPropMsg({ ok: false, text: err instanceof Error ? err.message : "推送失败。" });
+    } finally {
+      setPropBusy(false);
+    }
+  };
+
+  const handleClaimGuidance = async (requestId: number) => {
+    setGuidanceBusy(true);
+    setGuidanceMsg(null);
+    try {
+      await claimInstructorGuidanceApi(requestId);
+      setGuidanceMsg({ ok: true, text: "已认领该异步指导请求。" });
+      await loadCockpit();
+    } catch (err) {
+      setGuidanceMsg({ ok: false, text: err instanceof Error ? err.message : "认领失败。" });
+    } finally {
+      setGuidanceBusy(false);
+    }
+  };
+
+  const handleReplyGuidance = async (requestId: number) => {
+    if (guidanceReplyDraft.trim().length < 6) {
+      setGuidanceMsg({ ok: false, text: "请填写至少 6 个字的具体拆解与指导意见。" });
+      return;
+    }
+    setGuidanceBusy(true);
+    setGuidanceMsg(null);
+    try {
+      await replyInstructorGuidanceApi(requestId, guidanceReplyDraft.trim());
+      setGuidanceMsg({ ok: true, text: "已提交异步点评并完成本轮结单（learnerUnreadReply 已标记通知）。" });
+      await loadCockpit();
+    } catch (err) {
+      setGuidanceMsg({ ok: false, text: err instanceof Error ? err.message : "提交回复失败。" });
+    } finally {
+      setGuidanceBusy(false);
+    }
+  };
 
   const handleAuthorReplyComment = async (comment: BlogCommentItem) => {
     const text = (replyDraftById[comment.id] || "").trim();
@@ -311,6 +485,36 @@ export default function InstructorCockpit({
           <span>作业审校与诊断档案</span>
           <span className="font-mono tabular-nums text-[11px] opacity-85">
             ({data?.queues.submitted.length ?? 0})
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setCockpitMode("proposals")}
+          className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "proposals"
+              ? "bg-gemini-cyan text-slate-950 font-semibold"
+              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+          }`}
+        >
+          <Compass className="w-3.5 h-3.5" />
+          <span>定制项目审校与推送</span>
+          <span className="font-mono tabular-nums text-[11px] opacity-85">
+            ({staffProposals.filter((p) => p.status === "submitted_pending_review").length})
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setCockpitMode("guidance")}
+          className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "guidance"
+              ? "bg-emerald-400 text-slate-950 font-semibold"
+              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>一期异步指导队列</span>
+          <span className="font-mono tabular-nums text-[11px] opacity-85">
+            ({staffGuidanceQueue.filter((g) => g.status === "pending" || g.status === "in_review").length})
           </span>
         </button>
         <button
@@ -1252,6 +1456,412 @@ export default function InstructorCockpit({
           </div>
           </>
         )
+      )}
+
+      {cockpitMode === "proposals" && (
+        <div className="space-y-5">
+          {propMsg && (
+            <div
+              className={`rounded-xl border px-4 py-3 text-xs ${
+                propMsg.ok
+                  ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
+                  : "border-rose-400/40 bg-rose-500/10 text-rose-200"
+              }`}
+            >
+              {propMsg.text}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-4 space-y-2.5">
+              <div className="font-semibold text-white">
+                定制项目审校队列 ({staffProposals.length})
+              </div>
+              <p className="text-[11px] text-slate-400">
+                仅显示学员确认提交后的提案；「AI 草案未确认态」不会打扰老师队列。
+              </p>
+              {staffProposals.length === 0 ? (
+                <div className="p-5 rounded-xl border border-white/10 bg-[#0b0f19] text-slate-400">
+                  当前暂无待审校或已推送的定制项目。
+                </div>
+              ) : (
+                staffProposals.map((prop) => {
+                  const active = selectedProposal?.id === prop.id;
+                  return (
+                    <button
+                      key={prop.id}
+                      type="button"
+                      onClick={() => {
+                        hydrateProposalEditor(prop);
+                        setPropMsg(null);
+                      }}
+                      className={`w-full text-left p-4 rounded-xl border cursor-pointer space-y-1.5 transition-colors ${
+                        active
+                          ? "border-gemini-cyan bg-gemini-cyan/10"
+                          : "border-white/10 bg-[#0b0f19] hover:border-white/25"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[11px] font-mono">
+                        <span className="text-gemini-cyan font-semibold">
+                          {PROPOSAL_STATUS_LABELS[prop.status]}
+                        </span>
+                        {prop.confirmedVersion > 0 && (
+                          <span className="text-emerald-300">v{prop.confirmedVersion}</span>
+                        )}
+                      </div>
+                      <div className="font-bold text-white text-sm">{prop.title}</div>
+                      <div className="text-[11px] text-slate-400">
+                        学员：{prop.learnerName || prop.learnerEmail || `#${prop.userId}`}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="lg:col-span-8">
+              {selectedProposal ? (
+                <div className="p-6 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+                    <div>
+                      <div className="font-mono text-[11px] text-gemini-cyan">
+                        PROPOSAL #{selectedProposal.id} · {selectedProposal.learnerName || selectedProposal.learnerEmail}
+                      </div>
+                      <h2 className="text-lg font-bold text-white mt-0.5">
+                        {selectedProposal.title}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={propBusy}
+                      onClick={() => void handleClaimProposal(selectedProposal.id)}
+                      className="rounded-lg border border-gemini-cyan/40 bg-gemini-cyan/10 px-3 py-1.5 text-xs font-semibold text-gemini-cyan cursor-pointer"
+                    >
+                      {selectedProposal.claimedByName
+                        ? `已认领（${selectedProposal.claimedByName}）`
+                        : "认领审校"}
+                    </button>
+                  </div>
+
+                  <div className="rounded-xl border border-white/10 bg-black/35 p-4 space-y-2">
+                    <div className="font-mono text-[11px] text-slate-400">学员提交目标与背景：</div>
+                    <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">
+                      {selectedProposal.projectGoal}
+                    </p>
+                    {selectedProposal.expectedOutcome && (
+                      <p className="text-slate-400">
+                        期望产出：{selectedProposal.expectedOutcome}
+                      </p>
+                    )}
+                  </div>
+
+                  {selectedProposal.clarificationHistoryJson.length > 0 && (
+                    <div className="rounded-xl border border-amber-400/25 bg-amber-500/5 p-3.5 space-y-1">
+                      <div className="font-mono text-[11px] text-amber-300">退回与补充历史：</div>
+                      {selectedProposal.clarificationHistoryJson.map((entry, idx) => (
+                        <div key={idx} className="text-[11px] text-slate-300">
+                          [{entry.actor === "teacher" ? "老师" : "学员"} · {entry.authorName}]{" "}
+                          {entry.note}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Clarify Return Composer */}
+                  <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2">
+                    <div className="font-semibold text-amber-200">
+                      若描述不清：退回学员补充说明
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <input
+                        type="text"
+                        value={propClarifyNote}
+                        onChange={(e) => setPropClarifyNote(e.target.value)}
+                        placeholder="写明需要学员补充的用户场景、数据边界或交付方式..."
+                        className="flex-1 min-w-[220px] rounded-lg border border-white/15 bg-black/50 px-3 py-2 text-white"
+                      />
+                      <button
+                        type="button"
+                        disabled={propBusy}
+                        onClick={() => void handleClarifyProposal(selectedProposal.id)}
+                        className="rounded-lg border border-amber-400/50 bg-amber-500/15 px-3.5 py-2 font-semibold text-amber-200 cursor-pointer"
+                      >
+                        退回补充
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Teacher Confirmation & Push Form */}
+                  <div className="space-y-4 border-t border-white/10 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-emerald-300">
+                        确认并推送正式知识包到学员账户（v{selectedProposal.confirmedVersion + 1}）
+                      </h3>
+                      {selectedProposal.confirmedVersion >= 1 && (
+                        <span className="text-[11px] text-cyan-200">
+                          二次修订推送不会覆写学员已创建的工作区 SPEC/Rules
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="font-medium text-slate-300">
+                        勾选确认推荐课程模块（数据源自 COURSE_MODULES）：
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                        {COURSE_MODULES.map((mod) => {
+                          const checked = propSelectedModuleIds.includes(mod.id);
+                          return (
+                            <label
+                              key={mod.id}
+                              className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 cursor-pointer text-[11px] ${
+                                checked
+                                  ? "border-emerald-400/60 bg-emerald-500/10 text-emerald-200"
+                                  : "border-white/10 bg-black/30 text-slate-400"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setPropSelectedModuleIds((prev) => [...prev, mod.id]);
+                                  } else {
+                                    setPropSelectedModuleIds((prev) =>
+                                      prev.filter((id) => id !== mod.id)
+                                    );
+                                  }
+                                }}
+                              />
+                              <span className="truncate font-mono">{mod.code}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-medium text-slate-300">路径总览摘要：</label>
+                      <textarea
+                        rows={2}
+                        value={propSummaryDraft}
+                        onChange={(e) => setPropSummaryDraft(e.target.value)}
+                        className="w-full rounded-lg border border-white/15 bg-black/45 p-2.5 text-white"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-medium text-slate-300">
+                        教师针对性指导意见（展示在学员定制卡片顶部）：
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={propGuidanceNoteDraft}
+                        onChange={(e) => setPropGuidanceNoteDraft(e.target.value)}
+                        placeholder="写明先从哪一块下手、最需要守住哪条红线边界，以及何时建议来提异步指导..."
+                        className="w-full rounded-lg border border-white/15 bg-black/45 p-2.5 text-white"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="block font-medium text-slate-300">
+                          初始 SPEC 模板建议：
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={propSpecDraft}
+                          onChange={(e) => setPropSpecDraft(e.target.value)}
+                          className="w-full rounded-lg border border-white/15 bg-black/45 p-2.5 font-mono text-[11px] text-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block font-medium text-slate-300">
+                          初始 Rules 红线提示：
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={propRulesDraft}
+                          onChange={(e) => setPropRulesDraft(e.target.value)}
+                          className="w-full rounded-lg border border-white/15 bg-black/45 p-2.5 font-mono text-[11px] text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        disabled={propBusy}
+                        onClick={() => void handleConfirmPushProposal(selectedProposal.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-5 py-2.5 font-semibold text-slate-950 hover:bg-emerald-300 cursor-pointer"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>确认并推送到学员账户</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-8 rounded-2xl border border-white/10 bg-[#0b0f19] text-center text-slate-400">
+                  从左侧选择一个定制项目开始审校与推送。
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {cockpitMode === "guidance" && (
+        <div className="space-y-5">
+          {guidanceMsg && (
+            <div
+              className={`rounded-xl border px-4 py-3 text-xs ${
+                guidanceMsg.ok
+                  ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
+                  : "border-rose-400/40 bg-rose-500/10 text-rose-200"
+              }`}
+            >
+              {guidanceMsg.text}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-4 space-y-2.5">
+              <div className="font-semibold text-white">
+                一期异步指导队列 ({staffGuidanceQueue.length})
+              </div>
+              <p className="text-[11px] text-slate-400">
+                单轮一问一答结单模式：老师提交回复后自动标记为 completed 并通知学员。
+              </p>
+              {staffGuidanceQueue.length === 0 ? (
+                <div className="p-5 rounded-xl border border-white/10 bg-[#0b0f19] text-slate-400">
+                  当前暂无异步指导请求。
+                </div>
+              ) : (
+                staffGuidanceQueue.map((req) => {
+                  const active = selectedGuidance?.id === req.id;
+                  return (
+                    <button
+                      key={req.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedGuidance(req);
+                        setGuidanceReplyDraft(req.teacherReplyMarkdown || "");
+                        setGuidanceMsg(null);
+                      }}
+                      className={`w-full text-left p-4 rounded-xl border cursor-pointer space-y-1.5 transition-colors ${
+                        active
+                          ? "border-emerald-400 bg-emerald-500/10"
+                          : "border-white/10 bg-[#0b0f19] hover:border-white/25"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[11px] font-mono">
+                        <span className="text-emerald-300 font-semibold">
+                          {GUIDANCE_STATUS_LABELS[req.status]}
+                        </span>
+                        <span className="text-slate-400">{req.moduleId.toUpperCase()}</span>
+                      </div>
+                      <div className="font-bold text-white text-sm">{req.title}</div>
+                      <div className="text-[11px] text-slate-400">
+                        学员：{req.learnerName || req.learnerEmail || `#${req.userId}`}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="lg:col-span-8">
+              {selectedGuidance ? (
+                <div className="p-6 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+                    <div>
+                      <div className="font-mono text-[11px] text-emerald-300">
+                        GUIDANCE #{selectedGuidance.id} · {selectedGuidance.moduleId.toUpperCase()} ·{" "}
+                        {selectedGuidance.learnerName || selectedGuidance.learnerEmail}
+                      </div>
+                      <h2 className="text-lg font-bold text-white mt-0.5">
+                        {selectedGuidance.title}
+                      </h2>
+                      <div className="mt-1 flex flex-wrap gap-3 text-[11px] font-mono text-slate-400 tabular-nums">
+                        <span>提交：{new Date(selectedGuidance.createdAt).toLocaleString("zh-CN")}</span>
+                        {selectedGuidance.claimedAt && (
+                          <span>认领：{new Date(selectedGuidance.claimedAt).toLocaleString("zh-CN")}</span>
+                        )}
+                        {selectedGuidance.firstRespondedAt && (
+                          <span>
+                            结单：{new Date(selectedGuidance.firstRespondedAt).toLocaleString("zh-CN")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    {(selectedGuidance.status === "pending" ||
+                      selectedGuidance.status === "in_review") && (
+                      <button
+                        type="button"
+                        disabled={guidanceBusy}
+                        onClick={() => void handleClaimGuidance(selectedGuidance.id)}
+                        className="rounded-lg border border-gemini-cyan/40 bg-gemini-cyan/10 px-3 py-1.5 text-xs font-semibold text-gemini-cyan cursor-pointer"
+                      >
+                        {selectedGuidance.claimedByName
+                          ? `已认领（${selectedGuidance.claimedByName}）`
+                          : "认领处理"}
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-white/10 bg-black/35 p-4 space-y-2">
+                    <div className="font-mono text-[11px] text-slate-400">学员卡点问题描述：</div>
+                    <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">
+                      {selectedGuidance.blockerQuestion}
+                    </p>
+                    <div className="font-mono text-[11px] text-slate-400 pt-2">学员已尝试思路：</div>
+                    <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">
+                      {selectedGuidance.learnerAttempt}
+                    </p>
+                    {selectedGuidance.contextSnapshot && (
+                      <div className="pt-2 text-[11px] text-cyan-200">
+                        上下文摘要：{selectedGuidance.contextSnapshot}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block font-semibold text-white">
+                      老师单轮异步拆解点评（Markdown）：
+                    </label>
+                    <textarea
+                      rows={6}
+                      value={guidanceReplyDraft}
+                      onChange={(e) => setGuidanceReplyDraft(e.target.value)}
+                      placeholder="1. 问题根因定位...\n2. 推荐对照模块与红线检查...\n3. 下一步最小可验证动作..."
+                      className="w-full rounded-xl border border-white/15 bg-black/45 p-3 text-xs text-white"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        disabled={guidanceBusy || selectedGuidance.status === "cancelled"}
+                        onClick={() => void handleReplyGuidance(selectedGuidance.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-5 py-2.5 font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50 cursor-pointer"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>
+                          {selectedGuidance.status === "completed"
+                            ? "更新异步回复内容"
+                            : "提交点评并完成结单"}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-8 rounded-2xl border border-white/10 bg-[#0b0f19] text-center text-slate-400">
+                  从左侧选择一个异步指导请求查看详情并回复。
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       <BlogImportStudioModal
