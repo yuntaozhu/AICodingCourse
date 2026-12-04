@@ -84,7 +84,7 @@ export default function BlogImportStudioModal({
     Array<{ filename: string; content: string; parsed: BlogPostRecord[] }>
   >([]);
   const [urlInput, setUrlInput] = useState("");
-  const [urlSeries, setUrlSeries] = useState("外部精选技术拆解");
+  const [urlSeries, setUrlSeries] = useState("外部精选技术解析");
   const [urlStatus, setUrlStatus] = useState<BlogPostStatus>("draft");
 
   const [busy, setBusy] = useState(false);

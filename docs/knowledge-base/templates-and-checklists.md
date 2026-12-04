@@ -100,7 +100,7 @@ export async function handleBillingWebhook(rawBody: Buffer, signature: string) {
   - 平均验证耗时（MTTV）：本地修改到通过 CI 的中位分钟数
   - 首次审查通过率（First-Pass Approval Rate）：未因安全/边界问题打回的 PR 占比
   - AI 返工率（Rework Rate）：合入 7 天内因同类缺陷回修的变更占比
-  - 本周沉淀资产：新增/修订 `.mdc`、核查清单或 `failures-and-decisions.md` 条目数
+  - 本周新增或修订规范：新增与修订的 `.mdc`、核查清单或 `failures-and-decisions.md` 条目数
 
 ---
 

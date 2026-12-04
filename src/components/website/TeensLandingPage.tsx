@@ -20,15 +20,15 @@ interface TeensLandingPageProps {
 const CORE_TEEN_CAPABILITIES = [
   {
     index: "01.",
-    title: "拆解与长程接力力",
+    title: "分步规划与长程接力力",
     detail:
-      "学会把一个大想法拆成一格一格的图纸规格，让 AI 按白名单步骤施工不乱跑、跨天长任务交接不失忆。",
+      "学会把一个大想法分步写成清晰的图纸规格，让 AI 按白名单步骤施工不乱跑、跨天长任务交接不失忆。",
   },
   {
     index: "02.",
-    title: "双链路 WIKI 知识复利力",
+    title: "双线 WIKI 知识复利力",
     detail:
-      "严格区分“教 AI 写好代码的工程笔记（链路 A）”与“让问答机器人精准查资料、屏蔽过期旧版本的运行时知识库（链路 B）”，越攒越强。",
+      "严格区分“教 AI 写好代码的工程笔记（工程知识库）”与“让问答机器人精准查资料、屏蔽过期旧版本的运行时知识库”，越攒越顺手。",
   },
   {
     index: "03.",
@@ -68,7 +68,7 @@ const STUDENT_CASES = [
     meta: "HiMCM #19243 · 真实学生团队参赛归档",
     title: "打破“全才”垄断：用 WIKI 知识库冲刺国际顶尖建模赛《HiMCM #19243》",
     summary:
-      "团队在备赛每节课将能量守恒拆解、体感温度与绘图排版模块沉淀进 WIKI 知识库。正式参赛时用 .cursorrules 立下铁规矩：代码由工具加速，所有温度与耗电数值必须由人类确定的物理计算内核算出；学生跨界引入《洛书》九宫格结构并亲自揪出湿度直角跳变与暴雨评分饱和缺陷，将 42 页初稿打磨为 25 页全英文正式论文 19243.pdf。",
+      "团队在备赛每节课将能量守恒求解、体感温度与绘图排版模块存进 WIKI 知识库。正式参赛时用 .cursorrules 立下铁规矩：代码由工具加速，所有温度与耗电数值必须由人类确定的物理计算内核算出；学生跨界引入《洛书》九宫格结构并亲自揪出湿度直角跳变与暴雨评分饱和缺陷，将 42 页初稿打磨为 25 页全英文正式论文 19243.pdf。",
     takeaway: "平时攒 WIKI 知识库，人主导创意立意、边界规则与真实数据验真。",
     sourceNote: "来源：老师代理指导参赛学生团队（2026 HiMCM Team #19243）真实 GitHub 仓与论文归档",
     linkLabel: "GitHub 仓库与 19243.pdf",
@@ -80,7 +80,7 @@ const STUDENT_CASES = [
     meta: "AI Novel Studio · 4 天 · 45 份对话实录 · 380+ 测试",
     title: "爱写故事的非程序员同学：4 天造出本地优先百万字级《AI 小说创作工作台》",
     summary:
-      "第一天连 AI 编程工具怎么选都不知道的学生，把写长篇网文的真实痛点拆成“基础保存 → 三层大纲 → 人物记忆库 → 续写引擎”积木逐块锁死；改代码前先只读体检并划定文件白名单；“作者正式设定”与“AI 建议”彻底隔离，对外发送前弹出确认清单，并带 AI 写出 380 多项自动检查测试。",
+      "第一天连 AI 编程工具怎么选都不知道的学生，把写长篇网文的实际难题分成“基础保存 → 三层大纲 → 人物记忆库 → 续写引擎”积木逐块锁死；改代码前先只读体检并划定文件白名单；“作者正式设定”与“AI 建议”彻底隔离，对外发送前弹出确认清单，并带 AI 写出 380 多项自动检查测试。",
     takeaway: "兴趣热爱就是最好的题目，分块锁死与自动化测试让零基础同学也能管住复杂软件。",
     sourceNote: "来源：零基础学生真实开发与随仓保留的 45 份对话实录",
     linkLabel: "查看 AI Novel Studio 实录",
@@ -95,7 +95,7 @@ const STUDENT_CASES = [
     summary:
       "外包开发者既不熟悉医疗行业严谨表达，也难把握宣传合规红线。这位在校学生把日常跟随家里积累的行业常识，与“业务需求拆分 + 关键节点必须保留人工审核闸门”方法结合，在 AI Studio 亲手做出面向生成式引擎优化（GEO）的可运行系统原型。",
     takeaway: "观察生活与父母工作里的真实难题，懂行业场景的学生比“套模板”更有创造力。",
-    sourceNote: "来源：在校学生基于真实业务痛点独立交付的可运行系统",
+    sourceNote: "来源：在校学生针对真实业务难题独立交付的可运行系统",
     linkLabel: "在线体验 GEO 系统原型",
     linkUrl: "https://ai.studio/apps/b94766e3-1e16-44ed-8484-68712f7caf08",
   },
@@ -105,7 +105,7 @@ const STUDENT_CASES = [
     meta: "校园 AI 会议系统 · 基于开源项目 -ECE-Brain-Meeting 改编",
     title: "帮学校搭建「校园 AI 会议系统」：让班委、社团与教研讨论不再乱成一锅粥",
     summary:
-      "面向中学生会、社团招新、班委及备课教研场景，参考开源项目 -ECE-Brain-Meeting 的模块化架构进行中学教学化改编：把散落在聊天记录里的讨论，自动归整为统一规格的“议题结论 + 负责同学 + 截止时间”，并配齐工程规范与交接文档，让下一届学弟学妹也能接手迭代。",
+      "面向中学生会、社团招新、班委及备课教研场景，参考开源项目 -ECE-Brain-Meeting 的模块化架构做中学教学化改编：把散落在聊天记录里的讨论，自动归整为统一规格的“议题结论 + 负责同学 + 截止时间”，并配齐工程规范与交接文档，让下一届学弟学妹也能接手改进。",
     takeaway: "把个人零散用 AI，升级为可多人协同、可跨年级传承的规范校园软件。",
     sourceNote: "说明：基于真实开源项目 -ECE-Brain-Meeting 面向中学校园场景教学化呈现",
     linkLabel: "参考开源原型 -ECE-Brain-Meeting",
@@ -117,7 +117,7 @@ const CASE_COMPARISON_ROWS = [
   {
     name: "案例 0 · KeyMaster 考试诊断",
     origin: "个人学习与考后错题复盘工具（开源原型 + 学习诊断档案）",
-    deliverable: "标准答案确定性判核 + AI 诊断建议 + 复测闭环与隐私授权开关",
+    deliverable: "标准答案确定性判核 + AI 诊断建议 + 二次复测流程与隐私授权开关",
     growth: "不把 AI 建议当学校正式评分，通过二次复测验证知识点是否真正补齐",
   },
   {
@@ -134,7 +134,7 @@ const CASE_COMPARISON_ROWS = [
   },
   {
     name: "案例 3 · 医疗公司 GEO 系统",
-    origin: "观察自家公司真实痛点的在校学生（真实交付）",
+    origin: "观察自家公司真实业务难题的在校学生（真实交付）",
     deliverable: "贴合医疗合规边界的生成式引擎优化系统原型",
     growth: "从真实生活与行业需求出发，设计带人工审核闸门的实用系统",
   },
@@ -148,7 +148,7 @@ const CASE_COMPARISON_ROWS = [
     name: "案例 5 · 哲学思辨分析系统",
     origin: "基于在线原型 哲学研究平台 面向文科思辨教学化改编",
     deliverable: "按“界定 → 论点 → 反驳 → 出处”定制的概念分析平台",
-    growth: "证明文科与人文爱好者的逻辑拆解力，正是驾驭 AI 造软件的强项",
+    growth: "证明文科与人文爱好者的逻辑梳理力，正是驾驭 AI 造软件的强项",
   },
   {
     name: "案例 6 · AI 壁球教练（体育 + 论文 + CV）",
@@ -172,11 +172,11 @@ const GRADE_STAGES = [
   },
   {
     stage: "高中阶段（高一 – 高三）",
-    goal: "学科融合 + 国际赛事 / 研究性学习 / 硬核 Agent 作品集",
+    goal: "学科融合 + 国际赛事 / 研究性学习 / 规范 Agent 作品集",
     howToLearn:
-      "打通完整 14 模块进阶路径并直达 M13-Eng 工程实战结业：将数理化或人文研究课题拆成严谨规格，练熟长程接力（M8）、带权限与过期剔除的运行时问答（M12 · Lab 18/19）、自动化检验与受控英文写作表达。",
+      "完成全套 14 模块进阶路径并直达 M13-Eng 工程实战结业：将数理化或人文研究课题写成严谨规格，练熟长程接力（M8）、带权限与过期剔除的运行时问答（M12 · Lab 18/19）、自动化检验与受控英文写作表达。",
     outcomes: [
-      "一套可复用于 HiMCM 等数学建模与科创竞赛的双链路 WIKI 知识库",
+      "一套可复用于 HiMCM 等数学建模与科创竞赛的双线 WIKI 知识库",
       "具备自动测试、权限隔离与安全护栏的完整软件或 Agent 作品",
       "可直接用于综合评价与课题答辩的规范 Markdown 过程成果档案",
     ],
@@ -304,7 +304,7 @@ export default function TeensLandingPage({
             <p className="text-[15px] sm:text-base text-slate-700 leading-[1.75] max-w-2xl">
               做软件、搭智能体和冲刺数模科研，不再需要“数学满分 + 先敲几千行代码”。「造物台」培养初中与高中生成为
               <strong className="text-slate-950 font-semibold">“少年项目总导演 + 智能体安全裁判”</strong>
-              ——按统一 Starter Kit 写清边界（SPEC.md / .cursorrules）、攒下双链路 WIKI 知识库，再亲自运行验真并沉淀可交接作品。
+              ——按统一 Starter Kit 写清边界（SPEC.md / .cursorrules）、攒下双线 WIKI 知识库，再亲自运行验真并留下可交接的作品。
             </p>
           </div>
 
@@ -352,7 +352,7 @@ export default function TeensLandingPage({
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-mono text-slate-500">双链路 WIKI 与双终点</dt>
+              <dt className="text-[11px] font-mono text-slate-500">双线 WIKI 与双终点</dt>
               <dd className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
                 M13-Gov / M13-Eng
               </dd>
@@ -377,7 +377,7 @@ export default function TeensLandingPage({
             传统编程只能在黑框打乘法表，直接聊天却往往“开头很酷、越改越崩”
           </h2>
           <p className="text-[15px] text-slate-600 leading-[1.75]">
-            很多同学用 AI 写错题本或班委问答助手，5 分钟就有漂亮界面；一想加功能却把昨天写好的部分顺手改坏，长对话聊着聊着忘了规矩，还可能吐出过期资料或编造假数据。「造物台」用三项硬核基本功带同学走出误区：
+            很多同学用 AI 写错题本或班委问答助手，5 分钟就有漂亮界面；一想加功能却把昨天写好的部分顺手改坏，长对话聊着聊着忘了规矩，还可能吐出过期资料或编造假数据。「造物台」用三项实打实的基本功带同学走出误区：
           </p>
         </div>
 
@@ -444,7 +444,7 @@ export default function TeensLandingPage({
               </div>
               <h3 className="text-base font-bold text-slate-900">全栈与工程实战结业（竞赛与科研冲刺）</h3>
               <p className="text-[13px] text-slate-700 leading-relaxed">
-                适合立志冲刺全栈开发、科创与国际数模竞赛的高年级同学，打通长程接力、带权限隔离的运行时知识库与端到端自动化验证，并一键导出个人 WIKI Markdown 作品档案（配套 78 册经典 AI 书目索引）。
+                适合立志冲刺全栈开发、科创与国际数模竞赛的高年级同学，贯通长程接力、带权限隔离的运行时知识库与端到端自动化验证，并一键导出个人 WIKI Markdown 作品档案（配套 78 册经典 AI 书目索引）。
               </p>
             </div>
           </div>
@@ -509,7 +509,7 @@ export default function TeensLandingPage({
             文科生与哲学爱好者的破圈之作：把“概念论证逻辑”翻译成专属《哲学思辨与分析系统》
           </h3>
           <p className="text-[13.5px] sm:text-sm text-slate-700 leading-[1.7]">
-            很多喜欢哲学、历史、语文思辨或辩论赛的同学以为“编程只是理科生的事”。参考在线原型《哲学研究平台》开展中学文科教学化适配后，同学不必死啃代码教材，而是直接把读康德、庄子、王阳明时最需要的“概念界定 → 核心论点 → 反驳路径 → 原始出处对照”写成清晰规格清单，在 AI Studio 中搭出自己的专属思辨地图——证明逻辑拆解力本身就是驾驭 AI 造软件的王牌优势。
+            很多喜欢哲学、历史、语文思辨或辩论赛的同学以为“编程只是理科生的事”。参考在线原型《哲学研究平台》做中学文科教学适配后，同学不必死啃代码教材，而是直接把读康德、庄子、王阳明时最需要的“概念界定 → 核心论点 → 反驳路径 → 原始出处对照”写成清晰规格清单，在 AI Studio 中搭出自己的专属思辨地图——证明逻辑梳理力本身就是驾驭 AI 造软件的王牌优势。
           </p>
           <div className="pt-3 border-t border-violet-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
             <span className="text-violet-800">

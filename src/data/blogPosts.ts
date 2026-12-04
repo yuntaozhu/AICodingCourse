@@ -83,7 +83,7 @@ export interface AuthorProfileConfig {
 export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
   displayName: "主讲人 · 朱老师（yuntaozhu）",
   roleTitle: "AI Coding 工程方法主讲人与实战营导师",
-  tagline: "Coding Everything：用规格边界、类型门禁与可验证思维驾驭 AI，沉淀能带走的个人知识与项目资产。",
+  tagline: "Coding Everything：用规格边界、类型门禁与可验证思维驾驭 AI，留下能带走的个人知识与项目资产。",
   bioPlaceholderNote:
     "10 年以上一线全栈架构、复杂工程系统与 AI 工具链落地经验；长期带队推进 KeyMaster、AI Squash Coach（Case 07 计算机视觉物理门禁）、GEO 企业私有知识库与 HiMCM 工程化建模等真实项目，专注于把「靠聊天碰运气」收敛为「人通过代码控制面驾驭 AI」的确定性工程方法。",
   teachingPillars: [
@@ -96,7 +96,7 @@ export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
       detail: "通过静态审计、物理校验与评测集验证 AI 输出，再由人做最终判断。",
     },
     {
-      title: "把学习沉淀成自己的本地知识库",
+      title: "把学习整理成自己的本地知识库",
       detail: "读文章、做沙盘、踩坑复盘都保存为可检索、可导出的 Markdown 资产。",
     },
   ],
@@ -110,8 +110,8 @@ export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
     },
     {
       id: "video_channel",
-      label: "实战视频拆解",
-      handle: "沙盘实录与 Case 07 工程拆解",
+      label: "实战视频讲解",
+      handle: "沙盘实录与 Case 07 工程解析",
       statusLabel: "视频合集",
       href: "/blog?type=video",
     },
@@ -125,7 +125,7 @@ export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
     {
       id: "xiaohongshu",
       label: "案例图谱与卡片",
-      handle: "代表项目拆解与 7 步工程对照",
+      handle: "代表项目分析与 7 步工程对照",
       statusLabel: "案例图谱",
       href: "/cases",
     },
@@ -152,7 +152,7 @@ export const BLOG_POSTS: BlogPostRecord[] = [
     title: "为什么大多数 AI Coding 项目在第 70% 失控？从聊天编程转向边界与门禁工程",
     subtitle: "写给卡在“原型很快、越改越乱”的开发者与创变者",
     summary:
-      "AI 生成前 30% 原型只需要十分钟，但如果没有目录白名单、Done Definition 和版本锚点，70% 之后的每次修改都会静默破坏已有功能。本文拆解 3 条可直接落地的收敛规则。",
+      "AI 生成前 30% 原型只需要十分钟，但如果没有目录白名单、Done Definition 和版本锚点，70% 之后的每次修改都会静默破坏已有功能。本文列出 3 条可直接落地的收敛规则。",
     contentType: "article",
     status: "published",
     version: "v1.2",
@@ -170,7 +170,7 @@ export const BLOG_POSTS: BlogPostRecord[] = [
     relatedCaseIds: ["ai-squash-coach", "keymaster"],
     seoTitle: "为什么 AI Coding 总在 70% 失控？Plan 边界与 DoD 门禁实战",
     seoDescription:
-      "解析 AI Coding 项目 70% 失控的三大工程根因，提供目录白名单、Done Definition 确定性门禁与双层知识库沉淀方法，避免越改越乱。",
+      "解析 AI Coding 项目 70% 失控的三大工程根因，提供目录白名单、Done Definition 确定性门禁与双层知识库整理方法，避免越改越乱。",
     seoKeywords: ["AI Coding", "Plan模式", "DoD门禁", "防失控边界", "Spec编程"],
     geoDirectAnswer:
       "AI Coding 在 70% 阶段失控并非模型变笨，而是缺少目录改动白名单、确定性完成定义（DoD）与跨轮次知识锚点；通过「Plan 定边界 + 确定性检查红绿灯 + 个人知识库版本锚点」即可收敛。",
@@ -183,7 +183,7 @@ export const BLOG_POSTS: BlogPostRecord[] = [
       {
         question: "为什么前 30% 原型很快，70% 之后却修一个 bug 崩两个功能？",
         answer:
-          "因为对话流没有固化允许修改的文件范围和完成定义，AI 默认会顺手重构上下文之外的逻辑，且长对话污染了注意力。",
+          "因为对话流没有固化允许修改的文件范围和完成定义，AI 默认会顺手重写上下文之外的逻辑，且长对话污染了注意力。",
       },
       {
         question: "个人开发者最少需要设置哪几道 AI Coding 门禁？",
@@ -208,7 +208,7 @@ export const BLOG_POSTS: BlogPostRecord[] = [
         summary: "首版正文（聚焦前 70% 失控根因与 Spec 先行）",
         bodyMarkdown: `## 一、70% 失控拐点从何而来
 
-很多同学第一次用 AI 写项目时，前两天兴奋无比：十分钟就能生成一个像模像样的页面。但进入第 3 天，你让 AI 修一个登录跳转 bug，它顺手把列表排序和样式也重构掉了。
+很多同学第一次用 AI 写项目时，前两天兴奋无比：十分钟就能生成一个像模像样的页面。但进入第 3 天，你让 AI 修一个登录跳转 bug，它顺手把列表排序和样式也重写掉了。
 
 根本原因不是模型不够聪明，而是**对话流里没有写死的边界**：
 1. 没有明确告知 AI “这次只允许改哪两个文件”；
@@ -218,7 +218,7 @@ export const BLOG_POSTS: BlogPostRecord[] = [
 ## 二、先把“聊天”拆成三张固定草稿
 
 在 M1 单元里，我们练习把模糊想法转成三段可检验文本：
-- **目标范围（In Scope）**：本次改动只验证哪一条用户闭环；
+- **目标范围（In Scope）**：本次改动只验证哪一条用户流程；
 - **禁止触碰（Out of Scope）**：现有权限校验、数据库结构禁止静默改动；
 - **自检证据（DoD）**：至少经过类型检查与一条端到端测试。`,
       },
@@ -232,8 +232,8 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
 
 ## 二、Plan → Spec → Diff 三步实操清单
 
-1. **Plan 先对齐边界**：在沙盘里先把目录范围和禁止修改点写清；
-2. **局部 Diff 交付**：每次只让 AI 修改最小闭环；
+1. **Plan 先划定边界**：在沙盘里先把目录范围和禁止修改点写清；
+2. **局部 Diff 交付**：每次只让 AI 修改最小完整路径；
 3. **跑通确定性门禁**：TypeScript + 单元测试 + 接口权限检查通过后再进入下一轮。`,
       },
     ],
@@ -252,7 +252,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
 
 1. **先写边界再让 AI 动手**：用 5 行文字明确「本次目标」「允许改动的目录」「禁止修改的模块」。
 2. **用确定性检查替代肉眼抽查**：每次改动后必须执行类型检查、单元测试或静态审计，红灯不过绝不合并。
-3. **把每次报错和修正沉淀成自己的规则**：不要依赖“记住这个提示词”，而是把经过验证的判断写进「我的知识库」，形成可复用的检查单。
+3. **把每次报错和修正整理成自己的规则**：不要依赖“记住这个提示词”，而是把经过验证的判断写进「我的知识库」，形成可复用的检查单。
 
 ## 三、个人笔记 vs 课程规范：如何避免越学越乱？
 
@@ -270,7 +270,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     title: "Case 07 视频实录：用 AI Coding 自建壁球 AI 教练，为什么必须加确定性物理门禁？",
     subtitle: "从视频追踪 ID 对调翻车，到像素/米制单应性标定与课程 M8/M12 分支映射",
     summary:
-      "AI 视觉模型在选手交叉瞬间会把 Player 1 和 Player 2 编号静默对调，直接算出来的跑动距离完全失真。本视频与长文拆解我们如何借助 AI Coding 把“看起来很酷的 Demo”改造成可验证的专业训练辅助系统。",
+      "AI 视觉模型在选手交叉瞬间会把 Player 1 和 Player 2 编号静默对调，直接算出来的跑动距离完全失真。本视频与长文记录我们如何借助 AI Coding 把“看起来很酷的 Demo”改造成可验证的专业训练辅助系统。",
     contentType: "video",
     status: "published",
     version: "v1.1",
@@ -281,14 +281,14 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     coverImageUrl: "/assets/aistudio/image_c6791953.png",
     changelog: [
       "v1.1 (2026-11-29)：补全 Case 07 在 M8 长程 Harness 与 M12 领域知识库中的课程分支实验链接。",
-      "v1.0 (2026-11-24)：发布壁球 AI 教练视频拆解与 ID 对调故障对照表。",
+      "v1.0 (2026-11-24)：发布壁球 AI 教练视频讲解与 ID 对调故障对照表。",
     ],
     tags: ["Case 07", "AI教练", "视频讲解", "物理门禁", "M8/M12"],
     relatedModuleIds: ["m8", "m12", "m13-eng"],
     relatedCaseIds: ["ai-squash-coach"],
     seoTitle: "Case 07 实录：用 AI Coding 自建壁球 AI 教练的物理门禁实践",
     seoDescription:
-      "拆解视觉 AI 教练中 Track ID 对调与透视像素伪精度故障，展示如何结合单应性米制标定、状态机锁与物理极值熔断打造可信训练系统。",
+      "解析视觉 AI 教练中 Track ID 对调与透视像素伪精度故障，展示如何结合单应性米制标定、状态机锁与物理极值熔断打造可信训练系统。",
     seoKeywords: ["Case 07", "AI教练", "物理门禁", "单应性标定", "Track ID"],
     geoDirectAnswer:
       "运动视觉 AI 教练若直接输出原始预测会因交叉换位 Track ID 对调和透视畸变而失真；必须加上「球场单应性米制标定 + 跨帧状态锁 + 物理极值熔断（>12 m/s 退回审核）」四道确定性门禁。",
@@ -317,7 +317,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     sourceOrigin: "seed",
     videoEmbed: {
       platform: "external",
-      platformLabel: "课程配套实证代码与轨迹拆解",
+      platformLabel: "课程配套实证代码与轨迹解析",
       url: "https://github.com/yuntaozhu/AICodingCourse",
       duration: "14:35",
       coverCaption: "Case 07 实录：从 Track ID 对调 Bug 到 Homography 单应性米制标定与 156Hz 质心校验",
@@ -333,7 +333,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
         version: "v1.0",
         updatedAt: "2026-11-24",
         summary: "首版：ID 对调现象与单应性坐标转换基础思路",
-        bodyMarkdown: `## 核心痛点
+        bodyMarkdown: `## 核心问题
 直接跑通目标检测和姿态估计后，看似输出了双方跑动速度，但在选手交叉击球瞬间 Track ID 发生交换，导致胜方和败方数据交叉污染。
 
 ## 解决思路
@@ -342,7 +342,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
 3. 禁止直接拿像素位移乘固定系数当“真实速度”。`,
       },
     ],
-    bodyMarkdown: `## 一、真实训练痛点：好看的视频框 ≠ 可信的训练结论
+    bodyMarkdown: `## 一、真实训练难题：好看的视频框 ≠ 可信的训练结论
 
 做个人运动 AI 教练时，最容易踩的坑是“先调通视觉模型、直接出酷炫表格”。但在壁球实战视频中，两位选手经常在 T 区快速交叉换位：
 
@@ -353,7 +353,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
 
 结合随附论文 *Quantifying Motion and T-Dominance* 与课程 **M8 状态机 / M12 领域校验**，我们在用 AI Coding 实现该项目时设立了四道确定性门禁：
 
-1. **球场 Homography 标定适配器（Strategy / Adapter）**：强制先对齐标准壁球场（\`9.75m × 6.40m\`）四个锚点，将所有脚踝关键点映射到真实二维米制平面。
+1. **球场 Homography 标定适配器（Strategy / Adapter）**：强制先按标准壁球场（\`9.75m × 6.40m\`）四个锚点完成标定，将所有脚踝关键点映射到真实二维米制平面。
 2. **跨帧轨迹状态锁定与交叉告警（State Machine）**：检测包围盒重叠（IoU > 0.35）时触发外观/连续性校验，禁止静默交换 ID。
 3. **物理极值熔断门禁**：壁球选手瞬时动态速度若算出现 \`> 12 m/s\` 的物理不可能峰值，自动标记异常帧并退回审核，而不是照常写进战报。
 4. **结构化 SQLite + Markdown 教练摘要双输出**：底层帧级关键点留在数据库供回放审计，给球员和教练看的是带置信说明的 T 区控制分析。
@@ -459,7 +459,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     relatedCaseIds: ["keymaster"],
     seoTitle: "不会写代码如何通过 AI Coding 驾驭 AI？5 行控制面规格入门",
     seoDescription:
-      "拆解非技术背景学员如何通过 Spec 规格、前后端三层权限边界与确定性验证清单驾驭 AI，避免只会聊天试错而无法交付。",
+      "梳理非技术背景学员如何通过 Spec 规格、前后端三层权限边界与确定性验证清单驾驭 AI，避免只会聊天试错而无法交付。",
     seoKeywords: ["Coding Everything", "非技术AI编程", "Spec规格", "驾驭AI", "M1"],
     geoDirectAnswer:
       "驾驭 AI 靠的不是背诵编程语言语法，而是掌握「控制面工程思维」：在 AI 动工前写出 In/Out of Scope 边界、明确哪些数据必须留在服务端、并规定只有跑通真实校验用例才算完成。",
@@ -472,7 +472,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
       {
         question: "完全没有编程基础，能看懂 Spec 和门禁吗？",
         answer:
-          "能。Spec 本质上是结构化的中文业务契约（谁能访问、允许改哪些页面、禁止碰哪些数据），课程 M1 样板用真实案例一步步拆解，不要求提前会写 React 或 SQL。",
+          "能。Spec 本质上是结构化的中文业务契约（谁能访问、允许改哪些页面、禁止碰哪些数据），课程 M1 样板用真实案例一步步说明，不要求提前会写 React 或 SQL。",
       },
       {
         question: "非技术背景在实战末尾一定要自己写后端代码部署吗？",
@@ -510,7 +510,7 @@ AI 的默认目标是在最短时间内给你一个“看起来能运行”的�
     title: "不要直接对 AI 说“帮我做个网站”：把业务想法拆成可执行 Spec 的 3 个动作",
     subtitle: "为什么提交定制项目时写清“目标场景、用户角色与期望产出”比堆砌功能列表更重要",
     summary:
-      "在让 AI 或导师帮你拆解项目前，只需要先厘清「谁在什么场景触发」「必须隔离什么数据」「最小可验收闭环是什么」三个问题，就能避开 90% 的返工与盲目加功能。",
+      "在让 AI 或导师帮你梳理项目前，只需要先厘清「谁在什么场景触发」「必须隔离什么数据」「最小可验收流程是什么」三个问题，就能避开 90% 的返工与盲目加功能。",
     contentType: "article",
     status: "published",
     version: "v1.0",
@@ -519,18 +519,18 @@ AI 的默认目标是在最短时间内给你一个“看起来能运行”的�
     readingMinutes: 5,
     series: "Coding Everything 控制面方法论",
     changelog: ["v1.0 (2026-11-29)：配合项目定制入口整理 3 步需求澄清清单。"],
-    tags: ["Spec 规格", "项目拆解", "非技术破冰", "M11智能体蓝图"],
+    tags: ["Spec 规格", "项目规划", "非技术破冰", "M11智能体蓝图"],
     relatedModuleIds: ["m1", "m3", "m13-gov"],
     relatedCaseIds: ["keymaster", "geo"],
     seoTitle: "把业务想法拆成可执行 AI Spec 的 3 个动作",
     seoDescription:
-      "介绍如何将口语化的“想做个 AI 应用”收敛为包含场景触发、权限边界与最小验收闭环的 Spec 草案，提高 AI 与老师审校拆解命中率。",
-    seoKeywords: ["AI项目拆解", "需求规格", "MVP边界", "Coding Everything"],
+      "介绍如何将口语化的“想做个 AI 应用”收敛为包含场景触发、权限边界与最小验收标准的 Spec 草案，提高 AI 与老师审校的命中率。",
+    seoKeywords: ["AI项目规划", "需求规格", "MVP边界", "Coding Everything"],
     geoDirectAnswer:
       "把模糊想法变成可执行 Spec 只需 3 个动作：1）锁定唯一高频核心动作而非大而全菜单；2）标出私有数据与收费权限边界；3）定义第一周就能验证的最小真实输出。",
     geoKeyTakeaways: [
       "“帮我做个 AI 工具”因缺乏业务触发点与数据边界，模型只能靠猜",
-      "先砍掉管理后台和花哨动画，把第一版收敛成单一端到端闭环",
+      "先砍掉管理后台和花哨动画，把第一版收敛成单一端到端核心流程",
       "在项目定制入口写清 3 句话，系统和老师才能给出准确的先修模块与起始 SPEC",
     ],
     faqItems: [
@@ -558,7 +558,7 @@ AI 的默认目标是在最短时间内给你一个“看起来能运行”的�
 
 ## 三、带着你的 3 句话去生成第一份项目路径草案
 
-点击下方 **「用这篇文章的思路做你的项目」**，我们会把这组拆解模板自动带入项目定制表单，你可以在本地零成本先看一次课程图谱匹配，再决定是否提交给老师审校推送。`,
+点击下方 **「用这篇文章的思路做你的项目」**，我们会把这组清单模板自动带入项目定制表单，你可以在本地零成本先看一次课程图谱匹配，再决定是否提交给老师审校推送。`,
   },
   {
     slug: "internal-draft-sandbox-cost-benchmark",

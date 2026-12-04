@@ -53,15 +53,15 @@ const CORE_HOME_FAQS = [
   },
   {
     q: "提交想做的项目后，系统分析和老师确认有什么区别？",
-    a: "未登录仅在浏览器做本地规则预览（不写库）；登录后生成的 AI 草案仅对你自己可见，既不是正式路线也不会提前解锁付费模块。只有经过你在工作台确认送审、并由老师审校推送（确认路径、补充注意要点与起始规格）后，才作为正式推荐方案进入你的实操区。",
+    a: "未登录时只在浏览器本地预览，不写入数据库。登录后生成的 AI 草案也只对你本人可见，不算正式路线，也不会提前解锁付费模块。只有你在工作台确认送审，并由老师核定路径、补好注意要点和起始规格后，方案才会进入你的实操区。",
   },
   {
     q: "老师会覆盖我原来的工作区代码或个人笔记吗？一期支持哪些指导？",
-    a: "绝不覆盖。老师确认推送的知识包只在首次立项时注入初始规格；后续老师修订版本（如 v2）仅在工作区提示差异由你主动对照。目前一期实操默认开放「单轮异步拆解点评」（每项目同时最多 2 个进行中请求，不承诺固定实时回复时长）；关键里程碑审校与 1 对 1 连线将随教师容量分期开放。",
+    a: "不会覆盖。老师推送的知识包只在第一次立项时写入初始规格。后续如果老师更新版本（例如 v2），工作区只会提示差异，由你决定是否对照参考。目前一期先开放单轮异步文字点评，每个项目同时最多保留 2 个待处理请求，不承诺固定回复时长。关键阶段审校和 1 对 1 连线会按老师时间分期开放。",
   },
   {
     q: "付费会员到期后，我的知识库和项目草案还能带走吗？",
-    a: "能。订阅到期仅暂停未解锁付费模块的继续更新；只要账号存在，你在「我的知识库」保存的笔记、原文快照和 Living Markdown/JSON 导出功能始终保持可访问、可完整导出带走。",
+    a: "可以。订阅到期后，只是不再更新未付费的课程模块。只要账号还在，你在「我的知识库」里存下的笔记、原文快照和 Markdown/JSON 导出都可以继续打开，也能随时全部带走。",
   },
 ];
 
@@ -195,11 +195,11 @@ export default function OfficialHomePage({
                   </span>
                 </h1>
                 <p className="text-[15.5px] sm:text-base text-slate-700 leading-[1.75] max-w-xl">
-                  当 AI 自动生成 PPT、课件与论文已沦为廉价能力，真正的跃迁绝不是用 21 世纪的概率机器去继续印刷 19 世纪的静态文件，更不是滑向积累{" "}
+                  AI 已经能快速生成 PPT、课件和论文草稿。但用生成模型继续印刷静态文件，或者图省事让 AI 一键代劳，只会积累{" "}
                   <strong className="text-slate-950 font-semibold">“认知债务”</strong>
-                  的一键代劳。既然人脑与 LLM 都是不断修正先验的贝叶斯系统，
+                  ，让人越用越失去判断力。{" "}
                   <strong className="text-slate-950 font-semibold">Coding Everything</strong>{" "}
-                  用 AI Coding 把抽象知识编译为可操纵的活体认知沙盒——人类主导主动采样与边界探索，AI 作为静默的心理理论引擎追踪双边散度并仅在盲区做对比式纠偏，让 AI 从替代思考的“认知拐杖”蜕变为校准人类智慧边界的“认知共生体”。
+                  用 AI Coding 把抽象知识做成可以动手试错的活体认知沙盒。你来设定边界、亲自采样验证，AI 只在出现偏差时给出反例提醒，帮你守住思考和把关的主动权。
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -255,7 +255,7 @@ export default function OfficialHomePage({
                 </div>
                 <div className="p-5 space-y-3 border-t border-slate-200 bg-white">
                   <div className="text-[11px] font-mono font-semibold text-sky-700">
-                    DUAL-BAYESIAN RESONANCE · 拿回人机协同主导权的四步闭环
+                    DUAL-BAYESIAN RESONANCE · 拿回人机协同主导权的四个步骤
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                     <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
@@ -278,7 +278,7 @@ export default function OfficialHomePage({
                     </div>
                     <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5">
                       <div className="font-mono text-[11px] text-emerald-700 font-semibold">
-                        04 协同沉淀
+                        04 整理留存
                       </div>
                       <div className="font-semibold text-emerald-950 mt-0.5 leading-snug">
                         可带走的 Living Markdown 库
@@ -298,7 +298,7 @@ export default function OfficialHomePage({
                 {metrics.moduleCount} 门实战系统课
               </dd>
               <div className="text-xs text-slate-600 mt-0.5">
-                {metrics.unitCount} 个拆解单元配套 {metrics.quizQuestionCount} 题核验
+                {metrics.unitCount} 个实操单元，配套 {metrics.quizQuestionCount} 题核验
               </div>
             </div>
             <div>
@@ -344,7 +344,7 @@ export default function OfficialHomePage({
                 在实践项目的深入中，看清「可塑活体沙盒」如何搭起可控人机系统
               </h2>
               <p className="text-sm sm:text-[15px] text-slate-600 leading-[1.7]">
-                选择下方人机协同推进阶段与真实实践方向，直观对照“黑盒代劳如何积累认知债务”，以及课程如何在每一步通过先验探索与对比反例陪你守住最终判断权。
+                点击下方不同阶段和案例方向，直接对比“一键代劳为什么会越改越乱”。每一步都有先验试错和反例对比，帮你把判断权留在自己手里。
               </p>
             </div>
 
@@ -489,7 +489,7 @@ export default function OfficialHomePage({
                 onClick={() => onNavigatePage("cases")}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer self-start sm:self-auto"
               >
-                <span>查看完整 {metrics.moduleCount} 模块矩阵、Starter Kit 与全量案例库 (/cases)</span>
+                <span>查看全部 {metrics.moduleCount} 个课程模块、Starter Kit 目录与案例库 (/cases)</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -534,7 +534,7 @@ export default function OfficialHomePage({
                         }
                         className="text-sky-700 font-semibold hover:underline cursor-pointer"
                       >
-                        拆解细节 →
+                        查看项目细节 →
                       </button>
                     </div>
                   </article>
@@ -665,7 +665,7 @@ export default function OfficialHomePage({
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
-                    <span>一期开放单轮异步卡点拆解（不承诺固定 SLA）</span>
+                    <span>一期先开放单轮异步文字点评（不承诺固定回复时长）</span>
                   </li>
                 </ul>
               </div>
@@ -725,7 +725,7 @@ export default function OfficialHomePage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-sm">
             <div className="text-xs font-mono font-semibold text-sky-700">
-              INSTRUCTOR &amp; AUTHOR · 主讲人与工程方法沉淀
+              INSTRUCTOR &amp; AUTHOR · 主讲人与工程经验
             </div>
             <div>
               <h2 className="text-xl font-bold text-slate-900">{AUTHOR_PROFILE_CONFIG.displayName}</h2>
@@ -835,7 +835,7 @@ export default function OfficialHomePage({
                 <a href="#custom-project" className="text-sky-700 font-semibold underline">
                   #custom-project 项目定制入口
                 </a>
-                ；此表单专为小班候补、企业研发内训与学校合作留存。
+                。下方表单专用于小班候补、企业研发内训与学校合作登记。
               </p>
             </div>
 

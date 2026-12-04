@@ -195,7 +195,7 @@ export default function ProjectIntakeWidget({
             PROJECT-DRIVEN CUSTOMIZATION · 项目驱动路径定制
           </div>
           <h3 className="mt-1 text-xl sm:text-2xl font-bold text-slate-900">
-            输入你想做的项目，获取「系统初步拆解 + 老师审校确认」路径
+            输入你想做的项目，获取「系统初筛建议 + 老师审校确认」路径
           </h3>
         </div>
         <span className="inline-flex items-center gap-1.5 text-[11.5px] font-mono text-slate-600 shrink-0">
@@ -303,7 +303,7 @@ export default function ProjectIntakeWidget({
           <div className="text-xs text-slate-600">
             {isSignedIn
               ? "已登录：将调用受限流保护的服务端结构化分析生成 AI 草案，再由你确认是否送审老师。"
-              : "未登录可先免费跑本地规则预览；登录后保留草稿并进入教师确认闭环。"}
+              : "未登录可先免费跑本地规则预览；登录后保留草稿并进入教师审校流程。"}
           </div>
           <button
             type="submit"

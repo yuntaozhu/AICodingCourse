@@ -262,7 +262,7 @@ export default function BlogHubPage({
                 主讲人公开专栏与案例实录
               </h1>
               <p className="mt-2.5 max-w-[66ch] text-[15px] sm:text-base leading-[1.75] text-slate-600">
-                围绕「双贝叶斯认知共振 × 通过 AI Coding 驾驭 AI」，拆解边界工程、反平滑拟合与领域实证。支持一键收藏进「我的知识库」，或带着文章里的工程方法直接提交你的定制项目需求。
+                围绕「通过 AI Coding 驾驭 AI」，写清工程边界、反平滑拟合与领域实证。读到的好方法可以一键存进「我的知识库」，也可以直接提交你想做的项目，定制自己的学习路径。
               </p>
               <p className="mt-2 text-xs text-slate-500 font-medium">
                 {AUTHOR_PROFILE_CONFIG.displayName} · {AUTHOR_PROFILE_CONFIG.roleTitle}

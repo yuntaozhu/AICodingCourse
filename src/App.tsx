@@ -175,7 +175,7 @@ function App() {
       return;
     }
     syncRouteSeoMetadata({
-      title: "主讲人专栏与 AI 学习工作台 · 把阅读与实操沉淀成可带走的个人知识资产",
+      title: "Coding Everything · AI 学习工作台 · 把阅读与实操记成可带走的个人知识资产",
       description: AUTHOR_PROFILE_CONFIG.tagline,
       pathname,
     });
@@ -248,7 +248,7 @@ function App() {
     { id: "m2", label: "M2 @上下文", title: "Module 2: Cursor 上下文工程与全量理解", slides: Module2Slides },
     { id: "m3", label: "M3 全栈实战", title: "Module 3: Cursor 独立产品实战练习", slides: Module3Slides },
     { id: "m4", label: "M4 Rules·MCP", title: "Module 4: .cursor/rules、AGENTS.md 与 MCP 架构", slides: Module4Slides },
-    { id: "m5", label: "M5 DoD自愈", title: "Module 5: DoD 完成定义与终端自愈闭环", slides: Module5Slides },
+    { id: "m5", label: "M5 DoD自愈", title: "Module 5: DoD 完成定义与终端自愈流程", slides: Module5Slides },
     { id: "m6", label: "M6 异步Bugbot", title: "Module 6: Background Agents、CLI 与 Bugbot", slides: Module6Slides },
     { id: "m7", label: "M7 ROI演进", title: "Module 7: 独立开发者 ROI 与架构大脑", slides: Module7Slides },
     { id: "m8", label: "M8 长程Harness", title: "Module 8: 长程软件任务的 Harness 与多 Coding Agent 协同", slides: Module8Slides },

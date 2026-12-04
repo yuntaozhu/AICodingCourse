@@ -80,13 +80,13 @@ export interface DesignPatternLine {
 }
 
 export const CORE_TEACHING_FLOW_STEPS = [
-  { step: "01", title: "业务 / 研究问题", detail: "从真实考后复盘、数模赛题、会议痛点或企业业务事实出发" },
+  { step: "01", title: "业务 / 研究问题", detail: "从真实考后复盘、数模赛题、会议难题或企业业务事实出发" },
   { step: "02", title: "需求与证据", detail: "拆清数据来源、角色边界与禁止编造的字段清单" },
   { step: "03", title: "Spec / 架构决策", detail: "编写 SPEC.md、ADR 与仅在变化点引入的设计模式" },
   { step: "04", title: "AI Coding 实现", detail: "在 .cursorrules 与目录白名单约束下完成局部 Diff" },
   { step: "05", title: "测试与评审", detail: "确定性判核、静态审计、回归用例与教师 HITL 审校" },
   { step: "06", title: "演示交付", detail: "输出可演示原型、实证报告与交接 Handoff 文档" },
-  { step: "07", title: "复盘沉淀", detail: "脱敏归档至双链路 WIKI，经授权进入公开作品集" },
+  { step: "07", title: "复盘归档", detail: "脱敏归档至双线 WIKI，经授权进入公开作品集" },
 ] as const;
 
 export const PATTERN_REFLECTION_QUESTIONS = [
@@ -102,7 +102,7 @@ export const DESIGN_PATTERN_LINES: DesignPatternLine[] = [
     name: "状态机",
     englishName: "State Machine",
     caseChangePoint:
-      "会议生命周期、作业提交状态（draft → submitted → changes_requested → approved）、复测闭环与多目标跨帧 Track ID 状态锁定",
+      "会议生命周期、作业提交状态（draft → submitted → changes_requested → approved）、二次复测流转与多目标跨帧 Track ID 状态锁定",
     relatedCaseIds: ["ece-brain", "keymaster", "ai-squash-coach"],
     relatedModuleIds: ["m3", "m8", "m11"],
     withoutPatternRisk:
@@ -157,7 +157,7 @@ export const DESIGN_PATTERN_LINES: DesignPatternLine[] = [
     relatedCaseIds: ["ece-brain", "keymaster"],
     relatedModuleIds: ["m6", "m8", "m13-eng"],
     withoutPatternRisk: "主流程同步等待通知、归档和日志写入，接口阻塞且高度耦合",
-    abstractionCost: "异步事件排查链路变长，需幂等标识与失败重试记录",
+    abstractionCost: "异步事件排查路径变长，需幂等标识与失败重试记录",
     simplerAlternative: "低频单步同步场景直接在事务返回后执行轻量记录即可",
   },
 ];
@@ -184,7 +184,7 @@ export const AI_COACH_COURSE_BRANCH: CaseCourseBranchStep[] = [
   {
     moduleId: "m8",
     moduleCode: "M8",
-    branchFocus: "长程迭代 Harness 与 Schema 演进：从 track_id 错位演进到 stable_track_id + feature_list 交接",
+    branchFocus: "长程延续 Harness 与 Schema 演进：从 track_id 错位演进到 stable_track_id + feature_list 交接",
     artifactOrGate: "用最小迁移脚本与前后帧对照证据消除 Track ID 1↔2 翻转与 9/22/25 漂移",
   },
   {
@@ -212,7 +212,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
     id: "keymaster",
     code: "CASE 01",
     title: "KeyMaster · AI 个性化学习与考试诊断",
-    subtitle: "个人学习档案隔离、客观题确定性判核、AI 诊断建议与复测闭环原型",
+    subtitle: "个人学习档案隔离、客观题确定性判核、AI 诊断建议与复测验证原型",
     domain: "personal-learning",
     domainLabel: "个人学习与考试诊断",
     audienceLane: "student_parent",
@@ -231,7 +231,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
     isPrimaryPillar: true,
     template: {
       problem:
-        "考后错题往往只剩一个冷冰冰的总分，直接把题目拍照扔给通用大模型又容易变成“抄一遍答案就以为会了”，缺少持续知识点追踪与复测闭环。",
+        "考后错题往往只剩一个冷冰冰的总分，直接把题目拍照扔给通用大模型又容易变成“抄一遍答案就以为会了”，缺少持续知识点追踪与复测机制。",
       whatWasBuilt:
         "基于 KeyMaster 原型在系统中拆出独立的「学习诊断 / 考试档案」领域：录入题目与标准答案后由服务端确定性判分，对薄弱知识点给出带边界标注的 AI 诊断建议，映射到课程复习模块并跟踪复测是否通过。",
       learnerRoleAndContribution:
@@ -254,7 +254,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
     id: "himcm",
     code: "CASE 02",
     title: "HiMCM #19243 · 国际数模计算建模工作流",
-    subtitle: "研究问题拆解、物理基线内核锁死、敏感性分析与 25 页全英文论文交付",
+    subtitle: "研究问题分解、物理基线内核锁死、敏感性分析与 25 页全英文论文交付",
     domain: "research-modeling",
     domainLabel: "研究与计算建模",
     audienceLane: "student_parent",
@@ -275,7 +275,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       problem:
         "72 小时高压建模赛中，常见误区是直接让 AI 写完整论文，导致数学公式、代码输出与图表数值互相矛盾，或出现模型无法解释的边界跳变。",
       whatWasBuilt:
-        "建立“赛前 WIKI 沉淀 → .cursorrules 锁死物理计算内核 → 基线模型与参数敏感性分析脚本 → 图表与 19243.pdf 论文联动核查”的建模工程主线。",
+        "建立“赛前 WIKI 积累 → .cursorrules 锁死物理计算内核 → 基线模型与参数敏感性分析脚本 → 图表与 19243.pdf 论文联动核查”的建模工程主线。",
       learnerRoleAndContribution:
         "学生团队提出物理假设、跨学科引入《洛书》九宫格结构框架、揪出湿度直角跳变与暴雨评分饱和两处关键缺陷，并在提交前人工核验结论是否被实验数据严格支撑。",
       deliverables:
@@ -286,7 +286,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
         "已实现真实竞赛归档；用于训练学生从开放题目出发完成严谨工程建模，而非代写论文。",
     },
     workflowSteps: [
-      "拆解开放题目约束并建立假设与公开数据来源清单",
+      "梳理开放题目约束并建立假设与公开数据来源清单",
       "用 .cursorrules 锁死独立物理/数学计算函数，禁止模型直接编造输出",
       "运行多组参数敏感性分析与极端工况回归验证",
       "教师核查论文结论与实验数据口径是否严格一致",
@@ -303,7 +303,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
     maturityStatus: "implemented",
     maturityLabel: "已实现开源原型（课程含固定评测模拟）",
     simulationVsRealNote:
-      "基于开源原型 -ECE-Brain-Meeting 拆解教学；产品源码原型已实现，学习系统内的多场景对话回归与 ACL 越权拦截测试采用固定评测基准集进行可重复验证。",
+      "基于开源原型 -ECE-Brain-Meeting 组织教学；产品源码原型已实现，学习系统内的多场景对话回归与 ACL 越权拦截测试采用固定评测基准集进行可重复验证。",
     coursePathLabel: "企业产品研发路径（M4 → M6 → M8 → M11 → M12 → M13-Eng）",
     moduleIds: ["m4", "m6", "m8", "m11", "m12", "m13-eng"],
     starterTemplateSlug: "ece-brain-meeting-lab",
@@ -311,7 +311,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
     publicUrl: "https://github.com/yuntaozhu/-ECE-Brain-Meeting.git",
     publicUrlLabel: "参考开源原型 -ECE-Brain-Meeting",
     consentBoundary:
-      "公开展示基于开源代码库的架构拆解与脱敏会议样例，真实科研组会或企业会议的未公开文档严格保留在 ACL Pre-filter 权限边界之后。",
+      "公开展示基于开源代码库的架构解析与脱敏会议样例，真实科研组会或企业会议的未公开文档严格保留在 ACL Pre-filter 权限边界之后。",
     isPrimaryPillar: true,
     template: {
       problem:
@@ -319,7 +319,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       whatWasBuilt:
         "围绕真实会议流转设计“议程状态机（未开始/讨论中/待表决/已归档） + AI 发言决策责任链 + 可插拔模型 Provider Adapter + 检索前权限过滤”架构，并配套对话失败场景回归集。",
       learnerRoleAndContribution:
-        "学员观察真实会议痛点编写 SPEC.md 与架构决策记录（ADR），实现状态机转换与发言拦截规则，并用越权测试与降级日志完成验收。",
+        "学员观察真实会议难题编写 SPEC.md 与架构决策记录（ADR），实现状态机转换与发言拦截规则，并用越权测试与降级日志完成验收。",
       deliverables:
         "会议系统 SPEC 与 ADR、核心状态机与 Adapter 代码、回归用例日志，以及区分“演示模拟 vs 生产部署”的能力边界说明书。",
       verificationMethod:
@@ -370,7 +370,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
         "已完成原型与静态门禁体系；长期自然检索引用效果受行业竞争与外部权重影响，需持续监测并剔除非 GEO 归因因素。",
     },
     workflowSteps: [
-      "访谈企业业务负责人，沉淀可公开事实清单、权威出处与禁用宣传红线",
+      "访谈企业业务负责人，整理可公开事实清单、权威出处与禁用宣传红线",
       "定义品牌/门店/服务结构化数据，缺失证据的字段强制保持「待核验」",
       "运行规则审计拦截无出处或过期表述，并通过人工门禁（HITL）审批发布",
       "构建非品牌问题集定期抽样多模型引用，结合真实线索做业务归因复盘",
@@ -396,7 +396,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221EM8ZFpbPNHJ0jxL7fu3P79MsvnimnnmZ%22%5D,%22action%22:%22open%22,%22userId%22:%22115297251971795371362%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing",
     publicUrlLabel: "查看 AI Novel Studio 对话实录",
     consentBoundary:
-      "公开展示工程方法、测试计数与拆解步骤，作者私有手稿与本地库保留在用户浏览器/本地目录。",
+      "公开展示工程方法、测试计数与分步过程，作者私有手稿与本地库保留在用户浏览器/本地目录。",
     isPrimaryPillar: false,
     template: {
       problem:
@@ -404,7 +404,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       whatWasBuilt:
         "把“基础保存 → 三层大纲 → 人物记忆库 → 续写引擎”拆成独立模块逐块锁死，并将“作者正式设定”与“AI 草稿建议”强隔离。",
       learnerRoleAndContribution:
-        "非编程背景创作者主导功能边界拆解、只读体检与 380 多项防回归测试检查，亲自核验章节状态回滚一致性。",
+        "非编程背景创作者主导功能边界划分、只读体检与 380 多项防回归测试检查，亲自核验章节状态回滚一致性。",
       deliverables:
         "本地优先创作工作台、多章节状态机与 380+ 项自动化检查套件。",
       verificationMethod:
@@ -421,7 +421,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
     id: "philosophy-platform",
     code: "CASE 06",
     title: "哲学研究平台 · 原典对照与防幻觉引文工作台",
-    subtitle: "人文学科逻辑拆解力转化为“界定 → 论点 → 反驳 → 原典出处”严谨系统",
+    subtitle: "人文学科逻辑梳理力转化为“界定 → 论点 → 反驳 → 原典出处”严谨系统",
     domain: "research-modeling",
     domainLabel: "研究与学术文献整理",
     audienceLane: "both",
@@ -440,7 +440,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       problem:
         "AI 辅助哲学与人文研究时极易伪造原典页码或混淆不同学派概念边界。",
       whatWasBuilt:
-        "按“概念界定 → 核心论点 → 常见反驳 → 权威出处”拆解检索上下文与引文锚点，强制要求缺出处时安全拒答。",
+        "按“概念界定 → 核心论点 → 常见反驳 → 权威出处”组织检索上下文与引文锚点，强制要求缺出处时安全拒答。",
       learnerRoleAndContribution:
         "学者本人界定原典译名规范与检索边界规则，抽检无证据时的拒答与跨语种对照准确性。",
       deliverables:
@@ -458,11 +458,11 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
   {
     id: "ai-squash-coach",
     code: "CASE 07",
-    title: "AI Squash Coach · 论文对齐的个人 AI 壁球教练与分支模板",
+    title: "AI Squash Coach · 参照论文基线的个人 AI 壁球教练与分支模板",
     subtitle:
       "从 CV 跟踪 ID 翻转、SQLite <BLOB> 静默类型损坏与像素伪指标排障，到依据运动生物力学论文打造可信个人 AI 教练",
     domain: "personal-coach",
-    domainLabel: "AI 教练与个人域赋能",
+    domainLabel: "AI 教练与个人日常工具",
     audienceLane: "both",
     maturityStatus: "implemented",
     maturityLabel: "已实现（AI Studio 真实排障实录 · 含论文实证）",
@@ -500,9 +500,9 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       deliverables:
         "可验证的领域指标 Spec、SQLite Schema 强类型持久化与 Sanity Check 诊断脚本、前后排障证据截图集，以及可迁移至个人兴趣（球类/健身/钢琴/口语）的 AI 教练工作台原型。",
       verificationMethod:
-        "1) 数据库非 <BLOB> 与 stable_track_id 断言；2) Data Sanity Check（FPS / 总点数 / 独立帧 / 分析时长）对照；3) 对齐论文速度区间（均值 ~1.8–2.6 m/s、过滤 >9 m/s 噪点）；4) coach-sanity-eval-v1 确定性门禁评测。",
+        "1) 数据库非 <BLOB> 与 stable_track_id 断言；2) Data Sanity Check（FPS / 总点数 / 独立帧 / 分析时长）对照；3) 核对论文速度区间（均值 ~1.8–2.6 m/s、过滤 >9 m/s 噪点）；4) coach-sanity-eval-v1 确定性门禁评测。",
       currentStageAndLimits:
-        "已完成壁球 CV+SQLite 排障闭环实录并抽象为全课标准「AI 教练共创分支」与 Starter Kit；生产级实时 60fps 相机标定与多角度 3D 动作捕捉不在课程零门槛沙盘范围，且严禁将输出当作医学诊断依据。",
+        "已完成壁球 CV+SQLite 排障全流程实录并抽象为全课标准「AI 教练共创分支」与 Starter Kit；生产级实时 60fps 相机标定与多角度 3D 动作捕捉不在课程零门槛沙盘范围，且严禁将输出当作医学诊断依据。",
     },
     workflowSteps: [
       "读透领域论文/专业基准，拒绝直接让 AI 自由发挥定义“像素距离”等无效虚荣指标",
@@ -529,7 +529,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
       },
       {
         step: "03",
-        stageLabel: "对齐论文 · 脚踝接地质心模型",
+        stageLabel: "参照论文 · 脚踝接地质心模型",
         title: "引入 left_ankle / right_ankle 足底关键点抑制边界框晃动",
         imageUrl: "/assets/aistudio/image_e1d6a7f6.png",
         observation: "挥拍大幅度后仰会让全身检测框中心乱跳；对照 Buote 等人（2016）论文，改以双脚脚踝接地平面估计真实场地坐标。",
@@ -557,7 +557,7 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
         title: "构建数据健康度诊断脚本查出 FPS 24.95 / 34 点 / 0.72 秒",
         imageUrl: "/assets/aistudio/image_e4541804.png",
         observation: "强制先输出视频帧率、数据库总行数、独立视频帧数（18 帧）与总分析时长（0.72 秒），瞬间定位异常源头并非算法微调问题。",
-        fixOrTakeaway: "对应 M5 DoD 闭环：先让确定性脚本打印输入/中间态健康检查，再排查下游业务公式。",
+        fixOrTakeaway: "对应 M5 DoD 流程：先让确定性脚本打印输入/中间态健康检查，再排查下游业务公式。",
       },
       {
         step: "07",

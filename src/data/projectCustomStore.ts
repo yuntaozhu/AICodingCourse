@@ -95,7 +95,7 @@ export const GUIDANCE_STATUS_LABELS: Record<PracticeGuidanceStatus, string> = {
 };
 
 export const ANALYSIS_SOURCE_LABELS: Record<ProposalAnalysisSource, string> = {
-  ai_model: "服务端 AI 结构化拆解（草案）",
+  ai_model: "服务端 AI 结构化分析（草案）",
   rule_fallback: "确定性课程图谱匹配（AI 服务降级兜底）",
   rule_preview: "确定性课程图谱即时预览（本地草案）",
 };
@@ -118,7 +118,7 @@ const MODULE_SIGNAL_RULES: ModuleSignalRule[] = [
   {
     moduleId: "m3",
     keywords: /(全栈|网站|网页|小程序|mvp|表单|登录|用户|数据库|前后端)/i,
-    reasonTemplate: (m) => `描述涉及「${m}」，需通过 M3 跑通安全前后端与持久化全栈闭环`,
+    reasonTemplate: (m) => `描述涉及「${m}」，需通过 M3 跑通安全前后端与持久化全栈原型`,
   },
   {
     moduleId: "m4",
@@ -259,18 +259,18 @@ export function analyzeProjectDeterministic(input: {
     pushModule(
       "m13-eng",
       "recommended",
-      "面向工程实现者的生产级 Harness、ACL 运行时与 Dual Eval 交付闭环",
+      "面向工程实现者的生产级 Harness、ACL 运行时与 Dual Eval 完整交付",
       500
     );
   } else {
     if (picks.length < 3) {
-      pushModule("m3", "core", "针对「70% 失控」痛点，系统跑通一次带鉴权与持久化的全栈原型", 5);
+      pushModule("m3", "core", "针对「70% 失控」难题，系统跑通一次带鉴权与持久化的全栈原型", 5);
       pushModule("m5", "recommended", "用确定性自检清单替代盲目反复贴报错日志", 5);
     }
     pushModule(
       picks.some((p) => p.moduleId === "m12" || p.moduleId === "m8") ? "m13-eng" : "m13-gov",
       "optional",
-      "根据你最终是否亲手部署后端服务，在 M13-Gov 治理闭环或 M13-Eng 工程交付间二选一验收",
+      "根据你最终是否亲手部署后端服务，在 M13-Gov 治理评审或 M13-Eng 工程交付间二选一验收",
       500
     );
   }
@@ -309,7 +309,7 @@ export function analyzeProjectDeterministic(input: {
     `# SPEC 草案 · ${titleLabel}`,
     ``,
     `- 目标场景：${goal || "待补充具体业务场景与触发流程"}`,
-    `- 期望产出：${outcome || "可验证的最小可用闭环（MVP）"}`,
+    `- 期望产出：${outcome || "可验证的最小可用原型（MVP）"}`,
     `- 建议主航道：${trackHint || "Track 1 · 基础入门与全栈心智模型"}`,
     `- 最小红线约束：禁止把密钥写进前端或仓库；所有跨用户操作须经过服务端身份与权限检查。`,
   ].join("\n");
@@ -319,8 +319,8 @@ export function analyzeProjectDeterministic(input: {
 
   return {
     summary: isTooShort
-      ? "项目描述尚偏宽泛：建议先从 M1 规格蓝图起步，补充具体使用场景、输入来源和期望交付形式，以便老师给出更精准的拆解。"
-      : `围绕「${titleLabel}」，核心难点在于把目标拆解为受边界约束的 Spec、隔离敏感数据访问，并用确定性校验取代靠感觉验收。建议优先沿着 ${topPicks
+      ? "项目描述尚偏宽泛：建议先从 M1 规格蓝图起步，补充具体使用场景、输入来源和期望交付形式，以便老师给出更切合的方案。"
+      : `围绕「${titleLabel}」，核心难点在于把目标写成受边界约束的 Spec、隔离敏感数据访问，并用确定性校验取代靠感觉验收。建议优先沿着 ${topPicks
           .slice(0, 3)
           .map((p) => p.moduleCode)
           .join(" → ")} 推进。`,
@@ -344,12 +344,12 @@ export function analyzeProjectDeterministic(input: {
       {
         step: 2,
         title: "02 · 跑通最小可控原型与输入校验",
-        deliverable: "在工作区完成首个端到端闭环并通过静态规则门禁检查",
+        deliverable: "在工作区完成首个端到端流程并通过静态规则门禁检查",
       },
       {
         step: 3,
         title: "03 · 验证异常边界与人工复盘归档",
-        deliverable: "补齐越权/空输入边界测试，将经验沉淀进个人知识库",
+        deliverable: "补齐越权/空输入边界测试，将经验记入个人知识库",
       },
     ],
     referenceNoteIds: [],

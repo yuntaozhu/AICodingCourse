@@ -44,7 +44,7 @@ interface CaseLibraryPageProps {
 const DOMAIN_FILTERS: Array<{ id: "all" | CaseDomainKey; label: string }> = [
   { id: "all", label: "全部案例领域" },
   { id: "personal-learning", label: "个人学习与考试诊断" },
-  { id: "personal-coach", label: "AI 教练与个人域赋能" },
+  { id: "personal-coach", label: "AI 教练与个人日常工具" },
   { id: "research-modeling", label: "研究与计算建模" },
   { id: "enterprise-product", label: "企业 AI 产品项目" },
   { id: "enterprise-growth", label: "企业增长与营销技术" },
@@ -129,7 +129,7 @@ export default function CaseLibraryPage({
               <strong className="text-slate-950 font-semibold">ECE-Brain AI 会议系统</strong>、
               <strong className="text-slate-950 font-semibold">GEO 企业事实工作台</strong> 与{" "}
               <strong className="text-slate-950 font-semibold">AI Squash Coach 个人运动教练分支</strong>{" "}
-              沉淀为可进入课程、Project Studio 与教师评审的实证项目主线。每个案例清晰标注「已实现 / 演示模拟 / 规划中」，以可核验交付代替空泛宣传。
+              整理为可进入课程、Project Studio 与教师评审的实证项目主线。每个案例都明确标出「已实现 / 演示模拟 / 规划中」，用可核验的交付物代替空泛宣传。
             </p>
           </div>
 
@@ -419,7 +419,7 @@ export default function CaseLibraryPage({
                 </span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                完整课程模块矩阵与 Starter Kit 目录契约
+                完整课程模块清单与 Starter Kit 目录契约
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 M1 全单元与双贝叶斯活体沙盘向所有访客免费开放；点击任意模块可直接进入工作台查看学习路线，或在首页输入你的项目获取老师确认的定制模块组合。

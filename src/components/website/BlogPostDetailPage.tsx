@@ -1038,7 +1038,7 @@ export default function BlogPostDetailPage({
                   <div>
                     <h2 className="text-base font-bold text-slate-900">把这篇方法用到你自己的项目上</h2>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      你可以先保存到「我的知识库」（锁存原文 {post.version} 只读快照），也可以直接提交你想做的项目，让系统与主讲人帮你拆解所需课程模块。
+                      你可以先保存到「我的知识库」（锁存原文 {post.version} 只读快照），也可以直接提交你想做的项目，让系统与主讲人帮你梳理所需课程模块。
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -1207,7 +1207,7 @@ export default function BlogPostDetailPage({
                   继续实操：定制你的项目或免费试学
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  先零门槛体验 M1 沙盘，或直接提交你想做的项目，获取系统初步拆解与老师确认路线。
+                  先零门槛体验 M1 沙盘，或直接提交你想做的项目，获取系统初步梳理与老师确认路线。
                 </p>
                 <div className="mt-4 space-y-2">
                   <button

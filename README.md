@@ -2,9 +2,9 @@
 
 面向业务专家 / PM、独立开发者、高校学生（含竞赛/科创）与企业研发团队的 AI Coding 到 Agent 系统实战教学与训练营平台（基于 React 19 + TypeScript + Vite 8 + Reveal.js 6 + Express 4 + Drizzle ORM + PostgreSQL + 邮箱 6 位验证码直连会话 / 可选 Firebase Auth）。
 
-系统现包含 **四大协作入口** 与完整的 **账号权益 / 班级带教 / 服务端评测闭环**：
-- **官方主页与专项落地页（`/` · `/teens` · `/teams`）**：主站聚焦非技术创作者与独立开发者核心价值主张、M1 免费交互体验、代表性案例与学习方案对比；`/teens`（青少年营）与 `/teams`（团队内训）独立承载专项转化与咨询表单（写入 PostgreSQL `lead_inquiries`）。
-- **课程学习工作台（`/app`）**：邮箱 6 位验证码登录、权益解锁与兑换、三轨 14 模块工作台、单元 DoD 打卡与云端进度同步、服务端判分测验、双层先修图谱与可核验技能门禁、双链路知识库中心、学员小班任务提交（Cohort Panel）、讲师带班工作台（Instructor Cockpit）与教务后台（Admin Console）。
+系统现包含 **四大协作入口** 与完整的 **账号权益 / 班级带教 / 服务端评测流程**：
+- **官方主页与专项落地页（`/` · `/teens` · `/teams`）**：主站聚焦非技术创作者与独立开发者核心价值主张、M1 免费交互体验、代表性案例与学习方案对比。`/teens`（青少年营）与 `/teams`（团队内训）独立承载专项转化与咨询表单（写入 PostgreSQL `lead_inquiries`）。
+- **课程学习工作台（`/app`）**：提供邮箱或手机 6 位验证码登录、权益解锁与兑换、三轨 14 模块工作台、单元 DoD 打卡与云端进度同步、服务端判分测验、双层先修图谱与可核验技能门禁、双线知识库中心、学员小班任务提交（Cohort Panel）、讲师带班工作台（Instructor Cockpit）与教务后台（Admin Console）。
 - **Reveal.js 14 模块 · 20 沙盘全屏演示模式（`#/`）**：支持从工作台任意单元或测验错题直达对应幻灯片与交互沙盘，并在演示模式顶部一键返回工作台。
 
 ---
@@ -20,9 +20,9 @@
    - **教师材料物理隔离**：`teacherMaterials`（授课话术、参考答案、时间裁剪建议、隐藏踩坑提示）仅在服务端确认用户为 `instructor`（且关联对应班级/授权）或 `admin` 时下发；普通学员、游客与匿名响应均由服务端剥离。
    - **测验与技能服务端判分**：测验公开接口不返回 `correctIndex` 与 `explanation`，提交后在服务端判分并落库 `quiz_attempts`；M1 试学预览、单题检验、技能诊断以及讲师教案/总手册均由服务端接口校验后按权限返回，避免前端构建产物泄露答案与备课脚本。
    - **旧版迁移标记**：从早期浏览器 `localStorage` 迁入云端的历史数据标记为 `untrustedLegacy`（仅迁移进度与笔记草稿，不直接采信本地已通过技能或自造分数）。
-   - **双链路知识库（物理与逻辑隔离）**：
-     - **链路 A · 研发工程知识库**（`src/data/teamKnowledgeBase.ts` + `docs/knowledge-base/templates-and-checklists.md` / `failures-and-decisions.md` + 78 册 `AI-pdf-books` 备课书库）：服务开发者与 Coding Agent（M1–M10），支持云端自定义条目同步。
-     - **链路 B · 应用运行时领域知识库工坊**（`src/data/runtimeKnowledgeBase.ts` + `docs/knowledge-base/runtime-domain-kb.md`）：专用于运行中 Agent 应用（M11–M13-Eng），涵盖 Data/Prompt PRD、ACL 检索前过滤、Citation Grounding 溯源、Tombstone 淘汰与检索/轨迹双层 Eval。
+   - **双线知识库（物理与逻辑隔离）**：
+     - **A 线 · 研发工程知识库**（`src/data/teamKnowledgeBase.ts` + `docs/knowledge-base/templates-and-checklists.md` / `failures-and-decisions.md` + 78 册 `AI-pdf-books` 备课书库）：服务开发者与 Coding Agent（M1–M10），支持云端自定义条目同步。
+     - **B 线 · 应用运行时领域知识库工坊**（`src/data/runtimeKnowledgeBase.ts` + `docs/knowledge-base/runtime-domain-kb.md`）：专用于运行中 Agent 应用（M11–M13-Eng），涵盖 Data/Prompt PRD、ACL 检索前过滤、Citation Grounding 溯源、Tombstone 淘汰与检索/轨迹双层 Eval。
 
 ---
 
@@ -32,10 +32,10 @@
 
 | 学习者路径 | 建议学习序列（DAG 闭合） | 重点起始沙盘（Labs） | 结课 Capstone 与带走产物 |
 | :--- | :--- | :--- | :--- |
-| **非技术 / PM（无代码治理路径）** | M1 ➔ M9 ➔ M3 ➔ M10 ➔ M11 ➔ M13-Gov | Lab 01（Plan→Agent）、Lab 07（全栈图谱）、Lab 20（预制轨迹评审台） | **M13-Gov（无代码版）**：Data/Prompt PRD、HITL 审批矩阵与预制轨迹模拟治理评审报告 |
+| **非技术 / PM（无代码治理路径）** | M1 ➔ M9 ➔ M3 ➔ M10 ➔ M11 ➔ M13-Gov | Lab 01（Plan→Agent）、Lab 07（全栈图谱）、Lab 20（预制轨迹评审台） | **M13-Gov（无代码版）**：Data/Prompt PRD、HITL 审批表与预制轨迹模拟治理评审报告 |
 | **独立开发者（全栈到 Agent 上线）** | M1 ➔ M2 ➔ M9 ➔ M3 ➔ M4 ➔ M5 ➔ M7 ➔ M8 ➔ M10 ➔ M11 ➔ M12 ➔ M13-Eng | Lab 01/02/03、Lab 06（长程 Harness）、Lab 18/19（运行时 KB 与循环） | **M13-Eng（工程版）**：`.cursor/rules`、最小特权 MCP、可运行 Agent + 运行时 KB + 双层 Eval |
 | **工程团队（跳过入门，直奔协同与治理）** | M2 ➔ M4 ➔ M5 ➔ M6 ➔ M8 ➔ M7 ➔ M11 ➔ M12 ➔ M13-Eng（显式基线豁免 M1/M9/M3 与 5 项基础工程技能） | Lab 17（上下文切片）、Lab 02（`.mdc`）、Lab 04（Bugbot）、Lab 06（Worktree 协同）、Lab 18/19 | **M13-Eng（工程版）**：团队工程规范库、多 Coding Agent Worktree 协同与生产级运行时 RAG |
-| **高校学生 / 课程项目（CS Student）** | M1 ➔ M2 ➔ M9 ➔ M3 ➔ M4 ➔ M5 ➔ M8 ➔ M11 ➔ M12 ➔ M13-Eng | Lab 01/17（上下文切片）、Lab 11（架构模拟）、Lab 18/19（ACL + Eval） | **M13-Eng（工程版）**：完整前后端测试闭环、独立项目工程仓库与端到端 Agent 评测证明 |
+| **高校学生 / 课程项目（CS Student）** | M1 ➔ M2 ➔ M9 ➔ M3 ➔ M4 ➔ M5 ➔ M8 ➔ M11 ➔ M12 ➔ M13-Eng | Lab 01/17（上下文切片）、Lab 11（架构模拟）、Lab 18/19（ACL + Eval） | **M13-Eng（工程版）**：完整前后端测试验证、独立项目工程仓库与端到端 Agent 评测证明 |
 
 ### 三轨目录速览（核对自 `src/data/courseCurriculum.ts`）
 - **轨道一 · 基础入门与全栈心智模型（`foundation`）**：`M1`（Cursor 范式）· `M2`（@上下文 + Lab 17）· `M9`（全栈图谱 + Lab 07/11）· `M3`（全栈实战）· `M10`（审美与效能 + Lab 08）

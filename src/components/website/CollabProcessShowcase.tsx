@@ -40,7 +40,7 @@ const COLLAB_STAGES = [
     tag: "定边界",
     title: "先定真问题与人机边界",
     summary: "不用抽象大词开局，先用白话写清要解决的真问题与“绝不能编造/乱改”的底线。",
-    courseModules: "M1–M2 辅助拆解",
+    courseModules: "M1–M2 分步梳理",
   },
   {
     step: "02",
@@ -52,7 +52,7 @@ const COLLAB_STAGES = [
   {
     step: "03",
     tag: "加阻尼",
-    title: "间歇反例校对与双边对齐",
+    title: "间歇反例校对与双边校准",
     summary: "拆开黑盒按步推进：在盲区触发对比反例与合意困难，找不到依据立刻叫停纠偏。",
     courseModules: "M6–M11 辅助核验",
   },
@@ -76,8 +76,8 @@ const PRACTICAL_TRACKS: PracticalTrack[] = [
         blackBoxFailure: "直接丢给高度封装的第三方 AI 工具“帮我建个知识库”，瞬间吐出看似工整的分类目录和概括，实则把关键细节全部平滑抹掉。",
         blackBoxCost: "看似省事，后续每次提问都要重新解释背景，知识库成了不会生长的“静态死文件夹”。",
         humanAction: "人用 50 字定义知识库的真实使用场景（例如：每次写方案/做决策前要调哪三类证据），写明禁止 AI 脑补未核实结论。",
-        aiExecution: "AI 按你的业务问题拆解字段结构、标签约定与溯源格式，给出可审阅的骨架方案。",
-        courseAssist: "课程 M1–M2 提供《真问题拆解表》与边界模板，帮你跳过“盲目堆资料”的无效开局。",
+        aiExecution: "AI 按你的业务问题理出字段结构、标签约定与溯源格式，给出可审阅的骨架方案。",
+        courseAssist: "课程 M1–M2 提供《真问题梳理表》与边界模板，帮你跳过盲目堆资料的无效开局。",
         tangibleArtifact: "产出《知识库结构与边界契约》：后续所有录入与检索都按同一张表运转。",
       },
       {
@@ -85,7 +85,7 @@ const PRACTICAL_TRACKS: PracticalTrack[] = [
         blackBoxCost: "你不知道 AI 到底读到了哪一段、遗漏了哪一页，人被迫花大量时间肉眼排雷。",
         humanAction: "筛选核心一手文档、业务规则与典型反例，确立“每条结论必须附原始出处与版本”的锚定规则。",
         aiExecution: "借助 AI Coding 轻量脚本完成原文切片、结构化索引和术语表建立，过程全部留在你本地/可控目录里。",
-        courseAssist: "课程 M3–M5 手把手带你用 AI Coding 建立透明检索底座与本地沉淀目录，零代码基础也能看懂改得动。",
+        courseAssist: "课程 M3–M5 手把手带你用 AI Coding 建立透明检索底座与本地笔记目录，零代码基础也能看懂改得动。",
         tangibleArtifact: "产出《可协同知识索引底座》：既能给人阅读复盘，也能让 AI 精准定位原文段落。",
       },
       {
@@ -98,10 +98,10 @@ const PRACTICAL_TRACKS: PracticalTrack[] = [
       },
       {
         blackBoxFailure: "项目换个季度或换个任务，之前的聊天记录和临时摘要全部作废，只能从零重开对话。",
-        blackBoxCost: "人在不同聊天框之间疲于搬运，无法形成复利沉淀。",
-        humanAction: "把每次实战中验证过的新案例、新规则、纠偏记录写回底座，主导整个知识系统的版本迭代。",
+        blackBoxCost: "人在不同聊天框之间疲于搬运，零散经验攒不成长期资料。",
+        humanAction: "把每次实战中验证过的新案例、新规则、纠偏记录写回底座，主导整个知识系统的版本更新。",
         aiExecution: "AI 自动比对新旧规则冲突、生成增量更新提案，并在下一轮实战中直接复用最新共识。",
-        courseAssist: "课程 M12–M14 结合真实知识系统案例与导师异步审校，陪你跑通“越用越准”的长期协同闭环。",
+        courseAssist: "课程 M12–M14 结合真实知识系统案例与导师异步审校，陪你跑通“越用越准”的长期协同流程。",
         tangibleArtifact: "建成《活体人机协同知识库》：换任何新模型或新任务，你的核心知识系统依然握在手里。",
       },
     ],
@@ -125,12 +125,12 @@ const PRACTICAL_TRACKS: PracticalTrack[] = [
         blackBoxCost: "项目做到 70% 时越改越慌，不知道 AI 刚才顺手改动了哪一块。",
         humanAction: "将个人规则、模板与业务记录分门别类放进清晰目录，把历史经验整理成 AI 必须读取的参考底座。",
         aiExecution: "AI Coding 依据你的目录契约生成独立、互不干扰的数据读写模块，每次只改你允许的那一小块。",
-        courseAssist: "课程 M3–M5 教你拆解“功能逻辑”与“知识/数据存储”，再复杂的实用工具也能条理清晰。",
+        courseAssist: "课程 M3–M5 教你分开组织“功能逻辑”与“知识/数据存储”，再复杂的实用工具也能条理清晰。",
         tangibleArtifact: "产出《清晰分层的工作区与规则库》：结构一目了然，换规则不用动底层架构。",
       },
       {
         blackBoxFailure: "功能出错时 AI 只会反复安慰“已修复”，实际上可能悄悄改坏了其它正常页面或删掉了校验逻辑。",
-        blackBoxCost: "靠人肉点十遍测试极其疲惫，始终不敢把工具真正用到关键工作里。",
+        blackBoxCost: "靠人肉点十遍测试十分疲惫，始终不敢把工具真正用到关键工作里。",
         humanAction: "设置必过检查项（如边界空值、权限核对、错误提示），不通过就拒绝进入下一步。",
         aiExecution: "AI 在固定检验标准下自查边界情况，把潜在故障直接暴露给你，不再用“一切正常”敷衍交差。",
         courseAssist: "课程 M6–M11 提供可直接套用的质量巡检动作，帮非技术背景的你守住工具稳定性底线。",
@@ -138,10 +138,10 @@ const PRACTICAL_TRACKS: PracticalTrack[] = [
       },
       {
         blackBoxFailure: "做完一个“一次性展示品”发完朋友圈就结束，面对真实客户或复杂业务变化立刻卡壳。",
-        blackBoxCost: "工具变成了无法继续迭代的半成品，最后还是退回手工处理。",
+        blackBoxCost: "工具变成了无法继续改动的半成品，最后还是退回手工处理。",
         humanAction: "结合真实使用中的卡点继续扩展模块、调整判断规则，真正把工具嵌入日常工作流。",
         aiExecution: "AI 根据新反馈精准做局部增强，同时复用已有检查项确保老功能零破坏。",
-        courseAssist: "课程 M12–M14 配合真实项目拆解与导师针对性点评，帮你跨过从“做着玩”到“真能用”的最后一公里。",
+        courseAssist: "课程 M12–M14 配合真实项目剖析与导师针对性点评，帮你跨过从“做着玩”到“真能用”的最后一公里。",
         tangibleArtifact: "交付《可控、可扩展的专属数字工具》：彻底摆脱对黑盒代工工具的依赖。",
       },
     ],
@@ -154,7 +154,7 @@ const PRACTICAL_TRACKS: PracticalTrack[] = [
     stageDetails: [
       {
         blackBoxFailure: "让 AI 直接分析复杂命题，它立刻调用“不仅……而且……”的修辞模板，拼出似是而非的宏大结论。",
-        blackBoxCost: "读起来极其顺滑，但拿掉装饰术语后，根本没有解决任何现实中的具体矛盾。",
+        blackBoxCost: "读起来顺滑流利，但拿掉装饰术语后，根本没有解决任何现实中的具体矛盾。",
         humanAction: "开局立下“表达禁用清单”与核心假设，明确规定每条新判断必须写明适用前提与失效条件。",
         aiExecution: "AI 收起迎合姿态与修饰泡沫，只围绕你限定的真实矛盾提出可证伪的分析路径。",
         courseAssist: "课程 M1–M2 将反谄媚约束编成开局规则，让你告别被 AI 漂亮废话牵着走的旧习惯。",
@@ -178,11 +178,11 @@ const PRACTICAL_TRACKS: PracticalTrack[] = [
       },
       {
         blackBoxFailure: "交出终稿就散场，下次做关联课题时之前核查过的材料、排查过的盲区全部归零重来。",
-        blackBoxCost: "每次研究都像重新搬一次砖，无法沉淀个人方法论体系。",
-        humanAction: "人类学者/决策者握紧最终裁决权，将本次攻克的认知误区与一手论证沉淀进长期协同库。",
+        blackBoxCost: "每次研究都像重新搬一次砖，零散收获留不下可复用的方法体系。",
+        humanAction: "人类学者或决策者握紧最终裁决权，将本次攻克的认知误区与一手论证记入长期协同库。",
         aiExecution: "AI 协助归档决策脉络、保留人机接缝与关键判断依据，服务下一阶段研究推进。",
         courseAssist: "课程 M12–M14 依托深度实战方法论与导师审校，助你建立个人专属的“认知外骨骼”。",
-        tangibleArtifact: "完成《经得起现实检验的深度研究系统》：既出硬核成果，更留下方法论资产。",
+        tangibleArtifact: "完成《经得起现实检验的深度研究系统》：既出可靠成果，更留下方法论资产。",
       },
     ],
   },
@@ -442,7 +442,7 @@ export default function CollabProcessShowcase({
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-1">
                   <div className="text-[11px] font-mono text-emerald-700 font-semibold inline-flex items-center gap-1.5">
                     <BookMarked className="w-3.5 h-3.5" />
-                    <span>本阶段可沉淀的实际成果</span>
+                    <span>本阶段可留存的实际成果</span>
                   </div>
                   <p className="text-[13px] text-emerald-950 leading-[1.6]">
                     {stageDetail.tangibleArtifact}
@@ -514,7 +514,7 @@ export default function CollabProcessShowcase({
               }`}
             >
               D_KL(P_Ego || P_Alter) = {klPreview.toFixed(3)} ·{" "}
-              {klPreview >= 0.42 ? "触发对比反例探针" : "先验稳态对齐"}
+              {klPreview >= 0.42 ? "触发对比反例探针" : "先验稳态吻合"}
             </span>
           </div>
 

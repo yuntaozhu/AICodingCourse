@@ -33,7 +33,7 @@ const TEAM_CAPABILITIES = [
   },
   {
     code: "M5 & M6 · DoD 自愈与异步 Bugbot",
-    title: "禁止测试作弊的 PR 审查闭环",
+    title: "禁止测试作弊的 PR 审查流程",
     detail:
       "识别模型跳过断言、静默降级或绕过服务端校验的反模式，在 CI 中配置独立上下文评审与人工终审红线。",
   },
@@ -48,8 +48,8 @@ const TEAM_CAPABILITIES = [
 const DELIVERY_MODES = [
   {
     duration: "90 分钟内训专场",
-    fit: "全员认知对齐",
-    scope: "聚焦 M1/M2/M4 核心闭环：为什么团队需要 Spec-First 与 .mdc 护栏，现场演示典型返工与认知债务场景。",
+    fit: "全员统一工程口径",
+    scope: "聚焦 M1/M2/M4 核心约束：为什么团队需要 Spec-First 与 .mdc 护栏，现场演示典型返工与认知债务场景。",
   },
   {
     duration: "半天工程实战工作坊",
@@ -146,7 +146,7 @@ export default function TeamsLandingPage({
               <span className="text-sky-700">统一 Starter Kit 与确定性验证门禁</span>
             </h1>
             <p className="text-[15px] sm:text-base text-slate-700 leading-[1.75] max-w-2xl">
-              首推「企业授权真实业务问题 → 学员基于标准 Starter Kit 搭建原型 → 静态/Eval 双门禁与导师评审 → 交接归档」试点链路；同时支持研发团队统一 .mdc 规则契约、最小特权 MCP 与运行时 ACL 隔离基线。
+              首推「企业授权真实业务问题 → 学员基于标准 Starter Kit 搭建原型 → 静态/Eval 双门禁与导师评审 → 交接归档」试点流程；同时支持研发团队统一 .mdc 规则契约、最小特权 MCP 与运行时 ACL 隔离基线。
             </p>
           </div>
 
@@ -275,7 +275,7 @@ export default function TeamsLandingPage({
               TEAM CASE · ECE-Brain-Meeting 科研团队工作流
             </div>
             <h3 className="text-lg font-bold text-slate-900">
-              跨人员沉淀 .cursor/rules 与结构化实验室会议知识包
+              跨人员复用 .cursor/rules 与结构化实验室会议知识包
             </h3>
             <p className="text-[13.5px] sm:text-sm text-slate-700 leading-[1.65]">
               将科研组会记录、文献摘要与实验脚本规范收口为仓库内共享规则，避免新成员入组重复踩坑，同时规定敏感科研未发表数据不得进入外部模型上下文。
