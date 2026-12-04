@@ -205,28 +205,28 @@ export default function PromptCraftingSandbox() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-5 shadow-2xl flex flex-col gap-3"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col gap-3 text-slate-900"
     >
       {/* Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-cyan tracking-wide">
+          <div className="text-[11px] font-mono text-sky-700 tracking-wide">
             Module 4 · Prompt Crafting Sandbox · .cursor/rules &amp; AGENTS.md 智能生成台
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-0.5">
             Prompt Crafting Sandbox：从目标任务生成可落地的工程规则配置
           </h2>
         </div>
 
         {/* Target Format Segmented Switcher */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
           <button
             type="button"
             onClick={() => setTargetType("mdc")}
             className={`px-3 py-1.5 rounded-lg text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
               targetType === "mdc"
-                ? "bg-gemini-cyan text-slate-950 font-bold"
-                : "text-slate-300 hover:text-white"
+                ? "bg-sky-700 text-white font-bold"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <FileCode2 className="w-3.5 h-3.5 shrink-0" />
@@ -237,8 +237,8 @@ export default function PromptCraftingSandbox() {
             onClick={() => setTargetType("agents_md")}
             className={`px-3 py-1.5 rounded-lg text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
               targetType === "agents_md"
-                ? "bg-gemini-purple text-white font-bold"
-                : "text-slate-300 hover:text-white"
+                ? "bg-violet-700 text-white font-bold"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -250,17 +250,17 @@ export default function PromptCraftingSandbox() {
       {/* Main Split Workspace */}
       <div className="grid grid-cols-12 gap-4 items-stretch text-xs">
         {/* Left 5 cols: Task Input, Presets, Globs & Constraints */}
-        <div className="col-span-5 p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between gap-2.5">
+        <div className="col-span-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5">
           <div className="space-y-2.5">
             {/* Quick Task Presets */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-mono text-slate-400">场景模板:</span>
+              <span className="text-[10px] font-mono text-slate-500">场景模板:</span>
               {TASK_PRESETS.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => applyPreset(p)}
-                  className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/12 border border-white/10 text-[10px] text-slate-200 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  className="px-2 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-[10px] text-slate-700 cursor-pointer whitespace-nowrap shrink-0 transition-colors shadow-2xs"
                 >
                   {p.label}
                 </button>
@@ -271,7 +271,7 @@ export default function PromptCraftingSandbox() {
             <div>
               <label
                 htmlFor="craft-task-input"
-                className="block text-[11px] font-mono text-gemini-cyan mb-1"
+                className="block text-[11px] font-mono text-sky-700 mb-1"
               >
                 1. 输入目标开发任务 / 模块职责：
               </label>
@@ -283,7 +283,7 @@ export default function PromptCraftingSandbox() {
                 onWheel={stopRevealWheel}
                 rows={3}
                 placeholder="例如：为订阅制 SaaS 的 Stripe Webhook 与订单表编写幂等保护规则，杜绝金额篡改..."
-                className="w-full p-2.5 rounded-xl bg-black/50 border border-white/12 text-xs text-slate-100 focus:outline-none focus:border-gemini-cyan resize-none leading-relaxed"
+                className="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-sky-600 resize-none leading-relaxed"
               />
             </div>
 
@@ -293,7 +293,7 @@ export default function PromptCraftingSandbox() {
                 <div className="col-span-8">
                   <label
                     htmlFor="craft-globs-input"
-                    className="block text-[10px] font-mono text-slate-400 mb-1"
+                    className="block text-[10px] font-mono text-slate-500 mb-1"
                   >
                     命中路径 globs：
                   </label>
@@ -303,7 +303,7 @@ export default function PromptCraftingSandbox() {
                     value={globs}
                     onChange={(e) => setGlobs(e.target.value)}
                     onKeyDown={stopRevealKey}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/12 font-mono text-[11px] text-gemini-cyan focus:outline-none focus:border-gemini-cyan"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-mono text-[11px] text-sky-700 focus:outline-none focus:border-sky-600"
                   />
                 </div>
                 <div className="col-span-4 pt-4">
@@ -312,8 +312,8 @@ export default function PromptCraftingSandbox() {
                     onClick={() => setAlwaysApply((prev) => !prev)}
                     className={`w-full py-1.5 px-2 rounded-lg border font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
                       alwaysApply
-                        ? "bg-amber-500/15 border-amber-400/45 text-amber-300"
-                        : "bg-white/5 border-white/10 text-slate-300"
+                        ? "bg-amber-50 border-amber-300 text-amber-800 font-semibold"
+                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     alwaysApply: {alwaysApply ? "true" : "false"}
@@ -324,7 +324,7 @@ export default function PromptCraftingSandbox() {
 
             {/* Engineering Guardrail Constraints */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-mono text-gemini-purple">
+              <div className="text-[11px] font-mono text-violet-700">
                 2. 勾选必选工程红线（{selectedConstraints.length} 项）：
               </div>
               <div className="space-y-1 max-h-[126px] overflow-y-auto pr-0.5" onWheel={stopRevealWheel}>
@@ -337,8 +337,8 @@ export default function PromptCraftingSandbox() {
                       onClick={() => toggleConstraint(item)}
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-left text-[10.5px] transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                         active
-                          ? "bg-gemini-purple/15 border-gemini-purple/45 text-white"
-                          : "bg-white/[0.02] border-white/8 text-slate-400 hover:text-slate-200"
+                          ? "bg-violet-50 border-violet-300 text-violet-900 font-medium"
+                          : "bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                       }`}
                     >
                       <span className="truncate">{item}</span>
@@ -353,13 +353,13 @@ export default function PromptCraftingSandbox() {
           </div>
 
           {/* Dual Action Buttons */}
-          <div className="pt-2.5 border-t border-white/10 flex items-center gap-2">
+          <div className="pt-2.5 border-t border-slate-200 flex items-center gap-2">
             <button
               type="button"
               onClick={handleOfflineCraft}
-              className="px-3 py-2 rounded-lg bg-white/8 hover:bg-white/14 border border-white/12 text-[11px] font-mono text-slate-200 cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors"
+              className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-mono text-slate-700 cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors"
             >
-              <Wand2 className="w-3.5 h-3.5 text-gemini-cyan" />
+              <Wand2 className="w-3.5 h-3.5 text-sky-700" />
               <span>离线模板装配</span>
             </button>
             <button
@@ -368,8 +368,8 @@ export default function PromptCraftingSandbox() {
               onClick={handleAiCraft}
               className={`flex-1 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors ${
                 loading
-                  ? "bg-white/10 text-slate-400 cursor-not-allowed"
-                  : "bg-gemini-purple hover:bg-gemini-purple/90 text-white"
+                  ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  : "bg-violet-700 hover:bg-violet-800 text-white shadow-2xs"
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -379,21 +379,21 @@ export default function PromptCraftingSandbox() {
         </div>
 
         {/* Right 7 cols: Generated Output Preview + One-Click Copy + Quality Gate */}
-        <div className="col-span-7 rounded-xl bg-[#0b0f19] border border-white/10 overflow-hidden flex flex-col">
+        <div className="col-span-7 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col">
           {/* File Toolbar with One-Click Copy */}
-          <div className="px-3.5 py-2 bg-white/[0.04] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div className="px-3.5 py-2 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Layers className="w-3.5 h-3.5 text-gemini-cyan shrink-0" />
-              <span className="font-mono text-xs font-semibold text-white truncate">
+              <Layers className="w-3.5 h-3.5 text-sky-700 shrink-0" />
+              <span className="font-mono text-xs font-semibold text-slate-900 truncate">
                 {suggestedFilename}
               </span>
-              <span className="text-[10px] font-mono text-slate-400 shrink-0">
+              <span className="text-[10px] font-mono text-slate-500 shrink-0">
                 · {sourceLabel}
               </span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+              <span className="text-[10px] font-mono text-slate-500 tabular-nums">
                 {rubric.lineCount} 行
               </span>
               <CopySnippetButton text={outputCode} label="一键复制配置" />
@@ -402,16 +402,16 @@ export default function PromptCraftingSandbox() {
 
           {/* Error Banner (explicit, never masked) */}
           {error && (
-            <div className="mx-3.5 mt-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 text-[11px] text-amber-200 flex items-start gap-2">
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+            <div className="mx-3.5 mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Editable Generated Config View */}
           {loading ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-gemini-purple">
-              <div className="w-8 h-8 border-2 border-gemini-purple/30 border-t-gemini-purple rounded-full animate-spin" />
+            <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-violet-700">
+              <div className="w-8 h-8 border-2 border-violet-300 border-t-violet-700 rounded-full animate-spin" />
               <div className="text-xs font-mono">
                 正在通过服务端 Gemini 模型定制高信噪比 {suggestedFilename}...
               </div>
@@ -424,16 +424,16 @@ export default function PromptCraftingSandbox() {
               onWheel={stopRevealWheel}
               aria-label="生成的 Cursor 规则配置代码"
               spellCheck={false}
-              className="flex-1 p-3.5 bg-transparent font-mono text-[11.5px] text-emerald-300/95 focus:outline-none resize-none leading-relaxed min-h-[250px]"
+              className="flex-1 p-3.5 bg-white font-mono text-[11.5px] text-slate-800 focus:outline-none resize-none leading-relaxed min-h-[250px]"
             />
           )}
 
           {/* Bottom Rule Quality Rubric Strip */}
-          <div className="px-3.5 py-2.5 bg-white/[0.03] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
+          <div className="px-3.5 py-2.5 bg-slate-100/80 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono">
             <div className="flex flex-wrap items-center gap-3">
               <span
                 className={`inline-flex items-center gap-1 ${
-                  rubric.hasFrontmatterOrHeader ? "text-emerald-300" : "text-slate-500"
+                  rubric.hasFrontmatterOrHeader ? "text-emerald-700 font-medium" : "text-slate-400"
                 }`}
               >
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
@@ -441,7 +441,7 @@ export default function PromptCraftingSandbox() {
               </span>
               <span
                 className={`inline-flex items-center gap-1 ${
-                  rubric.hasProhibition ? "text-emerald-300" : "text-slate-500"
+                  rubric.hasProhibition ? "text-emerald-700 font-medium" : "text-slate-400"
                 }`}
               >
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
@@ -449,7 +449,7 @@ export default function PromptCraftingSandbox() {
               </span>
               <span
                 className={`inline-flex items-center gap-1 ${
-                  rubric.hasDoDCommand ? "text-emerald-300" : "text-slate-500"
+                  rubric.hasDoDCommand ? "text-emerald-700 font-medium" : "text-slate-400"
                 }`}
               >
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
@@ -457,7 +457,7 @@ export default function PromptCraftingSandbox() {
               </span>
               <span
                 className={`inline-flex items-center gap-1 ${
-                  rubric.isConcise ? "text-emerald-300" : "text-amber-300"
+                  rubric.isConcise ? "text-emerald-700 font-medium" : "text-amber-700"
                 }`}
               >
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
@@ -465,7 +465,7 @@ export default function PromptCraftingSandbox() {
               </span>
             </div>
 
-            <span className="text-gemini-cyan font-semibold tabular-nums">
+            <span className="text-sky-700 font-semibold tabular-nums">
               规范完备度 {rubric.passedCount} / 4
             </span>
           </div>

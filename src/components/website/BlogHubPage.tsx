@@ -36,6 +36,7 @@ interface BlogHubPageProps {
   onOpenBlogPost: (slug: string, preview?: boolean) => void;
   onEnterWorkspace: (moduleId?: string) => void;
   onEnterPersonalVault: () => void;
+  onEnterProjects?: () => void;
   onStartCustomProject?: (prefill?: ProjectIntakePrefillPayload) => void;
   onOpenBilling: () => void;
   onOpenCohortPanel?: () => void;
@@ -61,6 +62,7 @@ export default function BlogHubPage({
   onOpenBlogPost,
   onEnterWorkspace,
   onEnterPersonalVault,
+  onEnterProjects,
   onStartCustomProject,
   onOpenBilling,
   onOpenCohortPanel,
@@ -235,12 +237,13 @@ export default function BlogHubPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#020205] text-slate-100">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       <WebsiteNavbar
         activePage="blog"
         onNavigatePage={onNavigatePage}
         onEnterWorkspace={onEnterWorkspace}
         onEnterPersonalVault={onEnterPersonalVault}
+        onEnterProjects={onEnterProjects}
         onOpenBilling={onOpenBilling}
         onOpenCohortPanel={onOpenCohortPanel}
         onOpenInstructorCockpit={onOpenInstructorCockpit}
@@ -249,19 +252,19 @@ export default function BlogHubPage({
 
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-12">
         {/* Editorial Masthead */}
-        <header className="border-b border-white/[0.08] pb-7">
+        <header className="border-b border-slate-200 pb-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#00d2ff]">
+              <div className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-sky-700">
                 Coding Everything · Editorial Column &amp; Digital Garden
               </div>
-              <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 主讲人公开专栏与案例实录
               </h1>
-              <p className="mt-2.5 max-w-[66ch] text-sm sm:text-base leading-relaxed text-slate-300">
-                围绕「通过 AI Coding 驾驭 AI」，拆解边界工程、确定性门禁与领域实证。支持一键收藏进「我的知识库」，或带着文章里的工程方法直接提交你的定制项目需求。
+              <p className="mt-2.5 max-w-[66ch] text-[15px] sm:text-base leading-[1.75] text-slate-600">
+                围绕「双贝叶斯认知共振 × 通过 AI Coding 驾驭 AI」，拆解边界工程、反平滑拟合与领域实证。支持一键收藏进「我的知识库」，或带着文章里的工程方法直接提交你的定制项目需求。
               </p>
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-slate-500 font-medium">
                 {AUTHOR_PROFILE_CONFIG.displayName} · {AUTHOR_PROFILE_CONFIG.roleTitle}
               </p>
             </div>
@@ -270,9 +273,9 @@ export default function BlogHubPage({
               <button
                 type="button"
                 onClick={() => onEnterWorkspace("m1")}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#00d2ff] px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sky-800 whitespace-nowrap shrink-0 cursor-pointer shadow-sm"
               >
-                免费体验 M1（完整样板）
+                免费体验 M1（活体沙盒样板）
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
               <button
@@ -282,7 +285,7 @@ export default function BlogHubPage({
                     ? onStartCustomProject()
                     : onNavigatePage("home")
                 }
-                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Compass className="h-3.5 w-3.5" />
                 提交项目定制路径
@@ -292,10 +295,10 @@ export default function BlogHubPage({
                   <button
                     type="button"
                     onClick={() => setIncludeDrafts((v) => !v)}
-                    className={`rounded-md border px-3 py-2.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`rounded-lg border px-3 py-2.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       includeDrafts
-                        ? "border-amber-400/50 bg-amber-500/12 text-amber-200"
-                        : "border-white/[0.12] bg-[#0b0f19] text-slate-300 hover:text-white"
+                        ? "border-amber-300 bg-amber-50 text-amber-800"
+                        : "border-slate-200 bg-white text-slate-700 hover:text-slate-950"
                     }`}
                   >
                     {includeDrafts ? "隐藏内部草稿" : "查看草稿 / 预览"}
@@ -303,7 +306,7 @@ export default function BlogHubPage({
                   <button
                     type="button"
                     onClick={() => handleOpenCreateOrImport(null)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#00d2ff]/40 bg-[#0b0f19] px-3.5 py-2.5 text-xs font-semibold text-[#00d2ff] transition-colors hover:border-[#00d2ff] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3.5 py-2.5 text-xs font-semibold text-sky-800 transition-colors hover:bg-sky-100 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <FileUp className="h-3.5 w-3.5" />
                     导入 Markdown / 撰写
@@ -316,16 +319,16 @@ export default function BlogHubPage({
 
         {/* Featured Lead Monograph Split */}
         {featuredPost && (
-          <section className="mt-8 rounded-lg border border-white/[0.1] bg-[#0b0f19] overflow-hidden">
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
             <div className="grid lg:grid-cols-[1.35fr_1fr]">
               <div className="flex flex-col justify-between p-6 sm:p-8">
                 <div>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-slate-400 tabular-nums">
-                    <span className="text-[#00d2ff] font-semibold">主讲人精选置顶</span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-slate-500 tabular-nums">
+                    <span className="text-sky-700 font-semibold">主讲人精选置顶</span>
                     {featuredPost.series && (
                       <>
                         <span>·</span>
-                        <span className="text-slate-200">{featuredPost.series}</span>
+                        <span className="text-slate-800 font-medium">{featuredPost.series}</span>
                       </>
                     )}
                     <span>·</span>
@@ -336,39 +339,39 @@ export default function BlogHubPage({
                     <span>{featuredPost.readingMinutes} 分钟</span>
                   </div>
 
-                  <h2 className="mt-3 text-2xl font-bold leading-snug text-white sm:text-[26px]">
+                  <h2 className="mt-3 text-2xl font-bold leading-snug text-slate-900 sm:text-[26px]">
                     <button
                       type="button"
                       onClick={() =>
                         onOpenBlogPost(featuredPost.slug, featuredPost.status !== "published")
                       }
-                      className="text-left hover:text-[#00d2ff] transition-colors cursor-pointer"
+                      className="text-left hover:text-sky-700 transition-colors cursor-pointer"
                     >
                       {featuredPost.title}
                     </button>
                   </h2>
-                  <p className="mt-2 text-sm text-slate-400">{featuredPost.subtitle}</p>
+                  <p className="mt-2 text-sm text-slate-600">{featuredPost.subtitle}</p>
 
                   {featuredPost.geoDirectAnswer && (
-                    <div className="mt-4 rounded-md border border-white/[0.08] bg-[#05070e] p-4">
-                      <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+                    <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-700 font-semibold">
                         核心结论速览 · Direct Answer
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
+                      <p className="mt-1.5 text-sm leading-[1.7] text-slate-800">
                         {featuredPost.geoDirectAnswer}
                       </p>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-4">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() =>
                         onOpenBlogPost(featuredPost.slug, featuredPost.status !== "published")
                       }
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#00d2ff] px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-300 whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 whitespace-nowrap cursor-pointer"
                     >
                       阅读全文与双向笔记
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -377,41 +380,41 @@ export default function BlogHubPage({
                       <button
                         type="button"
                         onClick={() => onEnterWorkspace(featuredPost.relatedModuleIds[0])}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#05070e] px-3 py-2 text-xs font-medium text-slate-200 hover:border-white/25 whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-white whitespace-nowrap cursor-pointer"
                       >
-                        <BookOpen className="h-3.5 w-3.5 text-emerald-400" />
+                        <BookOpen className="h-3.5 w-3.5 text-emerald-700" />
                         直达模块 {featuredPost.relatedModuleIds.map((m) => m.toUpperCase()).join("/")}
                       </button>
                     )}
                   </div>
-                  <div className="text-xs font-mono text-slate-400">
+                  <div className="text-xs font-mono text-slate-500">
                     {featuredPost.tags.slice(0, 4).join(" · ")}
                   </div>
                 </div>
               </div>
 
               {/* Editorial Architectural Summary Plate */}
-              <div className="flex flex-col justify-between border-t border-white/[0.08] bg-[#060911] p-6 lg:border-l lg:border-t-0">
+              <div className="flex flex-col justify-between border-t border-slate-200 bg-slate-50 p-6 lg:border-l lg:border-t-0">
                 {featuredPost.coverImageUrl || featuredPost.videoEmbed?.coverImageUrl ? (
-                  <div className="overflow-hidden rounded-md border border-white/[0.08] bg-[#020205]">
+                  <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
                     <img
                       src={featuredPost.coverImageUrl || featuredPost.videoEmbed?.coverImageUrl}
                       alt={featuredPost.title}
-                      className="h-52 w-full object-cover opacity-90"
+                      className="h-52 w-full object-cover"
                     />
                   </div>
                 ) : (
-                  <div className="rounded-md border border-white/[0.08] bg-[#080d18] p-5">
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#00d2ff]">
+                  <div className="rounded-xl border border-slate-200 bg-white p-5">
+                    <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-700">
                       Key Engineering Takeaways
                     </div>
                     <ul className="mt-3 space-y-2.5">
                       {(featuredPost.geoKeyTakeaways || []).slice(0, 3).map((item, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-300"
+                          className="flex items-start gap-2.5 text-[13px] leading-[1.6] text-slate-700"
                         >
-                          <span className="mt-0.5 font-mono text-[#00d2ff] tabular-nums">
+                          <span className="mt-0.5 font-mono text-sky-700 font-semibold tabular-nums">
                             0{idx + 1}
                           </span>
                           <span>{item}</span>
@@ -421,22 +424,22 @@ export default function BlogHubPage({
                   </div>
                 )}
 
-                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-4 text-center font-mono text-[11px] tabular-nums">
-                  <div className="rounded border border-white/[0.06] bg-[#0b0f19] py-2">
-                    <div className="text-slate-400">FAQ 问答</div>
-                    <div className="mt-0.5 font-semibold text-white">
+                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-200 pt-4 text-center font-mono text-[11px] tabular-nums">
+                  <div className="rounded-lg border border-slate-200 bg-white py-2">
+                    <div className="text-slate-500">FAQ 问答</div>
+                    <div className="mt-0.5 font-semibold text-slate-900">
                       {featuredPost.faqItems?.length || 0} 组
                     </div>
                   </div>
-                  <div className="rounded border border-white/[0.06] bg-[#0b0f19] py-2">
-                    <div className="text-slate-400">概念链接</div>
-                    <div className="mt-0.5 font-semibold text-white">
+                  <div className="rounded-lg border border-slate-200 bg-white py-2">
+                    <div className="text-slate-500">概念链接</div>
+                    <div className="mt-0.5 font-semibold text-slate-900">
                       {featuredPost.wikilinks?.length || 0} 条
                     </div>
                   </div>
-                  <div className="rounded border border-white/[0.06] bg-[#0b0f19] py-2">
-                    <div className="text-slate-400">关联案例</div>
-                    <div className="mt-0.5 font-semibold text-emerald-300">
+                  <div className="rounded-lg border border-slate-200 bg-white py-2">
+                    <div className="text-slate-500">关联案例</div>
+                    <div className="mt-0.5 font-semibold text-emerald-700">
                       {featuredPost.relatedCaseIds.length} 项
                     </div>
                   </div>
@@ -447,17 +450,17 @@ export default function BlogHubPage({
         )}
 
         {/* Filter, Series & Search Toolbar */}
-        <section className="mt-8 flex flex-col gap-4 border-b border-white/[0.08] pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <section className="mt-8 flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             {(["all", "article", "video", "qa"] as const).map((typeKey) => (
               <button
                 key={typeKey}
                 type="button"
                 onClick={() => setContentFilter(typeKey)}
-                className={`rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   contentFilter === typeKey
-                    ? "border-[#00d2ff] bg-[#00d2ff]/12 text-[#00d2ff]"
-                    : "border-white/[0.1] bg-[#0b0f19] text-slate-300 hover:border-white/25 hover:text-white"
+                    ? "border-sky-700 bg-sky-700 text-white font-semibold"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950"
                 }`}
               >
                 {CONTENT_TYPE_LABELS[typeKey]}
@@ -469,7 +472,7 @@ export default function BlogHubPage({
                 aria-label="按专栏系列筛选"
                 value={selectedSeries}
                 onChange={(e) => setSelectedSeries(e.target.value)}
-                className="rounded-md border border-white/[0.1] bg-[#0b0f19] px-3 py-1.5 text-xs text-slate-200 focus:border-[#00d2ff] focus:outline-none"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-sky-600 focus:outline-none"
               >
                 <option value="all">全部专栏系列</option>
                 {allSeries.map((series) => (
@@ -482,45 +485,47 @@ export default function BlogHubPage({
           </div>
 
           <div className="relative w-full lg:w-80">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜索标题、系列、核心结论或标签..."
-              className="w-full rounded-md border border-white/[0.1] bg-[#0b0f19] py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-[#00d2ff] focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none"
             />
           </div>
         </section>
 
-        {/* Tag Filters (Hairline Buttons, Zero Pills) */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedTag("all")}
-            className={`text-xs px-2.5 py-1 rounded border cursor-pointer transition-colors ${
-              selectedTag === "all"
-                ? "border-emerald-400/50 text-emerald-300 bg-emerald-500/10"
-                : "border-white/[0.06] text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            全部标签
-          </button>
-          {allTags.map((tag) => (
+        {/* Tag Filters */}
+        {(posts.length >= 6 || selectedTag !== "all") && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
-              key={tag}
               type="button"
-              onClick={() => setSelectedTag(tag === selectedTag ? "all" : tag)}
-              className={`text-xs px-2.5 py-1 rounded border cursor-pointer transition-colors ${
-                selectedTag === tag
-                  ? "border-emerald-400/50 text-emerald-300 bg-emerald-500/10"
-                  : "border-white/[0.06] text-slate-400 hover:text-slate-200"
+              onClick={() => setSelectedTag("all")}
+              className={`text-xs px-2.5 py-1 rounded-md border cursor-pointer transition-colors ${
+                selectedTag === "all"
+                  ? "border-emerald-300 text-emerald-800 bg-emerald-50 font-medium"
+                  : "border-slate-200 bg-white text-slate-600 hover:text-slate-950"
               }`}
             >
-              {tag}
+              全部标签
             </button>
-          ))}
-        </div>
+            {allTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setSelectedTag(tag === selectedTag ? "all" : tag)}
+                className={`text-xs px-2.5 py-1 rounded-md border cursor-pointer transition-colors ${
+                  selectedTag === tag
+                    ? "border-emerald-300 text-emerald-800 bg-emerald-50 font-medium"
+                    : "border-slate-200 bg-white text-slate-600 hover:text-slate-950"
+                }`}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Feed Grid */}
         <section className="mt-8 grid gap-6 md:grid-cols-2">
@@ -532,11 +537,11 @@ export default function BlogHubPage({
             return (
               <article
                 key={post.slug}
-                className="flex flex-col justify-between rounded-lg border border-white/[0.08] bg-[#0b0f19] p-6 transition-colors hover:border-white/25"
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors hover:border-sky-300"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400 tabular-nums">
-                    <span className="inline-flex items-center gap-1.5 text-[#00d2ff]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 text-sky-700 font-semibold">
                       {renderTypeIcon(post.contentType)}
                       {CONTENT_TYPE_LABELS[post.contentType]}
                       {post.series ? ` · ${post.series}` : ""}
@@ -549,55 +554,55 @@ export default function BlogHubPage({
                   {(post.status !== "published" || isLocalPreview) && (
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-mono">
                       {post.status !== "published" && (
-                        <span className="border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 text-amber-200">
+                        <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-amber-800">
                           {post.status === "draft" ? "内部草稿（未公开）" : "预览态"}
                         </span>
                       )}
                       {isLocalPreview && (
-                        <span className="border border-[#00d2ff]/40 bg-[#00d2ff]/10 px-2 py-0.5 text-[#00d2ff]">
+                        <span className="rounded border border-sky-300 bg-sky-50 px-2 py-0.5 text-sky-800">
                           本地浏览器导入预览
                         </span>
                       )}
                     </div>
                   )}
 
-                  <h2 className="mt-3 text-xl font-bold leading-snug text-white">
+                  <h2 className="mt-3 text-xl font-bold leading-snug text-slate-900">
                     <button
                       type="button"
                       onClick={() => onOpenBlogPost(post.slug, post.status !== "published")}
-                      className="text-left hover:text-[#00d2ff] transition-colors cursor-pointer"
+                      className="text-left hover:text-sky-700 transition-colors cursor-pointer"
                     >
                       {post.title}
                     </button>
                   </h2>
-                  <p className="mt-1.5 text-sm text-slate-400">{post.subtitle}</p>
+                  <p className="mt-1.5 text-sm text-slate-600">{post.subtitle}</p>
 
                   {post.videoEmbed?.coverImageUrl && (
-                    <div className="mt-4 overflow-hidden rounded-md border border-white/[0.08] bg-[#05070e]">
+                    <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
                       <img
                         src={post.videoEmbed.coverImageUrl}
                         alt={post.videoEmbed.coverCaption}
-                        className="h-44 w-full object-cover opacity-90"
+                        className="h-44 w-full object-cover"
                       />
-                      <div className="flex items-center justify-between border-t border-white/[0.06] px-3 py-2 text-[11px] text-slate-300">
+                      <div className="flex items-center justify-between border-t border-slate-200 px-3 py-2 text-[11px] text-slate-700">
                         <span className="truncate">{post.videoEmbed.platformLabel}</span>
-                        <span className="font-mono text-[#00d2ff] tabular-nums">
+                        <span className="font-mono text-sky-700 font-semibold tabular-nums">
                           {post.videoEmbed.duration}
                         </span>
                       </div>
                     </div>
                   )}
 
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-3 text-[14px] leading-[1.7] text-slate-700">
                     {post.geoDirectAnswer || post.summary}
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-white/[0.06] pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <div className="mt-6 border-t border-slate-200 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                     <span>关键词：{post.tags.slice(0, 4).join(" · ")}</span>
                     {seoAudit && (
-                      <span className="font-mono text-[11px] text-emerald-300 tabular-nums">
+                      <span className="font-mono text-[11px] text-emerald-700 font-semibold tabular-nums">
                         SEO/GEO {seoAudit.passedCount}/{seoAudit.totalCount}
                       </span>
                     )}
@@ -608,7 +613,7 @@ export default function BlogHubPage({
                       <button
                         type="button"
                         onClick={() => onOpenBlogPost(post.slug, post.status !== "published")}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#00d2ff] px-3.5 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300 whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-800 whitespace-nowrap cursor-pointer"
                       >
                         阅读全文与保存笔记
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -618,7 +623,7 @@ export default function BlogHubPage({
                         <button
                           type="button"
                           onClick={() => handleOpenCreateOrImport(post)}
-                          className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] px-2.5 py-2 text-xs text-slate-200 hover:border-[#00d2ff]/50 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-700 hover:border-sky-400 cursor-pointer"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           编辑/SEO
@@ -630,7 +635,7 @@ export default function BlogHubPage({
                           type="button"
                           onClick={() => void handleDeletePost(post)}
                           aria-label={`删除 ${post.title}`}
-                          className="inline-flex items-center rounded-md border border-white/[0.1] p-2 text-slate-400 hover:text-rose-300 cursor-pointer"
+                          className="inline-flex items-center rounded-lg border border-slate-200 p-2 text-slate-500 hover:text-rose-700 cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -641,9 +646,9 @@ export default function BlogHubPage({
                       <button
                         type="button"
                         onClick={() => onEnterWorkspace(post.relatedModuleIds[0])}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-sky-700 cursor-pointer"
                       >
-                        <BookOpen className="h-3.5 w-3.5 text-emerald-400" />
+                        <BookOpen className="h-3.5 w-3.5 text-emerald-700" />
                         关联 {post.relatedModuleIds.map((m) => m.toUpperCase()).join("/")}
                       </button>
                     )}
@@ -655,9 +660,9 @@ export default function BlogHubPage({
         </section>
 
         {!loading && filteredPosts.length === 0 && (
-          <div className="mt-12 rounded-lg border border-white/[0.08] bg-[#0b0f19] p-10 text-center">
-            <Sparkles className="mx-auto h-6 w-6 text-slate-500" />
-            <p className="mt-3 text-sm text-slate-300">没有找到符合筛选条件的公开内容。</p>
+          <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-10 text-center">
+            <Sparkles className="mx-auto h-6 w-6 text-slate-400" />
+            <p className="mt-3 text-sm text-slate-600">没有找到符合筛选条件的公开内容。</p>
             <button
               type="button"
               onClick={() => {
@@ -666,7 +671,7 @@ export default function BlogHubPage({
                 setSelectedTag("all");
                 setQuery("");
               }}
-              className="mt-4 rounded-md border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/[0.06] cursor-pointer"
+              className="mt-4 rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 cursor-pointer"
             >
               重置筛选条件
             </button>
@@ -674,10 +679,10 @@ export default function BlogHubPage({
         )}
 
         {/* Quiet Machine-Readable Discovery Footer (GEO / SEO) */}
-        <footer className="mt-16 border-t border-white/[0.08] pt-6 text-xs text-slate-400">
+        <footer className="mt-16 border-t border-slate-200 pt-6 text-xs text-slate-500">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="font-semibold text-slate-200">订阅与结构化索引（SEO / GEO）</span>
+              <span className="font-semibold text-slate-800">订阅与结构化索引（SEO / GEO）</span>
               <span className="ml-2 text-slate-500">
                 面向搜索引擎与 AI 知识引擎公开只读文章结构，草稿与学员私有笔记严格隔离。
               </span>
@@ -687,7 +692,7 @@ export default function BlogHubPage({
                 href="/llms.txt"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-slate-300 hover:text-[#00d2ff]"
+                className="inline-flex items-center gap-1 text-slate-600 hover:text-sky-700"
               >
                 /llms.txt
               </a>
@@ -695,7 +700,7 @@ export default function BlogHubPage({
                 href="/llms-full.txt"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-slate-300 hover:text-[#00d2ff]"
+                className="inline-flex items-center gap-1 text-slate-600 hover:text-sky-700"
               >
                 /llms-full.txt
               </a>
@@ -703,7 +708,7 @@ export default function BlogHubPage({
                 href="/sitemap.xml"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-slate-300 hover:text-[#00d2ff]"
+                className="inline-flex items-center gap-1 text-slate-600 hover:text-sky-700"
               >
                 /sitemap.xml
               </a>
@@ -711,7 +716,7 @@ export default function BlogHubPage({
                 href="/rss.xml"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-slate-300 hover:text-[#00d2ff]"
+                className="inline-flex items-center gap-1 text-slate-600 hover:text-sky-700"
               >
                 <Rss className="h-3 w-3" />
                 RSS 2.0
@@ -720,14 +725,14 @@ export default function BlogHubPage({
                 href="/api/blog/feed.json"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-slate-300 hover:text-[#00d2ff]"
+                className="inline-flex items-center gap-1 text-slate-600 hover:text-sky-700"
               >
                 JSON Feed
               </a>
               <button
                 type="button"
                 onClick={handleExportBlogBundleJson}
-                className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 cursor-pointer"
+                className="inline-flex items-center gap-1 text-emerald-700 font-semibold hover:text-emerald-800 cursor-pointer"
               >
                 <Download className="h-3 w-3" />
                 导出专栏包 (.json)

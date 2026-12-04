@@ -129,27 +129,27 @@ export default function TradeoffSteeringSandbox() {
 
   return (
     <div
-      className="w-full max-w-6xl mx-auto rounded-2xl bg-[#0b0f19] border border-white/10 p-4 flex flex-col gap-3"
+      className="w-full max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm text-slate-900 flex flex-col gap-3"
       onKeyDown={stopRevealKey}
       onWheel={stopRevealWheel}
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
         <div>
-          <div className="text-xs font-mono text-gemini-cyan tracking-wide">
+          <div className="text-xs font-mono text-sky-700 tracking-wide font-semibold">
             Agentic Tradeoff Steering Matrix · 拒绝“盲从 Vibe Coding”
           </div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-slate-900">
             五大软件工程基本功：如何驾驶 Cursor 做出正确权衡
           </h3>
         </div>
-        <div className="text-xs font-mono text-slate-400 tabular-nums whitespace-nowrap shrink-0">
-          已选支柱 <span className="text-gemini-cyan font-bold">{current.index}</span> / 05
+        <div className="text-xs font-mono text-slate-500 tabular-nums whitespace-nowrap shrink-0">
+          已选支柱 <span className="text-sky-700 font-bold">{current.index}</span> / 05
         </div>
       </div>
 
       {/* 5-Pillar Selector Tabs */}
-      <div className="grid grid-cols-5 gap-1.5 p-1 rounded-xl bg-black/45 border border-white/10">
+      <div className="grid grid-cols-5 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
         {PILLARS.map((pillar) => {
           const active = pillar.id === current.id;
           return (
@@ -159,8 +159,8 @@ export default function TradeoffSteeringSandbox() {
               onClick={() => setActiveId(pillar.id)}
               className={`px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap truncate tabular-nums ${
                 active
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                  ? "bg-sky-700 text-white font-semibold shadow-sm"
+                  : "text-slate-700 hover:text-slate-900 hover:bg-white"
               }`}
             >
               {pillar.index}. {pillar.shortTitle}
@@ -176,69 +176,69 @@ export default function TradeoffSteeringSandbox() {
           className="col-span-7 flex flex-col gap-2.5 max-h-[370px] overflow-y-auto custom-scrollbar pr-1"
           onWheel={stopRevealWheel}
         >
-          <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-white text-sm flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-gemini-cyan shrink-0" />
+              <span className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                <Compass className="w-4 h-4 text-sky-700 shrink-0" />
                 <span>{current.title}</span>
               </span>
             </div>
-            <div className="text-[11px] font-mono text-slate-400">
+            <div className="text-[11px] font-mono text-slate-500">
               牵动核心权衡：{current.tradeoffs.join(" · ")}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="p-3 rounded-xl bg-amber-500/8 border border-amber-400/25 space-y-1.5">
-              <div className="font-semibold text-amber-300 flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div className="font-semibold text-amber-800 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>盲目 Vibe Coder 典型翻车</span>
               </div>
-              <p className="text-slate-300 leading-relaxed">{current.blindSpot}</p>
+              <p className="text-slate-700 leading-relaxed">{current.blindSpot}</p>
             </div>
 
-            <div className="p-3 rounded-xl bg-emerald-500/8 border border-emerald-400/25 space-y-1.5">
-              <div className="font-semibold text-emerald-300 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+              <div className="font-semibold text-emerald-800 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>软件基本功驾驶法则</span>
               </div>
-              <p className="text-slate-200 leading-relaxed">{current.architectSteering}</p>
+              <p className="text-slate-700 leading-relaxed">{current.architectSteering}</p>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1.5">
-            <div className="font-mono text-gemini-purple text-[11px]">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div className="font-mono text-violet-700 text-[11px] font-semibold">
               必须显式检查的核心技术要素（不可外包给模型盲猜）
             </div>
-            <ul className="space-y-1 text-slate-300 leading-relaxed">
+            <ul className="space-y-1 text-slate-700 leading-relaxed">
               {current.keyChecklist.map((item) => (
                 <li key={item}>· {item}</li>
               ))}
             </ul>
-            <div className="pt-1.5 border-t border-white/10 text-[11px] font-mono text-gemini-cyan">
+            <div className="pt-1.5 border-t border-slate-200 text-[11px] font-mono text-sky-700 font-medium">
               {current.courseMapping}
             </div>
           </div>
         </div>
 
         {/* Right 5 cols: Copyable Steering Prompt */}
-        <div className="col-span-5 rounded-xl bg-black/60 border border-gemini-purple/35 p-3.5 flex flex-col justify-between gap-3">
+        <div className="col-span-5 rounded-xl bg-slate-50 border border-violet-200 p-3.5 flex flex-col justify-between gap-3">
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-              <span className="font-mono text-gemini-purple font-semibold">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+              <span className="font-mono text-violet-700 font-semibold">
                 Cursor Plan 权衡驾驶提示词
               </span>
               <CopySnippetButton text={current.steeringPrompt} label="复制指令" />
             </div>
             <pre
-              className="font-mono text-[11px] text-slate-200 whitespace-pre-wrap leading-relaxed max-h-[260px] overflow-y-auto custom-scrollbar"
+              className="font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed max-h-[260px] overflow-y-auto custom-scrollbar"
               onWheel={stopRevealWheel}
             >
               {current.steeringPrompt}
             </pre>
           </div>
-          <div className="pt-2 border-t border-white/10 text-[11px] text-slate-400 leading-relaxed">
-            记住：如果你自己都不知道存在 <strong className="text-white">延迟 / 一致性 / 爆炸半径 / 成本</strong> 权衡，你就无法向 Cursor 发出这类指令。
+          <div className="pt-2 border-t border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+            记住：如果你自己都不知道存在 <strong className="text-slate-900">延迟 / 一致性 / 爆炸半径 / 成本</strong> 权衡，你就无法向 Cursor 发出这类指令。
           </div>
         </div>
       </div>

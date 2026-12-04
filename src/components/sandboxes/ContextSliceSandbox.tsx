@@ -124,13 +124,17 @@ export default function ContextSliceSandbox() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto text-left">
+    <div
+      onWheel={stopRevealWheel}
+      onKeyDown={stopRevealKey}
+      className="w-full max-w-6xl mx-auto text-left rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm text-slate-900"
+    >
       <div className="flex flex-wrap items-end justify-between gap-4 mb-3">
         <div>
-          <div className="text-xs font-mono text-gemini-cyan tracking-widest uppercase">
+          <div className="text-xs font-mono text-sky-700 tracking-widest uppercase">
             LAB 17 · MODULE 2 · CONTEXT SLICING &amp; TOKEN BUDGET
           </div>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-slate-900 mt-0.5">
             上下文切片与 Token 预算沙盘（Context Rot 诊断台）
           </h2>
         </div>
@@ -139,7 +143,7 @@ export default function ContextSliceSandbox() {
             type="button"
             onClick={handleConfirmCleanSlice}
             onKeyDown={stopRevealKey}
-            className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-mono text-emerald-200 cursor-pointer whitespace-nowrap"
+            className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-mono text-emerald-700 font-medium cursor-pointer whitespace-nowrap"
           >
             一键装配最小高信噪切片
           </button>
@@ -154,7 +158,7 @@ export default function ContextSliceSandbox() {
               ])
             }
             onKeyDown={stopRevealKey}
-            className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-slate-300 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+            className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>恢复污染现场</span>
@@ -166,14 +170,14 @@ export default function ContextSliceSandbox() {
         {/* Left: Candidate Files Selector */}
         <div
           onWheel={stopRevealWheel}
-          className="col-span-7 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
+          className="col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-mono text-gemini-cyan inline-flex items-center gap-1.5">
+            <span className="font-mono text-sky-700 inline-flex items-center gap-1.5 font-medium">
               <Filter className="w-3.5 h-3.5" />
               <span>勾选挂载至本轮 Composer 的文件（任务：升级结算折扣校验）</span>
             </span>
-            <span className="font-mono text-slate-400 tabular-nums">
+            <span className="font-mono text-slate-500 tabular-nums">
               已选 {selectedPaths.length} 个文件
             </span>
           </div>
@@ -191,10 +195,10 @@ export default function ContextSliceSandbox() {
                   : "构建噪音";
               const kindTone =
                 file.kind === "core"
-                  ? "text-emerald-300"
+                  ? "text-emerald-700"
                   : file.kind === "secret"
-                  ? "text-rose-400"
-                  : "text-amber-300";
+                  ? "text-rose-700"
+                  : "text-amber-700";
 
               return (
                 <button
@@ -205,26 +209,26 @@ export default function ContextSliceSandbox() {
                   className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                     checked
                       ? file.kind === "core"
-                        ? "bg-emerald-500/10 border-emerald-400/40"
-                        : "bg-rose-500/10 border-rose-400/40"
-                      : "bg-white/[0.025] border-white/10 hover:border-white/25"
+                        ? "bg-emerald-50 border-emerald-300"
+                        : "bg-rose-50 border-rose-300"
+                      : "bg-white border-slate-200 hover:border-slate-300"
                   }`}
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <span className="font-mono text-xs mt-0.5 text-slate-300">
+                    <span className="font-mono text-xs mt-0.5 text-slate-600">
                       {checked ? "[✓]" : "[ ]"}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-mono text-xs text-white truncate flex items-center gap-2">
-                        <FileCode2 className="w-3.5 h-3.5 text-gemini-cyan shrink-0" />
+                      <div className="font-mono text-xs text-slate-900 truncate flex items-center gap-2 font-medium">
+                        <FileCode2 className="w-3.5 h-3.5 text-sky-700 shrink-0" />
                         <span className="truncate">{file.path}</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{file.reason}</div>
+                      <div className="text-[11px] text-slate-600 mt-0.5">{file.reason}</div>
                     </div>
                   </div>
                   <div className="text-right shrink-0 font-mono text-[11px] tabular-nums">
-                    <div className={kindTone}>{kindLabel}</div>
-                    <div className="text-slate-400">{file.tokens.toLocaleString()} tok</div>
+                    <div className={`font-semibold ${kindTone}`}>{kindLabel}</div>
+                    <div className="text-slate-500">{file.tokens.toLocaleString()} tok</div>
                   </div>
                 </button>
               );
@@ -235,50 +239,50 @@ export default function ContextSliceSandbox() {
         {/* Right: Token Budget Meter, Context Rot Monitor & Copyable Spec */}
         <div
           onWheel={stopRevealWheel}
-          className="col-span-5 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
+          className="col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
         >
           <div className="space-y-3">
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+            <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
               <div className="flex items-center justify-between text-xs font-mono tabular-nums">
-                <span className="text-slate-300">单任务切片预算 ({BUDGET_LIMIT.toLocaleString()} tok)</span>
+                <span className="text-slate-700">单任务切片预算 ({BUDGET_LIMIT.toLocaleString()} tok)</span>
                 <span
                   className={
-                    metrics.totalTokens > BUDGET_LIMIT ? "text-rose-400 font-bold" : "text-emerald-300 font-bold"
+                    metrics.totalTokens > BUDGET_LIMIT ? "text-rose-700 font-bold" : "text-emerald-700 font-bold"
                   }
                 >
                   {metrics.totalTokens.toLocaleString()} tok
                 </span>
               </div>
-              <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div
                   className={`h-full transition-all ${
                     metrics.totalTokens > BUDGET_LIMIT
-                      ? "bg-rose-500"
+                      ? "bg-rose-600"
                       : metrics.snr >= 80
-                      ? "bg-emerald-400"
-                      : "bg-amber-400"
+                      ? "bg-emerald-600"
+                      : "bg-amber-500"
                   }`}
                   style={{ width: `${metrics.budgetPct}%` }}
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
-                <span className="text-slate-400">有效信噪比 (SNR)</span>
-                <span className={metrics.snr >= 80 ? "text-emerald-300" : "text-amber-300"}>
+                <span className="text-slate-500">有效信噪比 (SNR)</span>
+                <span className={metrics.snr >= 80 ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold"}>
                   {metrics.snr}%
                 </span>
               </div>
             </div>
 
             {metrics.hasSecret && (
-              <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/50 text-xs text-rose-200 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <span>安全红线：检测到挂载了 `.env.local`，必须写入 `.cursorignore` 立即移除！</span>
               </div>
             )}
 
             {metrics.contextRot && (
-              <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>
                   Context Rot 告警：噪音文件或过期代码挤占注意力，Agent 极易混用 v1 旧字段名。
                 </span>
@@ -286,20 +290,20 @@ export default function ContextSliceSandbox() {
             )}
 
             {metrics.passed && (
-              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-xs text-emerald-200 flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>切片达标：仅包含契约、入口与验证测试，预算可控且 0 敏感文件泄露。</span>
               </div>
             )}
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-gemini-purple">
+                <span className="text-[11px] font-mono text-violet-700 font-medium">
                   可复制 .cursorignore 与切片配置
                 </span>
                 <CopySnippetButton text={generatedSpec} label="复制配置" />
               </div>
-              <pre className="p-2.5 rounded-xl bg-black/55 border border-white/10 font-mono text-[10px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+              <pre className="p-2.5 rounded-xl bg-white border border-slate-200 font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
                 {generatedSpec}
               </pre>
             </div>
@@ -315,10 +319,10 @@ export default function ContextSliceSandbox() {
             onKeyDown={stopRevealKey}
             className={`w-full py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
               dodDone
-                ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200"
+                ? "bg-emerald-50 border border-emerald-300 text-emerald-700"
                 : metrics.passed
-                ? "bg-gemini-cyan text-slate-950 hover:opacity-90"
-                : "bg-white/5 border border-white/10 text-slate-500 cursor-not-allowed"
+                ? "bg-sky-700 text-white hover:bg-sky-800"
+                : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed"
             }`}
           >
             {dodDone

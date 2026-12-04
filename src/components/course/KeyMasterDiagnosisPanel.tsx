@@ -280,35 +280,35 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 text-xs">
       {/* Header & Strict Boundary Notice */}
-      <div className="p-5 rounded-2xl border border-emerald-400/35 bg-[#09121a] space-y-3">
+      <div className="p-5 rounded-2xl border border-emerald-200 bg-white shadow-sm space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 max-w-3xl">
-            <div className="font-mono text-[11px] text-emerald-300 flex items-center gap-1.5">
+            <div className="font-mono text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5">
               <ClipboardCheck className="w-3.5 h-3.5" />
               <span>KEYMASTER · 个人学习诊断与考试档案（与课程认证测验完全隔离）</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
               试卷与错题诊断工作台：确定性核对 · AI 诊断建议 · 复测闭环
             </h1>
-            <p className="text-slate-300 leading-relaxed">
-              对应 KeyMaster 案例（当前状态：<strong className="text-emerald-300">已实现学习档案 MVP</strong>）。填入标准答案时由服务端确定性判核对错；缺少标准答案的主观题仅输出「AI 诊断建议」，不替代学校正式成绩。您可随时撤回老师查看授权或永久删除档案。
+            <p className="text-slate-600 leading-relaxed">
+              对应 KeyMaster 案例（当前状态：<strong className="text-emerald-700">已实现学习档案 MVP</strong>）。填入标准答案时由服务端确定性判核对错；缺少标准答案的主观题仅输出「AI 诊断建议」，不替代学校正式成绩。您可随时撤回老师查看授权或永久删除档案。
             </p>
           </div>
 
-          <dl className="grid grid-cols-3 gap-4 border border-white/10 rounded-xl bg-black/30 px-4 py-3 tabular-nums">
+          <dl className="grid grid-cols-3 gap-4 border border-slate-200 rounded-xl bg-slate-50 px-4 py-3 tabular-nums">
             <div>
-              <dt className="text-[11px] font-mono text-slate-400">档案数</dt>
-              <dd className="text-lg font-bold text-white">{summary.totalAssessments}</dd>
+              <dt className="text-[11px] font-mono text-slate-500">档案数</dt>
+              <dd className="text-lg font-bold text-slate-900">{summary.totalAssessments}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-mono text-slate-400">已过/复测通过</dt>
-              <dd className="text-lg font-bold text-emerald-300">
+              <dt className="text-[11px] font-mono text-slate-500">已过/复测通过</dt>
+              <dd className="text-lg font-bold text-emerald-700">
                 {summary.passedOrReassessed}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-mono text-slate-400">待补救/复测</dt>
-              <dd className="text-lg font-bold text-amber-300">
+              <dt className="text-[11px] font-mono text-slate-500">待补救/复测</dt>
+              <dd className="text-lg font-bold text-amber-700">
                 {summary.pendingRemediation}
               </dd>
             </div>
@@ -320,8 +320,8 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
         <div
           className={`p-3.5 rounded-xl border ${
             banner.ok
-              ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
-              : "border-rose-400/40 bg-rose-500/10 text-rose-200"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-rose-200 bg-rose-50 text-rose-800"
           }`}
         >
           {banner.text}
@@ -329,18 +329,18 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
       )}
 
       {!session ? (
-        <div className="p-8 rounded-2xl border border-white/15 bg-[#0b0f19] text-center space-y-3">
-          <Lock className="w-6 h-6 text-gemini-cyan mx-auto" />
-          <h2 className="text-base font-bold text-white">
+        <div className="p-8 rounded-2xl border border-slate-200 bg-white shadow-sm text-center space-y-3">
+          <Lock className="w-6 h-6 text-sky-700 mx-auto" />
+          <h2 className="text-base font-bold text-slate-900">
             请先登录您的学习账号以启用私有云端考试诊断档案
           </h2>
-          <p className="text-slate-400 max-w-lg mx-auto leading-relaxed">
+          <p className="text-slate-600 max-w-lg mx-auto leading-relaxed">
             为保障个人答题隐私与删除权，考试诊断档案按登录账号严格隔离保存；默认不向其他用户或教师公开。
           </p>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
-            className="px-4 py-2 rounded-lg bg-gemini-cyan text-slate-950 font-semibold cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer"
           >
             登录 / 注册账号
           </button>
@@ -350,22 +350,22 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
           {/* Left: New Assessment Composer */}
           <form
             onSubmit={handleCreateAssessment}
-            className="lg:col-span-5 p-5 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-4 self-start"
+            className="lg:col-span-5 p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-4 self-start"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-white">录入新试卷 / 错题诊断</h2>
+              <h2 className="text-base font-bold text-slate-900">录入新试卷 / 错题诊断</h2>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => applySamplePreset("math")}
-                  className="px-2.5 py-1 rounded-md border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] text-gemini-cyan cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1 rounded-md border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[11px] text-sky-800 font-medium cursor-pointer whitespace-nowrap shrink-0"
                 >
                   填入数学示例
                 </button>
                 <button
                   type="button"
                   onClick={() => applySamplePreset("engineering")}
-                  className="px-2.5 py-1 rounded-md border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] text-purple-200 cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1 rounded-md border border-violet-200 bg-violet-50 hover:bg-violet-100 text-[11px] text-violet-800 font-medium cursor-pointer whitespace-nowrap shrink-0"
                 >
                   填入工程示例
                 </button>
@@ -374,23 +374,23 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="space-y-1 block sm:col-span-2">
-                <span className="text-slate-300 font-medium block">考试或练习标题 *</span>
+                <span className="text-slate-700 font-medium block">考试或练习标题 *</span>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="例如：高二数学函数导数阶段测试"
-                  className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400"
                 />
               </label>
 
               <label className="space-y-1 block">
-                <span className="text-slate-300 font-medium block">学科 / 领域</span>
+                <span className="text-slate-700 font-medium block">学科 / 领域</span>
                 <select
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
                 >
                   <option value="数学">数学</option>
                   <option value="物理">物理</option>
@@ -401,13 +401,13 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
               </label>
 
               <label className="space-y-1 block">
-                <span className="text-slate-300 font-medium block">记录类型</span>
+                <span className="text-slate-700 font-medium block">记录类型</span>
                 <select
                   value={assessmentType}
                   onChange={(e) =>
                     setAssessmentType(e.target.value as "exam" | "homework" | "practice")
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
                 >
                   <option value="exam">阶段考试 / 测验</option>
                   <option value="homework">日常作业错题</option>
@@ -416,13 +416,13 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
               </label>
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-white/10">
+            <div className="space-y-3 pt-2 border-t border-slate-200">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-white">题目与作答记录</span>
+                <span className="font-semibold text-slate-900">题目与作答记录</span>
                 <button
                   type="button"
                   onClick={handleAddQuestionRow}
-                  className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/15 text-white inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-3 h-3" />
                   <span>加一题</span>
@@ -432,7 +432,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
               {draftQuestions.map((q, idx) => (
                 <div
                   key={idx}
-                  className="p-3.5 rounded-xl border border-white/10 bg-black/30 space-y-2.5"
+                  className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5"
                 >
                   <div className="grid grid-cols-3 gap-2">
                     <input
@@ -443,7 +443,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         handleUpdateQuestionRow(idx, { questionNo: e.target.value })
                       }
                       placeholder="题号"
-                      className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-white"
+                      className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                     />
                     <input
                       type="text"
@@ -453,7 +453,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         handleUpdateQuestionRow(idx, { topicTag: e.target.value })
                       }
                       placeholder="知识点标签（如：导数极值）"
-                      className="col-span-2 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-white"
+                      className="col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                     />
                   </div>
                   <textarea
@@ -464,7 +464,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                       handleUpdateQuestionRow(idx, { promptText: e.target.value })
                     }
                     placeholder="题干摘要或卡点描述 *"
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-white"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
@@ -474,7 +474,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         handleUpdateQuestionRow(idx, { studentAnswer: e.target.value })
                       }
                       placeholder="我的作答"
-                      className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-white"
+                      className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                     />
                     <input
                       type="text"
@@ -483,7 +483,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         handleUpdateQuestionRow(idx, { standardAnswer: e.target.value })
                       }
                       placeholder="标准答案（留空则仅作 AI 诊断）"
-                      className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-white"
+                      className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                     />
                   </div>
                   <select
@@ -493,7 +493,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         errorCategory: e.target.value as DiagnosticErrorCategory,
                       })
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-slate-200"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800"
                   >
                     <option value="concept_gap">错因：概念 / 原理缺口</option>
                     <option value="calculation_slip">错因：推导与计算失误</option>
@@ -507,7 +507,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
             <button
               type="submit"
               disabled={creating}
-              className="w-full py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold disabled:opacity-50 cursor-pointer"
             >
               {creating ? "保存并判核中..." : "保存诊断档案并生成补救路径"}
             </button>
@@ -516,15 +516,15 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
           {/* Right: Saved Assessments, AI Suggestions, Reassessment Loop & Privacy Controls */}
           <div className="lg:col-span-7 space-y-4">
             {loading && assessments.length === 0 ? (
-              <div className="p-8 rounded-2xl border border-white/10 bg-[#0b0f19] text-center text-slate-400">
+              <div className="p-8 rounded-2xl border border-slate-200 bg-white text-center text-slate-600">
                 正在读取学习诊断档案...
               </div>
             ) : assessments.length === 0 ? (
-              <div className="p-8 rounded-2xl border border-white/10 bg-[#0b0f19] text-center space-y-2">
-                <div className="text-sm font-semibold text-white">
+              <div className="p-8 rounded-2xl border border-slate-200 bg-white shadow-sm text-center space-y-2">
+                <div className="text-sm font-semibold text-slate-900">
                   暂无学习诊断档案
                 </div>
-                <p className="text-slate-400">
+                <p className="text-slate-600">
                   可在左侧点击「填入数学示例」或「填入工程示例」，快速体验标准答案确定性判核、AI 诊断建议与二次复测闭环。
                 </p>
               </div>
@@ -532,12 +532,12 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
               assessments.map((ass) => (
                 <article
                   key={ass.id}
-                  className="p-5 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-4"
+                  className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-4"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/10">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200">
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400">
-                        <span className="text-gemini-cyan">{ass.subject}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500">
+                        <span className="text-sky-700 font-semibold">{ass.subject}</span>
                         <span aria-hidden="true">·</span>
                         <span>
                           {ass.scoringSource === "deterministic_key"
@@ -549,13 +549,13 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         {ass.totalScore !== null && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-white font-semibold tabular-nums">
+                            <span className="text-slate-900 font-semibold tabular-nums">
                               客观核对分：{ass.totalScore} / {ass.maxScore ?? 100}
                             </span>
                           </>
                         )}
                       </div>
-                      <h3 className="text-base font-bold text-white">{ass.title}</h3>
+                      <h3 className="text-base font-bold text-slate-900">{ass.title}</h3>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -563,7 +563,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         type="button"
                         disabled={analyzingId === ass.id}
                         onClick={() => void handleAiAnalyze(ass.id)}
-                        className="px-3 py-1.5 rounded-lg border border-gemini-purple/50 bg-gemini-purple/15 hover:bg-gemini-purple/25 text-purple-200 font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                        className="px-3 py-1.5 rounded-lg border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                       >
                         <Bot className="w-3.5 h-3.5" />
                         <span>
@@ -575,24 +575,24 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(ass.id)}
-                          className="px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-400 hover:text-rose-300 hover:border-rose-400/40 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>删除</span>
                         </button>
                       ) : (
-                        <div className="inline-flex items-center gap-1 bg-rose-500/15 border border-rose-400/40 rounded-lg px-2 py-1">
+                        <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1">
                           <button
                             type="button"
                             onClick={() => void handleDeleteAssessment(ass.id)}
-                            className="px-2 py-0.5 rounded bg-rose-500 text-white font-semibold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-rose-700 text-white font-semibold cursor-pointer"
                           >
                             确认永久删除
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-0.5 rounded bg-white/10 text-slate-200 cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 cursor-pointer"
                           >
                             取消
                           </button>
@@ -602,13 +602,13 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                   </div>
 
                   {/* Student Privacy Consent Toggle */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-white/10 bg-black/25">
-                    <div className="flex items-center gap-2 text-slate-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                    <div className="flex items-center gap-2 text-slate-700">
                       <ShieldCheck
                         className={`w-4 h-4 shrink-0 ${
                           ass.consentSharedWithInstructor
-                            ? "text-emerald-300"
-                            : "text-slate-400"
+                            ? "text-emerald-700"
+                            : "text-slate-500"
                         }`}
                       />
                       <span>
@@ -627,8 +627,8 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                       }
                       className={`px-3 py-1 rounded-lg font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                         ass.consentSharedWithInstructor
-                          ? "bg-emerald-500/20 border border-emerald-400/40 text-emerald-200"
-                          : "bg-white/10 text-white hover:bg-white/15"
+                          ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                          : "bg-white border border-slate-300 text-slate-800 hover:bg-slate-100"
                       }`}
                     >
                       {ass.consentSharedWithInstructor ? "撤回老师授权" : "授权老师查看"}
@@ -640,17 +640,17 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                     {ass.questions.map((q) => (
                       <div
                         key={q.id}
-                        className="p-4 rounded-xl border border-white/10 bg-black/30 space-y-2.5"
+                        className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                          <span className="text-white font-semibold">
+                          <span className="text-slate-900 font-semibold">
                             {q.questionNo} · {q.topicTag}
                           </span>
                           <span
                             className={
                               q.remediationStatus === "reassessed_passed" || q.isCorrect === true
-                                ? "text-emerald-300"
-                                : "text-amber-300"
+                                ? "text-emerald-700 font-semibold"
+                                : "text-amber-700 font-semibold"
                             }
                           >
                             {q.isCorrect === true
@@ -663,28 +663,28 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                           </span>
                         </div>
 
-                        <p className="text-slate-200 leading-relaxed">{q.promptText}</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-400">
+                        <p className="text-slate-800 leading-relaxed">{q.promptText}</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-600">
                           <div>
-                            本人作答：<span className="text-slate-200">{q.studentAnswer || "未作答"}</span>
+                            本人作答：<span className="text-slate-900 font-medium">{q.studentAnswer || "未作答"}</span>
                           </div>
                           <div>
                             标准答案：
-                            <span className="text-slate-200">
+                            <span className="text-slate-900 font-medium">
                               {q.standardAnswer || "暂无（不作自动判分）"}
                             </span>
                           </div>
                         </div>
 
                         {q.aiSuggestionJson && (
-                          <div className="p-3 rounded-lg border border-gemini-purple/30 bg-gemini-purple/10 space-y-1 text-[11px]">
-                            <div className="font-mono text-purple-200 font-semibold flex items-center gap-1.5">
-                              <AlertTriangle className="w-3.5 h-3.5 text-amber-300" />
+                          <div className="p-3 rounded-lg border border-violet-200 bg-violet-50 space-y-1 text-[11px]">
+                            <div className="font-mono text-violet-800 font-semibold flex items-center gap-1.5">
+                              <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
                               <span>{q.aiSuggestionJson.label}</span>
                             </div>
-                            <p className="text-slate-200">{q.aiSuggestionJson.rootCause}</p>
-                            <p className="text-slate-300">{q.aiSuggestionJson.nextStep}</p>
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-slate-400">
+                            <p className="text-slate-800">{q.aiSuggestionJson.rootCause}</p>
+                            <p className="text-slate-700">{q.aiSuggestionJson.nextStep}</p>
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-slate-600">
                               <span>{q.aiSuggestionJson.confidenceNote}</span>
                               {q.aiSuggestionJson.mappedModuleId && (
                                 <button
@@ -692,7 +692,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                                   onClick={() =>
                                     onOpenModule(q.aiSuggestionJson!.mappedModuleId!)
                                   }
-                                  className="text-gemini-cyan hover:underline cursor-pointer inline-flex items-center gap-1 font-mono"
+                                  className="text-sky-700 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1 font-mono"
                                 >
                                   <span>
                                     补修课程 {q.aiSuggestionJson.mappedModuleId.toUpperCase()}
@@ -716,13 +716,13 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                                 }))
                               }
                               placeholder="独立重做后在此提交复测作答..."
-                              className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-white"
+                              className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                             />
                             <button
                               type="button"
                               disabled={reassessingQId === q.id}
                               onClick={() => void handleReassess(q.id)}
-                              className="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                              className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                             >
                               {reassessingQId === q.id ? "核验中..." : "提交复测验证"}
                             </button>
@@ -730,7 +730,7 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                         )}
 
                         {q.reassessedAnswer && (
-                          <div className="text-[11px] text-emerald-300 flex items-center gap-1.5">
+                          <div className="text-[11px] text-emerald-700 font-medium flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                             <span>
                               最近复测作答：{q.reassessedAnswer}

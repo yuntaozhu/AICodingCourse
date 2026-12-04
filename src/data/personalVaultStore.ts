@@ -381,10 +381,42 @@ export function formatVaultItemToObsidianMarkdown(item: PersonalVaultItem): stri
 }
 
 export function buildVaultMarkdownBundle(items: PersonalVaultItem[]): string {
+  const active = items.filter((i) => !i.archived);
+  const mermaidEdges: string[] = [];
+  for (const item of active.slice(0, 15)) {
+    const safeSrc = item.moduleCode.replace(/[^a-zA-Z0-9_-]/g, "_");
+    const safeTitle = item.title.replace(/["[\]()]/g, "").slice(0, 20);
+    mermaidEdges.push(`  ${safeSrc}[${item.moduleCode}] --> N_${item.id.slice(-6)}["${safeTitle}"]`);
+    for (const w of item.wikilinks.slice(0, 3)) {
+      const target = w.replace(/["[\]()]/g, "").slice(0, 18);
+      mermaidEdges.push(`  N_${item.id.slice(-6)} -.-> W_${Math.abs(target.length)}["${target}"]`);
+    }
+  }
+
+  const blindspots = active.filter(
+    (i) => i.entryKind === "mistake" || i.personalQuestions.trim().length > 0
+  );
+
   const header = [
-    "# 我的个人知识库导出包（Obsidian / Markdown 兼容）",
-    `> 导出时间：${new Date().toISOString()} · 条目总数：${items.length}`,
-    "> 说明：每条笔记均完整分离「我的理解与复盘」与「来源依据快照」，可用 Obsidian / Logseq 或纯文本编辑器直接打开，也可在本平台重新导入。",
+    "# 我的个人知识库导出包（Living Markdown · Obsidian 兼容）",
+    `> 导出时间：${new Date().toISOString()} · 条目总数：${items.length} · 认知盲区记录：${blindspots.length}`,
+    "> 说明：每条笔记均完整分离「我的理解与复盘」与「来源依据快照」，附带认知拓扑图与活体沙盒参数直达链接，可用 Obsidian / Logseq 打开或重新导入本平台。",
+    "",
+    "## 一、活体认知拓扑图（Mermaid 因果与双向链接）",
+    "",
+    "```mermaid",
+    "graph LR",
+    ...(mermaidEdges.length > 0 ? mermaidEdges : ['  M1["M1 双贝叶斯活体沙盒"] --> Vault["个人认知资产"]']),
+    "```",
+    "",
+    "## 二、认知盲区与活体沙盒参数复现链接",
+    "",
+    "- 活体沙盒健康共振复现链接：`/app?module=m1&spec=84&anchor=82&friction=72&delegation=58`",
+    ...(blindspots.length > 0
+      ? blindspots.slice(0, 8).map(
+          (b) => `- [${b.moduleCode}] **${b.title}**：${(b.personalQuestions || b.personalNotes).replace(/\s+/g, " ").slice(0, 90)}`
+        )
+      : ["- 当前暂无未消解的盲区记录"]),
     "",
     "---",
     "",

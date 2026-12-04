@@ -361,10 +361,10 @@ export default function ArchitectureDecisionSimulator() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-5 shadow-2xl flex flex-col gap-3"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col gap-3 text-slate-900"
     >
       {/* Top Header & Sprint Stepper */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <div className="text-[11px] font-mono text-gemini-cyan tracking-wide">
             Module 9 · Architecture Decision Simulator · 四轮敏捷架构策略推演
@@ -416,28 +416,28 @@ export default function ArchitectureDecisionSimulator() {
       {/* Main Two-Zone Game Arena */}
       <div className="grid grid-cols-12 gap-3.5 items-stretch text-xs">
         {/* Left 4 cols: Active Dilemma & 4-Sprint Decision Log */}
-        <div className="col-span-4 p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between gap-2.5">
+        <div className="col-span-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-mono text-gemini-purple">
+            <div className="flex items-center justify-between text-[11px] font-mono text-violet-700 font-semibold">
               <span>当前迭代挑战（{activeRound} / 4）</span>
-              <span className="tabular-nums text-slate-400">
+              <span className="tabular-nums text-slate-500">
                 已决策 {simulation.decidedCount}/4
               </span>
             </div>
-            <h3 className="text-sm font-bold text-white leading-snug">
+            <h3 className="text-sm font-bold text-slate-900 leading-snug">
               {currentScenario.title}
             </h3>
-            <p className="text-[11px] text-slate-300 leading-relaxed">
+            <p className="text-[11px] text-slate-700 leading-relaxed">
               {currentScenario.context}
             </p>
-            <div className="p-2 rounded-lg bg-amber-500/8 border border-amber-400/25 text-[11px] text-amber-200 leading-snug">
+            <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800 leading-snug">
               决策难点：{currentScenario.pressure}
             </div>
           </div>
 
           {/* Sprint Timeline Decisions */}
-          <div className="pt-2 border-t border-white/10 space-y-1.5">
-            <div className="text-[10px] font-mono text-slate-400">
+          <div className="pt-2 border-t border-slate-200 space-y-1.5">
+            <div className="text-[10px] font-mono text-slate-500">
               全周期决策轨迹（点击任意轮次可回溯改选）
             </div>
             <div className="space-y-1">
@@ -451,23 +451,23 @@ export default function ArchitectureDecisionSimulator() {
                     onClick={() => setActiveRound(snap.round)}
                     className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-left transition-colors cursor-pointer ${
                       isSelectedRound
-                        ? "bg-gemini-cyan/10 border-gemini-cyan/45"
-                        : "bg-white/[0.02] border-white/8 hover:bg-white/[0.05]"
+                        ? "bg-sky-50 border-sky-300 shadow-2xs font-medium"
+                        : "bg-white border-slate-200 hover:bg-slate-100"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                      <span className="text-[10px] font-mono text-slate-500 shrink-0">
                         S{snap.round}
                       </span>
                       <span
                         className={`text-[11px] font-medium truncate ${
-                          pickedMeta ? "text-white" : "text-slate-500"
+                          pickedMeta ? "text-slate-900 font-semibold" : "text-slate-400"
                         }`}
                       >
                         {pickedMeta ? pickedMeta.name : "待选择策略"}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono tabular-nums text-slate-300 shrink-0">
+                    <span className="text-[10px] font-mono tabular-nums text-slate-600 shrink-0">
                       {snap.strategyId ? `${snap.roundDays}d · 债 ${snap.debtAfter}` : "—"}
                     </span>
                   </button>

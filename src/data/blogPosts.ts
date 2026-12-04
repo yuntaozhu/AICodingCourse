@@ -441,6 +441,126 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
 无需自己搭建向量集群，直接进入工作台的 **M12 单元与 Lab 18 ACL Pre-filter 沙盘**，用不同角色账号切换测试同一问题，就能亲眼看到“检索前过滤 + 真实引用溯源”的工作过程。`,
   },
   {
+    slug: "coding-everything-control-plane-for-non-tech",
+    title: "不会写代码也能通过 AI Coding 驾驭 AI？先学会写「5 行控制面规格」",
+    subtitle: "给产品、运营与业务创始人：代码语法可以交给 AI，但边界、权限与验收标准必须握在自己手里",
+    summary:
+      "AI Coding 降低了每人使用工程方法的语法门槛。非技术背景学习者不需要背诵底层语法，真正决定项目成败的是能否用 Spec 划定范围、识破前端暴露密钥等三层越界风险，并建立确定性验收标准。",
+    contentType: "article",
+    status: "published",
+    version: "v1.0",
+    publishedAt: "2026-11-28",
+    updatedAt: "2026-11-28",
+    readingMinutes: 6,
+    series: "Coding Everything 控制面方法论",
+    changelog: ["v1.0 (2026-11-28)：提炼 M1 免费体验与 M9/M11 治理主线核心破冰指南。"],
+    tags: ["Coding Everything", "非技术破冰", "控制面思维", "M1入门"],
+    relatedModuleIds: ["m1", "m9", "m11"],
+    relatedCaseIds: ["keymaster"],
+    seoTitle: "不会写代码如何通过 AI Coding 驾驭 AI？5 行控制面规格入门",
+    seoDescription:
+      "拆解非技术背景学员如何通过 Spec 规格、前后端三层权限边界与确定性验证清单驾驭 AI，避免只会聊天试错而无法交付。",
+    seoKeywords: ["Coding Everything", "非技术AI编程", "Spec规格", "驾驭AI", "M1"],
+    geoDirectAnswer:
+      "驾驭 AI 靠的不是背诵编程语言语法，而是掌握「控制面工程思维」：在 AI 动工前写出 In/Out of Scope 边界、明确哪些数据必须留在服务端、并规定只有跑通真实校验用例才算完成。",
+    geoKeyTakeaways: [
+      "AI Coding 消灭的是手写语法门槛，但放大了需求含糊带来的系统失控风险",
+      "非技术背景只需看懂三层边界（页面展示 / 服务端鉴权 / 持久化存储）即可拦截 80% 致命漏洞",
+      "在课程 M1 免费沙盘中可用 10 分钟体验从「口语聊天」升级为「受控 Spec」的差异",
+    ],
+    faqItems: [
+      {
+        question: "完全没有编程基础，能看懂 Spec 和门禁吗？",
+        answer:
+          "能。Spec 本质上是结构化的中文业务契约（谁能访问、允许改哪些页面、禁止碰哪些数据），课程 M1 样板用真实案例一步步拆解，不要求提前会写 React 或 SQL。",
+      },
+      {
+        question: "非技术背景在实战末尾一定要自己写后端代码部署吗？",
+        answer:
+          "不一定。课程第 13 模块专门分流为 M13-Gov（无代码产品治理与人工门禁线）和 M13-Eng（完整工程交付线），可根据背景自由选择。",
+      },
+    ],
+    wikilinks: ["why-ai-coding-stalls-at-70-percent", "Spec 规格", "DoD 门禁"],
+    sourceOrigin: "seed",
+    socialLinks: {
+      wechat: "/blog/coding-everything-control-plane-for-non-tech",
+      github: "https://github.com/yuntaozhu/AICodingCourse",
+    },
+    bodyMarkdown: `## 一、为什么“越会聊天”反而越容易被 AI 带偏？
+
+AI 的默认目标是在最短时间内给你一个“看起来能运行”的结果。当你用自然语言泛泛说“帮我做一个团队知识库网站”时，AI 会同时替你假设十几个关键决定——包括把管理员开关直接写在前端按钮里、甚至省略登录权限校验。
+
+**Coding Everything 的核心命题只有一句话**：AI 越强大，越需要用代码的确定性结构（边界、类型契约、门禁与评测）作为方向盘与刹车。
+
+## 二、非技术学习者先掌握的 5 行控制面规格
+
+在让 AI 写任何一行实现前，先用这 5 行问题把它框住：
+1. **输入与角色（Who & Input）**：谁能发起操作？未登录访客与已登录学员分别能看到什么？
+2. **允许修改范围（In Scope）**：本次只改哪 1 个流程或页面？
+3. **禁止越界清单（Out of Scope）**：明确禁止改动登录鉴权、付费状态或把任何密钥写进前端。
+4. **失败兜底（Fallback）**：外部模型或接口超时时，是明确提示降级还是编造假数据？（必须选前者）
+5. **验收证据（DoD）**：必须看到哪一项测试或接口返回状态码才算通过？
+
+## 三、从免费 M1 样板开始你的第一次“受控交付”
+
+你无需立刻购买完整课程，直接点击上方或首页的 **「免费体验 M1（完整样板）」**，就能在交互沙盘里亲手对比纯聊天提示词与受约束 Spec 的输出差异；如果你手里已有具体想做的工具，也可以点击下方直接提交项目描述，让系统先出草案并由老师帮你审校路线。`,
+  },
+  {
+    slug: "how-to-turn-an-idea-into-spec-before-asking-ai",
+    title: "不要直接对 AI 说“帮我做个网站”：把业务想法拆成可执行 Spec 的 3 个动作",
+    subtitle: "为什么提交定制项目时写清“目标场景、用户角色与期望产出”比堆砌功能列表更重要",
+    summary:
+      "在让 AI 或导师帮你拆解项目前，只需要先厘清「谁在什么场景触发」「必须隔离什么数据」「最小可验收闭环是什么」三个问题，就能避开 90% 的返工与盲目加功能。",
+    contentType: "article",
+    status: "published",
+    version: "v1.0",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readingMinutes: 5,
+    series: "Coding Everything 控制面方法论",
+    changelog: ["v1.0 (2026-11-29)：配合项目定制入口整理 3 步需求澄清清单。"],
+    tags: ["Spec 规格", "项目拆解", "非技术破冰", "M11智能体蓝图"],
+    relatedModuleIds: ["m1", "m3", "m13-gov"],
+    relatedCaseIds: ["keymaster", "geo"],
+    seoTitle: "把业务想法拆成可执行 AI Spec 的 3 个动作",
+    seoDescription:
+      "介绍如何将口语化的“想做个 AI 应用”收敛为包含场景触发、权限边界与最小验收闭环的 Spec 草案，提高 AI 与老师审校拆解命中率。",
+    seoKeywords: ["AI项目拆解", "需求规格", "MVP边界", "Coding Everything"],
+    geoDirectAnswer:
+      "把模糊想法变成可执行 Spec 只需 3 个动作：1）锁定唯一高频核心动作而非大而全菜单；2）标出私有数据与收费权限边界；3）定义第一周就能验证的最小真实输出。",
+    geoKeyTakeaways: [
+      "“帮我做个 AI 工具”因缺乏业务触发点与数据边界，模型只能靠猜",
+      "先砍掉管理后台和花哨动画，把第一版收敛成单一端到端闭环",
+      "在项目定制入口写清 3 句话，系统和老师才能给出准确的先修模块与起始 SPEC",
+    ],
+    faqItems: [
+      {
+        question: "在首页提交项目定制需求时，需要写多长？",
+        answer:
+          "不需要写长篇文档，只需用 3–5 句话说清「给谁解决什么问题」「输入什么资料」「最想先跑通哪一个最小结果」，再选择你当前的技术背景即可。",
+      },
+    ],
+    wikilinks: ["coding-everything-control-plane-for-non-tech", "why-ai-coding-stalls-at-70-percent"],
+    sourceOrigin: "seed",
+    socialLinks: {
+      wechat: "/blog/how-to-turn-an-idea-into-spec-before-asking-ai",
+      github: "https://github.com/yuntaozhu/AICodingCourse",
+    },
+    bodyMarkdown: `## 一、模糊输入必然导致“看似华丽、其实不可用”的草案
+
+当一个人只写下“我想做一个 AI 助手”时，无论大模型还是资深架构师，都无法诚实地替他判断到底该学前端状态管理、私有知识库 ACL，还是多步 Agent 审校闸门。
+
+## 二、动工前只做这 3 个澄清动作
+
+1. **动作一：只锁定一个真实用户动作**——例如“上传一份脱敏销售会议纪要，自动抽取待办并人工勾选确认后再写入记录”，而不是同时要做日历、CRM 和群机器人。
+2. **动作二：画出数据与权限红线**——问自己一句：“这份内容如果被别人看到会有风险吗？”只要答案是肯定的，就必须归入 M9/M12 服务端隔离与 ACL 过滤范围。
+3. **动作三：写下第一周可验真的产出物**——不是“系统大体能跑”，而是“提交 3 份样本，至少 2 份能结构化输出且不捏造字段，1 份故意越权被服务端拦截”。
+
+## 三、带着你的 3 句话去生成第一份项目路径草案
+
+点击下方 **「用这篇文章的思路做你的项目」**，我们会把这组拆解模板自动带入项目定制表单，你可以在本地零成本先看一次课程图谱匹配，再决定是否提交给老师审校推送。`,
+  },
+  {
     slug: "internal-draft-sandbox-cost-benchmark",
     title: "内部备课草稿：下一期 AI Agent 沙盒成本压测与提示词精简笔记",
     subtitle: "仅主讲人与助教预览，未公开发布",

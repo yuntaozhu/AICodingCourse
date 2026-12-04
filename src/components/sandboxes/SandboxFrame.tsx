@@ -28,8 +28,8 @@ export function CopySnippetButton({ text, label = "复制", className = "" }: Co
       onKeyDown={stopRevealKey}
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
         copied
-          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-          : "bg-white/10 text-slate-200 hover:bg-white/15 border border-white/15"
+          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+          : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
       } ${className}`}
     >
       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}

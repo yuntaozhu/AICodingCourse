@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Bot,
+  BrainCircuit,
   CheckCircle2,
   Compass,
   Download,
@@ -41,6 +42,7 @@ import {
   fetchBlogPostsApi,
   fetchInstructorBlogCommentsApi,
   fetchInstructorCockpit,
+  fetchInstructorCustomCapacityApi,
   fetchInstructorGuidanceQueueApi,
   fetchInstructorKbCandidatesApi,
   fetchInstructorProposalsApi,
@@ -58,14 +60,17 @@ import {
   type InstructorCockpitSubmission,
   type InstructorSharedDiagnosticRecord,
   type PracticeGuidanceRequestRecord,
+  type StaffCustomCapacitySummary,
   type StudentProjectProposalRecord,
   type TeacherKbCandidateItem,
 } from "@/lib/apiClient";
 import BlueprintAuthoringWorkbench from "./BlueprintAuthoringWorkbench";
 import ClassroomTimelineConsole from "./ClassroomTimelineConsole";
+import CognitiveFogCockpitPanel from "./CognitiveFogCockpitPanel";
 
 type CockpitMode =
   | "classroom"
+  | "cognitive_fog"
   | "blueprints"
   | "grading"
   | "proposals"
@@ -130,6 +135,7 @@ export default function InstructorCockpit({
   const [guidanceReplyDraft, setGuidanceReplyDraft] = useState("");
   const [guidanceBusy, setGuidanceBusy] = useState(false);
   const [guidanceMsg, setGuidanceMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [customCapacity, setCustomCapacity] = useState<StaffCustomCapacitySummary | null>(null);
 
   const hydrateProposalEditor = (prop: StudentProjectProposalRecord | null) => {
     setSelectedProposal(prop);
@@ -147,7 +153,7 @@ export default function InstructorCockpit({
     setLoading(true);
     setError(null);
     try {
-      const [res, diagRes, commentsRes, candidatesRes, blogRes, propRes, guidRes] =
+      const [res, diagRes, commentsRes, candidatesRes, blogRes, propRes, guidRes, capRes] =
         await Promise.all([
           fetchInstructorCockpit(),
           fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
@@ -156,6 +162,7 @@ export default function InstructorCockpit({
           fetchBlogPostsApi({ includeDrafts: true }).catch(() => ({ ok: true as const, posts: [] })),
           fetchInstructorProposalsApi().catch(() => ({ ok: true as const, proposals: [] })),
           fetchInstructorGuidanceQueueApi().catch(() => ({ ok: true as const, requests: [] })),
+          fetchInstructorCustomCapacityApi().catch(() => ({ ok: true as const, summary: null })),
         ]);
       setData(res);
       setSharedDiagnostics(diagRes.records);
@@ -164,6 +171,7 @@ export default function InstructorCockpit({
       setCockpitBlogPosts(blogRes.posts);
       setStaffProposals(propRes.proposals);
       setStaffGuidanceQueue(guidRes.requests);
+      if (capRes.summary) setCustomCapacity(capRes.summary);
 
       if (propRes.proposals.length > 0) {
         const nextProp =
@@ -386,7 +394,7 @@ export default function InstructorCockpit({
 
   if (loading && !data) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-12 text-center text-xs text-slate-400">
+      <div className="max-w-7xl mx-auto px-4 py-12 text-center text-sm text-slate-500">
         正在加载带班队列...
       </div>
     );
@@ -395,7 +403,7 @@ export default function InstructorCockpit({
   if (error) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="p-5 rounded-2xl border border-rose-400/40 bg-rose-500/10 text-xs text-rose-200">
+        <div className="p-5 rounded-2xl border border-rose-200 bg-rose-50 text-sm text-rose-700">
           {error}
         </div>
       </div>
@@ -419,15 +427,15 @@ export default function InstructorCockpit({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 text-xs">
       {/* Header */}
-      <div className="p-5 rounded-2xl border border-gemini-purple/40 bg-[#0b0f19] flex flex-wrap items-center justify-between gap-4">
+      <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="font-mono text-[11px] text-purple-200">
+          <div className="font-mono text-[11px] text-violet-700 font-semibold">
             COHORT-SCOPED INSTRUCTOR COCKPIT
           </div>
-          <h1 className="text-xl font-bold text-white">
-            教师带班与作业审校工作台
+          <h1 className="text-xl font-bold text-slate-900">
+            教师带班、认知迷雾监测与作业审校工作台
           </h1>
-          <p className="text-slate-400">
+          <p className="text-slate-600">
             {session?.isAdmin
               ? `管理员全局视角：可审校全部 ${data?.scopedCohortCount ?? 0} 个班级作业。`
               : `分班隔离视角：仅显示已指派给您的 ${data?.scopedCohortCount ?? 0} 个班级。`}
@@ -438,9 +446,9 @@ export default function InstructorCockpit({
           {data?.cohorts.map((c) => (
             <div
               key={c.id}
-              className="px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] font-mono text-[11px] text-slate-200 inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] text-slate-700 inline-flex items-center gap-1.5"
             >
-              <Users className="w-3.5 h-3.5 text-gemini-purple shrink-0" />
+              <Users className="w-3.5 h-3.5 text-violet-600 shrink-0" />
               <span className="whitespace-nowrap">
                 {c.code} · {c.learnerCount} 人
               </span>
@@ -450,25 +458,37 @@ export default function InstructorCockpit({
       </div>
 
       {/* Top-Level Cockpit Workbench Switcher */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
         <button
           type="button"
           onClick={() => setCockpitMode("classroom")}
           className={`px-3.5 py-2 rounded-xl font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             cockpitMode === "classroom"
-              ? "bg-gemini-cyan text-slate-950 font-semibold"
-              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+              ? "bg-sky-600 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
           }`}
         >
           课堂时间线中控
         </button>
         <button
           type="button"
+          onClick={() => setCockpitMode("cognitive_fog")}
+          className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "cognitive_fog"
+              ? "bg-violet-700 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+          }`}
+        >
+          <BrainCircuit className="w-3.5 h-3.5" />
+          <span>认知迷雾与共振</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setCockpitMode("blueprints")}
           className={`px-3.5 py-2 rounded-xl font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             cockpitMode === "blueprints"
-              ? "bg-gemini-purple text-white font-semibold"
-              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+              ? "bg-violet-600 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
           }`}
         >
           课件蓝图工坊
@@ -478,8 +498,8 @@ export default function InstructorCockpit({
           onClick={() => setCockpitMode("grading")}
           className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             cockpitMode === "grading"
-              ? "bg-emerald-500 text-slate-950 font-semibold"
-              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+              ? "bg-emerald-600 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
           }`}
         >
           <span>作业审校与诊断档案</span>
@@ -492,8 +512,8 @@ export default function InstructorCockpit({
           onClick={() => setCockpitMode("proposals")}
           className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             cockpitMode === "proposals"
-              ? "bg-gemini-cyan text-slate-950 font-semibold"
-              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+              ? "bg-sky-600 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
           }`}
         >
           <Compass className="w-3.5 h-3.5" />
@@ -507,8 +527,8 @@ export default function InstructorCockpit({
           onClick={() => setCockpitMode("guidance")}
           className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             cockpitMode === "guidance"
-              ? "bg-emerald-400 text-slate-950 font-semibold"
-              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+              ? "bg-emerald-600 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
           }`}
         >
           <MessageSquare className="w-3.5 h-3.5" />
@@ -522,8 +542,8 @@ export default function InstructorCockpit({
           onClick={() => setCockpitMode("content")}
           className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             cockpitMode === "content"
-              ? "bg-amber-400 text-slate-950 font-semibold"
-              : "bg-[#0b0f19] border border-white/10 text-slate-300 hover:text-white"
+              ? "bg-amber-600 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
           }`}
         >
           <MessageSquare className="w-3.5 h-3.5" />
@@ -540,6 +560,13 @@ export default function InstructorCockpit({
           onSwitchToReveal={onSwitchToReveal}
           onOpenModule={onOpenModule}
           onOpenProjects={onOpenProjects}
+        />
+      )}
+
+      {cockpitMode === "cognitive_fog" && (
+        <CognitiveFogCockpitPanel
+          cohorts={data?.cohorts ?? []}
+          onJumpToClassroom={() => setCockpitMode("classroom")}
         />
       )}
 
@@ -1460,6 +1487,53 @@ export default function InstructorCockpit({
 
       {cockpitMode === "proposals" && (
         <div className="space-y-5">
+          {customCapacity && (
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 rounded-xl border border-white/10 bg-[#0b0f19] p-4 text-xs">
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">草案 → 送审转化率</div>
+                <div className="mt-1 text-base font-bold text-white tabular-nums">
+                  {customCapacity.proposalMetrics.draftToSubmitRate}%
+                </div>
+                <div className="text-[10px] text-slate-400 tabular-nums">
+                  送审 {customCapacity.proposalMetrics.submittedCount} / 草案{" "}
+                  {customCapacity.proposalMetrics.totalDraftsAndProposals}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">待老师审校</div>
+                <div className="mt-1 text-base font-bold text-gemini-cyan tabular-nums">
+                  {customCapacity.proposalMetrics.pendingReviewCount}
+                </div>
+                <div className="text-[10px] text-slate-400 tabular-nums">
+                  退回补充 {customCapacity.proposalMetrics.needsClarificationCount}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">已确认推进中</div>
+                <div className="mt-1 text-base font-bold text-emerald-300 tabular-nums">
+                  {customCapacity.proposalMetrics.confirmedOrInProgressCount}
+                </div>
+                <div className="text-[10px] text-slate-400 tabular-nums">
+                  退回/撤回率 {customCapacity.proposalMetrics.clarificationOrWithdrawRate}%
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">平均审校确认耗时</div>
+                <div className="mt-1 text-base font-bold text-white tabular-nums">
+                  {customCapacity.proposalMetrics.avgReviewLatencyMinutes !== null
+                    ? `${customCapacity.proposalMetrics.avgReviewLatencyMinutes} 分钟`
+                    : "暂无已确认样本"}
+                </div>
+              </div>
+              <div className="col-span-2 lg:col-span-1">
+                <div className="font-mono text-[10px] text-slate-400">阶段扩展评估</div>
+                <div className="mt-1 text-[11px] leading-relaxed text-emerald-200">
+                  {customCapacity.phaseReadiness.statusLabel}
+                </div>
+              </div>
+            </div>
+          )}
+
           {propMsg && (
             <div
               className={`rounded-xl border px-4 py-3 text-xs ${
@@ -1713,6 +1787,43 @@ export default function InstructorCockpit({
 
       {cockpitMode === "guidance" && (
         <div className="space-y-5">
+          {customCapacity && (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 rounded-xl border border-white/10 bg-[#0b0f19] p-4 text-xs">
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">一期在途队列</div>
+                <div className="mt-1 text-base font-bold text-gemini-cyan tabular-nums">
+                  {customCapacity.guidanceMetrics.activeQueueCount}
+                </div>
+                <div className="text-[10px] text-slate-400 tabular-nums">
+                  累计总请求 {customCapacity.guidanceMetrics.totalRequests}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">已结单 / 取消率</div>
+                <div className="mt-1 text-base font-bold text-emerald-300 tabular-nums">
+                  {customCapacity.guidanceMetrics.completedCount} 条 · 取消{" "}
+                  {customCapacity.guidanceMetrics.cancelRate}%
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">平均批复耗时</div>
+                <div className="mt-1 text-base font-bold text-white tabular-nums">
+                  {customCapacity.guidanceMetrics.avgResponseLatencyMinutes !== null
+                    ? `${customCapacity.guidanceMetrics.avgResponseLatencyMinutes} 分钟`
+                    : "暂无结单样本"}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] text-slate-400">二/三期扩展门控</div>
+                <div className="mt-1 text-[11px] leading-relaxed text-slate-200">
+                  {customCapacity.phaseReadiness.phase2Ready
+                    ? "容量健康（二期候选就绪）"
+                    : "需先消化在途队列"}
+                </div>
+              </div>
+            </div>
+          )}
+
           {guidanceMsg && (
             <div
               className={`rounded-xl border px-4 py-3 text-xs ${

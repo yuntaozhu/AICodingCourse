@@ -39,6 +39,10 @@ import {
   verifyEmailOtpAndLogin,
 } from "./services/emailOtpService.ts";
 import {
+  requestPhoneOtp,
+  verifyPhoneOtpAndLogin,
+} from "./services/phoneOtpService.ts";
+import {
   adminCancelOrder,
   adminConfirmOrderPayment,
   adminCreateRedeemCode,
@@ -188,6 +192,7 @@ import {
   createAsyncGuidanceRequest,
   createOrUpdateAiDraftProposal,
   createWorkspaceFromConfirmedProposal,
+  getStaffCustomCapacitySummary,
   getUserUnreadCustomAlerts,
   listGuidanceRequestsForStaff,
   listProposalsForStaff,
@@ -200,6 +205,20 @@ import {
   updateUserGuidanceRequest,
   withdrawOrDeleteProposal,
 } from "./services/projectCustomService.ts";
+import {
+  M1_LIVING_COURSEWARE_PUBLIC,
+  runM1KernelTddInvariants,
+} from "../data/livingCourseware.ts";
+import {
+  getInstructorCognitiveFogOverview,
+  getLearnerLivingStateBundle,
+  recordSamplingStepAndEvaluateIaif,
+  submitComprehensionGateAssessment,
+  submitDelayedRetrievalAssessment,
+  submitFeynmanDebugCalibration,
+  submitPriorProbeAssessment,
+  updateLearnerEpistemicProfile,
+} from "./services/bayesianEngine.ts";
 
 interface RawBodyRequest extends Request {
   rawBody?: string;
@@ -352,10 +371,61 @@ app.post("/api/auth/email/verify-otp", async (req: Request, res: Response) => {
   }
 });
 
+// Phone SMS 6-digit OTP authentication (domestic & international E.164)
+const phoneOtpRequestSchema = z.object({
+  phone: z.string().trim().min(7, "请填写有效的手机号").max(24),
+});
+
+app.post("/api/auth/phone/request-otp", async (req: Request, res: Response) => {
+  const parsed = phoneOtpRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "手机号格式不合法。" });
+    return;
+  }
+  try {
+    const result = await requestPhoneOtp(parsed.data.phone);
+    if (!result.ok) {
+      res.status(result.status).json({
+        error: result.error,
+        ...(result.retryAfterSeconds ? { retryAfterSeconds: result.retryAfterSeconds } : {}),
+      });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error("[/api/auth/phone/request-otp] error:", err);
+    res.status(500).json({ error: "发送手机验证码失败，请稍后重试。" });
+  }
+});
+
+const phoneOtpVerifySchema = z.object({
+  phone: z.string().trim().min(7, "请填写有效的手机号").max(24),
+  code: z.string().trim().regex(/^\d{6}$/, "请输入 6 位数字验证码"),
+});
+
+app.post("/api/auth/phone/verify-otp", async (req: Request, res: Response) => {
+  const parsed = phoneOtpVerifySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "验证码格式不合法。" });
+    return;
+  }
+  try {
+    const result = await verifyPhoneOtpAndLogin(parsed.data.phone, parsed.data.code);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error("[/api/auth/phone/verify-otp] error:", err);
+    res.status(500).json({ error: "手机验证码核验失败，请稍后重试。" });
+  }
+});
+
 // Legacy passwordless endpoint permanently disabled
 app.post("/api/auth/login-email", (_req: Request, res: Response) => {
   res.status(410).json({
-    error: "邮箱直连登录已升级为 6 位验证码校验，请通过 /api/auth/email/request-otp 获取验证码完成登录。",
+    error: "邮箱直连登录已升级为 6 位验证码校验，请通过 /api/auth/email/request-otp 或手机验证码完成登录。",
   });
 });
 
@@ -384,6 +454,7 @@ app.get("/api/auth/me", requireAuth, async (req: AuthedRequest, res: Response) =
       authMethod: ctx.authMethod,
       authPolicy: {
         primary: "email_otp",
+        channels: ["phone_otp", "email_otp", "firebase_auth"],
         secondary: "firebase_auth",
         deprecated: ["passwordless_login_email"],
       },
@@ -4468,6 +4539,226 @@ app.post("/api/instructor/guidance/:id/reply", requireAuth, async (req: AuthedRe
   }
 });
 
+app.get("/api/instructor/custom-capacity", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ctx = req.authContext!;
+  if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+    res.status(403).json({ error: "仅主讲人或助教可查看容量与耗时复盘数据。" });
+    return;
+  }
+  try {
+    const summary = await getStaffCustomCapacitySummary();
+    res.json({ ok: true, summary });
+  } catch (err) {
+    console.error("[/api/instructor/custom-capacity GET] error:", err);
+    res.status(500).json({ error: "加载项目定制与异步指导容量指标失败。" });
+  }
+});
 
+// ============================================================
+// Dual-Bayesian Living Courseware, IAIF & Cognitive Fog APIs (v4.1)
+// ============================================================
 
+app.get("/api/living-courseware/m1", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const tddInvariants = runM1KernelTddInvariants();
+    if (!req.authContext?.user?.id) {
+      res.json({
+        ok: true,
+        courseware: M1_LIVING_COURSEWARE_PUBLIC,
+        tddInvariants,
+        learnerBundle: null,
+      });
+      return;
+    }
+    const learnerBundle = await getLearnerLivingStateBundle(req.authContext.user.id);
+    res.json({
+      ok: true,
+      courseware: M1_LIVING_COURSEWARE_PUBLIC,
+      tddInvariants,
+      learnerBundle,
+    });
+  } catch (err) {
+    console.error("[/api/living-courseware/m1 GET] error:", err);
+    res.status(500).json({ error: "加载 M1 活体认知课件失败。" });
+  }
+});
 
+const epistemicProfileSchema = z.object({
+  rPrecisionRecall: z.number().min(0).max(1).optional(),
+  presentationOrder: z.enum(["evidence_first", "concept_first"]).optional(),
+  scaffoldingBudget: z.number().min(0).max(1).optional(),
+  deliberatelyUnaware: z.boolean().optional(),
+});
+
+app.post(
+  "/api/living-courseware/epistemic-profile",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = epistemicProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "认识论配置向量参数无效。" });
+      return;
+    }
+    try {
+      const state = await updateLearnerEpistemicProfile({
+        userId: req.authContext!.user.id,
+        epistemicProfile: parsed.data,
+      });
+      res.json({ ok: true, state });
+    } catch (err) {
+      console.error("[/api/living-courseware/epistemic-profile POST] error:", err);
+      res.status(500).json({ error: "更新认识论偏好与独立思考开关失败。" });
+    }
+  }
+);
+
+const probeSchema = z.object({
+  selectedOptionIndex: z.number().int().min(0).max(3),
+  confidenceRating: z.number().int().min(1).max(5).default(3),
+  hesitationMs: z.number().int().min(0).max(600000).optional(),
+});
+
+app.post(
+  "/api/living-courseware/prior-probe",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = probeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "先验直觉测绘参数无效。" });
+      return;
+    }
+    try {
+      const result = await submitPriorProbeAssessment({
+        userId: req.authContext!.user.id,
+        ...parsed.data,
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      console.error("[/api/living-courseware/prior-probe POST] error:", err);
+      res.status(500).json({ error: "记录课前先验直觉失败。" });
+    }
+  }
+);
+
+const sampleSchema = z.object({
+  params: z.object({
+    specBoundaryStrictness: z.number().min(0).max(100),
+    priorEvidenceAnchoring: z.number().min(0).max(100),
+    counterexampleFriction: z.number().min(0).max(100),
+    aiAutonomyDelegation: z.number().min(0).max(100),
+  }),
+  branchLabel: z.string().trim().max(80).optional(),
+  isRepairAction: z.boolean().optional(),
+  hesitationMs: z.number().int().min(0).max(600000).optional(),
+});
+
+app.post(
+  "/api/living-courseware/sample",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = sampleSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "沙盒主动采样参数不合法。" });
+      return;
+    }
+    try {
+      const result = await recordSamplingStepAndEvaluateIaif({
+        userId: req.authContext!.user.id,
+        ...parsed.data,
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      console.error("[/api/living-courseware/sample POST] error:", err);
+      res.status(500).json({ error: "记录主动采样与 IAIF 推理失败。" });
+    }
+  }
+);
+
+app.post(
+  "/api/living-courseware/comprehension-gate",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = probeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "理解门控作答参数无效。" });
+      return;
+    }
+    try {
+      const result = await submitComprehensionGateAssessment({
+        userId: req.authContext!.user.id,
+        ...parsed.data,
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      console.error("[/api/living-courseware/comprehension-gate POST] error:", err);
+      res.status(500).json({ error: "提交 5 秒理解门控失败。" });
+    }
+  }
+);
+
+const feynmanSchema = z.object({
+  learnerRuleText: z.string().trim().min(10, "请填写至少 10 个字的契约规则修正方案").max(2500),
+});
+
+app.post(
+  "/api/living-courseware/feynman-debug",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = feynmanSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "规则修正文本无效。" });
+      return;
+    }
+    try {
+      const result = await submitFeynmanDebugCalibration({
+        userId: req.authContext!.user.id,
+        learnerRuleText: parsed.data.learnerRuleText,
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      console.error("[/api/living-courseware/feynman-debug POST] error:", err);
+      res.status(500).json({ error: "运行反教 AI 规则校准失败。" });
+    }
+  }
+);
+
+app.post(
+  "/api/living-courseware/delayed-retrieval",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = probeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "延迟去脚手架回访参数无效。" });
+      return;
+    }
+    try {
+      const result = await submitDelayedRetrievalAssessment({
+        userId: req.authContext!.user.id,
+        ...parsed.data,
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      console.error("[/api/living-courseware/delayed-retrieval POST] error:", err);
+      res.status(500).json({ error: "提交延迟去脚手架回访失败。" });
+    }
+  }
+);
+
+app.get(
+  "/api/instructor/cognitive-fog",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const ctx = req.authContext!;
+    if (!ctx.isAdmin && !ctx.isInstructorOrTa) {
+      res.status(403).json({ error: "仅主讲人、助教或教务管理员可查看全班认知迷雾热图。" });
+      return;
+    }
+    try {
+      const overview = await getInstructorCognitiveFogOverview();
+      res.json({ ok: true, overview });
+    } catch (err) {
+      console.error("[/api/instructor/cognitive-fog GET] error:", err);
+      res.status(500).json({ error: "加载全班认知迷雾图谱失败。" });
+    }
+  }
+);

@@ -91,23 +91,23 @@ export default function CursorRulesSandbox() {
 
   return (
     <div
-      className="w-full max-w-6xl mx-auto rounded-2xl bg-[#0b0f19] border border-white/10 p-4 flex flex-col gap-3"
+      className="w-full max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200 p-4 flex flex-col gap-3 shadow-sm text-slate-900"
       onKeyDown={stopRevealKey}
       onWheel={stopRevealWheel}
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-purple uppercase tracking-wider">
+          <div className="text-[11px] font-mono text-violet-700 uppercase tracking-wider">
             Interactive Lab 02 · .cursor/rules (.mdc) &amp; AGENTS.md Simulator
           </div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-slate-900">
             Cursor 规则编译与精准上下文命中演练台
           </h3>
         </div>
         <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
           <div
-            className="flex items-center gap-1 p-0.5 rounded-lg bg-white/5 border border-white/10"
+            className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 border border-slate-200"
             role="tablist"
             aria-label="Lab 02 模式切换"
           >
@@ -118,8 +118,8 @@ export default function CursorRulesSandbox() {
               onClick={() => setViewMode("workbench")}
               className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 viewMode === "workbench"
-                  ? "bg-white text-slate-950 font-semibold"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-white text-slate-900 shadow-2xs font-semibold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               规则编译与命中
@@ -131,15 +131,15 @@ export default function CursorRulesSandbox() {
               onClick={() => setViewMode("practice")}
               className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 viewMode === "practice"
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-sky-700 text-white font-semibold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               练习与 DoD ({auditPassedCount}/{auditReport.checks.length})
             </button>
           </div>
-          <div className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
-            命中规则 <span className="text-gemini-cyan font-bold">{activeCount}</span>/{rules.length}
+          <div className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700">
+            命中规则 <span className="text-sky-700 font-bold">{activeCount}</span>/{rules.length}
           </div>
           <CopySnippetButton
             text={copyOutput}
@@ -161,33 +161,33 @@ export default function CursorRulesSandbox() {
           {/* Archetype + Simulated Active File */}
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <div className="text-[11px] font-mono text-slate-400 mb-1">选择产品模板</div>
+              <div className="text-[11px] font-mono text-slate-600 mb-1">选择产品模板</div>
               <select
                 value={archetypeId}
                 onChange={(e) => handleSelectArchetype(e.target.value)}
                 onKeyDown={stopRevealKey}
-                className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gemini-cyan"
+                className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-sky-600"
               >
                 {PRODUCT_ARCHETYPES.map((a) => (
-                  <option key={a.id} value={a.id} className="bg-[#0b0f19]">
+                  <option key={a.id} value={a.id} className="bg-white text-slate-900">
                     {a.name}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <div className="text-[11px] font-mono text-slate-400 mb-1 flex items-center gap-1">
-                <FileCode2 className="w-3 h-3 text-gemini-cyan" />
+              <div className="text-[11px] font-mono text-slate-600 mb-1 flex items-center gap-1">
+                <FileCode2 className="w-3 h-3 text-sky-700" />
                 <span>模拟当前正在编辑的文件</span>
               </div>
               <select
                 value={simulatedFile}
                 onChange={(e) => setSimulatedFile(e.target.value)}
                 onKeyDown={stopRevealKey}
-                className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1.5 text-xs font-mono text-gemini-cyan focus:outline-none focus:border-gemini-cyan"
+                className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-mono text-sky-700 focus:outline-none focus:border-sky-600"
               >
                 {activeArchetype.defaultFiles.map((file) => (
-                  <option key={file} value={file} className="bg-[#0b0f19]">
+                  <option key={file} value={file} className="bg-white text-slate-900">
                     {file}
                   </option>
                 ))}
@@ -205,55 +205,55 @@ export default function CursorRulesSandbox() {
                   onClick={() => setActiveRuleId(rule.id)}
                   className={`p-2 rounded-xl border cursor-pointer transition-colors ${
                     isSelected
-                      ? "bg-gemini-purple/15 border-gemini-purple/60"
-                      : "bg-white/[0.03] border-white/10 hover:bg-white/[0.06]"
+                      ? "bg-violet-50 border-violet-300 text-slate-900 shadow-2xs font-medium"
+                      : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <span className="text-xs font-mono font-bold text-white truncate">
+                    <span className="text-xs font-mono font-bold text-slate-900 truncate">
                       {rule.slug}.mdc
                     </span>
                     <span
                       className={`text-[10px] font-mono ${
-                        active ? "text-emerald-400" : "text-slate-500"
+                        active ? "text-emerald-700 font-semibold" : "text-slate-400"
                       }`}
                     >
                       {active ? "已注入" : "待命"}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400 truncate">{status}</div>
+                  <div className="text-[11px] text-slate-500 truncate">{status}</div>
                 </div>
               );
             })}
           </div>
 
           {/* Selected Rule Editor */}
-          <div className="p-2.5 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-2">
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-semibold text-gemini-cyan flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-sky-700 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>编辑规则: {selectedRule.slug}.mdc</span>
               </div>
-              <label className="flex items-center gap-1.5 text-[11px] font-mono text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-1.5 text-[11px] font-mono text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={selectedRule.alwaysApply}
                   onChange={() => toggleAlwaysApply(selectedRule.id)}
-                  className="accent-[#9b72cb]"
+                  className="accent-violet-700"
                 />
                 <span>alwaysApply: {String(selectedRule.alwaysApply)}</span>
               </label>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-slate-400 shrink-0">globs:</span>
+              <span className="text-[11px] font-mono text-slate-500 shrink-0">globs:</span>
               <input
                 type="text"
                 value={selectedRule.globs.join(", ")}
                 onChange={(e) => updateRuleGlobs(selectedRule.id, e.target.value)}
                 onKeyDown={stopRevealKey}
                 placeholder="例如: src/components/**/*.tsx, server/**/*.ts"
-                className="flex-1 rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-gemini-cyan"
+                className="flex-1 rounded-lg bg-white border border-slate-300 px-2 py-1 text-[11px] font-mono text-slate-800 focus:outline-none focus:border-sky-600"
               />
             </div>
 
@@ -262,22 +262,22 @@ export default function CursorRulesSandbox() {
               onChange={(e) => updateRuleBody(selectedRule.id, e.target.value)}
               onKeyDown={stopRevealKey}
               rows={3}
-              className="w-full rounded-lg bg-black/60 border border-white/15 px-2.5 py-1.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-gemini-cyan resize-none leading-relaxed"
+              className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-[11px] font-mono text-slate-800 focus:outline-none focus:border-sky-600 resize-none leading-relaxed"
             />
           </div>
         </div>
 
         {/* Right 40%: Compiled Preview */}
-        <div className="col-span-5 flex flex-col rounded-xl bg-black/60 border border-white/10 overflow-hidden">
-          <div className="px-3 py-1.5 bg-white/5 border-b border-white/10 flex items-center justify-between">
+        <div className="col-span-5 flex flex-col rounded-xl bg-slate-50 border border-slate-200 overflow-hidden shadow-2xs">
+          <div className="px-3 py-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setPreviewTab("mdc")}
                 className={`px-2 py-1 rounded text-[11px] font-mono cursor-pointer ${
                   previewTab === "mdc"
-                    ? "bg-gemini-cyan text-slate-950 font-semibold"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-sky-700 text-white font-semibold"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 .cursor/rules/{selectedRule.slug}.mdc
@@ -287,8 +287,8 @@ export default function CursorRulesSandbox() {
                 onClick={() => setPreviewTab("agents")}
                 className={`px-2 py-1 rounded text-[11px] font-mono cursor-pointer ${
                   previewTab === "agents"
-                    ? "bg-gemini-purple text-white font-semibold"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-violet-700 text-white font-semibold"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 AGENTS.md
@@ -296,7 +296,7 @@ export default function CursorRulesSandbox() {
             </div>
           </div>
           <pre
-            className="flex-1 p-3 text-[11px] font-mono text-slate-200 overflow-y-auto custom-scrollbar whitespace-pre-wrap leading-relaxed max-h-[340px]"
+            className="flex-1 p-3 text-[11px] font-mono text-slate-800 bg-white overflow-y-auto custom-scrollbar whitespace-pre-wrap leading-relaxed max-h-[340px]"
             onWheel={stopRevealWheel}
           >
             {copyOutput}

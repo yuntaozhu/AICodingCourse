@@ -1447,8 +1447,20 @@ test("courseMetrics provides single source of truth and website routes isolate /
     "utf8"
   );
 
+  const module1SlideSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/components/slides/Module1/P7.tsx"),
+    "utf8"
+  );
+
   assert.ok(homeSrc.includes("getPublicCourseMetrics"), "Homepage must consume dynamic courseMetrics");
-  assert.ok(homeSrc.includes("PlanPromptSandbox"), "Homepage must embed live PlanPromptSandbox");
+  assert.ok(
+    homeSrc.includes("CollabProcessShowcase"),
+    "Homepage Screen 2 must embed interactive CollabProcessShowcase"
+  );
+  assert.ok(
+    module1SlideSrc.includes("PlanPromptSandbox"),
+    "PlanPromptSandbox Cursor workbench view must remain inside the course workbench"
+  );
   assert.ok(teensSrc.includes("getPublicCourseMetrics"), "Teens landing page must consume dynamic courseMetrics");
   assert.ok(teensSrc.includes("HiMCM #19243"), "Teens landing page must present HiMCM workflow with honest boundaries");
   assert.ok(teensSrc.includes("AI Novel Studio"), "Teens landing page must include AI Novel Studio case");

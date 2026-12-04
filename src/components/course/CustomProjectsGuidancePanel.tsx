@@ -372,15 +372,15 @@ export default function CustomProjectsGuidancePanel({
 
   if (!session) {
     return (
-      <div className="rounded-2xl border border-white/12 bg-[#0b0f19] p-6 space-y-5">
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 space-y-5">
         <div className="space-y-2">
-          <div className="text-xs font-mono text-gemini-cyan">
+          <div className="text-xs font-mono text-sky-700 font-semibold">
             PROJECT-DRIVEN LEARNING · 登录同步定制方案
           </div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-slate-900">
             登录后可将你的项目草案提交给老师确认，并在工作区获取一期异步指导
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             未登录也可先在下方输入项目跑本地规则预览，点击登录保存草稿后将自动生成服务端 AI 草案。
           </p>
         </div>
@@ -395,8 +395,8 @@ export default function CustomProjectsGuidancePanel({
         <div
           className={`rounded-xl border px-4 py-3 text-xs flex items-center justify-between gap-3 ${
             notice.ok
-              ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
-              : "border-rose-400/40 bg-rose-500/10 text-rose-200"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-rose-200 bg-rose-50 text-rose-900"
           }`}
         >
           <span>{notice.text}</span>
@@ -411,13 +411,13 @@ export default function CustomProjectsGuidancePanel({
       )}
 
       {/* SECTION A: My Custom Project Proposals */}
-      <section className="rounded-2xl border border-white/12 bg-[#0b0f19] p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
-            <div className="text-xs font-mono text-gemini-cyan">
+            <div className="text-xs font-mono text-sky-700 font-semibold">
               1. MY CUSTOM PROJECT PROPOSALS · 定制项目与教师确认路径
             </div>
-            <h2 className="text-lg font-bold text-white mt-0.5">
+            <h2 className="text-lg font-bold text-slate-900 mt-0.5">
               系统分析草案 → 本人确认送审 → 老师审核推送工作区
             </h2>
           </div>
@@ -425,7 +425,7 @@ export default function CustomProjectsGuidancePanel({
           <button
             type="button"
             onClick={() => setShowNewIntake((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gemini-cyan px-3.5 py-2 text-xs font-semibold text-slate-950 hover:opacity-90 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{showNewIntake ? "收起新建表单" : "新建定制项目"}</span>
@@ -444,9 +444,9 @@ export default function CustomProjectsGuidancePanel({
         )}
 
         {loading ? (
-          <div className="py-8 text-center text-xs text-slate-400">正在加载你的定制项目...</div>
+          <div className="py-8 text-center text-xs text-slate-500">正在加载你的定制项目...</div>
         ) : proposals.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-black/30 p-6 text-center text-xs text-slate-400">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-600">
             暂无定制项目记录。使用上方表单输入你想做的项目，系统先出 AI 草案，再由你确认提交给老师审校。
           </div>
         ) : (
@@ -462,7 +462,7 @@ export default function CustomProjectsGuidancePanel({
               return (
                 <article
                   key={p.id}
-                  className="rounded-xl border border-white/12 bg-[#060912] p-5 space-y-4"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -470,28 +470,28 @@ export default function CustomProjectsGuidancePanel({
                         <span
                           className={
                             isConfirmed
-                              ? "text-emerald-300 font-semibold"
+                              ? "text-emerald-700 font-semibold"
                               : p.status === "needs_clarification"
-                              ? "text-amber-300 font-semibold"
-                              : "text-gemini-cyan font-semibold"
+                              ? "text-amber-700 font-semibold"
+                              : "text-sky-700 font-semibold"
                           }
                         >
                           {PROPOSAL_STATUS_LABELS[p.status]}
                         </span>
-                        <span className="text-slate-600">·</span>
-                        <span className="text-slate-400">
+                        <span className="text-slate-400">·</span>
+                        <span className="text-slate-500">
                           {ANALYSIS_SOURCE_LABELS[p.analysisSource]}
                         </span>
                         {p.confirmedVersion > 0 && (
                           <>
-                            <span className="text-slate-600">·</span>
-                            <span className="text-emerald-300">
+                            <span className="text-slate-400">·</span>
+                            <span className="text-emerald-700">
                               教师确认版 v{p.confirmedVersion}
                             </span>
                           </>
                         )}
                       </div>
-                      <h3 className="text-base font-bold text-white">{p.title}</h3>
+                      <h3 className="text-base font-bold text-slate-900">{p.title}</h3>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -500,7 +500,7 @@ export default function CustomProjectsGuidancePanel({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleWithdrawProposal(p)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/12 px-2.5 py-1.5 text-[11px] text-slate-300 hover:text-amber-200 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] text-slate-600 hover:text-amber-700 cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           <span>撤回</span>
@@ -510,7 +510,7 @@ export default function CustomProjectsGuidancePanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleDeleteProposal(p)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/12 px-2.5 py-1.5 text-[11px] text-slate-400 hover:text-rose-300 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] text-slate-500 hover:text-rose-700 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>删除</span>
@@ -520,9 +520,9 @@ export default function CustomProjectsGuidancePanel({
 
                   {/* Draft-only vs Teacher-confirmed honesty banners */}
                   {p.status === "ai_draft_ready" && (
-                    <div className="rounded-lg border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-100 space-y-2.5">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-2.5">
                       <div className="flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <span>
                           此方案目前处于 <strong>AI 初步草案（仅你本人可见）</strong>
                           ，尚未占老师队列，也不会解锁付费课程。你可以补充或修改下方目标后重新分析，确认清晰后再送审老师。
@@ -534,14 +534,14 @@ export default function CustomProjectsGuidancePanel({
                         onChange={(e) =>
                           setGoalInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
-                        className="w-full rounded-lg border border-white/15 bg-black/50 p-2.5 text-xs text-white"
+                        className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900"
                       />
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleRefreshAiDraft(p)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 cursor-pointer"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           <span>按最新描述刷新 AI 草案</span>
@@ -550,7 +550,7 @@ export default function CustomProjectsGuidancePanel({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleSubmitForTeacherReview(p)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-300 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>确认提交给老师审校</span>
@@ -560,15 +560,15 @@ export default function CustomProjectsGuidancePanel({
                   )}
 
                   {p.status === "needs_clarification" && (
-                    <div className="rounded-lg border border-amber-400/45 bg-amber-500/10 p-4 text-xs space-y-3">
-                      <div className="font-semibold text-amber-200">
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs space-y-3">
+                      <div className="font-semibold text-amber-900">
                         老师退回补充说明（请按以下建议补齐信息后重提）
                       </div>
                       {p.clarificationHistoryJson.length > 0 && (
-                        <div className="space-y-1.5 border-t border-white/10 pt-2">
+                        <div className="space-y-1.5 border-t border-amber-200 pt-2">
                           {p.clarificationHistoryJson.map((entry, idx) => (
-                            <div key={idx} className="text-slate-200 leading-relaxed">
-                              <span className="font-mono text-[11px] text-amber-300 mr-2">
+                            <div key={idx} className="text-slate-700 leading-relaxed">
+                              <span className="font-mono text-[11px] text-amber-800 mr-2">
                                 [{entry.actor === "teacher" ? "老师" : "学员"} · {entry.authorName}]
                               </span>
                               <span>{entry.note}</span>
@@ -577,16 +577,16 @@ export default function CustomProjectsGuidancePanel({
                         </div>
                       )}
                       <div className="space-y-2 pt-1">
-                        <label className="block text-slate-300">更新项目目标（选改）：</label>
+                        <label className="block text-slate-700">更新项目目标（选改）：</label>
                         <textarea
                           rows={2}
                           value={goalInputs[p.id] ?? p.projectGoal}
                           onChange={(e) =>
                             setGoalInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
                           }
-                          className="w-full rounded-lg border border-white/15 bg-black/50 p-2.5 text-xs text-white"
+                          className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900"
                         />
-                        <label className="block text-slate-300">回复老师的补充说明：</label>
+                        <label className="block text-slate-700">回复老师的补充说明：</label>
                         <input
                           type="text"
                           value={clarifyInputs[p.id] || ""}
@@ -594,13 +594,13 @@ export default function CustomProjectsGuidancePanel({
                             setClarifyInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
                           }
                           placeholder="例如：只给内部 3 名教练用，不对外公开，需要登录权限校验..."
-                          className="w-full rounded-lg border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
                         />
                         <button
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleSubmitForTeacherReview(p)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>重新提交给老师审校</span>
@@ -610,12 +610,12 @@ export default function CustomProjectsGuidancePanel({
                   )}
 
                   {isConfirmed && p.teacherGuidanceNote && (
-                    <div className="rounded-lg border border-emerald-400/35 bg-emerald-500/[0.08] p-4 space-y-1.5 text-xs">
-                      <div className="font-mono text-[11px] text-emerald-300">
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 space-y-1.5 text-xs">
+                      <div className="font-mono text-[11px] text-emerald-800">
                         老师确认指导意见 · {p.confirmedByName || p.sourceTeacherName || "主讲人"}（v
                         {p.confirmedVersion}）
                       </div>
-                      <p className="text-slate-100 leading-relaxed whitespace-pre-wrap">
+                      <p className="text-slate-800 leading-relaxed whitespace-pre-wrap">
                         {p.teacherGuidanceNote}
                       </p>
                     </div>
@@ -623,8 +623,8 @@ export default function CustomProjectsGuidancePanel({
 
                   {/* Non-overwrite v2 update notification */}
                   {p.hasNewerTeacherVersion && p.linkedWorkspace && (
-                    <div className="rounded-lg border border-gemini-cyan/45 bg-gemini-cyan/10 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                      <span className="text-cyan-100">
+                    <div className="rounded-lg border border-sky-200 bg-sky-50 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <span className="text-sky-900">
                         老师更新了指导方案至 <strong>v{p.confirmedVersion}</strong>（你当前工作区沿用{" "}
                         v{p.linkedWorkspace.appliedProposalVersion}
                         ）。系统严禁覆写你正在编辑的工作区文件，请对比新版参考后再决定是否手动合并。
@@ -633,7 +633,7 @@ export default function CustomProjectsGuidancePanel({
                         <button
                           type="button"
                           onClick={() => setDiffModalProposal(p)}
-                          className="rounded-lg border border-gemini-cyan/50 bg-black/40 px-3 py-1.5 text-gemini-cyan font-semibold cursor-pointer"
+                          className="rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-sky-700 font-semibold cursor-pointer"
                         >
                           查看新版方案对照
                         </button>
@@ -641,7 +641,7 @@ export default function CustomProjectsGuidancePanel({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleAckNewVersion(p)}
-                          className="rounded-lg bg-gemini-cyan px-3 py-1.5 text-slate-950 font-semibold cursor-pointer"
+                          className="rounded-lg bg-sky-700 px-3 py-1.5 text-white font-semibold cursor-pointer"
                         >
                           标记已阅
                         </button>
@@ -649,7 +649,7 @@ export default function CustomProjectsGuidancePanel({
                     </div>
                   )}
 
-                  <p className="text-xs text-slate-300 leading-relaxed">{pkg.summary}</p>
+                  <p className="text-xs text-slate-700 leading-relaxed">{pkg.summary}</p>
 
                   {/* Recommended Modules */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -659,29 +659,29 @@ export default function CustomProjectsGuidancePanel({
                       return (
                         <div
                           key={mod.moduleId}
-                          className="rounded-lg border border-white/10 bg-[#0b0f19] p-3 flex flex-col justify-between gap-2"
+                          className="rounded-lg border border-slate-200 bg-white p-3 flex flex-col justify-between gap-2"
                         >
                           <div>
                             <div className="flex items-center justify-between text-[11px] font-mono">
-                              <span className="text-gemini-cyan font-semibold">
+                              <span className="text-sky-700 font-semibold">
                                 {mod.moduleCode}
                               </span>
-                              <span className={unlocked ? "text-emerald-300" : "text-slate-400 inline-flex items-center gap-1"}>
+                              <span className={unlocked ? "text-emerald-700" : "text-slate-500 inline-flex items-center gap-1"}>
                                 {!unlocked && <Lock className="w-3 h-3" />}
                                 {mod.moduleId === "m1" ? "免费试学" : unlocked ? "已解锁" : "需开通权限"}
                               </span>
                             </div>
-                            <div className="text-xs font-semibold text-white mt-0.5">
+                            <div className="text-xs font-semibold text-slate-900 mt-0.5">
                               {mod.title}
                             </div>
-                            <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                            <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
                               {mod.reason}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => onOpenModule(mod.moduleId)}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-gemini-cyan hover:underline cursor-pointer self-start"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:underline cursor-pointer self-start"
                           >
                             <span>前往学习</span>
                             <ArrowRight className="w-3 h-3" />
@@ -693,13 +693,13 @@ export default function CustomProjectsGuidancePanel({
 
                   {/* Confirmed Actions: Launch Workspace + Opt-in Save to Vault */}
                   {isConfirmed && (
-                    <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleLaunchWorkspace(p)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gemini-cyan px-4 py-2 text-xs font-semibold text-slate-950 hover:opacity-90 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                         >
                           <FolderGit2 className="w-3.5 h-3.5" />
                           <span>
@@ -711,13 +711,13 @@ export default function CustomProjectsGuidancePanel({
                         <button
                           type="button"
                           onClick={() => void handleSaveProposalToVault(p)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
                         >
                           <BookmarkPlus className="w-3.5 h-3.5" />
                           <span>主动保存到我的知识库</span>
                         </button>
                       </div>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-slate-500">
                         教师推送仅在首次立项时注入工作区，绝不混杂个人笔记
                       </span>
                     </div>
@@ -730,15 +730,15 @@ export default function CustomProjectsGuidancePanel({
       </section>
 
       {/* SECTION B: Phase 1 Practice Guidance (Async Review) */}
-      <section className="rounded-2xl border border-white/12 bg-[#0b0f19] p-5 sm:p-6 space-y-5">
-        <div className="space-y-1 border-b border-white/10 pb-4">
-          <div className="text-xs font-mono text-emerald-300">
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 space-y-5">
+        <div className="space-y-1 border-b border-slate-200 pb-4">
+          <div className="text-xs font-mono text-emerald-700 font-semibold">
             2. PRACTICE GUIDANCE · 实操卡点指导模式选择（一期上线异步拆解点评）
           </div>
-          <h2 className="text-lg font-bold text-white">
+          <h2 className="text-lg font-bold text-slate-900">
             在实践过程中按需选择老师指导方式
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             一期面向全部已登录学员开放单轮「异步拆解点评」（每项目同时最多 2 个进行中请求，不承诺固定实时回复时限），后续按容量逐步开放里程碑审校与 1 对 1 连线。
           </p>
         </div>
@@ -750,38 +750,38 @@ export default function CustomProjectsGuidancePanel({
             onClick={() => setGuidanceMode("async_review")}
             className={`text-left p-4 rounded-xl border transition-colors cursor-pointer space-y-1 ${
               guidanceMode === "async_review"
-                ? "border-emerald-400/60 bg-emerald-500/10"
-                : "border-white/10 bg-[#060912]"
+                ? "border-emerald-300 bg-emerald-50"
+                : "border-slate-200 bg-slate-50"
             }`}
           >
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-emerald-300 font-semibold">模式 A · 一期已开放</span>
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+              <span className="text-emerald-700 font-semibold">模式 A · 一期已开放</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
             </div>
-            <div className="text-sm font-bold text-white">异步拆解点评</div>
-            <p className="text-[11px] text-slate-300 leading-relaxed">
+            <div className="text-sm font-bold text-slate-900">异步拆解点评</div>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
               单轮一问一答结单模式：提交卡点与你的尝试，老师异步拆解后结单；有新问题可基于回复发起新请求。
             </p>
           </button>
 
-          <div className="text-left p-4 rounded-xl border border-white/10 bg-[#060912]/70 opacity-75 space-y-1">
+          <div className="text-left p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-80 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-slate-400">模式 B · 二期开放预告</span>
-              <Clock className="w-3.5 h-3.5 text-slate-500" />
+              <span className="text-slate-500">模式 B · 二期开放预告</span>
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
             </div>
-            <div className="text-sm font-bold text-slate-200">关键里程碑审校</div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <div className="text-sm font-bold text-slate-800">关键里程碑审校</div>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
               二期将围绕 Spec 定稿与 Eval 上线前门禁开放专项里程碑审签（当前可通过「班级与作业」提交）。
             </p>
           </div>
 
-          <div className="text-left p-4 rounded-xl border border-white/10 bg-[#060912]/70 opacity-75 space-y-1">
+          <div className="text-left p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-80 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-slate-400">模式 C · 三期实战营定向开放</span>
-              <Clock className="w-3.5 h-3.5 text-slate-500" />
+              <span className="text-slate-500">模式 C · 三期实战营定向开放</span>
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
             </div>
-            <div className="text-sm font-bold text-slate-200">预约 1 对 1 连线</div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <div className="text-sm font-bold text-slate-800">预约 1 对 1 连线</div>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
               三期随实战营排期容量定向开放预约时段，避免超额承诺固定实时答疑时限。
             </p>
           </div>
@@ -790,20 +790,20 @@ export default function CustomProjectsGuidancePanel({
         {/* Async Guidance Composer */}
         <form
           onSubmit={handleCreateGuidance}
-          className="rounded-xl border border-white/10 bg-[#060912] p-4 sm:p-5 space-y-3 text-xs"
+          className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3 text-xs"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-semibold text-white flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-gemini-cyan" />
+            <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+              <MessageSquare className="w-3.5 h-3.5 text-sky-700" />
               <span>提交一期异步拆解点评请求</span>
             </div>
             {parentRequestId && (
-              <span className="text-[11px] text-gemini-cyan flex items-center gap-2">
+              <span className="text-[11px] text-sky-700 flex items-center gap-2">
                 <span>正基于前序点评 #{parentRequestId} 发起追问</span>
                 <button
                   type="button"
                   onClick={() => setParentRequestId(null)}
-                  className="underline text-slate-400 hover:text-white cursor-pointer"
+                  className="underline text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
                   取消关联
                 </button>
@@ -813,11 +813,11 @@ export default function CustomProjectsGuidancePanel({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="space-y-1">
-              <label className="block text-slate-300">关联定制项目（可选）</label>
+              <label className="block text-slate-700">关联定制项目（可选）</label>
               <select
                 value={selectedProposalId}
                 onChange={(e) => setSelectedProposalId(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/55 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
               >
                 <option value="">通用模块练习 / 未绑定项目</option>
                 {proposals.map((p) => (
@@ -828,61 +828,61 @@ export default function CustomProjectsGuidancePanel({
               </select>
             </div>
             <div className="space-y-1">
-              <label className="block text-slate-300">当前卡在哪个模块</label>
+              <label className="block text-slate-700">当前卡在哪个模块</label>
               <input
                 type="text"
                 value={selectedModuleId}
                 onChange={(e) => setSelectedModuleId(e.target.value)}
                 placeholder="例如：m1 / m5 / m12"
-                className="w-full rounded-lg border border-white/15 bg-black/45 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-slate-300">问题标题 *</label>
+              <label className="block text-slate-700">问题标题 *</label>
               <input
                 type="text"
                 required
                 value={guidanceTitle}
                 onChange={(e) => setGuidanceTitle(e.target.value)}
                 placeholder="一句话概括当前卡点"
-                className="w-full rounded-lg border border-white/15 bg-black/45 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="block text-slate-300">具体卡住的问题与背景 *</label>
+              <label className="block text-slate-700">具体卡住的问题与背景 *</label>
               <textarea
                 rows={3}
                 required
                 value={blockerQuestion}
                 onChange={(e) => setBlockerQuestion(e.target.value)}
                 placeholder="说明预期行为、实际报错或权限边界困惑（请勿粘贴真实 API Key 或客户敏感信息）..."
-                className="w-full rounded-lg border border-white/15 bg-black/45 p-2.5 text-xs text-white"
+                className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900"
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-slate-300">你已经尝试过哪些思路或排查？（必填，≥4字）*</label>
+              <label className="block text-slate-700">你已经尝试过哪些思路或排查？（必填，≥4字）*</label>
               <textarea
                 rows={3}
                 required
                 value={learnerAttempt}
                 onChange={(e) => setLearnerAttempt(e.target.value)}
                 placeholder="例如：我已写好 SPEC 的禁止改写清单并跑了 tsc，但静态门禁仍提示角色校验缺失..."
-                className="w-full rounded-lg border border-white/15 bg-black/45 p-2.5 text-xs text-white"
+                className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900"
               />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-500">
               防刷限流保护：同一项目同时最多存在 2 条进行中（待查看/审阅中）的请求。
             </span>
             <button
               type="submit"
               disabled={submittingGuidance}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{submittingGuidance ? "提交中..." : "提交异步拆解请求"}</span>
@@ -898,24 +898,24 @@ export default function CustomProjectsGuidancePanel({
               return (
                 <article
                   key={req.id}
-                  className="rounded-xl border border-white/10 bg-[#060912] p-4 space-y-3 text-xs"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                       <span
                         className={
                           req.status === "completed"
-                            ? "text-emerald-300 font-semibold"
+                            ? "text-emerald-700 font-semibold"
                             : req.status === "in_review"
-                            ? "text-gemini-cyan font-semibold"
-                            : "text-amber-300 font-semibold"
+                            ? "text-sky-700 font-semibold"
+                            : "text-amber-700 font-semibold"
                         }
                       >
                         {GUIDANCE_STATUS_LABELS[req.status]}
                       </span>
-                      <span className="text-slate-600">·</span>
-                      <span className="text-slate-400">{req.moduleId.toUpperCase()}</span>
-                      <span className="text-slate-600">·</span>
+                      <span className="text-slate-400">·</span>
+                      <span className="text-slate-600">{req.moduleId.toUpperCase()}</span>
+                      <span className="text-slate-400">·</span>
                       <span className="text-slate-500 tabular-nums">
                         提交于 {new Date(req.createdAt).toLocaleString("zh-CN")}
                       </span>
@@ -926,19 +926,19 @@ export default function CustomProjectsGuidancePanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleCancelGuidance(req.id)}
-                        className="text-[11px] text-slate-400 hover:text-rose-300 cursor-pointer"
+                        className="text-[11px] text-slate-500 hover:text-rose-700 cursor-pointer"
                       >
                         取消请求
                       </button>
                     )}
                   </div>
 
-                  <div className="font-bold text-sm text-white">{req.title}</div>
-                  <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">
+                  <div className="font-bold text-sm text-slate-900">{req.title}</div>
+                  <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">
                     {req.blockerQuestion}
                   </p>
-                  <div className="rounded-lg border border-white/[0.06] bg-black/30 px-3 py-2 text-[11px] text-slate-300 whitespace-pre-wrap">
-                    <span className="font-mono text-slate-400 block mb-1">我的尝试记录：</span>
+                  <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-700 whitespace-pre-wrap">
+                    <span className="font-mono text-slate-500 block mb-1">我的尝试记录：</span>
                     {req.learnerAttempt}
                   </div>
 
@@ -951,13 +951,13 @@ export default function CustomProjectsGuidancePanel({
                           setAppendAttemptMap((prev) => ({ ...prev, [req.id]: e.target.value }))
                         }
                         placeholder="补充新的排查结果或修改说明..."
-                        className="flex-1 min-w-[200px] rounded-lg border border-white/15 bg-black/45 px-3 py-1.5 text-xs text-white"
+                        className="flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
                       />
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleAppendGuidanceAttempt(req.id)}
-                        className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10 cursor-pointer"
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 cursor-pointer"
                       >
                         追加说明
                       </button>
@@ -965,8 +965,8 @@ export default function CustomProjectsGuidancePanel({
                   )}
 
                   {req.status === "completed" && req.teacherReplyMarkdown && (
-                    <div className="rounded-lg border border-emerald-400/35 bg-emerald-500/[0.08] p-4 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-emerald-300">
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-emerald-800">
                         <span>
                           老师异步点评 · {req.responderName || "主讲人"}（已结单）
                         </span>
@@ -976,14 +976,14 @@ export default function CustomProjectsGuidancePanel({
                           </span>
                         )}
                       </div>
-                      <p className="text-slate-100 leading-relaxed whitespace-pre-wrap">
+                      <p className="text-slate-800 leading-relaxed whitespace-pre-wrap">
                         {req.teacherReplyMarkdown}
                       </p>
                       <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         <button
                           type="button"
                           onClick={() => void handleSaveGuidanceReplyToVault(req)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-200 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
                         >
                           <BookmarkPlus className="w-3.5 h-3.5" />
                           <span>保存点评到我的知识库</span>
@@ -999,7 +999,7 @@ export default function CustomProjectsGuidancePanel({
                               `延续前序指导 #${req.id} 结论摘要：${req.teacherReplyMarkdown.slice(0, 180)}`
                             );
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-gemini-cyan/40 bg-gemini-cyan/10 px-3 py-1.5 text-[11px] font-semibold text-gemini-cyan cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-100 cursor-pointer"
                         >
                           <Compass className="w-3.5 h-3.5" />
                           <span>基于此回复发起新指导请求</span>
@@ -1016,21 +1016,21 @@ export default function CustomProjectsGuidancePanel({
 
       {/* Non-overwrite Version Diff Modal */}
       {diffModalProposal && diffModalProposal.confirmedPackageJson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-[#0b0f19] p-6 space-y-4 text-xs max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl p-6 space-y-4 text-xs max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <div className="font-mono text-[11px] text-gemini-cyan">
+                <div className="font-mono text-[11px] text-sky-700 font-semibold">
                   TEACHER PACKAGE VERSION DIFF · 只读对照参考（绝不覆盖你的工作区）
                 </div>
-                <h3 className="text-base font-bold text-white mt-0.5">
+                <h3 className="text-base font-bold text-slate-900 mt-0.5">
                   {diffModalProposal.title} · 老师方案 v{diffModalProposal.confirmedVersion}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setDiffModalProposal(null)}
-                className="rounded-lg border border-white/15 px-3 py-1 text-slate-300 hover:text-white cursor-pointer"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-slate-700 hover:text-slate-900 cursor-pointer"
               >
                 关闭
               </button>
@@ -1038,38 +1038,38 @@ export default function CustomProjectsGuidancePanel({
 
             <div className="space-y-3">
               {diffModalProposal.teacherGuidanceNote && (
-                <div className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 p-3">
-                  <div className="font-mono text-[11px] text-emerald-300 mb-1">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+                  <div className="font-mono text-[11px] text-emerald-800 mb-1">
                     新版教师指导意见：
                   </div>
-                  <p className="text-slate-100 whitespace-pre-wrap">
+                  <p className="text-slate-800 whitespace-pre-wrap">
                     {diffModalProposal.teacherGuidanceNote}
                   </p>
                 </div>
               )}
               <div>
-                <div className="font-mono text-[11px] text-slate-400 mb-1">
+                <div className="font-mono text-[11px] text-slate-500 mb-1">
                   新版初始 SPEC 参考大纲：
                 </div>
-                <pre className="rounded-lg border border-white/10 bg-black/50 p-3 text-slate-200 whitespace-pre-wrap font-mono">
+                <pre className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800 whitespace-pre-wrap font-mono">
                   {diffModalProposal.confirmedPackageJson.starterSpecOutline}
                 </pre>
               </div>
               <div>
-                <div className="font-mono text-[11px] text-slate-400 mb-1">
+                <div className="font-mono text-[11px] text-slate-500 mb-1">
                   新版工程 Rules 提示：
                 </div>
-                <pre className="rounded-lg border border-white/10 bg-black/50 p-3 text-slate-200 whitespace-pre-wrap font-mono">
+                <pre className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800 whitespace-pre-wrap font-mono">
                   {diffModalProposal.confirmedPackageJson.starterRulesHint}
                 </pre>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => void handleAckNewVersion(diffModalProposal)}
-                className="rounded-xl bg-gemini-cyan px-4 py-2 font-semibold text-slate-950 cursor-pointer"
+                className="rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-2 font-semibold text-white cursor-pointer"
               >
                 确认已阅（保持工作区现有内容不变）
               </button>

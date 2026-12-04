@@ -23,7 +23,7 @@ function getAccStage(pressure: number): AccStageInfo {
       id: "stage4",
       label: "Stage 4 · Full Compaction (≥99%)",
       badgeText: "ARCHIVED + SUMMARY",
-      badgeTone: "text-rose-300 bg-rose-500/15 border-rose-400/40",
+      badgeTone: "text-rose-700 bg-rose-50 border-rose-200 font-semibold",
       strategy:
         "将完整对话序列化归档至 scratch 文件，中间轮次由 LLM 压缩摘要并注入 Artifact Index（记录所有 read/edit/create 文件路径），保留最近消息原文以实现无损可追溯压缩。",
       tokenSaving: "峰值降耗 ~54% · 归档无损可逆",
@@ -36,7 +36,7 @@ function getAccStage(pressure: number): AccStageInfo {
       id: "stage3",
       label: "Stage 3 · Aggressive Masking (90%)",
       badgeText: "AGGRESSIVE MASK",
-      badgeTone: "text-orange-300 bg-orange-500/15 border-orange-400/40",
+      badgeTone: "text-orange-700 bg-orange-50 border-orange-200 font-semibold",
       strategy:
         "保真窗口收缩至仅最新 1 组工具输出，其余全部历史工具返回替换为约 15 tokens 的离线引用指针，保住推理主上下文不崩塌。",
       tokenSaving: "历史工具结果降耗 ~95%",
@@ -49,7 +49,7 @@ function getAccStage(pressure: number): AccStageInfo {
       id: "stage25",
       label: "Stage 2.5 · Fast Pruning (85%)",
       badgeText: "FAST PRUNING",
-      badgeTone: "text-amber-300 bg-amber-500/15 border-amber-400/40",
+      badgeTone: "text-amber-700 bg-amber-50 border-amber-200 font-semibold",
       strategy:
         "零 LLM 成本！自后向前扫描工具输出，超出最近保真预算的旧工具返回直接替换为 [pruned] 标记，快速回收被工具结果占用的 70–80% 空间。",
       tokenSaving: "0 额外 LLM 调用 · 立省 ~42% 预算",
@@ -62,7 +62,7 @@ function getAccStage(pressure: number): AccStageInfo {
       id: "stage2",
       label: "Stage 2 · Observation Masking (80%)",
       badgeText: "OBSERVATION MASK",
-      badgeTone: "text-amber-200 bg-amber-500/10 border-amber-400/30",
+      badgeTone: "text-amber-700 bg-amber-50 border-amber-200 font-semibold",
       strategy:
         "原地将陈旧的 read_file / grep 输出替换为紧凑引用指针 [output offloaded to scratch file]（约 15 tokens），维持消息协议合法性的同时保住最新观测全貌。",
       tokenSaving: "单条结果从 ~2,400 降至 ~15 tokens",
@@ -75,7 +75,7 @@ function getAccStage(pressure: number): AccStageInfo {
       id: "stage1",
       label: "Stage 1 · Warning Monitor (70%)",
       badgeText: "WARNING · MONITOR",
-      badgeTone: "text-gemini-cyan bg-gemini-cyan/10 border-gemini-cyan/35",
+      badgeTone: "text-sky-700 bg-sky-50 border-sky-200 font-semibold",
       strategy:
         "用 API 返回的真实 prompt_tokens 校准压力，开始追踪上下文增长斜率；暂不做破坏性裁剪，为下一轮触发 Masking 准备 Artifact Index。",
       tokenSaving: "全保真观测 · 准备进入掩码阈值",
@@ -87,7 +87,7 @@ function getAccStage(pressure: number): AccStageInfo {
     id: "stage0",
     label: "Stage 0 · Nominal Working Horizon (<70%)",
     badgeText: "NOMINAL · FULL FIDELITY",
-    badgeTone: "text-emerald-300 bg-emerald-500/15 border-emerald-400/35",
+    badgeTone: "text-emerald-700 bg-emerald-50 border-emerald-200 font-semibold",
     strategy:
       "工具返回与历史推理均以 100% 原始保真度保留在上下文窗内，Artifact Index 静默记录已读写文件供后续长程会话检索。",
     tokenSaving: "100% 原始细节保留",
@@ -220,32 +220,32 @@ export default function AgentHarnessSandbox() {
   const lazyMcpPct = lazyMcp ? 4 : eagerMcpPct;
 
   return (
-    <div className="w-full max-w-6xl mx-auto text-left">
+    <div className="w-full max-w-6xl mx-auto text-left rounded-2xl bg-white border border-slate-200 p-5 shadow-sm text-slate-900">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-3">
         <div>
-          <div className="text-xs font-mono text-gemini-cyan tracking-widest uppercase">
+          <div className="text-xs font-mono text-sky-700 font-semibold tracking-widest uppercase">
             LAB 06 · ARXIV:2603.05344 (OPENDEV) × CURSOR AGENT HARNESS
           </div>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-slate-900 mt-0.5">
             终端 Agent 架构、5 阶上下文压缩与课程双轨改造台
           </h2>
         </div>
-        <div className="text-xs font-mono text-slate-400 tabular-nums">
+        <div className="text-xs font-mono text-slate-500 tabular-nums">
           论文依据：Nghi D. Q. Bui (2026) · 工具结果占 70–80% 上下文 · ACC 峰值降耗 54%
         </div>
       </div>
 
       {/* Top View Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-[#0b0f19] p-1.5 rounded-xl border border-white/10">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+        <div className="flex items-center gap-1 flex-wrap">
           <button
             type="button"
             onClick={() => setActiveView("compaction")}
             onKeyDown={stopRevealKey}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               activeView === "compaction"
-                ? "bg-gemini-cyan text-slate-950 font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-sky-700 text-white font-semibold"
+                : "text-slate-700 hover:text-slate-900 hover:bg-slate-200/70"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -258,8 +258,8 @@ export default function AgentHarnessSandbox() {
             onKeyDown={stopRevealKey}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               activeView === "harness"
-                ? "bg-gemini-purple text-white font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-violet-700 text-white font-semibold"
+                : "text-slate-700 hover:text-slate-900 hover:bg-slate-200/70"
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -272,8 +272,8 @@ export default function AgentHarnessSandbox() {
             onKeyDown={stopRevealKey}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               activeView === "blueprint"
-                ? "bg-white text-slate-950 font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-slate-900 text-white font-semibold"
+                : "text-slate-700 hover:text-slate-900 hover:bg-slate-200/70"
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -286,8 +286,8 @@ export default function AgentHarnessSandbox() {
             onKeyDown={stopRevealKey}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               activeView === "long-horizon"
-                ? "bg-emerald-400 text-slate-950 font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-emerald-700 text-white font-semibold"
+                : "text-slate-700 hover:text-slate-900 hover:bg-slate-200/70"
             }`}
           >
             <GitBranch className="w-3.5 h-3.5" />
@@ -306,7 +306,7 @@ export default function AgentHarnessSandbox() {
             setWorktreeMode("isolated-worktree");
           }}
           onKeyDown={stopRevealKey}
-          className="px-2.5 py-1.5 rounded-lg text-xs font-mono text-slate-300 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
+          className="px-2.5 py-1.5 rounded-lg text-xs font-mono text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>重置基准状态</span>
@@ -319,11 +319,11 @@ export default function AgentHarnessSandbox() {
           {/* Left Zone: Live Context Message Window */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-7 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto"
+            className="col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto"
           >
             <div>
               <div className="flex items-center justify-between gap-3 mb-3">
-                <div className="text-xs font-mono text-slate-300">
+                <div className="text-xs font-mono text-slate-700 font-semibold">
                   SESSION CONTEXT STREAM · 实时上下文消息降噪演算
                 </div>
                 <span className={`px-2.5 py-0.5 rounded border text-[11px] font-mono ${accStage.badgeTone}`}>
@@ -332,24 +332,24 @@ export default function AgentHarnessSandbox() {
               </div>
 
               {/* Pressure Bar */}
-              <div className="mb-3 p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+              <div className="mb-3 p-3 rounded-xl bg-white border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between text-xs font-mono tabular-nums">
-                  <span className="text-slate-300">当前上下文压力 p = prompt_tokens / max_context</span>
-                  <span className="text-gemini-cyan font-bold">{pressure}%</span>
+                  <span className="text-slate-700">当前上下文压力 p = prompt_tokens / max_context</span>
+                  <span className="text-sky-700 font-bold">{pressure}%</span>
                 </div>
-                <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden flex">
+                <div className="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden flex">
                   <div
                     className={`h-full transition-all ${
                       pressure >= 90
-                        ? "bg-rose-400"
+                        ? "bg-rose-600"
                         : pressure >= 80
-                          ? "bg-amber-400"
-                          : "bg-gemini-cyan"
+                          ? "bg-amber-500"
+                          : "bg-sky-600"
                     }`}
                     style={{ width: `${pressure}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 tabular-nums">
                   <span>0%</span>
                   <span>70% Warn</span>
                   <span>80% Mask</span>
@@ -395,23 +395,23 @@ export default function AgentHarnessSandbox() {
                       key={obs.turn}
                       className={`p-2.5 rounded-xl border text-xs ${
                         renderMode === "RAW"
-                          ? "bg-white/[0.04] border-white/15"
-                          : "bg-black/40 border-white/10"
+                          ? "bg-white border-slate-200"
+                          : "bg-slate-100 border-slate-200"
                       }`}
                     >
                       <div className="flex items-center justify-between font-mono text-[11px] mb-1 tabular-nums">
-                        <span className="text-slate-200">
+                        <span className="text-slate-900 font-semibold">
                           Turn {obs.turn} · {obs.tool}
                         </span>
                         <span
                           className={
-                            renderMode === "RAW" ? "text-emerald-400" : "text-amber-300"
+                            renderMode === "RAW" ? "text-emerald-700 font-semibold" : "text-amber-700 font-semibold"
                           }
                         >
                           {renderMode} · {effectiveTokens} tok (原 {obs.rawTokens})
                         </span>
                       </div>
-                      <div className="font-mono text-[11px] text-slate-400 truncate">
+                      <div className="font-mono text-[11px] text-slate-600 truncate">
                         {renderedText}
                       </div>
                     </div>
@@ -420,20 +420,20 @@ export default function AgentHarnessSandbox() {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] font-mono text-slate-500">
               <span>Artifact Index 始终保留：package.json (R) · server.ts (M)</span>
-              <span className="text-gemini-cyan tabular-nums">{accStage.tokenSaving}</span>
+              <span className="text-sky-700 font-semibold tabular-nums">{accStage.tokenSaving}</span>
             </div>
           </div>
 
           {/* Right Zone: Control Deck & Cursor Action Mapping */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-5 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto"
+            className="col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto"
           >
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1.5">
+                <label className="block text-xs font-mono text-slate-700 font-semibold mb-1.5">
                   模拟上下文占用率：{pressure}% ({accStage.label})
                 </label>
                 <input
@@ -443,7 +443,7 @@ export default function AgentHarnessSandbox() {
                   value={pressure}
                   onChange={(e) => setPressure(Number(e.target.value))}
                   onKeyDown={stopRevealKey}
-                  className="w-full accent-gemini-cyan cursor-pointer"
+                  className="w-full accent-sky-600 cursor-pointer"
                 />
               </div>
 
@@ -463,8 +463,8 @@ export default function AgentHarnessSandbox() {
                     onKeyDown={stopRevealKey}
                     className={`px-2 py-1.5 rounded-lg text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap ${
                       Math.abs(pressure - preset.p) <= 2
-                        ? "bg-gemini-cyan text-slate-950 font-semibold"
-                        : "bg-white/5 text-slate-300 hover:bg-white/15 border border-white/10"
+                        ? "bg-sky-700 text-white font-semibold"
+                        : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
                     }`}
                   >
                     {preset.name}
@@ -472,23 +472,23 @@ export default function AgentHarnessSandbox() {
                 ))}
               </div>
 
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <div className="text-[11px] font-mono text-gemini-purple mb-1">
+              <div className="p-3 rounded-xl bg-white border border-slate-200">
+                <div className="text-[11px] font-mono text-violet-700 font-semibold mb-1">
                   OPENDEV ACC 分级策略解析
                 </div>
-                <p className="text-xs text-slate-200 leading-relaxed">{accStage.strategy}</p>
+                <p className="text-xs text-slate-700 leading-relaxed">{accStage.strategy}</p>
               </div>
 
-              <div className="p-3 rounded-xl bg-gemini-cyan/10 border border-gemini-cyan/30">
-                <div className="text-[11px] font-mono text-gemini-cyan mb-1">
+              <div className="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                <div className="text-[11px] font-mono text-sky-700 font-semibold mb-1">
                   面向独立开发者：Cursor 对应实操策略
                 </div>
-                <p className="text-xs text-slate-100 leading-relaxed">{accStage.cursorMapping}</p>
+                <p className="text-xs text-slate-800 leading-relaxed">{accStage.cursorMapping}</p>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-black/40 border border-white/10 text-[11px] text-slate-300 leading-relaxed">
-              <strong className="text-white">核心结论：</strong>把上下文当“有限预算”而非“无限缓冲区”。常规 95% 才一刀切总结会丢失关键文件名；分级掩码 + 剪枝可免掉大部分昂贵总结。
+            <div className="p-3 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-700 leading-relaxed">
+              <strong className="text-slate-900">核心结论：</strong>把上下文当“有限预算”而非“无限缓冲区”。常规 95% 才一刀切总结会丢失关键文件名；分级掩码 + 剪枝可免掉大部分昂贵总结。
             </div>
           </div>
         </div>
@@ -499,7 +499,7 @@ export default function AgentHarnessSandbox() {
           {/* Left Zone: Schema Gating & Lazy MCP Simulator */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-7 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto"
+            className="col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto"
           >
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -511,8 +511,8 @@ export default function AgentHarnessSandbox() {
                     onKeyDown={stopRevealKey}
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer whitespace-nowrap ${
                       agentMode === m
-                        ? "bg-gemini-purple text-white font-semibold"
-                        : "bg-white/5 text-slate-300 hover:bg-white/15 border border-white/10"
+                        ? "bg-violet-700 text-white font-semibold"
+                        : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
                     }`}
                   >
                     {m === "thinking"
@@ -524,29 +524,29 @@ export default function AgentHarnessSandbox() {
                 ))}
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                <div className="text-sm font-bold text-white">{modeInfo.title}</div>
-                <div className="text-xs text-gemini-cyan mt-0.5">{modeInfo.subtitle}</div>
-                <p className="text-xs text-slate-300 leading-relaxed mt-2">{modeInfo.mechanism}</p>
+              <div className="p-3.5 rounded-xl bg-white border border-slate-200">
+                <div className="text-sm font-bold text-slate-900">{modeInfo.title}</div>
+                <div className="text-xs text-sky-700 font-semibold mt-0.5">{modeInfo.subtitle}</div>
+                <p className="text-xs text-slate-700 leading-relaxed mt-2">{modeInfo.mechanism}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30">
-                  <div className="font-mono text-[11px] text-emerald-300 mb-1.5">
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div className="font-mono text-[11px] text-emerald-700 font-semibold mb-1.5">
                     VISIBLE SCHEMA · Agent 当前可见工具
                   </div>
-                  <ul className="space-y-1 font-mono text-[11px] text-slate-200">
+                  <ul className="space-y-1 font-mono text-[11px] text-slate-800">
                     {modeInfo.visibleTools.map((t) => (
                       <li key={t}>+ {t}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-400/30">
-                  <div className="font-mono text-[11px] text-rose-300 mb-1.5">
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                  <div className="font-mono text-[11px] text-rose-700 font-semibold mb-1.5">
                     GATED / REMOVED · 架构级物理屏蔽
                   </div>
-                  <ul className="space-y-1 font-mono text-[11px] text-slate-300">
+                  <ul className="space-y-1 font-mono text-[11px] text-slate-700">
                     {modeInfo.removedTools.map((t) => (
                       <li key={t}>- {t}</li>
                     ))}
@@ -556,9 +556,9 @@ export default function AgentHarnessSandbox() {
             </div>
 
             {/* Lazy MCP Overhead Bar */}
-            <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-2">
+            <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                <span className="text-slate-300 tabular-nums">
+                <span className="text-slate-700 font-semibold tabular-nums">
                   挂载 MCP Server 数量：{mcpCount} 个
                 </span>
                 <div className="flex items-center gap-2">
@@ -569,27 +569,27 @@ export default function AgentHarnessSandbox() {
                     value={mcpCount}
                     onChange={(e) => setMcpCount(Number(e.target.value))}
                     onKeyDown={stopRevealKey}
-                    className="w-24 accent-gemini-cyan cursor-pointer"
+                    className="w-24 accent-sky-600 cursor-pointer"
                   />
                   <button
                     type="button"
                     onClick={() => setLazyMcp((v) => !v)}
                     onKeyDown={stopRevealKey}
-                    className={`px-2.5 py-1 rounded text-[11px] cursor-pointer whitespace-nowrap ${
+                    className={`px-2.5 py-1 rounded text-[11px] cursor-pointer whitespace-nowrap font-semibold ${
                       lazyMcp
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                        : "bg-rose-500/20 text-rose-300 border border-rose-400/40"
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-300"
+                        : "bg-rose-50 text-rose-700 border border-rose-300"
                     }`}
                   >
                     {lazyMcp ? "Lazy Discovery ON" : "Eager全量加载 OFF"}
                   </button>
                 </div>
               </div>
-              <div className="text-[11px] font-mono text-slate-300 flex justify-between tabular-nums">
+              <div className="text-[11px] font-mono text-slate-700 flex justify-between tabular-nums">
                 <span>
                   启动阶段上下文预算占用：{lazyMcpPct}% {lazyMcp ? "(仅索引摘要)" : "(全量 JSON Schema)"}
                 </span>
-                <span className={lazyMcp ? "text-emerald-400" : "text-rose-400"}>
+                <span className={lazyMcp ? "text-emerald-700 font-semibold" : "text-rose-600 font-semibold"}>
                   {lazyMcp ? "节省 ~36% 首轮预算" : "⚠ 接近论文实测 40% 浪费线"}
                 </span>
               </div>
@@ -599,11 +599,11 @@ export default function AgentHarnessSandbox() {
           {/* Right Zone: Anti-Fadeout Reminders & 3-Nudge Error Recovery */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-5 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto"
+            className="col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto"
           >
             <div className="space-y-3">
               <div>
-                <div className="text-xs font-mono text-gemini-cyan mb-1.5">
+                <div className="text-xs font-mono text-sky-700 font-semibold mb-1.5">
                   对抗长程遗忘：系统提醒注入策略（30 轮后）
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -611,10 +611,10 @@ export default function AgentHarnessSandbox() {
                     type="button"
                     onClick={() => setReminderRole("system_top")}
                     onKeyDown={stopRevealKey}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-mono cursor-pointer ${
+                    className={`py-1.5 px-2 rounded-lg text-[11px] font-mono cursor-pointer font-semibold ${
                       reminderRole === "system_top"
-                        ? "bg-rose-500/25 text-rose-200 border border-rose-400/40"
-                        : "bg-white/5 text-slate-300 border border-white/10"
+                        ? "bg-rose-50 text-rose-700 border border-rose-300"
+                        : "bg-white text-slate-700 border border-slate-200"
                     }`}
                   >
                     顶部 System Prompt
@@ -623,10 +623,10 @@ export default function AgentHarnessSandbox() {
                     type="button"
                     onClick={() => setReminderRole("user_recency")}
                     onKeyDown={stopRevealKey}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-mono cursor-pointer ${
+                    className={`py-1.5 px-2 rounded-lg text-[11px] font-mono cursor-pointer font-semibold ${
                       reminderRole === "user_recency"
-                        ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/40"
-                        : "bg-white/5 text-slate-300 border border-white/10"
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-300"
+                        : "bg-white text-slate-700 border border-slate-200"
                     }`}
                   >
                     事件级 role: user 提醒
@@ -634,10 +634,10 @@ export default function AgentHarnessSandbox() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs">
+              <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs">
                 {reminderRole === "system_top" ? (
-                  <div className="space-y-1.5 text-slate-300">
-                    <div className="font-mono text-[11px] text-rose-300">
+                  <div className="space-y-1.5 text-slate-700">
+                    <div className="font-mono text-[11px] text-rose-700 font-semibold">
                       STATUS: FADED OUT (30+ TOOL CALLS)
                     </div>
                     <p className="leading-relaxed">
@@ -645,28 +645,28 @@ export default function AgentHarnessSandbox() {
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-1.5 text-slate-200">
-                    <div className="font-mono text-[11px] text-emerald-300">
+                  <div className="space-y-1.5 text-slate-700">
+                    <div className="font-mono text-[11px] text-emerald-700 font-semibold">
                       STATUS: HIGH SALIENCE AT DECISION POINT
                     </div>
                     <p className="leading-relaxed">
-                      论文实测：仅在关键事件触发时（且限制频率上限），以 <code className="text-gemini-cyan">role: user</code> 在最高近因位置注入简短提醒，遵守率远高于顶部 System Prompt。
+                      论文实测：仅在关键事件触发时（且限制频率上限），以 <code className="text-sky-700 font-semibold">role: user</code> 在最高近因位置注入简短提醒，遵守率远高于顶部 System Prompt。
                     </p>
                   </div>
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
-                <div className="text-[11px] font-mono text-gemini-purple">
+              <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <div className="text-[11px] font-mono text-violet-700 font-semibold">
                   CONTEXT-INJECTED ERROR RECOVERY · 3-NUDGE 上限
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-700 leading-relaxed">
                   把报错分 6 类（权限 / 找不到文件 / 编辑失配 / 语法 / 限流 / 超时）匹配外部纯文本恢复模板实时注入；同一错误连续 3 次尝试失败即停手求助人类，杜绝死循环烧 Token。
                 </p>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-gemini-cyan/10 border border-gemini-cyan/25 text-[11px] text-slate-200 leading-relaxed">
+            <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-slate-800 leading-relaxed">
               对应本课程 M5 DoD 铁律：同一校验脚本失败 3 次后强制退回 Cursor Plan 模式重新审视架构。
             </div>
           </div>
@@ -678,17 +678,17 @@ export default function AgentHarnessSandbox() {
           {/* Switcher + Summary */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-5 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto"
+            className="col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto"
           >
             <div className="space-y-3">
-              <div className="text-xs font-mono text-gemini-cyan">
+              <div className="text-xs font-mono text-sky-700 font-semibold">
                 HOW ARXIV:2603.05344 UPGRADES OUR STACK
               </div>
-              <h3 className="text-lg font-bold text-white leading-snug">
+              <h3 className="text-lg font-bold text-slate-900 leading-snug">
                 用《Building Effective AI Coding Agents》构建「课程内容 + 课程系统」双闭环
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                论文的核心论断是：可靠的自主编程 Agent 本质上是<strong className="text-white">“脚手架、Harness 与上下文工程”问题</strong>，而非单纯堆大模型参数。这恰好给了我们升级课程与课件平台的两条明确路线。
+              <p className="text-xs text-slate-600 leading-relaxed">
+                论文的核心论断是：可靠的自主编程 Agent 本质上是<strong className="text-slate-900">“脚手架、Harness 与上下文工程”问题</strong>，而非单纯堆大模型参数。这恰好给了我们升级课程与课件平台的两条明确路线。
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
@@ -698,8 +698,8 @@ export default function AgentHarnessSandbox() {
                   onKeyDown={stopRevealKey}
                   className={`py-2 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                     blueprintSide === "curriculum"
-                      ? "bg-gemini-cyan text-slate-950 font-semibold"
-                      : "bg-white/5 text-slate-300 hover:bg-white/15 border border-white/10"
+                      ? "bg-sky-700 text-white font-semibold"
+                      : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
                   }`}
                 >
                   ① 如何改建课程内容
@@ -710,8 +710,8 @@ export default function AgentHarnessSandbox() {
                   onKeyDown={stopRevealKey}
                   className={`py-2 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                     blueprintSide === "platform"
-                      ? "bg-gemini-purple text-white font-semibold"
-                      : "bg-white/5 text-slate-300 hover:bg-white/15 border border-white/10"
+                      ? "bg-violet-700 text-white font-semibold"
+                      : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
                   }`}
                 >
                   ② 如何升级课程系统
@@ -719,7 +719,7 @@ export default function AgentHarnessSandbox() {
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] font-mono text-slate-300">
+            <div className="p-3 rounded-xl bg-white border border-slate-200 text-[11px] font-mono text-slate-600">
               AI 书籍与工程文献备课已独立沉淀至「知识库中心」（Lab 05），M8 专注于长程软件任务的 Harness 与多 Coding Agent 协同。
             </div>
           </div>
@@ -727,11 +727,11 @@ export default function AgentHarnessSandbox() {
           {/* Right Zone: Concrete Action Matrix */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-7 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 overflow-y-auto space-y-2.5"
+            className="col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4 overflow-y-auto space-y-2.5"
           >
             {blueprintSide === "curriculum" ? (
               <>
-                <div className="text-xs font-mono text-gemini-cyan">
+                <div className="text-xs font-mono text-sky-700 font-semibold">
                   CURRICULUM REDESIGN · 论文核心概念映射至 M1–M6 实操课纲
                 </div>
                 {[
@@ -761,15 +761,15 @@ export default function AgentHarnessSandbox() {
                       "结合 OpenDev 6 步 Shell 安全门与终端级 Agent 演进趋势，补齐 Cursor CLI Headless 自动化与操作日志快照回滚规范。",
                   },
                 ].map((item) => (
-                  <div key={item.mod} className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-xs font-bold text-white mb-1">{item.mod}</div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.detail}</p>
+                  <div key={item.mod} className="p-3 rounded-xl bg-white border border-slate-200">
+                    <div className="text-xs font-bold text-slate-900 mb-1">{item.mod}</div>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.detail}</p>
                   </div>
                 ))}
               </>
             ) : (
               <>
-                <div className="text-xs font-mono text-gemini-purple">
+                <div className="text-xs font-mono text-violet-700 font-semibold">
                   COURSE PLATFORM ARCHITECTURE · 把本课件平台改造成真正的 Learning Harness
                 </div>
                 {[
@@ -799,9 +799,9 @@ export default function AgentHarnessSandbox() {
                       "延续课程 78 册知识库 + 离线模板引擎设计，即便无外网/无 Key 也能 100% 离线演练 Rules、MCP、Bugbot 与 ACC 沙盘。",
                   },
                 ].map((item) => (
-                  <div key={item.layer} className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-xs font-bold text-white mb-1">{item.layer}</div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.detail}</p>
+                  <div key={item.layer} className="p-3 rounded-xl bg-white border border-slate-200">
+                    <div className="text-xs font-bold text-slate-900 mb-1">{item.layer}</div>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.detail}</p>
                   </div>
                 ))}
               </>
@@ -815,21 +815,21 @@ export default function AgentHarnessSandbox() {
           {/* Left Zone: Unified 5 Harness Categories (Weak vs Strong) */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-7 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
+            className="col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-mono text-emerald-300">
+              <div className="text-xs font-mono text-emerald-700 font-semibold">
                 统一五类长程 CODING HARNESS · 弱 vs 强对照
               </div>
-              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px]">
+              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/70 border border-slate-200 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setHarnessStrength("weak")}
                   onKeyDown={stopRevealKey}
                   className={`px-2.5 py-1 rounded cursor-pointer whitespace-nowrap ${
                     harnessStrength === "weak"
-                      ? "bg-rose-500/80 text-white font-semibold"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-rose-600 text-white font-semibold"
+                      : "text-slate-700 hover:text-slate-900"
                   }`}
                 >
                   弱 Harness（易失控）
@@ -840,8 +840,8 @@ export default function AgentHarnessSandbox() {
                   onKeyDown={stopRevealKey}
                   className={`px-2.5 py-1 rounded cursor-pointer whitespace-nowrap ${
                     harnessStrength === "strong"
-                      ? "bg-emerald-400 text-slate-950 font-semibold"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-emerald-700 text-white font-semibold"
+                      : "text-slate-700 hover:text-slate-900"
                   }`}
                 >
                   强 Harness（长程可控）
@@ -855,15 +855,15 @@ export default function AgentHarnessSandbox() {
                   key={item.id}
                   className={`p-2.5 rounded-xl border text-xs ${
                     harnessStrength === "strong"
-                      ? "bg-emerald-500/[0.06] border-emerald-400/25"
-                      : "bg-rose-500/[0.06] border-rose-400/25"
+                      ? "bg-emerald-50 border-emerald-200"
+                      : "bg-rose-50 border-rose-200"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="font-bold text-white">{item.category}</span>
-                    <span className="font-mono text-[10px] text-slate-400">{item.courseModules}</span>
+                    <span className="font-bold text-slate-900">{item.category}</span>
+                    <span className="font-mono text-[10px] text-slate-500">{item.courseModules}</span>
                   </div>
-                  <p className="text-[11px] text-slate-200 leading-relaxed">
+                  <p className="text-[11px] text-slate-700 leading-relaxed">
                     {harnessStrength === "strong" ? item.strong : item.weak}
                   </p>
                 </div>
@@ -874,22 +874,22 @@ export default function AgentHarnessSandbox() {
           {/* Right Zone: init.sh / feature_list.json & Multi-Agent Worktree Isolation */}
           <div
             onWheel={stopRevealWheel}
-            className="col-span-5 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
+            className="col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono text-gemini-cyan">
+                <span className="text-xs font-mono text-sky-700 font-semibold">
                   多 CODING AGENT 并发工作区模拟
                 </span>
-                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono">
+                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/70 border border-slate-200 text-[10px] font-mono">
                   <button
                     type="button"
                     onClick={() => setWorktreeMode("shared-dir")}
                     onKeyDown={stopRevealKey}
                     className={`px-2 py-0.5 rounded cursor-pointer whitespace-nowrap ${
                       worktreeMode === "shared-dir"
-                        ? "bg-rose-500/80 text-white font-semibold"
-                        : "text-slate-300"
+                        ? "bg-rose-600 text-white font-semibold"
+                        : "text-slate-700"
                     }`}
                   >
                     同目录裸奔
@@ -900,8 +900,8 @@ export default function AgentHarnessSandbox() {
                     onKeyDown={stopRevealKey}
                     className={`px-2 py-0.5 rounded cursor-pointer whitespace-nowrap ${
                       worktreeMode === "isolated-worktree"
-                        ? "bg-gemini-cyan text-slate-950 font-semibold"
-                        : "text-slate-300"
+                        ? "bg-sky-700 text-white font-semibold"
+                        : "text-slate-700"
                     }`}
                   >
                     Git Worktree 隔离
@@ -910,20 +910,20 @@ export default function AgentHarnessSandbox() {
               </div>
 
               {worktreeMode === "shared-dir" ? (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-400/35 text-xs space-y-1.5">
-                  <div className="font-mono text-[11px] text-rose-300 font-semibold">
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs space-y-1.5">
+                  <div className="font-mono text-[11px] text-rose-700 font-semibold">
                     COLLISION ALERT · 并发写入冲突与测试漂移
                   </div>
-                  <p className="text-[11px] text-slate-200 leading-relaxed">
-                    Agent-A 修改 <code className="text-white">src/server/auth.ts</code> 时，Agent-B 正在同一工作区执行 <code className="text-white">npm test</code> 并改写共享类型，导致两个进程互相覆盖、测试失败无法归因。
+                  <p className="text-[11px] text-slate-700 leading-relaxed">
+                    Agent-A 修改 <code className="text-slate-900 font-semibold">src/server/auth.ts</code> 时，Agent-B 正在同一工作区执行 <code className="text-slate-900 font-semibold">npm test</code> 并改写共享类型，导致两个进程互相覆盖、测试失败无法归因。
                   </p>
                 </div>
               ) : (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/35 text-xs space-y-1.5">
-                  <div className="font-mono text-[11px] text-emerald-300 font-semibold">
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
+                  <div className="font-mono text-[11px] text-emerald-700 font-semibold">
                     ISOLATED WORKTREES · 目录所有权零冲突
                   </div>
-                  <pre className="font-mono text-[10px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+                  <pre className="font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
 {`../wt-api -> feat/kb-acl     (Agent-A 仅写 src/server/**)
 ../wt-ui  -> feat/eval-panel (Agent-B 仅写 src/components/**)
 交接前统一: bash init.sh && git diff --stat`}
@@ -931,11 +931,11 @@ export default function AgentHarnessSandbox() {
                 </div>
               )}
 
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
-                <div className="text-[11px] font-mono text-gemini-purple">
+              <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <div className="text-[11px] font-mono text-violet-700 font-semibold">
                   SESSION ANCHOR · INIT.SH + FEATURE_LIST.JSON
                 </div>
-                <pre className="p-2 rounded bg-black/50 border border-white/10 font-mono text-[10px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+                <pre className="p-2 rounded bg-slate-50 border border-slate-200 font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
 {`// feature_list.json（跨会话外部状态锚点，禁止删改断言）
 { "id": "F-02", "target": "ACL Pre-filter", "passes": false }
 // 下一会话开局先跑 bash init.sh 读取剩余 passes: false 任务`}
@@ -943,8 +943,8 @@ export default function AgentHarnessSandbox() {
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-black/40 border border-white/10 text-[11px] text-slate-300 leading-relaxed">
-              <strong className="text-white">边界划定：</strong>
+            <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-700 leading-relaxed">
+              <strong className="text-slate-900">边界划定：</strong>
               M8 解决“用 Coding Agent 稳定跑通长程编码任务”；云端 Issue-to-PR 在 M6，构建运行给终端用户的 Agent 应用在 M12。
             </div>
           </div>

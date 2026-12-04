@@ -5,28 +5,41 @@ import { userRoles, users } from "./schema.ts";
 export async function getOrCreateUser(input: {
   uid: string;
   email: string;
+  phone?: string | null;
   displayName?: string;
   avatarUrl?: string;
 }) {
   try {
     return await withDbRetry(async () => {
       const normalizedEmail = input.email.trim().toLowerCase();
+      const setPayload: {
+        email: string;
+        displayName: string;
+        avatarUrl: string;
+        updatedAt: Date;
+        phone?: string | null;
+      } = {
+        email: normalizedEmail,
+        displayName: input.displayName ?? "",
+        avatarUrl: input.avatarUrl ?? "",
+        updatedAt: new Date(),
+      };
+      if (input.phone !== undefined) {
+        setPayload.phone = input.phone;
+      }
+
       const result = await db
         .insert(users)
         .values({
           uid: input.uid,
           email: normalizedEmail,
+          phone: input.phone ?? null,
           displayName: input.displayName ?? "",
           avatarUrl: input.avatarUrl ?? "",
         })
         .onConflictDoUpdate({
           target: users.uid,
-          set: {
-            email: normalizedEmail,
-            displayName: input.displayName ?? "",
-            avatarUrl: input.avatarUrl ?? "",
-            updatedAt: new Date(),
-          },
+          set: setPayload,
         })
         .returning();
 
@@ -41,12 +54,12 @@ export async function getOrCreateUser(input: {
         })
         .onConflictDoNothing();
 
-      // Auto-elevate configured ADMIN_EMAIL if set in environment
+      // Auto-elevate configured ADMIN_EMAIL if set in environment (skip synthetic .local placeholders)
       const adminEmails = (process.env.ADMIN_EMAIL || "")
         .split(",")
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean);
-      if (adminEmails.includes(normalizedEmail)) {
+      if (!normalizedEmail.endsWith(".local") && adminEmails.includes(normalizedEmail)) {
         await db
           .insert(userRoles)
           .values({

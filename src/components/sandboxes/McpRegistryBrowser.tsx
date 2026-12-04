@@ -384,8 +384,8 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
   const strokeColor = !enabled
     ? "#64748b"
     : isHealthy
-    ? "#34d399"
-    : "#fbbf24";
+    ? "#059669"
+    : "#d97706";
   const gradId = `mcp-spark-${serverId}`;
 
   const handleMouseMove = (e: MouseEvent<SVGSVGElement>) => {
@@ -405,43 +405,43 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
 
   return (
     <div
-      className="pt-1.5 border-t border-white/8 space-y-1"
+      className="pt-1.5 border-t border-slate-200 space-y-1"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between gap-1 text-[9.5px] font-mono tabular-nums">
         <span
           className={`inline-flex items-center gap-1 font-medium ${
             !enabled
-              ? "text-slate-400"
+              ? "text-slate-500"
               : displayUptime < 95
-              ? "text-amber-300"
-              : "text-emerald-300"
+              ? "text-amber-700"
+              : "text-emerald-700"
           }`}
         >
           {!enabled ? (
             <XCircle className="w-2.5 h-2.5 shrink-0 text-slate-400" />
           ) : displayUptime < 95 || displayError >= 2.5 ? (
-            <AlertTriangle className="w-2.5 h-2.5 shrink-0 text-amber-300" />
+            <AlertTriangle className="w-2.5 h-2.5 shrink-0 text-amber-600" />
           ) : (
-            <CheckCircle2 className="w-2.5 h-2.5 shrink-0 text-emerald-300" />
+            <CheckCircle2 className="w-2.5 h-2.5 shrink-0 text-emerald-600" />
           )}
           <span>Up {displayUptime.toFixed(1)}%</span>
-          {!enabled && <span className="text-slate-500">· 离线</span>}
+          {!enabled && <span className="text-slate-400">· 离线</span>}
         </span>
 
-        <span className="inline-flex items-center gap-1.5 text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-slate-500">
           <span
             className={
               displayError >= 2.5
-                ? "text-rose-300 font-semibold"
+                ? "text-rose-600 font-semibold"
                 : displayError >= 1.0
-                ? "text-amber-300"
-                : "text-slate-300"
+                ? "text-amber-700"
+                : "text-slate-600"
             }
           >
             Err {displayError.toFixed(1)}%
           </span>
-          <span className="text-slate-500">{timeLabel}</span>
+          <span className="text-slate-400">{timeLabel}</span>
         </span>
       </div>
 
@@ -458,7 +458,7 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={strokeColor} stopOpacity={enabled ? 0.28 : 0.12} />
+            <stop offset="0%" stopColor={strokeColor} stopOpacity={enabled ? 0.24 : 0.1} />
             <stop offset="100%" stopColor={strokeColor} stopOpacity={0.01} />
           </linearGradient>
         </defs>
@@ -469,7 +469,7 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
           y1={sla95Y}
           x2={width}
           y2={sla95Y}
-          stroke="rgba(148, 163, 184, 0.18)"
+          stroke="rgba(148, 163, 184, 0.35)"
           strokeDasharray="2 2"
           strokeWidth={0.75}
         />
@@ -480,7 +480,7 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
           y1={plotBottom}
           x2={width}
           y2={plotBottom}
-          stroke="rgba(255, 255, 255, 0.08)"
+          stroke="rgba(148, 163, 184, 0.35)"
           strokeWidth={0.75}
         />
 
@@ -503,11 +503,11 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
           const barColor =
             c.pt.errorRate >= 2.5
               ? isHovered
-                ? "#fda4af"
-                : "#fb7185"
+                ? "#be123c"
+                : "#e11d48"
               : isHovered
-              ? "#fcd34d"
-              : "#f59e0b";
+              ? "#b45309"
+              : "#d97706";
           return (
             <rect
               key={idx}
@@ -517,7 +517,7 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
               height={barH}
               rx={0.5}
               fill={barColor}
-              fillOpacity={isHovered ? 1 : isDegraded || c.pt.errorRate >= 2.5 ? 0.85 : 0.55}
+              fillOpacity={isHovered ? 1 : isDegraded || c.pt.errorRate >= 2.5 ? 0.85 : 0.6}
             />
           );
         })}
@@ -530,7 +530,7 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
               y1={0}
               x2={lineCoords[hoverIdx].x}
               y2={plotBottom}
-              stroke="#4cddec"
+              stroke="#0284c7"
               strokeWidth={0.9}
               strokeDasharray="2 1"
             />
@@ -538,8 +538,8 @@ function ServerSparkline({ serverId, enabled, points }: ServerSparklineProps) {
               cx={lineCoords[hoverIdx].x}
               cy={lineCoords[hoverIdx].y}
               r={2.2}
-              fill="#070b14"
-              stroke="#4cddec"
+              fill="#ffffff"
+              stroke="#0284c7"
               strokeWidth={1.2}
             />
           </g>
@@ -1073,15 +1073,15 @@ export default function McpRegistryBrowser() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-4 shadow-2xl flex flex-col gap-2.5"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col gap-2.5 text-slate-900"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-purple tracking-wide">
+          <div className="text-[11px] font-mono text-violet-700 font-semibold tracking-wide">
             Module 4 · MCP Registry Browser · 搜索并挂载外部工具上下文
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-0.5">
             MCP Registry Browser：检索、开关与 Cursor 上下文集成预览
           </h2>
         </div>
@@ -1090,7 +1090,7 @@ export default function McpRegistryBrowser() {
           <div className="flex items-center gap-1.5">
             <label
               htmlFor="mcp-quick-load"
-              className="text-[11px] font-mono text-slate-300 whitespace-nowrap"
+              className="text-[11px] font-mono text-slate-600 whitespace-nowrap"
             >
               Quick Load:
             </label>
@@ -1100,10 +1100,10 @@ export default function McpRegistryBrowser() {
               onChange={(e) => handleQuickLoadBundle(e.target.value)}
               onKeyDown={stopRevealKey}
               aria-label="Quick Load MCP Server preset bundle"
-              className="rounded-lg bg-[#0b0f19] border border-gemini-purple/45 px-2.5 py-1.5 text-[11px] font-mono text-purple-200 focus:outline-none focus:border-gemini-cyan cursor-pointer max-w-[235px]"
+              className="rounded-lg bg-white border border-violet-300 px-2.5 py-1.5 text-[11px] font-mono text-violet-800 font-medium focus:outline-none focus:border-sky-600 cursor-pointer max-w-[235px]"
             >
               {QUICK_LOAD_BUNDLES.map((b) => (
-                <option key={b.id} value={b.id} className="bg-[#0b0f19] text-slate-100">
+                <option key={b.id} value={b.id} className="bg-white text-slate-900">
                   {b.label}
                 </option>
               ))}
@@ -1138,10 +1138,10 @@ export default function McpRegistryBrowser() {
                 },
               ]);
             }}
-            className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg border text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 font-semibold ${
               lazyDiscovery
-                ? "bg-emerald-500/15 border-emerald-400/45 text-emerald-300"
-                : "bg-white/5 border-white/12 text-slate-300"
+                ? "bg-emerald-50 border-emerald-300 text-emerald-700"
+                : "bg-slate-50 border-slate-200 text-slate-700"
             }`}
           >
             {lazyDiscovery ? "✓ Lazy MCP 按需发现（省 72% Token）" : "全量 Schema 预加载模式"}
@@ -1164,11 +1164,11 @@ export default function McpRegistryBrowser() {
                 onKeyDown={stopRevealKey}
                 placeholder="搜索 MCP Server（如 github、postgres、slack、tool名）..."
                 aria-label="搜索 MCP Registry 服务器"
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[#0b0f19] border border-white/12 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
               />
             </div>
 
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10 overflow-x-auto">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 overflow-x-auto">
               {CATEGORY_TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -1176,8 +1176,8 @@ export default function McpRegistryBrowser() {
                   onClick={() => setCategoryFilter(tab.id)}
                   className={`px-2 py-1 rounded-lg text-[10.5px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     categoryFilter === tab.id
-                      ? "bg-gemini-cyan text-slate-950 font-bold"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-sky-700 text-white font-bold"
+                      : "text-slate-700 hover:text-slate-900"
                   }`}
                 >
                   {tab.label}
@@ -1188,8 +1188,8 @@ export default function McpRegistryBrowser() {
 
           {/* Server Registry Grid */}
           {filteredServers.length === 0 ? (
-            <div className="flex-1 rounded-xl bg-[#0b0f19] border border-white/10 p-8 flex flex-col items-center justify-center text-center text-slate-400">
-              <Server className="w-6 h-6 text-slate-500 mb-2" />
+            <div className="flex-1 rounded-xl bg-slate-50 border border-slate-200 p-8 flex flex-col items-center justify-center text-center text-slate-500">
+              <Server className="w-6 h-6 text-slate-400 mb-2" />
               <div>未找到匹配 “{searchQuery}” 的 MCP Server</div>
               <button
                 type="button"
@@ -1197,7 +1197,7 @@ export default function McpRegistryBrowser() {
                   setSearchQuery("");
                   setCategoryFilter("all");
                 }}
-                className="mt-2 text-[11px] font-mono text-gemini-cyan hover:underline cursor-pointer"
+                className="mt-2 text-[11px] font-mono text-sky-700 font-semibold hover:underline cursor-pointer"
               >
                 清除搜索条件
               </button>
@@ -1217,11 +1217,11 @@ export default function McpRegistryBrowser() {
                     className={`p-2.5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
                       enabled
                         ? focused
-                          ? "bg-[#10192b] border-gemini-cyan/60"
-                          : "bg-white/[0.045] border-emerald-400/35"
+                          ? "bg-sky-50 border-sky-400"
+                          : "bg-emerald-50/40 border-emerald-300"
                         : focused
-                        ? "bg-[#0e1320] border-white/30"
-                        : "bg-[#0b0f19] border-white/10 hover:border-white/20"
+                        ? "bg-slate-50 border-slate-400"
+                        : "bg-white border-slate-200 hover:border-slate-300"
                     }`}
                   >
                     <div className="space-y-1">
@@ -1229,14 +1229,14 @@ export default function McpRegistryBrowser() {
                         <div className="flex items-center gap-2 min-w-0">
                           <Icon
                             className={`w-4 h-4 shrink-0 ${
-                              enabled ? "text-emerald-400" : "text-slate-400"
+                              enabled ? "text-emerald-600" : "text-slate-400"
                             }`}
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-white truncate">
+                            <div className="text-xs font-bold text-slate-900 truncate">
                               {srv.name}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-400 truncate">
+                            <div className="text-[10px] font-mono text-slate-500 truncate">
                               {srv.packageName}
                             </div>
                           </div>
@@ -1250,8 +1250,8 @@ export default function McpRegistryBrowser() {
                           }}
                           className={`px-2 py-0.5 rounded-md border text-[10px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                             enabled
-                              ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300 font-semibold"
-                              : "bg-white/5 border-white/12 text-slate-300 hover:text-white"
+                              ? "bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold"
+                              : "bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900"
                           }`}
                         >
                           {enabled ? "已挂载" : "启用"}
@@ -1260,7 +1260,7 @@ export default function McpRegistryBrowser() {
 
                       <p
                         title={srv.description}
-                        className="text-[10px] text-slate-300 leading-tight line-clamp-1"
+                        className="text-[10px] text-slate-600 leading-tight line-clamp-1"
                       >
                         {srv.description}
                       </p>
@@ -1272,7 +1272,7 @@ export default function McpRegistryBrowser() {
                       points={telemetryPoints}
                     />
 
-                    <div className="pt-1 border-t border-white/8 flex items-center justify-between text-[10px] font-mono text-slate-400 tabular-nums">
+                    <div className="pt-1 border-t border-slate-200 flex items-center justify-between text-[10px] font-mono text-slate-500 tabular-nums">
                       <span>{srv.tools.length} Tools · {srv.privilegeLevel}</span>
                       <span>+{srv.tokenOverhead} tok</span>
                     </div>
@@ -1283,9 +1283,9 @@ export default function McpRegistryBrowser() {
           )}
 
           {/* Selected Server Tool Inspection & Simulated JSON-RPC Call Footer */}
-          <div className="p-2 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+          <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
             <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-              <span className="font-mono text-gemini-cyan shrink-0">
+              <span className="font-mono text-sky-700 font-semibold shrink-0">
                 {focusedServer.name}：
               </span>
               {focusedServer.tools.map((tool) => (
@@ -1293,7 +1293,7 @@ export default function McpRegistryBrowser() {
                   key={tool}
                   type="button"
                   onClick={() => handleSimulateToolCall(focusedServer, tool)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 hover:bg-gemini-cyan/15 border border-white/12 hover:border-gemini-cyan/45 font-mono text-[10px] text-slate-200 hover:text-gemini-cyan transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 font-mono text-[10px] text-slate-700 hover:text-sky-700 transition-colors cursor-pointer whitespace-nowrap"
                   title={`向 ${focusedServer.name} 发送 tools/call (${tool}) 请求`}
                 >
                   <Play className="w-2.5 h-2.5 shrink-0" />
@@ -1304,7 +1304,7 @@ export default function McpRegistryBrowser() {
             <button
               type="button"
               onClick={() => handleSimulateFaultSpike(focusedServer)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/35 text-[10px] font-mono text-rose-300 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-mono text-rose-700 font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title={`向 ${focusedServer.name} 注入模拟 429/Timeout 异常以观察 60m Sparkline 波动`}
             >
               <Activity className="w-2.5 h-2.5 shrink-0" />
@@ -1316,32 +1316,32 @@ export default function McpRegistryBrowser() {
         {/* Right 5 cols: Live Cursor Context Integration + JSON-RPC Event Log + mcp.json */}
         <div className="col-span-5 flex flex-col justify-between gap-2.5">
           {/* Context Telemetry & 3-Step Grounding */}
-          <div className="p-3 rounded-xl bg-[#0b0f19] border border-white/10 space-y-2">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono text-gemini-cyan inline-flex items-center gap-1.5 font-semibold">
+              <span className="text-[11px] font-mono text-sky-700 inline-flex items-center gap-1.5 font-semibold">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>当前 Cursor 上下文实时集成状态</span>
               </span>
-              <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+              <span className="text-[10px] font-mono text-slate-500 tabular-nums">
                 {integrationState.enabledServers.length} Server · {integrationState.totalTools} Tools
               </span>
             </div>
 
-            <div className="p-2 rounded-lg bg-black/45 border border-white/8 space-y-1 tabular-nums">
+            <div className="p-2 rounded-lg bg-white border border-slate-200 space-y-1 tabular-nums">
               <div className="flex items-center justify-between text-[10px] font-mono">
-                <span className="text-slate-300">上下文 Schema 占用估算</span>
-                <span className="text-emerald-300 font-bold">
+                <span className="text-slate-600">上下文 Schema 占用估算</span>
+                <span className="text-emerald-700 font-bold">
                   {integrationState.effectiveTokens} tokens
                   {lazyDiscovery && integrationState.rawTokens > 0 && (
-                    <span className="text-slate-400 font-normal ml-1">
+                    <span className="text-slate-500 font-normal ml-1">
                       (原 {integrationState.rawTokens})
                     </span>
                   )}
                 </span>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gemini-cyan transition-all duration-300"
+                  className="h-full rounded-full bg-sky-600 transition-all duration-300"
                   style={{
                     width: `${Math.min(
                       100,
@@ -1359,21 +1359,21 @@ export default function McpRegistryBrowser() {
                   title={stage.source}
                   className={`p-1.5 rounded-lg border text-[10px] ${
                     stage.grounded
-                      ? "bg-emerald-500/8 border-emerald-400/30"
-                      : "bg-amber-500/8 border-amber-400/25"
+                      ? "bg-emerald-50 border-emerald-200"
+                      : "bg-amber-50 border-amber-200"
                   }`}
                 >
-                  <div className="flex items-center gap-1 font-mono font-semibold text-white truncate">
+                  <div className="flex items-center gap-1 font-mono font-semibold text-slate-900 truncate">
                     {stage.grounded ? (
-                      <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                     ) : (
-                      <AlertTriangle className="w-3 h-3 text-amber-300 shrink-0" />
+                      <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
                     )}
                     <span className="truncate">{stage.step.replace(/^\d+\s*·\s*/, "")}</span>
                   </div>
                   <div
-                    className={`mt-0.5 text-[9.5px] font-mono ${
-                      stage.grounded ? "text-emerald-300" : "text-amber-300"
+                    className={`mt-0.5 text-[9.5px] font-mono font-medium ${
+                      stage.grounded ? "text-emerald-700" : "text-amber-700"
                     }`}
                   >
                     {stage.grounded ? "实证锚定" : "缺失"}
@@ -1384,20 +1384,20 @@ export default function McpRegistryBrowser() {
           </div>
 
           {/* Event Log Panel (Real-time JSON-RPC 2.0 Stream) */}
-          <div className="flex-1 rounded-xl bg-[#0b0f19] border border-gemini-cyan/30 overflow-hidden flex flex-col">
-            <div className="px-3 py-1.5 bg-white/[0.04] border-b border-white/10 flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] text-gemini-cyan font-semibold inline-flex items-center gap-1.5">
+          <div className="flex-1 rounded-xl bg-white border border-sky-200 overflow-hidden flex flex-col">
+            <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] text-sky-700 font-semibold inline-flex items-center gap-1.5">
                 <Terminal className="w-3.5 h-3.5 shrink-0" />
                 <span>Event Log · JSON-RPC 2.0 通信流</span>
               </span>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+                <span className="text-[10px] font-mono text-slate-500 tabular-nums">
                   {eventLogs.length} 帧
                 </span>
                 <button
                   type="button"
                   onClick={() => handleSimulateToolCall(focusedServer, focusedServer.tools[0])}
-                  className="px-2 py-0.5 rounded bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/40 text-[10px] font-mono text-gemini-cyan cursor-pointer whitespace-nowrap"
+                  className="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[10px] font-mono text-sky-700 font-semibold cursor-pointer whitespace-nowrap"
                 >
                   模拟 RPC
                 </button>
@@ -1409,7 +1409,7 @@ export default function McpRegistryBrowser() {
                   }}
                   title="清空 Event Log"
                   aria-label="清空 Event Log"
-                  className="p-1 rounded text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                  className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -1417,7 +1417,7 @@ export default function McpRegistryBrowser() {
             </div>
 
             {eventLogs.length === 0 ? (
-              <div className="flex-1 p-4 flex items-center justify-center text-[11px] font-mono text-slate-400">
+              <div className="flex-1 p-4 flex items-center justify-center text-[11px] font-mono text-slate-500">
                 暂无 JSON-RPC 日志：请开关左侧 MCP Server 或点击“模拟 RPC”
               </div>
             ) : (
@@ -1425,7 +1425,7 @@ export default function McpRegistryBrowser() {
                 {/* Stream list (7 cols) */}
                 <div
                   onWheel={stopRevealWheel}
-                  className="col-span-7 border-r border-white/10 overflow-y-auto p-1.5 space-y-1 font-mono"
+                  className="col-span-7 border-r border-slate-200 overflow-y-auto p-1.5 space-y-1 font-mono bg-white"
                 >
                   {eventLogs.map((log) => {
                     const isSelected = log.uid === selectedLogUid;
@@ -1437,14 +1437,14 @@ export default function McpRegistryBrowser() {
                         onClick={() => setSelectedLogUid(log.uid)}
                         className={`w-full p-1.5 rounded-lg border text-left transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-gemini-cyan/12 border-gemini-cyan/45"
-                            : "bg-white/[0.02] border-transparent hover:bg-white/[0.05]"
+                            ? "bg-sky-50 border-sky-300"
+                            : "bg-slate-50/50 border-transparent hover:bg-slate-100"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 text-[9.5px]">
                           <span
                             className={`inline-flex items-center gap-0.5 font-semibold ${
-                              isOutbound ? "text-gemini-purple" : "text-emerald-300"
+                              isOutbound ? "text-violet-700" : "text-emerald-700"
                             }`}
                           >
                             {isOutbound ? (
@@ -1454,14 +1454,14 @@ export default function McpRegistryBrowser() {
                             )}
                             <span>{isOutbound ? "HOST→MCP" : "MCP→HOST"}</span>
                           </span>
-                          <span className="text-slate-400 tabular-nums">
+                          <span className="text-slate-500 tabular-nums">
                             {log.rpcId !== null ? `#${log.rpcId}` : "notif"} · {log.timestamp}
                           </span>
                         </div>
-                        <div className="text-[10px] text-white font-semibold truncate mt-0.5">
+                        <div className="text-[10px] text-slate-900 font-semibold truncate mt-0.5">
                           [{log.serverId}] {log.method}
                         </div>
-                        <div className="text-[9.5px] text-slate-400 truncate">
+                        <div className="text-[9.5px] text-slate-600 truncate">
                           {log.summary}
                         </div>
                       </button>
@@ -1472,7 +1472,7 @@ export default function McpRegistryBrowser() {
                 {/* Selected JSON-RPC Payload Inspector (5 cols) */}
                 <pre
                   onWheel={stopRevealWheel}
-                  className="col-span-5 p-2 bg-black/45 font-mono text-[9.5px] text-emerald-300 overflow-y-auto leading-snug whitespace-pre-wrap break-all"
+                  className="col-span-5 p-2 bg-slate-50 font-mono text-[9.5px] text-emerald-800 overflow-y-auto leading-snug whitespace-pre-wrap break-all"
                 >
                   {(eventLogs.find((l) => l.uid === selectedLogUid) ?? eventLogs[0]).payload}
                 </pre>
@@ -1481,9 +1481,9 @@ export default function McpRegistryBrowser() {
           </div>
 
           {/* Live .cursor/mcp.json Compact Preview */}
-          <div className="rounded-xl bg-[#0b0f19] border border-white/10 overflow-hidden flex flex-col">
-            <div className="px-3 py-1.5 bg-white/[0.04] border-b border-white/10 flex items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] text-gemini-purple inline-flex items-center gap-1.5">
+          <div className="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col">
+            <div className="px-3 py-1.5 bg-slate-100/70 border-b border-slate-200 flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] text-violet-700 font-semibold inline-flex items-center gap-1.5">
                 <FileCode2 className="w-3.5 h-3.5 shrink-0" />
                 <span>实时同步 .cursor/mcp.json</span>
               </span>
@@ -1491,7 +1491,7 @@ export default function McpRegistryBrowser() {
             </div>
             <pre
               onWheel={stopRevealWheel}
-              className="p-2 font-mono text-[10px] text-slate-300 overflow-y-auto max-h-[82px] leading-snug"
+              className="p-2 font-mono text-[10px] text-slate-800 bg-white overflow-y-auto max-h-[82px] leading-snug"
             >
               {integrationState.generatedJson}
             </pre>

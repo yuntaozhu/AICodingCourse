@@ -402,13 +402,13 @@ export default function CourseKnowledgeView({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Top Authoritative Teacher KB Header & Dual-Track Switcher */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0f19] border border-white/12 space-y-3">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="text-xs font-mono text-slate-400">
+            <div className="text-xs font-mono text-slate-500">
               AUTHORITATIVE TEACHER KB (READ-ONLY) · 教师权威课程库 · 个人笔记与修改请前往「我的知识库」
             </div>
-            <h1 className="text-lg sm:text-xl font-bold text-white">
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900">
               教师课程知识库（链路 A 工程规范 vs 链路 B 运行时工作坊）
             </h1>
           </div>
@@ -425,15 +425,15 @@ export default function CourseKnowledgeView({
               onClick={() => setActiveTrack("engineering")}
               className={`px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-colors ${
                 activeTrack === "engineering"
-                  ? "bg-gemini-purple/25 border-gemini-purple text-white"
-                  : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]"
+                  ? "bg-violet-50 border-violet-400 text-violet-950"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
               }`}
             >
               <div className="flex items-center gap-1.5 text-xs font-semibold">
-                <Terminal className="w-3.5 h-3.5 text-purple-300" />
+                <Terminal className="w-3.5 h-3.5 text-violet-700" />
                 <span>链路 A：研发工程知识库</span>
               </div>
-              <div className="text-[11px] font-mono text-slate-400 mt-0.5 tabular-nums">
+              <div className="text-[11px] font-mono text-slate-500 mt-0.5 tabular-nums">
                 教师核验发布 · 规范 + 已核验外链 + {AI_BOOKS_KNOWLEDGE_BASE.length} 册书库
               </div>
             </button>
@@ -445,15 +445,15 @@ export default function CourseKnowledgeView({
               onClick={() => setActiveTrack("runtime-domain")}
               className={`px-3.5 py-2.5 rounded-xl border text-left cursor-pointer transition-colors ${
                 activeTrack === "runtime-domain"
-                  ? "bg-emerald-500/20 border-emerald-400 text-white"
-                  : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]"
+                  ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
               }`}
             >
               <div className="flex items-center gap-1.5 text-xs font-semibold">
-                <Cpu className="w-3.5 h-3.5 text-emerald-300" />
+                <Cpu className="w-3.5 h-3.5 text-emerald-700" />
                 <span>链路 B：Agent 运行时工作坊</span>
               </div>
-              <div className="text-[11px] font-mono text-slate-400 mt-0.5 tabular-nums">
+              <div className="text-[11px] font-mono text-slate-500 mt-0.5 tabular-nums">
                 给运行中 Agent / RAG · 六步检索与评测 ({RUNTIME_WORKSHOP_KNOWLEDGE_BASE.length} 项契约)
               </div>
             </button>
@@ -462,23 +462,23 @@ export default function CourseKnowledgeView({
 
         {/* Staff-only KB Crawler Ingestion & Review Panel */}
         {isStaff && (
-          <div className="pt-3 border-t border-white/10 space-y-3">
+          <div className="pt-3 border-t border-slate-200 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-slate-300 inline-flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-gemini-cyan" />
+              <span className="text-slate-600 inline-flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-sky-700" />
                 <span>教师采集通道：通过受控 URL 采集外部技术资料，经人工审核后补充到只读教师库</span>
               </span>
               <button
                 type="button"
                 onClick={() => setCrawlerOpen((prev) => !prev)}
-                className="px-3 py-1.5 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/40 text-gemini-cyan font-semibold cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-700 font-semibold cursor-pointer whitespace-nowrap"
               >
                 {crawlerOpen ? "收起知识采集与审校" : "知识采集与审校"}
               </button>
             </div>
 
             {crawlerOpen && (
-              <div className="p-4 rounded-xl bg-black/45 border border-gemini-cyan/30 space-y-4 text-xs">
+              <div className="p-4 rounded-xl bg-slate-50 border border-sky-200 space-y-4 text-xs">
                 <form onSubmit={handleCrawlSubmit} className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                     <input
@@ -487,17 +487,17 @@ export default function CourseKnowledgeView({
                       value={crawlUrl}
                       onChange={(e) => setCrawlUrl(e.target.value)}
                       placeholder="https://...（仅允许公开 HTTPS/HTTP，自动拦截内网地址）"
-                      className="sm:col-span-2 px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-slate-500"
+                      className="sm:col-span-2 px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                     />
                     <select
                       value={crawlTrack}
                       onChange={(e) => setCrawlTrack(e.target.value as KnowledgeBaseTrack)}
-                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-slate-200"
+                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800"
                     >
-                      <option value="engineering" className="bg-[#090d16]">
+                      <option value="engineering">
                         链路 A · 工程规范库
                       </option>
-                      <option value="runtime-domain" className="bg-[#090d16]">
+                      <option value="runtime-domain">
                         链路 B · 运行时工作坊
                       </option>
                     </select>
@@ -506,7 +506,7 @@ export default function CourseKnowledgeView({
                       value={crawlModulesText}
                       onChange={(e) => setCrawlModulesText(e.target.value)}
                       placeholder="适用模块（如 M4, M12）"
-                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 font-mono text-white"
+                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-slate-900"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -515,24 +515,24 @@ export default function CourseKnowledgeView({
                       value={crawlManualTitle}
                       onChange={(e) => setCrawlManualTitle(e.target.value)}
                       placeholder="候选标题（可选，未填时自动提取页面标题）"
-                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-slate-500"
+                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                     />
                     <input
                       type="text"
                       value={crawlManualSummary}
                       onChange={(e) => setCrawlManualSummary(e.target.value)}
                       placeholder="补充摘要或要点（可选，用于无法直接抓取正文时的兜底说明）"
-                      className="px-3 py-2 rounded-lg bg-white/5 border border-white/15 text-white placeholder:text-slate-500"
+                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                     />
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-500">
                       防 SSRF 校验会拦截 localhost、127.0.0.1、169.254.* 与私有网段。
                     </span>
                     <button
                       type="submit"
                       disabled={crawling}
-                      className="px-4 py-2 rounded-lg bg-gemini-cyan text-slate-950 font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                      className="px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                     >
                       {crawling ? "安全抓取中..." : "采集并进入待审队列"}
                     </button>
@@ -543,8 +543,8 @@ export default function CourseKnowledgeView({
                   <div
                     className={`p-2.5 rounded-lg border ${
                       crawlNotice.ok
-                        ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
-                        : "border-rose-400/35 bg-rose-500/10 text-rose-200"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        : "border-rose-200 bg-rose-50 text-rose-900"
                     }`}
                   >
                     {crawlNotice.text}
@@ -553,27 +553,27 @@ export default function CourseKnowledgeView({
 
                 {candidates.length > 0 && (
                   <div className="space-y-2">
-                    <div className="font-mono text-[11px] text-slate-400">
+                    <div className="font-mono text-[11px] text-slate-500">
                       审校队列（共 {candidates.length} 条）
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {candidates.map((cand) => (
                         <div
                           key={cand.id}
-                          className="p-3 rounded-xl border border-white/10 bg-white/[0.02] space-y-2"
+                          className="p-3 rounded-xl border border-slate-200 bg-white space-y-2"
                         >
                           <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                            <span className="text-gemini-cyan">
+                            <span className="text-sky-700 font-semibold">
                               {cand.targetTrack === "runtime-domain" ? "链路 B" : "链路 A"} ·{" "}
                               {cand.proposedModulesJson.join("/")} · {cand.versionTag}
                             </span>
                             <span
                               className={
                                 cand.reviewStatus === "approved"
-                                  ? "text-emerald-300"
+                                  ? "text-emerald-700"
                                   : cand.reviewStatus === "rejected"
-                                  ? "text-rose-300"
-                                  : "text-amber-300"
+                                  ? "text-rose-700"
+                                  : "text-amber-700"
                               }
                             >
                               {cand.reviewStatus === "approved"
@@ -583,9 +583,9 @@ export default function CourseKnowledgeView({
                                 : "待审核"}
                             </span>
                           </div>
-                          <div className="font-semibold text-white">{cand.title}</div>
-                          <div className="text-[11px] text-slate-400 truncate">{cand.sourceUrl}</div>
-                          <p className="text-slate-300 line-clamp-3 leading-relaxed">
+                          <div className="font-semibold text-slate-900">{cand.title}</div>
+                          <div className="text-[11px] text-slate-500 truncate">{cand.sourceUrl}</div>
+                          <p className="text-slate-600 line-clamp-3 leading-relaxed">
                             {cand.extractedSummary}
                           </p>
                           {cand.reviewStatus === "pending" && (
@@ -593,7 +593,7 @@ export default function CourseKnowledgeView({
                               <button
                                 type="button"
                                 onClick={() => void handleReviewCandidate(cand.id, "rejected")}
-                                className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-rose-200 inline-flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-rose-700 inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <XCircle className="w-3 h-3" />
                                 <span>拒绝</span>
@@ -601,7 +601,7 @@ export default function CourseKnowledgeView({
                               <button
                                 type="button"
                                 onClick={() => void handleReviewCandidate(cand.id, "approved")}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Check className="w-3 h-3" />
                                 <span>批准发布至教师库</span>
@@ -625,19 +625,19 @@ export default function CourseKnowledgeView({
       {activeTrack === "engineering" ? (
         <div className="space-y-6" role="tabpanel" aria-label="链路 A 研发工程知识库">
           {/* Header & Engineering Governance Summary */}
-          <div className="p-5 rounded-2xl bg-[#0b0f19] border border-gemini-purple/35 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="p-5 rounded-2xl bg-white border border-violet-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-mono text-purple-200">
-                <BookMarked className="w-4 h-4 text-gemini-purple" />
+              <div className="flex items-center gap-2 text-xs font-mono text-violet-700 font-semibold">
+                <BookMarked className="w-4 h-4 text-violet-700" />
                 <span>
                   链路 A · 教师权威工程库 · 对应仓库 {KB_GOVERNANCE_RULES.repoRootPath} · 集成{" "}
                   {AI_BOOKS_KNOWLEDGE_BASE.length} 册 AI-pdf-books
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="text-xl font-bold text-slate-900">
                 开发期工程规范、外链更新增补与 AI-pdf-books 开源书库（只读）
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
                 此处内容为教师发布与审核的权威参考来源，学员不可直接改写原文；点击任意卡片的「引用保存到我的知识库」即可带来源版本快照存入个人库。
               </p>
             </div>
@@ -674,10 +674,10 @@ export default function CourseKnowledgeView({
                     md
                   );
                 }}
-                className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                 title="仅导出链路 A 教师权威工程规范与参考书目"
               >
-                <Download className="w-4 h-4 text-gemini-cyan" />
+                <Download className="w-4 h-4 text-sky-700" />
                 <span>导出工程知识 (.md)</span>
               </button>
 
@@ -685,7 +685,7 @@ export default function CourseKnowledgeView({
                 <button
                   type="button"
                   onClick={onOpenPersonalVault}
-                  className="px-4 py-2.5 rounded-xl bg-gemini-cyan text-slate-950 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <NotebookPen className="w-4 h-4" />
                   <span>前往独立「我的知识库」管理个人笔记 →</span>
@@ -720,8 +720,8 @@ export default function CourseKnowledgeView({
                     onClick={() => setEngSectionFilter(tab.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       engSectionFilter === tab.id
-                        ? "bg-gemini-cyan text-slate-950 font-semibold"
-                        : "bg-[#0b0f19] border border-white/12 text-slate-300 hover:bg-white/10"
+                        ? "bg-sky-700 text-white font-semibold"
+                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     {tab.label}
@@ -734,9 +734,9 @@ export default function CourseKnowledgeView({
                   href="https://github.com/MinhNguyenDS/AI-pdf-books"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/12 text-slate-300 hover:text-white inline-flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 inline-flex items-center gap-1"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-amber-300" />
+                  <BookOpen className="w-3.5 h-3.5 text-amber-700" />
                   <span>AI-pdf-books 源仓库</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
@@ -744,7 +744,7 @@ export default function CourseKnowledgeView({
                   <button
                     type="button"
                     onClick={onOpenBookLab}
-                    className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 cursor-pointer inline-flex items-center gap-1"
                   >
                     <span>进入 Lab 05 AI 备课台</span>
                     <ArrowRight className="w-3 h-3" />
@@ -753,7 +753,7 @@ export default function CourseKnowledgeView({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-wrap items-center gap-3">
+            <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[200px]">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -762,7 +762,7 @@ export default function CourseKnowledgeView({
                   onChange={(e) => setEngSearchQuery(e.target.value)}
                   placeholder="在链路 A（工程规范 / .mdc / ADR / 书库）中检索..."
                   aria-label="搜索研发工程知识库条目"
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
                 />
               </div>
 
@@ -770,13 +770,13 @@ export default function CourseKnowledgeView({
                 value={engModuleFilter}
                 onChange={(e) => setEngModuleFilter(e.target.value)}
                 aria-label="按工程模块过滤"
-                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs font-mono text-slate-200 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono text-slate-800 cursor-pointer"
               >
-                <option value="ALL" className="bg-[#090d16]">
+                <option value="ALL">
                   全部工程模块 (M1–M10)
                 </option>
                 {ENGINEERING_MODULE_CODES.map((m) => (
-                  <option key={m} value={m} className="bg-[#090d16]">
+                  <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
@@ -789,13 +789,13 @@ export default function CourseKnowledgeView({
                     setEngCategoryFilter(e.target.value as KnowledgeCategory | "ALL")
                   }
                   aria-label="按工程知识类别过滤"
-                  className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-slate-200 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-800 cursor-pointer"
                 >
-                  <option value="ALL" className="bg-[#090d16]">
+                  <option value="ALL">
                     全部 9 类工程知识
                   </option>
                   {(Object.keys(KNOWLEDGE_CATEGORY_LABELS) as KnowledgeCategory[]).map((cat) => (
-                    <option key={cat} value={cat} className="bg-[#090d16]">
+                    <option key={cat} value={cat}>
                       {KNOWLEDGE_CATEGORY_LABELS[cat]}
                     </option>
                   ))}
@@ -807,10 +807,10 @@ export default function CourseKnowledgeView({
                   value={engBookCategoryFilter}
                   onChange={(e) => setEngBookCategoryFilter(e.target.value as BookCategory | "ALL")}
                   aria-label="按书库分类过滤"
-                  className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-slate-200 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-800 cursor-pointer"
                 >
                   {BOOK_CATEGORY_LIST.map((cat) => (
-                    <option key={cat.id} value={cat.id} className="bg-[#090d16]">
+                    <option key={cat.id} value={cat.id}>
                       书库：{cat.label}
                     </option>
                   ))}
@@ -833,8 +833,8 @@ export default function CourseKnowledgeView({
                       onClick={() => setEngStatusFilter(s.id)}
                       className={`px-2.5 py-1 rounded-lg text-xs cursor-pointer transition-colors whitespace-nowrap ${
                         engStatusFilter === s.id
-                          ? "bg-white text-slate-950 font-semibold"
-                          : "bg-white/5 text-slate-300 hover:bg-white/10"
+                          ? "bg-slate-900 text-white font-semibold"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                       }`}
                     >
                       {s.label}
@@ -843,7 +843,7 @@ export default function CourseKnowledgeView({
                 </div>
               )}
 
-              <span className="ml-auto text-xs font-mono text-slate-400 tabular-nums">
+              <span className="ml-auto text-xs font-mono text-slate-500 tabular-nums">
                 工程规范 {filteredEngineeringEntries.length} · 外链增补{" "}
                 {filteredApprovedEngAdditions.length} · 书籍 {filteredEngineeringBooks.length}
               </span>
@@ -853,37 +853,37 @@ export default function CourseKnowledgeView({
           {/* Approved Teacher Crawler Additions (Link A) */}
           {engSectionFilter !== "books" && filteredApprovedEngAdditions.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-gemini-cyan">
+              <h3 className="text-sm font-semibold text-sky-700">
                 教师审校发布 · 外部工程参考增补（{filteredApprovedEngAdditions.length} 条）
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredApprovedEngAdditions.map((item) => (
                   <article
                     key={item.id}
-                    className="p-4 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/25 flex flex-col justify-between gap-3"
+                    className="p-4 rounded-2xl bg-white border border-sky-200 shadow-sm flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-gemini-cyan">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-sky-700">
                         <span>
                           外链审校增补 · {item.proposedModulesJson.join("/")} · {item.versionTag}
                         </span>
-                        <span className="text-emerald-300">已核验发布</span>
+                        <span className="text-emerald-700">已核验发布</span>
                       </div>
-                      <h4 className="text-sm font-bold text-white leading-snug">{item.title}</h4>
-                      <p className="text-xs text-slate-300 leading-relaxed">
+                      <h4 className="text-sm font-bold text-slate-900 leading-snug">{item.title}</h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
                         {item.extractedSummary}
                       </p>
                       <a
                         href={item.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] font-mono text-slate-400 hover:text-gemini-cyan inline-flex items-center gap-1"
+                        className="text-[11px] font-mono text-slate-500 hover:text-sky-700 inline-flex items-center gap-1"
                       >
                         <span className="truncate">{item.sourceUrl}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>
-                    <div className="pt-2 border-t border-white/10 flex justify-end">
+                    <div className="pt-2 border-t border-slate-200 flex justify-end">
                       <button
                         type="button"
                         onClick={() =>
@@ -899,11 +899,11 @@ export default function CourseKnowledgeView({
                             sourceSnapshot: `${item.extractedSummary}\n\n来源：${item.sourceUrl}`,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-700 cursor-pointer"
                       >
                         {savedVaultKey === `add-${item.id}` ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
                             <span>已存入我的库</span>
                           </>
                         ) : (
@@ -924,7 +924,7 @@ export default function CourseKnowledgeView({
           {engSectionFilter !== "books" && filteredEngineeringEntries.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-purple-200">
+                <h3 className="text-sm font-semibold text-violet-800">
                   内置团队研发工程规范与踩坑档案（{filteredEngineeringEntries.length} 条）
                 </h3>
               </div>
@@ -932,23 +932,23 @@ export default function CourseKnowledgeView({
                 {filteredEngineeringEntries.map((entry) => {
                   const statusTone =
                     entry.validationStatus === "deprecated"
-                      ? "text-rose-300"
+                      ? "text-rose-700"
                       : entry.validationStatus === "hypothesis"
-                      ? "text-amber-300"
-                      : "text-emerald-300";
+                      ? "text-amber-700"
+                      : "text-emerald-700";
 
                   return (
                     <article
                       key={entry.id}
-                      className={`p-4 rounded-2xl border flex flex-col justify-between gap-3 ${
+                      className={`p-4 rounded-2xl border shadow-sm flex flex-col justify-between gap-3 ${
                         entry.validationStatus === "deprecated"
-                          ? "bg-rose-500/[0.04] border-rose-400/25"
-                          : "bg-[#0b0f19] border-white/12"
+                          ? "bg-rose-50 border-rose-200"
+                          : "bg-white border-slate-200"
                       }`}
                     >
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
-                          <span className="text-purple-200">
+                          <span className="text-violet-700 font-semibold">
                             链路 A 工程 KB · {entry.modules.join("/")} ·{" "}
                             {KNOWLEDGE_CATEGORY_LABELS[entry.category]} · {entry.version}
                           </span>
@@ -964,23 +964,23 @@ export default function CourseKnowledgeView({
                           </span>
                         </div>
 
-                        <h4 className="text-sm font-bold text-white leading-snug">{entry.title}</h4>
-                        <p className="text-xs text-slate-300 leading-relaxed">{entry.summary}</p>
+                        <h4 className="text-sm font-bold text-slate-900 leading-snug">{entry.title}</h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">{entry.summary}</p>
 
-                        <div className="text-[11px] text-slate-400 space-y-1">
+                        <div className="text-[11px] text-slate-500 space-y-1">
                           <div>
-                            <span className="text-slate-300 font-medium">适用范围：</span>
+                            <span className="text-slate-700 font-medium">适用范围：</span>
                             {entry.scope}
                           </div>
                           <div>
-                            <span className="text-slate-300 font-medium">来源与维护：</span>
+                            <span className="text-slate-700 font-medium">来源与维护：</span>
                             {entry.source} · {entry.owner} · 更新 {entry.updatedAt}
                           </div>
                           <div
                             className={
                               entry.validationStatus === "deprecated"
-                                ? "text-rose-300"
-                                : "text-amber-300/90"
+                                ? "text-rose-700"
+                                : "text-amber-700"
                             }
                           >
                             <span className="font-medium">注意与警示：</span>
@@ -988,19 +988,19 @@ export default function CourseKnowledgeView({
                           </div>
                         </div>
 
-                        <pre className="p-2.5 rounded-xl bg-black/55 border border-white/10 font-mono text-[11px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+                        <pre className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed">
                           {entry.copyableSnippet}
                         </pre>
                       </div>
 
-                      <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {entry.modules.map((mod) => (
                             <button
                               key={mod}
                               type="button"
                               onClick={() => onJumpToModule(mod.toLowerCase())}
-                              className="px-2 py-1 rounded-lg bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 font-mono text-[11px] text-white transition-colors cursor-pointer"
+                              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-700 hover:text-white font-mono text-[11px] text-slate-800 transition-colors cursor-pointer"
                             >
                               打开 {mod}
                             </button>
@@ -1022,11 +1022,11 @@ export default function CourseKnowledgeView({
                                 sourceSnapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n避坑警告：${entry.antiPatternOrWarning}`,
                               })
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-700 cursor-pointer whitespace-nowrap"
                           >
                             {savedVaultKey === entry.id ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <Check className="w-3.5 h-3.5 text-emerald-700" />
                                 <span>已存入我的库</span>
                               </>
                             ) : (
@@ -1039,16 +1039,16 @@ export default function CourseKnowledgeView({
                           <button
                             type="button"
                             onClick={() => void handleCopyText(entry.id, entry.copyableSnippet)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-800 cursor-pointer whitespace-nowrap"
                           >
                             {copiedId === entry.id ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <Check className="w-3.5 h-3.5 text-emerald-700" />
                                 <span>已复制</span>
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3.5 h-3.5 text-gemini-cyan" />
+                                <Copy className="w-3.5 h-3.5 text-sky-700" />
                                 <span>复制内容</span>
                               </>
                             )}
@@ -1079,14 +1079,14 @@ export default function CourseKnowledgeView({
                 <section className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5">
-                      <h3 className="text-sm font-semibold text-amber-200 flex items-center gap-1.5">
-                        <BookOpen className="w-4 h-4 text-amber-300" />
+                      <h3 className="text-sm font-semibold text-amber-800 flex items-center gap-1.5">
+                        <BookOpen className="w-4 h-4 text-amber-700" />
                         <span>
                           AI-pdf-books 开源电子书与论文参考库（当前匹配{" "}
                           {filteredEngineeringBooks.length} / {AI_BOOKS_KNOWLEDGE_BASE.length} 册）
                         </span>
                       </h3>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-slate-500">
                         归属链路 A 研发工程备课参考，索引 GitHub MinhNguyenDS/AI-pdf-books 全量 73 册 PDF 专著及 5 篇前沿指南。
                       </p>
                     </div>
@@ -1094,7 +1094,7 @@ export default function CourseKnowledgeView({
                       <button
                         type="button"
                         onClick={() => setShowAllBooks(true)}
-                        className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-xs text-amber-200 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs text-amber-800 cursor-pointer"
                       >
                         展开全部 {filteredEngineeringBooks.length} 册书目
                       </button>
@@ -1106,7 +1106,7 @@ export default function CourseKnowledgeView({
                         <button
                           type="button"
                           onClick={() => setShowAllBooks(false)}
-                          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-300 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs text-slate-700 cursor-pointer"
                         >
                           收起至前 18 册
                         </button>
@@ -1125,39 +1125,39 @@ export default function CourseKnowledgeView({
                       return (
                         <article
                           key={book.id}
-                          className="p-4 rounded-2xl bg-[#0b0f19] border border-amber-400/20 hover:border-amber-400/40 transition-colors flex flex-col justify-between gap-3"
+                          className="p-4 rounded-2xl bg-white border border-amber-200 hover:border-amber-300 shadow-sm transition-colors flex flex-col justify-between gap-3"
                         >
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-mono tabular-nums">
-                              <span className="text-amber-300">{book.category}</span>
-                              <span className="text-slate-400">
+                              <span className="text-amber-700 font-semibold">{book.category}</span>
+                              <span className="text-slate-500">
                                 {isRepoBook ? "AI-pdf-books" : "前沿精选"} · {book.sizeMB.toFixed(1)} MB
                               </span>
                             </div>
 
                             <div>
-                              <h4 className="text-sm font-bold text-white leading-snug">
+                              <h4 className="text-sm font-bold text-slate-900 leading-snug">
                                 {book.title}
                               </h4>
-                              <div className="text-[11px] text-slate-400 mt-0.5">
+                              <div className="text-[11px] text-slate-500 mt-0.5">
                                 {book.authorOrSource}
                               </div>
                             </div>
 
-                            <p className="text-xs text-slate-300 leading-relaxed">
+                            <p className="text-xs text-slate-600 leading-relaxed">
                               {book.coreTakeaways}
                             </p>
 
-                            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/8 text-[11px] text-slate-300 leading-relaxed">
-                              <span className="text-gemini-cyan font-medium">课程应用：</span>
+                            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 leading-relaxed">
+                              <span className="text-sky-700 font-medium">课程应用：</span>
                               {book.courseApplication}
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-slate-400">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-slate-600">
                               {autoTags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300"
+                                  className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700"
                                 >
                                   {tag}
                                 </span>
@@ -1165,14 +1165,14 @@ export default function CourseKnowledgeView({
                             </div>
                           </div>
 
-                          <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div className="flex flex-wrap items-center gap-1">
                               {book.targetModules.slice(0, 3).map((mod) => (
                                 <button
                                   key={mod}
                                   type="button"
                                   onClick={() => onJumpToModule(mod.toLowerCase())}
-                                  className="px-2 py-1 rounded-lg bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 font-mono text-[11px] text-white transition-colors cursor-pointer"
+                                  className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-700 hover:text-white font-mono text-[11px] text-slate-800 transition-colors cursor-pointer"
                                 >
                                   {mod}
                                 </button>
@@ -1203,12 +1203,12 @@ export default function CourseKnowledgeView({
                                     ].join("\n"),
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-[11px] text-gemini-cyan cursor-pointer whitespace-nowrap"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] text-sky-700 cursor-pointer whitespace-nowrap"
                                 title="引用保存到我的知识库"
                               >
                                 {savedVaultKey === book.id ? (
                                   <>
-                                    <Check className="w-3 h-3 text-emerald-400" />
+                                    <Check className="w-3 h-3 text-emerald-700" />
                                     <span>已存入我的库</span>
                                   </>
                                 ) : (
@@ -1223,7 +1223,7 @@ export default function CourseKnowledgeView({
                                 href={bookUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] text-amber-200"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] text-amber-800"
                               >
                                 <span>PDF</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -1246,11 +1246,11 @@ export default function CourseKnowledgeView({
               filteredEngineeringEntries.length === 0 &&
               filteredApprovedEngAdditions.length === 0 &&
               filteredEngineeringBooks.length === 0)) && (
-            <div className="p-8 rounded-2xl bg-[#0b0f19] border border-white/10 text-center space-y-3">
-              <div className="text-sm font-semibold text-white">
+            <div className="p-8 rounded-2xl bg-white border border-slate-200 shadow-sm text-center space-y-3">
+              <div className="text-sm font-semibold text-slate-900">
                 链路 A（研发工程知识库）当前筛选条件下暂无匹配内容
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 可尝试清除搜索关键词，或将工程模块、分类、书库类别与核验状态恢复为“全部”。
               </p>
               <button
@@ -1263,7 +1263,7 @@ export default function CourseKnowledgeView({
                   setEngStatusFilter("ALL");
                   setEngSearchQuery("");
                 }}
-                className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs cursor-pointer"
               >
                 重置链路 A 筛选条件
               </button>
@@ -1276,19 +1276,19 @@ export default function CourseKnowledgeView({
         /* =================================================================== */
         <div className="space-y-6" role="tabpanel" aria-label="链路 B Agent 运行时工作坊">
           {/* Runtime Workshop Header & Strict Separation Boundary */}
-          <div className="p-5 rounded-2xl bg-[#0b0f19] border border-emerald-400/35 space-y-4">
+          <div className="p-5 rounded-2xl bg-white border border-emerald-200 shadow-sm space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-300">
+                <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 font-semibold">
                   <Cpu className="w-4 h-4" />
                   <span>
                     链路 B · Agent 运行时工作坊 · 对应骨架 {RUNTIME_KB_WORKSHOP_RULES.repoRootPath}
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-bold text-slate-900">
                   运行时领域知识库工坊：ACL 过滤、混合检索、引用溯源与双层 Eval
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
                   {RUNTIME_KB_WORKSHOP_RULES.separationBoundary}
                 </p>
               </div>
@@ -1319,7 +1319,7 @@ export default function CourseKnowledgeView({
                       md
                     );
                   }}
-                  className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Download className="w-4 h-4" />
                   <span>导出运行时契约 (.md)</span>
@@ -1332,9 +1332,9 @@ export default function CourseKnowledgeView({
               {RUNTIME_KB_WORKSHOP_RULES.pipelineSteps.map((stepText, idx) => (
                 <div
                   key={stepText}
-                  className="px-3 py-2 rounded-xl bg-black/40 border border-emerald-400/20 text-xs text-slate-200 flex items-center gap-2"
+                  className="px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-slate-700 flex items-center gap-2"
                 >
-                  <span className="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-md bg-emerald-700 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <span className="leading-snug">{stepText}</span>
@@ -1342,9 +1342,9 @@ export default function CourseKnowledgeView({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
-              <span className="text-amber-200/90 inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+              <span className="text-amber-800 inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
                 <span>{RUNTIME_KB_WORKSHOP_RULES.simulationNotice}</span>
               </span>
 
@@ -1353,7 +1353,7 @@ export default function CourseKnowledgeView({
                   <button
                     type="button"
                     onClick={() => onOpenRuntimeLab("runtime-kb-rag")}
-                    className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-medium cursor-pointer inline-flex items-center gap-1"
                   >
                     <span>Lab 18 运行时 KB 工坊</span>
                     <ArrowRight className="w-3 h-3" />
@@ -1361,7 +1361,7 @@ export default function CourseKnowledgeView({
                   <button
                     type="button"
                     onClick={() => onOpenRuntimeLab("agent-workflow-sim")}
-                    className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-medium cursor-pointer inline-flex items-center gap-1"
                   >
                     <span>Lab 19 状态机沙盘</span>
                     <ArrowRight className="w-3 h-3" />
@@ -1369,7 +1369,7 @@ export default function CourseKnowledgeView({
                   <button
                     type="button"
                     onClick={() => onOpenRuntimeLab("gov-trajectory-eval")}
-                    className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 cursor-pointer inline-flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-medium cursor-pointer inline-flex items-center gap-1"
                   >
                     <span>Lab 20 治理轨迹评测</span>
                     <ArrowRight className="w-3 h-3" />
@@ -1380,17 +1380,17 @@ export default function CourseKnowledgeView({
           </div>
 
           {/* Runtime Workshop Independent Search & Stage Filters */}
-          <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-emerald-400/20 space-y-3">
+          <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="w-3.5 h-3.5 text-emerald-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-emerald-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={runtimeSearchQuery}
                   onChange={(e) => setRuntimeSearchQuery(e.target.value)}
                   placeholder="在链路 B（ACL 过滤 / Citation Grounding / Tombstone / Dual Eval）中检索..."
                   aria-label="搜索运行时工作坊契约"
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/5 border border-emerald-400/25 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
                 />
               </div>
 
@@ -1398,13 +1398,13 @@ export default function CourseKnowledgeView({
                 value={runtimeModuleFilter}
                 onChange={(e) => setRuntimeModuleFilter(e.target.value)}
                 aria-label="按 Agent 模块过滤"
-                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs font-mono text-slate-200 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono text-slate-800 cursor-pointer"
               >
-                <option value="ALL" className="bg-[#090d16]">
+                <option value="ALL">
                   全部 Agent 模块 (M11–M13-Eng)
                 </option>
                 {RUNTIME_WORKSHOP_MODULE_CODES.map((m) => (
-                  <option key={m} value={m} className="bg-[#090d16]">
+                  <option key={m} value={m}>
                     {m}
                   </option>
                 ))}
@@ -1416,14 +1416,14 @@ export default function CourseKnowledgeView({
                   setRuntimeStageFilter(e.target.value as RuntimePipelineStage | "ALL")
                 }
                 aria-label="按运行时管线阶段过滤"
-                className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-slate-200 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-800 cursor-pointer"
               >
-                <option value="ALL" className="bg-[#090d16]">
+                <option value="ALL">
                   全部 6 个运行时阶段
                 </option>
                 {(Object.keys(RUNTIME_PIPELINE_STAGE_LABELS) as RuntimePipelineStage[]).map(
                   (stage) => (
-                    <option key={stage} value={stage} className="bg-[#090d16]">
+                    <option key={stage} value={stage}>
                       {RUNTIME_PIPELINE_STAGE_LABELS[stage]}
                     </option>
                   )
@@ -1445,8 +1445,8 @@ export default function CourseKnowledgeView({
                     onClick={() => setRuntimeStatusFilter(s.id)}
                     className={`px-2.5 py-1 rounded-lg text-xs cursor-pointer transition-colors whitespace-nowrap ${
                       runtimeStatusFilter === s.id
-                        ? "bg-emerald-400 text-slate-950 font-semibold"
-                        : "bg-white/5 text-slate-300 hover:bg-white/10"
+                        ? "bg-emerald-700 text-white font-semibold"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                   >
                     {s.label}
@@ -1454,7 +1454,7 @@ export default function CourseKnowledgeView({
                 ))}
               </div>
 
-              <span className="ml-auto text-xs font-mono text-emerald-300 tabular-nums">
+              <span className="ml-auto text-xs font-mono text-emerald-700 font-semibold tabular-nums">
                 运行时契约 {filteredRuntimeEntries.length} /{" "}
                 {RUNTIME_WORKSHOP_KNOWLEDGE_BASE.length}
               </span>
@@ -1467,57 +1467,57 @@ export default function CourseKnowledgeView({
               {filteredRuntimeEntries.map((entry) => (
                 <article
                   key={entry.id}
-                  className="p-4 rounded-2xl bg-[#0b0f19] border border-emerald-400/25 flex flex-col justify-between gap-3"
+                  className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
-                      <span className="text-emerald-300">
+                      <span className="text-emerald-700 font-semibold">
                         链路 B 运行时工作坊 · {RUNTIME_PIPELINE_STAGE_LABELS[entry.pipelineStage]} ·{" "}
                         {entry.modules.join("/")}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-emerald-300">
+                      <span className="inline-flex items-center gap-1 text-emerald-700">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{KNOWLEDGE_STATUS_LABELS[entry.validationStatus]}</span>
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-white leading-snug">{entry.title}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">{entry.summary}</p>
+                    <h3 className="text-sm font-bold text-slate-900 leading-snug">{entry.title}</h3>
+                    <p className="text-xs text-slate-700 leading-relaxed">{entry.summary}</p>
 
-                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11px] text-emerald-100">
-                      <span className="font-semibold text-emerald-300">客观验收门禁：</span>
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+                      <span className="font-semibold text-emerald-800">客观验收门禁：</span>
                       {entry.evalGate}
                     </div>
 
-                    <div className="text-[11px] text-slate-400 space-y-1">
+                    <div className="text-[11px] text-slate-600 space-y-1">
                       <div>
-                        <span className="text-slate-300 font-medium">适用场景：</span>
+                        <span className="text-slate-800 font-medium">适用场景：</span>
                         {entry.scope}
                       </div>
                       <div>
-                        <span className="text-slate-300 font-medium">参考实现：</span>
-                        <code className="text-slate-200">{entry.repoPath}</code> · {entry.owner} ·
+                        <span className="text-slate-800 font-medium">参考实现：</span>
+                        <code className="text-slate-800 bg-slate-100 px-1 py-0.5 rounded">{entry.repoPath}</code> · {entry.owner} ·
                         更新 {entry.updatedAt}
                       </div>
-                      <div className="text-amber-300/90">
+                      <div className="text-amber-800">
                         <span className="font-medium">风险边界：</span>
                         {entry.antiPatternOrWarning}
                       </div>
                     </div>
 
-                    <pre className="p-2.5 rounded-xl bg-black/55 border border-white/10 font-mono text-[11px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+                    <pre className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed">
                       {entry.copyableSnippet}
                     </pre>
                   </div>
 
-                  <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {entry.modules.map((mod) => (
                         <button
                           key={mod}
                           type="button"
                           onClick={() => onJumpToModule(mod.toLowerCase())}
-                          className="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-400 hover:text-slate-950 font-mono text-[11px] text-emerald-200 transition-colors cursor-pointer"
+                          className="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-700 hover:text-white font-mono text-[11px] text-emerald-800 transition-colors cursor-pointer"
                         >
                           打开 {mod}
                         </button>
@@ -1540,11 +1540,11 @@ export default function CourseKnowledgeView({
                             sourceSnapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n验收门禁：${entry.evalGate}`,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-800 font-medium cursor-pointer whitespace-nowrap"
                       >
                         {savedVaultKey === entry.id ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
                             <span>已存入我的库</span>
                           </>
                         ) : (
@@ -1557,16 +1557,16 @@ export default function CourseKnowledgeView({
                       <button
                         type="button"
                         onClick={() => void handleCopyText(entry.id, entry.copyableSnippet)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs text-slate-800 cursor-pointer whitespace-nowrap"
                       >
                         {copiedId === entry.id ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
                             <span>已复制</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5 text-emerald-300" />
+                            <Copy className="w-3.5 h-3.5 text-emerald-700" />
                             <span>复制契约</span>
                           </>
                         )}
@@ -1578,28 +1578,28 @@ export default function CourseKnowledgeView({
               {filteredApprovedRuntimeAdditions.map((item) => (
                 <article
                   key={`rt-add-${item.id}`}
-                  className="p-4 rounded-2xl bg-[#0b0f19] border border-emerald-400/30 flex flex-col justify-between gap-3"
+                  className="p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-emerald-300">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-emerald-700 font-semibold">
                       <span>
                         外链审校增补 · {item.proposedModulesJson.join("/")} · {item.versionTag}
                       </span>
                       <span>已核验发布</span>
                     </div>
-                    <h3 className="text-sm font-bold text-white leading-snug">{item.title}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.extractedSummary}</p>
+                    <h3 className="text-sm font-bold text-slate-900 leading-snug">{item.title}</h3>
+                    <p className="text-xs text-slate-700 leading-relaxed">{item.extractedSummary}</p>
                     <a
                       href={item.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-mono text-slate-400 hover:text-emerald-300 inline-flex items-center gap-1"
+                      className="text-[11px] font-mono text-slate-600 hover:text-emerald-700 inline-flex items-center gap-1"
                     >
                       <span className="truncate">{item.sourceUrl}</span>
                       <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
                   </div>
-                  <div className="pt-2 border-t border-white/10 flex justify-end">
+                  <div className="pt-2 border-t border-slate-200 flex justify-end">
                     <button
                       type="button"
                       onClick={() =>
@@ -1615,11 +1615,11 @@ export default function CourseKnowledgeView({
                           sourceSnapshot: `${item.extractedSummary}\n\n来源：${item.sourceUrl}`,
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-xs text-gemini-cyan cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-800 font-medium cursor-pointer whitespace-nowrap"
                     >
                       {savedVaultKey === `rt-add-${item.id}` ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-emerald-700" />
                           <span>已存入我的库</span>
                         </>
                       ) : (
@@ -1634,11 +1634,11 @@ export default function CourseKnowledgeView({
               ))}
             </section>
           ) : (
-            <div className="p-8 rounded-2xl bg-[#0b0f19] border border-emerald-400/20 text-center space-y-3">
-              <div className="text-sm font-semibold text-white">
+            <div className="p-8 rounded-2xl bg-white border border-slate-200 shadow-sm text-center space-y-3">
+              <div className="text-sm font-semibold text-slate-900">
                 链路 B（Agent 运行时工作坊）当前筛选条件下暂无匹配契约
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 可尝试清空搜索词，或将模块、运行时管线阶段与核验状态恢复为“全部”。
               </p>
               <button
@@ -1649,7 +1649,7 @@ export default function CourseKnowledgeView({
                   setRuntimeStatusFilter("ALL");
                   setRuntimeSearchQuery("");
                 }}
-                className="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs cursor-pointer"
               >
                 重置链路 B 筛选条件
               </button>

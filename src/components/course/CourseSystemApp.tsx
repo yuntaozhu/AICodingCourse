@@ -651,337 +651,200 @@ export default function CourseSystemApp({
   return (
     <div
       ref={scrollContainerRef}
-      className="h-screen w-screen overflow-y-auto bg-[#020205] text-slate-200 custom-scrollbar"
+      className="h-screen w-screen overflow-y-auto bg-[#F8FAFC] text-slate-900 custom-scrollbar"
     >
-      {/* Sticky Course System Top Navigation */}
-      <header className="sticky top-0 z-30 bg-[#070a12]/95 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+      {/* Sticky Course System Two-Tier Workbench Navigation */}
+      <header className="sticky top-0 z-30 bg-white/92 backdrop-blur-xl border-b border-slate-200">
+        {/* Tier 1: Brand / Return Home + Global Search + Utility Controls */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             {onGoOfficialHome && (
               <button
                 type="button"
                 onClick={onGoOfficialHome}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+                className="px-2.5 py-1.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap text-slate-700 hover:text-slate-950 transition-colors"
                 title="返回 Coding Everything 项目学院官网首页"
               >
-                <Globe className="w-3.5 h-3.5 text-gemini-cyan" />
-                <span className="hidden sm:inline">官网</span>
+                <Globe className="w-3.5 h-3.5 text-sky-600" />
+                <span className="hidden sm:inline">返回官网</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => setSubView("catalog")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                subView === "catalog"
-                  ? "bg-white text-slate-950 font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <Home className="w-3.5 h-3.5" />
-              <span>课程目录</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSubView("module");
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                subView === "module"
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <span>
-                模块学习{activeModuleRecord ? ` (${activeModuleRecord.code})` : ""}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSubView("cases")}
-              title="Case Studio：4 大真实案例任务书、设计模式权衡与作品集授权"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                subView === "cases"
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>案例工作室</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSubView("diagnosis")}
-              title="KeyMaster：个人学习诊断与考试错题档案（独立于课程测验）"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                subView === "diagnosis"
-                  ? "bg-emerald-400 text-slate-950 font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <ClipboardCheck className="w-3.5 h-3.5" />
-              <span>学习诊断</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSubView("projects")}
-              title="Project Studio：任务工作区、静态门禁、模拟 Eval 与 Tutor 诊断"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                subView === "projects"
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <FolderGit2 className="w-3.5 h-3.5" />
-              <span>Project Studio</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleOpenKnowledgeBase()}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                subView === "knowledge"
-                  ? "bg-gemini-purple text-white font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <BookMarked className="w-3.5 h-3.5" />
-              <span>教师课程知识库</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSubView("vault");
-                scrollWorkspaceTop();
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                subView === "vault"
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <NotebookPen className="w-3.5 h-3.5" />
-              <span>我的知识库</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSubView("cohort")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                subView === "cohort"
-                  ? "bg-emerald-400 text-slate-950 font-semibold"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>班级与作业</span>
-            </button>
-
-            {isInstructorAuthorized && (
-              <button
-                type="button"
-                onClick={() => setSubView("instructor")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                  subView === "instructor"
-                    ? "bg-gemini-purple text-white font-semibold"
-                    : "text-purple-200 hover:bg-gemini-purple/20"
-                }`}
-              >
-                <span>教师批改台</span>
-              </button>
-            )}
-
-            {session?.isAdmin && (
-              <button
-                type="button"
-                onClick={() => setSubView("admin")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                  subView === "admin"
-                    ? "bg-amber-400 text-slate-950 font-semibold"
-                    : "text-amber-200 hover:bg-amber-500/20"
-                }`}
-              >
-                <ShieldAlert className="w-3.5 h-3.5" />
-                <span>教务后台</span>
-              </button>
-            )}
-
-            {/* Global Search Bar beside Navigation Tabs */}
-            <div ref={searchBoxRef} className="relative ml-0 sm:ml-1.5 w-full sm:w-64 lg:w-72">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                role="combobox"
-                aria-expanded={searchOpen && globalQuery.trim().length > 0}
-                aria-label="全局检索课程模块、单元内容与自定义知识库"
-                value={globalQuery}
-                onFocus={() => setSearchOpen(true)}
-                onChange={(e) => {
-                  setGlobalQuery(e.target.value);
-                  setHighlightedIdx(0);
-                  setSearchOpen(true);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") {
-                    setSearchOpen(false);
-                    searchInputRef.current?.blur();
-                  } else if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setSearchOpen(true);
-                    setHighlightedIdx((prev) =>
-                      searchResponse.results.length > 0
-                        ? (prev + 1) % searchResponse.results.length
-                        : 0
-                    );
-                  } else if (e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setSearchOpen(true);
-                    setHighlightedIdx((prev) =>
-                      searchResponse.results.length > 0
-                        ? (prev - 1 + searchResponse.results.length) % searchResponse.results.length
-                        : 0
-                    );
-                  } else if (e.key === "Enter" && searchResponse.results.length > 0) {
-                    e.preventDefault();
-                    const picked =
-                      searchResponse.results[highlightedIdx] || searchResponse.results[0];
-                    if (picked) {
-                      handleSelectSearchResult(picked);
-                    }
-                  }
-                }}
-                placeholder="全局检索模块、单元、知识库..."
-                className="w-full pl-8 pr-12 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan focus:bg-white/[0.08] transition-colors"
-              />
-              {globalQuery ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGlobalQuery("");
-                    setHighlightedIdx(0);
-                    searchInputRef.current?.focus();
-                  }}
-                  aria-label="清空全局搜索"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-white cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ) : (
-                <span className="hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-500 pointer-events-none">
-                  /
-                </span>
-              )}
-
-              {/* Global Search Results Dropdown */}
-              {searchOpen && globalQuery.trim().length > 0 && (
-                <div className="absolute left-0 top-full mt-2 w-[min(92vw,34rem)] max-h-[70vh] overflow-y-auto rounded-xl bg-[#0a0f1d] border border-white/15 shadow-2xl z-50 custom-scrollbar">
-                  <div className="sticky top-0 px-3 py-2 bg-[#0a0f1d]/95 backdrop-blur-sm border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
-                    <span>
-                      命中 {searchResponse.totalCount} 条
-                      {searchResponse.totalCount > searchResponse.results.length
-                        ? `（展示前 ${searchResponse.results.length} 条）`
-                        : ""}
-                    </span>
-                    <span className="tabular-nums">
-                      专栏 {searchResponse.counts.blog} · 模块 {searchResponse.counts.module} · 单元{" "}
-                      {searchResponse.counts.unit} · 我的库 {searchResponse.counts["custom-kb"]} · 工程{" "}
-                      {searchResponse.counts["team-kb"]} · 运行时{" "}
-                      {searchResponse.counts["runtime-kb"]} · 书籍 {searchResponse.counts.book}
-                    </span>
-                  </div>
-
-                  {searchResponse.results.length === 0 ? (
-                    <div className="p-5 text-center space-y-1 text-xs">
-                      <div className="text-slate-200 font-medium">
-                        未找到与 “{globalQuery.trim()}” 匹配的内容
-                      </div>
-                      <div className="text-slate-400">
-                        可尝试搜索专栏文章、模块编号（如 M4）、工程关键词（如 Plan、MCP、DoD）、书名或个人知识库标题
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="p-1.5 space-y-1">
-                      {searchResponse.results.map((item, idx) => {
-                        const isHighlighted = idx === highlightedIdx;
-                        const kindTone =
-                          item.kind === "blog"
-                            ? "text-amber-200 border-amber-400/40 bg-amber-500/15"
-                            : item.kind === "module"
-                            ? "text-gemini-cyan border-gemini-cyan/35 bg-gemini-cyan/10"
-                            : item.kind === "custom-kb"
-                            ? "text-sky-300 border-sky-400/35 bg-sky-500/10"
-                            : item.kind === "runtime-kb"
-                            ? "text-emerald-300 border-emerald-400/40 bg-emerald-500/15"
-                            : item.kind === "team-kb"
-                            ? "text-purple-200 border-gemini-purple/40 bg-gemini-purple/15"
-                            : item.kind === "book"
-                            ? "text-amber-300 border-amber-400/35 bg-amber-500/10"
-                            : "text-slate-200 border-white/15 bg-white/5";
-
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onMouseEnter={() => setHighlightedIdx(idx)}
-                            onClick={() => handleSelectSearchResult(item)}
-                            className={`w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer space-y-1 ${
-                              isHighlighted
-                                ? "bg-white/10 border-gemini-cyan/50"
-                                : "bg-transparent border-transparent hover:bg-white/[0.06]"
-                            }`}
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-white leading-snug">
-                                {item.title}
-                              </span>
-                              <span
-                                className={`px-1.5 py-0.5 rounded border text-[10px] font-mono shrink-0 ${kindTone}`}
-                              >
-                                {SEARCH_KIND_LABELS[item.kind]}
-                              </span>
-                            </div>
-                            <div className="text-[10px] font-mono text-slate-400">
-                              {item.subtitle}
-                            </div>
-                            <div className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
-                              {item.snippet}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            <span className="text-sm font-semibold tracking-tight text-slate-900 whitespace-nowrap hidden md:inline">
+              AI Coding 学习工作台
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Center Global Search Bar */}
+          <div ref={searchBoxRef} className="relative flex-1 min-w-[120px] max-w-md">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              role="combobox"
+              aria-expanded={searchOpen && globalQuery.trim().length > 0}
+              aria-label="全局检索课程模块、单元内容与自定义知识库"
+              value={globalQuery}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(e) => {
+                setGlobalQuery(e.target.value);
+                setHighlightedIdx(0);
+                setSearchOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setSearchOpen(false);
+                  searchInputRef.current?.blur();
+                } else if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setSearchOpen(true);
+                  setHighlightedIdx((prev) =>
+                    searchResponse.results.length > 0
+                      ? (prev + 1) % searchResponse.results.length
+                      : 0
+                  );
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setSearchOpen(true);
+                  setHighlightedIdx((prev) =>
+                    searchResponse.results.length > 0
+                      ? (prev - 1 + searchResponse.results.length) % searchResponse.results.length
+                      : 0
+                  );
+                } else if (e.key === "Enter" && searchResponse.results.length > 0) {
+                  e.preventDefault();
+                  const picked =
+                    searchResponse.results[highlightedIdx] || searchResponse.results[0];
+                  if (picked) {
+                    handleSelectSearchResult(picked);
+                  }
+                }
+              }}
+              placeholder="全局检索模块、单元、知识库..."
+              className="w-full pl-9 pr-10 py-1.5 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white transition-colors"
+            />
+            {globalQuery ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setGlobalQuery("");
+                  setHighlightedIdx(0);
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="清空全局搜索"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <span className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-400 pointer-events-none">
+                /
+              </span>
+            )}
+
+            {/* Global Search Results Dropdown */}
+            {searchOpen && globalQuery.trim().length > 0 && (
+              <div className="absolute left-0 top-full mt-2 w-[min(92vw,34rem)] max-h-[70vh] overflow-y-auto rounded-xl bg-white border border-slate-200 shadow-xl z-50 custom-scrollbar">
+                <div className="sticky top-0 px-3 py-2 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+                  <span>
+                    命中 {searchResponse.totalCount} 条
+                    {searchResponse.totalCount > searchResponse.results.length
+                      ? `（展示前 ${searchResponse.results.length} 条）`
+                      : ""}
+                  </span>
+                  <span className="tabular-nums">
+                    专栏 {searchResponse.counts.blog} · 模块 {searchResponse.counts.module} · 单元{" "}
+                    {searchResponse.counts.unit} · 我的库 {searchResponse.counts["custom-kb"]} · 工程{" "}
+                    {searchResponse.counts["team-kb"]} · 运行时{" "}
+                    {searchResponse.counts["runtime-kb"]} · 书籍 {searchResponse.counts.book}
+                  </span>
+                </div>
+
+                {searchResponse.results.length === 0 ? (
+                  <div className="p-5 text-center space-y-1 text-xs">
+                    <div className="text-slate-900 font-medium">
+                      未找到与 “{globalQuery.trim()}” 匹配的内容
+                    </div>
+                    <div className="text-slate-500">
+                      可尝试搜索专栏文章、模块编号（如 M4）、工程关键词（如 Plan、MCP、DoD）、书名或个人知识库标题
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-1.5 space-y-1">
+                    {searchResponse.results.map((item, idx) => {
+                      const isHighlighted = idx === highlightedIdx;
+                      const kindTone =
+                        item.kind === "blog"
+                          ? "text-amber-700 border-amber-200 bg-amber-50"
+                          : item.kind === "module"
+                          ? "text-sky-700 border-sky-200 bg-sky-50"
+                          : item.kind === "custom-kb"
+                          ? "text-sky-700 border-sky-200 bg-sky-50"
+                          : item.kind === "runtime-kb"
+                          ? "text-emerald-700 border-emerald-200 bg-emerald-50"
+                          : item.kind === "team-kb"
+                          ? "text-violet-700 border-violet-200 bg-violet-50"
+                          : item.kind === "book"
+                          ? "text-amber-700 border-amber-200 bg-amber-50"
+                          : "text-slate-700 border-slate-200 bg-slate-50";
+
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onMouseEnter={() => setHighlightedIdx(idx)}
+                          onClick={() => handleSelectSearchResult(item)}
+                          className={`w-full text-left p-2.5 rounded-lg border transition-colors cursor-pointer space-y-1 ${
+                            isHighlighted
+                              ? "bg-sky-50 border-sky-300"
+                              : "bg-transparent border-transparent hover:bg-slate-50"
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-slate-900 leading-snug">
+                              {item.title}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded border text-[10px] font-mono shrink-0 ${kindTone}`}
+                            >
+                              {SEARCH_KIND_LABELS[item.kind]}
+                            </span>
+                          </div>
+                          <div className="text-[10px] font-mono text-slate-500">
+                            {item.subtitle}
+                          </div>
+                          <div className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                            {item.snippet}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right Compact Workbench Controls */}
+          <div className="flex items-center gap-1.5 shrink-0">
             {isInstructorAuthorized && (
               <button
                 type="button"
                 onClick={handleToggleViewMode}
-                className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                className={`px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                   workspaceState.viewMode === "instructor"
-                    ? "bg-gemini-purple/25 border-gemini-purple text-purple-100"
-                    : "bg-white/5 border-white/15 text-slate-300 hover:text-white"
+                    ? "bg-violet-50 border-violet-300 text-violet-800"
+                    : "bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100"
                 }`}
               >
                 {workspaceState.viewMode === "instructor" ? (
                   <>
-                    <Eye className="w-3.5 h-3.5 text-gemini-purple" />
-                    <span>教师视图</span>
+                    <Eye className="w-3.5 h-3.5 text-violet-600" />
+                    <span className="hidden xl:inline">教师视图</span>
                   </>
                 ) : (
                   <>
                     <EyeOff className="w-3.5 h-3.5 text-slate-400" />
-                    <span>学员视图</span>
+                    <span className="hidden xl:inline">学员视图</span>
                   </>
                 )}
               </button>
@@ -990,22 +853,22 @@ export default function CourseSystemApp({
             <button
               type="button"
               onClick={() => void handleExportMarkdown()}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+              className={`px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                 exportedFeedback
-                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
-                  : "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10"
+                  ? "bg-emerald-50 border-emerald-300 text-emerald-700"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100"
               }`}
               title="导出已保存的练习产物、复盘笔记与自定义知识条目为 Markdown"
             >
               {exportedFeedback ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>已导出 .md</span>
+                  <span>已导出</span>
                 </>
               ) : (
                 <>
-                  <Download className="w-3.5 h-3.5 text-gemini-cyan" />
-                  <span className="hidden xl:inline">导出成果 (.md)</span>
+                  <Download className="w-3.5 h-3.5 text-sky-600" />
+                  <span className="hidden xl:inline">导出 (.md)</span>
                 </>
               )}
             </button>
@@ -1014,25 +877,26 @@ export default function CourseSystemApp({
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-rose-500/15 border border-white/15 hover:border-rose-400/40 text-xs text-slate-300 hover:text-rose-200 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+                title="清除本地草稿"
+                className="hidden sm:inline-flex p-1.5 xl:px-2.5 xl:py-1.5 rounded-md bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-xs text-slate-500 hover:text-rose-700 cursor-pointer items-center gap-1 whitespace-nowrap transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span className="hidden xl:inline">清除本地草稿</span>
+                <span className="hidden xl:inline">清草稿</span>
               </button>
             ) : (
-              <div className="flex items-center gap-1 bg-rose-500/15 border border-rose-400/40 rounded-lg px-2 py-1 text-xs">
-                <span className="text-rose-200">确认清空本地缓存？</span>
+              <div className="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-md px-2 py-1 text-xs">
+                <span className="text-rose-700 whitespace-nowrap">确认清空？</span>
                 <button
                   type="button"
                   onClick={handleConfirmClearAll}
-                  className="px-2 py-0.5 rounded bg-rose-500 text-white font-semibold cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-rose-600 text-white font-semibold cursor-pointer whitespace-nowrap"
                 >
                   确认
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="px-2 py-0.5 rounded bg-white/10 text-slate-200 cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 cursor-pointer whitespace-nowrap"
                 >
                   取消
                 </button>
@@ -1046,30 +910,33 @@ export default function CourseSystemApp({
                   moduleId: subView === "module" ? activeModuleId : undefined,
                 })
               }
-              className="px-2.5 py-1.5 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/40 text-xs font-semibold text-gemini-cyan cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="px-2.5 py-1.5 rounded-md bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+              title="切换至幻灯片演示模式"
             >
-              <PresentationIcon className="w-3.5 h-3.5" />
-              <span>幻灯片模式</span>
+              <PresentationIcon className="w-3.5 h-3.5 text-sky-600" />
+              <span className="hidden lg:inline">幻灯片</span>
             </button>
 
             {session ? (
-              <div className="inline-flex items-center gap-1.5">
+              <div className="inline-flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => onOpenBilling?.()}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
-                  title={session.user.email}
+                  className="px-2.5 py-1.5 rounded-md bg-slate-900 text-white hover:bg-sky-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+                  title={
+                    session.user.email.endsWith(".local") && session.user.phone
+                      ? session.user.phone
+                      : session.user.email
+                  }
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-gemini-cyan" />
-                  <span className="font-mono text-[11px]">
-                    {hasPaidAccess ? "已开通权益" : "订阅 / 兑换"}
-                  </span>
+                  <CreditCard className="w-3.5 h-3.5" />
+                  <span>{hasPaidAccess ? "权益" : "订阅"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void signOutUser()}
                   aria-label="退出登录"
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white cursor-pointer"
+                  className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -1079,7 +946,7 @@ export default function CourseSystemApp({
                 type="button"
                 disabled={authLoading}
                 onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
-                className="px-3 py-1.5 rounded-lg bg-gemini-purple text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded-md bg-sky-600 text-white hover:bg-sky-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>登录解锁</span>
@@ -1087,13 +954,189 @@ export default function CourseSystemApp({
             )}
           </div>
         </div>
+
+        {/* Tier 2: Clean Single-Line Workbench View Switcher */}
+        <div className="border-t border-slate-200 bg-slate-50/90">
+          <nav
+            aria-label="工作台功能导航"
+            className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-5 overflow-x-auto h-10 text-xs"
+          >
+            <button
+              type="button"
+              onClick={() => setSubView("catalog")}
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "catalog"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>课程目录</span>
+              {subView === "catalog" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView("module")}
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "module"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <span>模块学习{activeModuleRecord ? ` (${activeModuleRecord.code})` : ""}</span>
+              {subView === "module" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView("cases")}
+              title="Case Studio：4 大真实案例任务书、设计模式权衡与作品集授权"
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "cases"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <Briefcase className="w-3.5 h-3.5" />
+              <span>案例工作室</span>
+              {subView === "cases" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView("diagnosis")}
+              title="KeyMaster：个人学习诊断与考试错题档案（独立于课程测验）"
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "diagnosis"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              <span>学习诊断</span>
+              {subView === "diagnosis" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView("projects")}
+              title="Project Studio：任务工作区、静态门禁、模拟 Eval 与 Tutor 诊断"
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "projects"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <FolderGit2 className="w-3.5 h-3.5" />
+              <span>Project Studio</span>
+              {subView === "projects" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleOpenKnowledgeBase()}
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "knowledge"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <BookMarked className="w-3.5 h-3.5" />
+              <span>教师课程知识库</span>
+              {subView === "knowledge" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSubView("vault");
+                scrollWorkspaceTop();
+              }}
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "vault"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <NotebookPen className="w-3.5 h-3.5" />
+              <span>我的知识库</span>
+              {subView === "vault" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView("cohort")}
+              className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                subView === "cohort"
+                  ? "text-sky-700 font-semibold"
+                  : "text-slate-600 hover:text-slate-950 font-medium"
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>班级与作业</span>
+              {subView === "cohort" && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
+              )}
+            </button>
+
+            {isInstructorAuthorized && (
+              <button
+                type="button"
+                onClick={() => setSubView("instructor")}
+                className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  subView === "instructor"
+                    ? "text-violet-700 font-semibold"
+                    : "text-violet-600 hover:text-violet-900 font-medium"
+                }`}
+              >
+                <span>教师批改台</span>
+                {subView === "instructor" && (
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-violet-600" />
+                )}
+              </button>
+            )}
+
+            {session?.isAdmin && (
+              <button
+                type="button"
+                onClick={() => setSubView("admin")}
+                className={`relative h-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  subView === "admin"
+                    ? "text-amber-700 font-semibold"
+                    : "text-amber-600 hover:text-amber-900 font-medium"
+                }`}
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>教务后台</span>
+                {subView === "admin" && (
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-amber-600" />
+                )}
+              </button>
+            )}
+          </nav>
+        </div>
       </header>
 
       {/* Cloud Sync / Legacy LocalStorage Draft Migration Banner */}
       {(legacyImportPrompt || cloudNotice) && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
-          <div className="p-3 rounded-xl border border-gemini-cyan/35 bg-gemini-cyan/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="text-slate-100">
+          <div className="p-3 rounded-xl border border-sky-200 bg-sky-50 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="text-sky-900">
               {cloudNotice ||
                 "检测到您登录前在浏览器本地保存了练习笔记与单元进度，是否作为历史草稿导入当前云端账号？（导入草稿不自动授予测验成绩或技能认证）"}
             </span>
@@ -1103,7 +1146,7 @@ export default function CourseSystemApp({
                   type="button"
                   disabled={legacyImporting}
                   onClick={() => void handleImportLegacyDrafts()}
-                  className="px-3 py-1 rounded-lg bg-gemini-cyan text-slate-950 font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1 rounded-lg bg-sky-600 text-white font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 >
                   <CloudUpload className="w-3.5 h-3.5" />
                   <span>{legacyImporting ? "导入中..." : "一键导入云端"}</span>
@@ -1115,7 +1158,7 @@ export default function CourseSystemApp({
                   setLegacyImportPrompt(false);
                   setCloudNotice(null);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 cursor-pointer"
               >
                 关闭
               </button>

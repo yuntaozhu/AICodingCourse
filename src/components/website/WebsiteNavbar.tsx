@@ -77,93 +77,109 @@ export default function WebsiteNavbar({
     window.dispatchEvent(new CustomEvent("app:open-vault"));
   };
 
+  const navItems: Array<{
+    key: string;
+    label: string;
+    active: boolean;
+    onClick: () => void;
+  }> = [
+    {
+      key: "home",
+      label: "首页",
+      active: resolvedPage === "home",
+      onClick: () => onNavigatePage("home"),
+    },
+    {
+      key: "blog",
+      label: "专栏 Blog",
+      active: resolvedPage === "blog",
+      onClick: () => onNavigatePage("blog"),
+    },
+    {
+      key: "cases",
+      label: "案例与课程",
+      active: resolvedPage === "cases",
+      onClick: () => onNavigatePage("cases"),
+    },
+    {
+      key: "vault",
+      label: "我的知识库",
+      active: false,
+      onClick: handleGoVault,
+    },
+    {
+      key: "pricing",
+      label: "学习方案",
+      active: false,
+      onClick: () => handleAnchor("pricing"),
+    },
+  ];
+
+  const accountLabel =
+    session?.user?.email?.endsWith(".local") && session.user.phone
+      ? session.user.phone
+      : session?.user?.email;
+
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05070e]/92 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* Left Zone: Brand Wordmark (single element, no subtitle or badge) */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3 sm:gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-6">
+          {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => onNavigatePage("home")}
-            className="text-base font-bold text-white tracking-tight whitespace-nowrap shrink-0 cursor-pointer hover:text-gemini-cyan transition-colors"
+            className="justify-self-start text-[13px] sm:text-[15px] font-bold tracking-tight text-slate-900 hover:text-sky-700 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/60 rounded-sm"
           >
             AI Coding 教学与知识工作台
           </button>
 
-          {/* Center Zone: Single-line navigation links (<=5 items) */}
+          {/* Zone 2: Centered Single-Line Typographic Nav */}
           <nav
             aria-label="主导航"
-            className="hidden md:flex items-center gap-8 text-xs font-medium text-slate-300"
+            className="hidden lg:flex items-center justify-self-center gap-5 xl:gap-7 h-full"
           >
-            <button
-              type="button"
-              onClick={() => onNavigatePage("home")}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                resolvedPage === "home"
-                  ? "text-gemini-cyan font-semibold"
-                  : "hover:text-gemini-cyan"
-              }`}
-            >
-              首页
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigatePage("blog")}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                resolvedPage === "blog"
-                  ? "text-gemini-cyan font-semibold"
-                  : "hover:text-gemini-cyan"
-              }`}
-            >
-              专栏 Blog
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigatePage("cases")}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                resolvedPage === "cases"
-                  ? "text-gemini-cyan font-semibold"
-                  : "hover:text-gemini-cyan"
-              }`}
-            >
-              案例与课程
-            </button>
-            <button
-              type="button"
-              onClick={handleGoVault}
-              className="whitespace-nowrap shrink-0 text-emerald-300 hover:text-emerald-200 transition-colors cursor-pointer"
-            >
-              我的知识库
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAnchor("pricing")}
-              className="whitespace-nowrap shrink-0 hover:text-gemini-cyan transition-colors cursor-pointer"
-            >
-              学习方案
-            </button>
+            {navItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={item.onClick}
+                className={`relative h-full inline-flex items-center text-[13.5px] whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/60 ${
+                  item.active
+                    ? "text-slate-950 font-semibold"
+                    : "text-slate-600 hover:text-slate-950 font-medium"
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-700"
+                  />
+                )}
+              </button>
+            ))}
           </nav>
 
-          {/* Right Zone: Secondary Auth Trigger + Single Primary CTA */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Quiet Auth Action + Single Crisp Primary CTA */}
+          <div className="justify-self-end flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {session ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 sm:gap-1.5">
                 <button
                   type="button"
                   onClick={onOpenBilling}
-                  className="px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs text-slate-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                  title={`已登录：${session.user.email}`}
+                  className="px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs text-slate-700 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors duration-150"
+                  title={`已登录：${accountLabel || session.user.email}`}
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-gemini-cyan" />
-                  <span className="max-w-[96px] truncate hidden sm:inline">
-                    {session.user.displayName || session.user.email}
+                  <CreditCard className="w-3.5 h-3.5 text-sky-700" />
+                  <span className="max-w-[96px] truncate hidden sm:inline font-medium">
+                    {session.user.displayName || accountLabel}
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void signOutUser()}
                   aria-label="退出登录"
-                  className="p-1.5 rounded-lg border border-white/10 text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                  className="p-1.5 sm:p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors duration-150 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -173,9 +189,9 @@ export default function WebsiteNavbar({
                 type="button"
                 disabled={authLoading}
                 onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-[13px] font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
               >
-                <LogIn className="w-3.5 h-3.5 text-gemini-cyan" />
+                <LogIn className="w-3.5 h-3.5 text-sky-700 hidden sm:inline-block" />
                 <span>登录</span>
               </button>
             )}
@@ -183,68 +199,41 @@ export default function WebsiteNavbar({
             <button
               type="button"
               onClick={() => onEnterWorkspace("m1")}
-              className="px-3.5 py-1.5 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-sky-700 text-white hover:bg-sky-800 font-semibold text-xs sm:text-[13px] tracking-tight transition-colors duration-150 inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
             >
               <span>{hasPaidAccess ? "进入工作台" : "免费体验 M1"}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 hidden sm:inline-block" />
             </button>
           </div>
         </div>
 
-        {/* Compact mobile sub-nav bar */}
-        <div className="md:hidden border-t border-white/5 px-4 py-2 flex items-center gap-5 overflow-x-auto text-xs text-slate-400">
-          <button
-            type="button"
-            onClick={() => onNavigatePage("home")}
-            className={`whitespace-nowrap shrink-0 cursor-pointer ${
-              resolvedPage === "home" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
-            }`}
-          >
-            首页
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigatePage("blog")}
-            className={`whitespace-nowrap shrink-0 cursor-pointer ${
-              resolvedPage === "blog" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
-            }`}
-          >
-            专栏 Blog
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigatePage("cases")}
-            className={`whitespace-nowrap shrink-0 cursor-pointer ${
-              resolvedPage === "cases" ? "text-gemini-cyan font-semibold" : "hover:text-gemini-cyan"
-            }`}
-          >
-            案例与课程
-          </button>
-          <button
-            type="button"
-            onClick={handleGoVault}
-            className="whitespace-nowrap shrink-0 text-emerald-300 hover:text-emerald-200 cursor-pointer"
-          >
-            我的知识库
-          </button>
-          <button
-            type="button"
-            onClick={() => handleAnchor("pricing")}
-            className="whitespace-nowrap shrink-0 hover:text-gemini-cyan cursor-pointer"
-          >
-            学习方案
-          </button>
+        {/* Compact mobile & tablet sub-nav bar */}
+        <div className="lg:hidden border-t border-slate-200 px-4 sm:px-8 py-2 flex items-center gap-6 overflow-x-auto text-xs bg-white">
+          {navItems.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={item.onClick}
+              className={`whitespace-nowrap shrink-0 py-0.5 transition-colors cursor-pointer ${
+                item.active
+                  ? "text-slate-950 font-semibold border-b-2 border-sky-700"
+                  : "text-slate-600 hover:text-slate-950"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       </header>
 
-      {/* Signed-in role utility strip placed cleanly beneath the public header */}
+      {/* Signed-in utility strip placed cleanly beneath the public header */}
       {session && (
-        <div className="border-b border-white/10 bg-[#080d18] text-xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
-            <div className="font-mono text-slate-400 text-[11px] flex flex-wrap items-center gap-2">
-              <span className="text-slate-200">{session.user.email}</span>
-              <span>·</span>
-              <span className={hasPaidAccess ? "text-emerald-300" : "text-gemini-cyan"}>
+        <div className="border-b border-slate-200 bg-slate-50 text-xs">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-3">
+            <div className="font-mono text-slate-500 text-[11px] flex flex-wrap items-center gap-2">
+              <span className="text-slate-900 font-medium">{accountLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span className={hasPaidAccess ? "text-emerald-700 font-medium" : "text-sky-700 font-medium"}>
                 {session.accessTier === "single_course"
                   ? "单课专题权益已开通"
                   : hasPaidAccess
@@ -254,11 +243,11 @@ export default function WebsiteNavbar({
                   : "M1 免费体验权益"}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+            <div className="flex flex-wrap items-center gap-4 text-[11.5px] font-medium text-slate-600">
               <button
                 type="button"
                 onClick={handleGoVault}
-                className="text-emerald-300 hover:text-emerald-200 cursor-pointer"
+                className="hover:text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
               >
                 我的知识库
               </button>
@@ -266,11 +255,11 @@ export default function WebsiteNavbar({
                 <button
                   type="button"
                   onClick={onEnterProjects}
-                  className="text-gemini-cyan hover:text-cyan-200 cursor-pointer inline-flex items-center gap-1.5"
+                  className="text-sky-700 hover:text-sky-800 transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <span>实操工作台</span>
                   {displayedUnreadCount > 0 && (
-                    <span className="rounded bg-emerald-400/20 border border-emerald-400/40 px-1.5 py-0.2 text-[10px] font-mono text-emerald-200 tabular-nums">
+                    <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-mono text-emerald-700 tabular-nums">
                       更新 {displayedUnreadCount}
                     </span>
                   )}
@@ -279,7 +268,7 @@ export default function WebsiteNavbar({
               <button
                 type="button"
                 onClick={onOpenBilling}
-                className="text-slate-300 hover:text-white cursor-pointer"
+                className="hover:text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
               >
                 权益与订单
               </button>
@@ -287,7 +276,7 @@ export default function WebsiteNavbar({
                 <button
                   type="button"
                   onClick={onOpenCohortPanel}
-                  className="text-emerald-300 hover:text-emerald-200 cursor-pointer"
+                  className="text-emerald-700 hover:text-emerald-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   我的实战营任务
                 </button>
@@ -296,7 +285,7 @@ export default function WebsiteNavbar({
                 <button
                   type="button"
                   onClick={onOpenInstructorCockpit}
-                  className="text-purple-300 hover:text-purple-200 cursor-pointer"
+                  className="text-violet-700 hover:text-violet-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   主讲人控制台
                 </button>
@@ -305,7 +294,7 @@ export default function WebsiteNavbar({
                 <button
                   type="button"
                   onClick={onOpenAdminConsole}
-                  className="text-amber-300 hover:text-amber-200 cursor-pointer"
+                  className="text-amber-700 hover:text-amber-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   教务后台
                 </button>

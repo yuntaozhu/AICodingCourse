@@ -48,17 +48,17 @@ export default function UiInspirationSandbox() {
 
   return (
     <div
-      className="w-full max-w-6xl mx-auto rounded-2xl bg-[#0b0f19] border border-white/10 p-4 flex flex-col gap-3"
+      className="w-full max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200 p-4 flex flex-col gap-3 shadow-sm text-slate-900"
       onKeyDown={stopRevealKey}
       onWheel={stopRevealWheel}
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-200">
         <div>
-          <div className="text-xs font-mono text-gemini-cyan tracking-wide">
+          <div className="text-xs font-mono text-sky-700 tracking-wide">
             Interactive Lab 08 · High-Signal Visual &amp; Code Input Library
           </div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-slate-900">
             VibeCoding 前端审美参考库（23 站）与 Cursor 精准喂料生成器
           </h3>
         </div>
@@ -73,18 +73,18 @@ export default function UiInspirationSandbox() {
               onKeyDown={stopRevealKey}
               placeholder="搜站点 / Vue / Radix / 页脚 / MCP..."
               aria-label="搜索参考网站"
-              className="w-56 rounded-lg bg-black/50 border border-white/15 pl-8 pr-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
+              className="w-56 rounded-lg bg-white border border-slate-300 pl-8 pr-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
             />
           </div>
-          <div className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-300 tabular-nums whitespace-nowrap shrink-0">
-            检索 <span className="text-gemini-cyan font-bold">{filteredSites.length}</span>/{UI_REFERENCE_SITES.length} 站
+          <div className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 tabular-nums whitespace-nowrap shrink-0">
+            检索 <span className="text-sky-700 font-bold">{filteredSites.length}</span>/{UI_REFERENCE_SITES.length} 站
           </div>
         </div>
       </div>
 
       {/* Category Filter Tabs (Interactive Buttons) */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-black/45 border border-white/10">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
           {UI_REFERENCE_CATEGORIES.map((cat) => {
             const active = category === cat.id;
             return (
@@ -94,8 +94,8 @@ export default function UiInspirationSandbox() {
                 onClick={() => handleCategoryChange(cat.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                   active
-                    ? "bg-gemini-cyan text-slate-950 font-semibold"
-                    : "text-slate-300 hover:text-white hover:bg-white/5"
+                    ? "bg-sky-700 text-white font-semibold shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
                 }`}
               >
                 {cat.label} ({cat.count})
@@ -103,7 +103,7 @@ export default function UiInspirationSandbox() {
             );
           })}
         </div>
-        <div className="text-xs text-slate-400 truncate max-w-md">
+        <div className="text-xs text-slate-500 truncate max-w-md">
           {UI_REFERENCE_CATEGORIES.find((c) => c.id === category)?.summary}
         </div>
       </div>
@@ -116,7 +116,7 @@ export default function UiInspirationSandbox() {
           onWheel={stopRevealWheel}
         >
           {filteredSites.length === 0 ? (
-            <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs text-slate-400">
+            <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
               未找到匹配站点，请清空关键词或切换全部分类重试。
             </div>
           ) : (
@@ -129,22 +129,22 @@ export default function UiInspirationSandbox() {
                   onClick={() => setSelectedId(site.id)}
                   className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-gemini-cyan/12 border-gemini-cyan/60 text-white"
-                      : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                      ? "bg-sky-50 border-sky-300 text-slate-900 shadow-2xs"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-0.5">
                     <span className="text-xs font-bold flex items-center gap-1.5 truncate">
-                      <span className="font-mono text-gemini-cyan tabular-nums shrink-0">
+                      <span className="font-mono text-sky-700 tabular-nums shrink-0">
                         {site.index}.
                       </span>
                       <span className="truncate">{site.name}</span>
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap shrink-0">
+                    <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0">
                       {site.categoryLabel}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-snug line-clamp-1">
+                  <p className="text-[11px] text-slate-600 leading-snug line-clamp-1">
                     {site.oneLiner}
                   </p>
                 </button>
@@ -155,21 +155,21 @@ export default function UiInspirationSandbox() {
 
         {/* Right Detail & Prompt Generator */}
         <div
-          className="col-span-7 rounded-xl bg-black/55 border border-white/10 p-4 flex flex-col justify-between gap-3 max-h-[370px] overflow-y-auto custom-scrollbar"
+          className="col-span-7 rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between gap-3 max-h-[370px] overflow-y-auto custom-scrollbar"
           onWheel={stopRevealWheel}
         >
           <div className="space-y-2.5">
             {/* Title & Direct Link */}
-            <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-white/10">
+            <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-slate-200">
               <div>
-                <div className="text-xs text-slate-400 flex items-center gap-1.5 mb-0.5 tabular-nums">
-                  <span className="font-mono text-gemini-cyan">{activeSite.index}</span>
+                <div className="text-xs text-slate-500 flex items-center gap-1.5 mb-0.5 tabular-nums">
+                  <span className="font-mono text-sky-700 font-semibold">{activeSite.index}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeSite.categoryLabel}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeSite.tags.join(" / ")}</span>
                 </div>
-                <h4 className="text-xl font-bold text-white">{activeSite.name}</h4>
+                <h4 className="text-xl font-bold text-slate-900">{activeSite.name}</h4>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <CopySnippetButton text={activeSite.url} label="复制网址" />
@@ -177,7 +177,7 @@ export default function UiInspirationSandbox() {
                   href={activeSite.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 text-xs font-mono text-white transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-200 hover:bg-sky-700 hover:text-white text-xs font-mono text-slate-800 transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>打开站点</span>
                   <ExternalLink className="w-3 h-3" />
@@ -187,29 +187,29 @@ export default function UiInspirationSandbox() {
 
             {/* Case Highlight & Strategy */}
             <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1">
-                <div className="font-semibold text-gemini-cyan">代表案例与细节看点</div>
-                <p className="text-slate-200 leading-relaxed">{activeSite.caseHighlight}</p>
-                <p className="text-slate-400 leading-relaxed">{activeSite.whatToWatch}</p>
+              <div className="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                <div className="font-semibold text-sky-700">代表案例与细节看点</div>
+                <p className="text-slate-700 leading-relaxed">{activeSite.caseHighlight}</p>
+                <p className="text-slate-500 leading-relaxed">{activeSite.whatToWatch}</p>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1">
-                <div className="font-semibold text-gemini-purple">喂给 Cursor 的防走样法则</div>
-                <p className="text-slate-200 leading-relaxed">{activeSite.aiInputTip}</p>
+              <div className="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1 shadow-2xs">
+                <div className="font-semibold text-violet-700">喂给 Cursor 的防走样法则</div>
+                <p className="text-slate-700 leading-relaxed">{activeSite.aiInputTip}</p>
               </div>
             </div>
           </div>
 
           {/* Ready-to-Copy Prompt */}
-          <div className="rounded-xl bg-[#070b14] border border-gemini-cyan/30 p-3 space-y-1.5">
+          <div className="rounded-xl bg-white border border-sky-200 p-3 space-y-1.5 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-mono text-gemini-cyan inline-flex items-center gap-1.5">
+              <span className="text-xs font-mono text-sky-700 inline-flex items-center gap-1.5 font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>可直接复制喂给 Cursor Agent 的 Prompt 模板</span>
               </span>
               <CopySnippetButton text={activeSite.promptTemplate} label="复制 Prompt" />
             </div>
-            <pre className="text-[11px] font-mono text-slate-200 whitespace-pre-wrap leading-relaxed">
+            <pre className="text-[11px] font-mono text-slate-700 whitespace-pre-wrap leading-relaxed">
               {activeSite.promptTemplate}
             </pre>
           </div>

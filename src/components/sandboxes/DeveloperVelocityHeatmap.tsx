@@ -225,7 +225,7 @@ export default function DeveloperVelocityHeatmap() {
     return { cells, stackAverages, activeCell, bestCell };
   }, [adoptionDepth, codebaseComplexity, selectedCell]);
 
-  // Render D3.js Heatmap Matrix
+  // Render D3.js Heatmap Matrix (Light Theme Bright Cognitive Lab)
   useEffect(() => {
     const svgEl = svgRef.current;
     if (!svgEl) return;
@@ -255,11 +255,11 @@ export default function DeveloperVelocityHeatmap() {
       .range([0, innerH])
       .padding(0.14);
 
-    // Rich perceptually distinct dark-to-emerald velocity scale
+    // Perceptually distinct crisp light-theme velocity scale
     const colorScale = d3
       .scaleLinear<string>()
       .domain([0.9, 1.8, 3.0, 4.6])
-      .range(["#172033", "#1d4ed8", "#06b6d4", "#10b981"])
+      .range(["#f1f5f9", "#bae6fd", "#0284c7", "#059669"])
       .clamp(true);
 
     // Column headers (Pipeline Stages)
@@ -270,7 +270,7 @@ export default function DeveloperVelocityHeatmap() {
       .attr("x", (d) => (xScale(d.id) ?? 0) + xScale.bandwidth() / 2)
       .attr("y", -12)
       .attr("text-anchor", "middle")
-      .attr("fill", (d) => (d.id === selectedCell.stageId ? "#4cddec" : "#cbd5e1"))
+      .attr("fill", (d) => (d.id === selectedCell.stageId ? "#0284c7" : "#475569"))
       .attr("font-size", "11px")
       .attr("font-family", "monospace")
       .attr("font-weight", (d) => (d.id === selectedCell.stageId ? "700" : "500"))
@@ -284,7 +284,7 @@ export default function DeveloperVelocityHeatmap() {
       .attr("x", -10)
       .attr("y", (d) => (yScale(d.id) ?? 0) + yScale.bandwidth() / 2 + 4)
       .attr("text-anchor", "end")
-      .attr("fill", (d) => (d.id === selectedCell.stackId ? "#4cddec" : "#e2e8f0"))
+      .attr("fill", (d) => (d.id === selectedCell.stackId ? "#0284c7" : "#0f172a"))
       .attr("font-size", "11px")
       .attr("font-family", "monospace")
       .attr("font-weight", (d) => (d.id === selectedCell.stackId ? "700" : "500"))
@@ -295,7 +295,7 @@ export default function DeveloperVelocityHeatmap() {
       .attr("x", innerW + 44)
       .attr("y", -12)
       .attr("text-anchor", "middle")
-      .attr("fill", "#9b72cb")
+      .attr("fill", "#6d28d9")
       .attr("font-size", "10.5px")
       .attr("font-family", "monospace")
       .attr("font-weight", "700")
@@ -323,20 +323,20 @@ export default function DeveloperVelocityHeatmap() {
       .attr("fill", (d) => colorScale(d.speedup))
       .attr("stroke", (d) =>
         d.stackId === selectedCell.stackId && d.stageId === selectedCell.stageId
-          ? "#ffffff"
-          : "rgba(255,255,255,0.12)"
+          ? "#0f172a"
+          : "rgba(148,163,184,0.3)"
       )
       .attr("stroke-width", (d) =>
         d.stackId === selectedCell.stackId && d.stageId === selectedCell.stageId ? 2.2 : 1
       )
-      .attr("opacity", 0.92);
+      .attr("opacity", 0.95);
 
     cellGroups
       .append("text")
       .attr("x", (d) => (xScale(d.stageId) ?? 0) + xScale.bandwidth() / 2)
       .attr("y", (d) => (yScale(d.stageId) ?? 0) + yScale.bandwidth() / 2 + 4)
       .attr("text-anchor", "middle")
-      .attr("fill", (d) => (d.speedup >= 2.7 ? "#04110b" : "#f8fafc"))
+      .attr("fill", (d) => (d.speedup >= 2.6 ? "#ffffff" : "#0f172a"))
       .attr("font-size", "11.5px")
       .attr("font-family", "monospace")
       .attr("font-weight", "700")
@@ -357,7 +357,7 @@ export default function DeveloperVelocityHeatmap() {
       .attr("x", innerW + 44)
       .attr("y", (d) => (yScale(d.id) ?? 0) + yScale.bandwidth() / 2 + 4)
       .attr("text-anchor", "middle")
-      .attr("fill", (d) => (d.id === "full-loop" ? "#34d399" : "#e2e8f0"))
+      .attr("fill", (d) => (d.id === "full-loop" ? "#059669" : "#334155"))
       .attr("font-size", "11.5px")
       .attr("font-family", "monospace")
       .attr("font-weight", "700")
@@ -371,29 +371,29 @@ export default function DeveloperVelocityHeatmap() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-5 shadow-2xl flex flex-col gap-3"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col gap-3 text-slate-900"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-cyan tracking-wide">
+          <div className="text-[11px] font-mono text-sky-700 tracking-wide">
             Module 7 · Developer Velocity Heatmap · D3.js 工具栈 × 流水线加速热力矩阵
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-0.5">
             Developer Velocity Heatmap：AI 工具组合对研发全链路环节的加速效应
           </h2>
         </div>
 
         {/* Metric View Toggle & Reset */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
             <button
               type="button"
               onClick={() => setMetricView("speedup")}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 metricView === "speedup"
-                  ? "bg-gemini-cyan text-slate-950 font-bold"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-sky-700 text-white font-bold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               加速倍率 (×)
@@ -403,8 +403,8 @@ export default function DeveloperVelocityHeatmap() {
               onClick={() => setMetricView("reduction")}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 metricView === "reduction"
-                  ? "bg-emerald-400 text-slate-950 font-bold"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-emerald-700 text-white font-bold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               周期压缩 (%)
@@ -419,7 +419,7 @@ export default function DeveloperVelocityHeatmap() {
               setMetricView("speedup");
               setSelectedCell({ stackId: "full-loop", stageId: "review" });
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/12 border border-white/12 text-[11px] font-mono text-slate-200 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-mono text-slate-700 cursor-pointer whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>重置</span>
@@ -430,25 +430,25 @@ export default function DeveloperVelocityHeatmap() {
       {/* Main Content: D3 Heatmap Stage (8 cols) + Controls & Cell Diagnosis (4 cols) */}
       <div className="grid grid-cols-12 gap-4 items-stretch text-xs">
         {/* Left 8 cols: D3.js Heatmap Canvas */}
-        <div className="col-span-8 p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between gap-2">
+        <div className="col-span-8 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono text-slate-300 inline-flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="text-[11px] font-mono text-slate-700 inline-flex items-center gap-1.5 font-medium">
+              <Flame className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span>点击任意单元格下钻查看提效机制（D3 交互矩阵）</span>
             </span>
 
             {/* Color Scale Legend */}
-            <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-500">
               <span>1.0x 基线</span>
-              <span className="w-4 h-2.5 rounded-sm bg-[#172033] border border-white/15" />
-              <span className="w-4 h-2.5 rounded-sm bg-[#1d4ed8]" />
-              <span className="w-4 h-2.5 rounded-sm bg-[#06b6d4]" />
-              <span className="w-4 h-2.5 rounded-sm bg-[#10b981]" />
+              <span className="w-4 h-2.5 rounded-sm bg-slate-200 border border-slate-300" />
+              <span className="w-4 h-2.5 rounded-sm bg-sky-200" />
+              <span className="w-4 h-2.5 rounded-sm bg-sky-600" />
+              <span className="w-4 h-2.5 rounded-sm bg-emerald-600" />
               <span>4.5x+ 极速闭环</span>
             </div>
           </div>
 
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto bg-white rounded-xl border border-slate-200 p-2 shadow-2xs">
             <svg
               ref={svgRef}
               viewBox="0 0 760 278"
@@ -459,20 +459,20 @@ export default function DeveloperVelocityHeatmap() {
           </div>
 
           {/* Bottom Strip inside Chart Card: Best Hotspot & End-to-End Comparison */}
-          <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
-            <span className="text-slate-300 inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+            <span className="text-slate-700 inline-flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span>
                 全场最高加速热点：
-                <strong className="text-white ml-1">
+                <strong className="text-slate-900 ml-1">
                   {matrix.bestCell.stackLabel} × {matrix.bestCell.stageLabel}
                 </strong>
-                <span className="text-emerald-300 ml-1.5">
+                <span className="text-emerald-700 ml-1.5 font-semibold">
                   ({matrix.bestCell.speedup.toFixed(2)}x · -{matrix.bestCell.reductionPct}%)
                 </span>
               </span>
             </span>
-            <span className="text-gemini-cyan">
+            <span className="text-sky-700 font-semibold">
               全闭环综合提速 {matrix.stackAverages["full-loop"].toFixed(2)}x vs 行内补全{" "}
               {matrix.stackAverages["inline-tab"].toFixed(2)}x
             </span>
@@ -482,16 +482,16 @@ export default function DeveloperVelocityHeatmap() {
         {/* Right 4 cols: Parameter Sliders & Selected Cell Drilldown */}
         <div className="col-span-4 flex flex-col justify-between gap-3">
           {/* Variable Controls */}
-          <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 space-y-3">
-            <div className="text-[11px] font-mono text-gemini-purple font-semibold flex items-center gap-1.5">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="text-[11px] font-mono text-violet-700 font-semibold flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 shrink-0" />
               <span>环境变量调节（热力值实时重算）</span>
             </div>
 
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono tabular-nums">
-                <span className="text-slate-300">规则与工作流熟练度</span>
-                <span className="text-gemini-cyan font-bold">{adoptionDepth}%</span>
+                <span className="text-slate-700">规则与工作流熟练度</span>
+                <span className="text-sky-700 font-bold">{adoptionDepth}%</span>
               </div>
               <input
                 type="range"
@@ -500,14 +500,14 @@ export default function DeveloperVelocityHeatmap() {
                 step={5}
                 value={adoptionDepth}
                 onChange={(e) => setAdoptionDepth(Number(e.target.value))}
-                className="w-full accent-[#4cddec] cursor-pointer"
+                className="w-full accent-sky-700 cursor-pointer"
               />
             </div>
 
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono tabular-nums">
-                <span className="text-slate-300">代码库跨模块耦合度</span>
-                <span className="text-amber-300 font-bold">Lv.{codebaseComplexity} / 5</span>
+                <span className="text-slate-700">代码库跨模块耦合度</span>
+                <span className="text-amber-800 font-bold">Lv.{codebaseComplexity} / 5</span>
               </div>
               <input
                 type="range"
@@ -516,42 +516,42 @@ export default function DeveloperVelocityHeatmap() {
                 step={1}
                 value={codebaseComplexity}
                 onChange={(e) => setCodebaseComplexity(Number(e.target.value))}
-                className="w-full accent-[#fbbf24] cursor-pointer"
+                className="w-full accent-amber-600 cursor-pointer"
               />
-              <div className="text-[10px] text-slate-400">
+              <div className="text-[10px] text-slate-500">
                 复杂度越高，单纯行内补全越受阻，而 MCP + Bugbot 上下文检索优势越放大。
               </div>
             </div>
           </div>
 
           {/* Selected Cell Diagnostic Card */}
-          <div className="flex-1 p-3.5 rounded-xl bg-white/[0.04] border border-gemini-cyan/35 flex flex-col justify-between gap-2">
+          <div className="flex-1 p-3.5 rounded-xl bg-white border border-sky-300 flex flex-col justify-between gap-2 shadow-2xs">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10.5px] font-mono text-gemini-cyan inline-flex items-center gap-1.5">
+                <span className="text-[10.5px] font-mono text-sky-700 inline-flex items-center gap-1.5 font-semibold">
                   <Cpu className="w-3.5 h-3.5 shrink-0" />
                   <span>聚焦矩阵切片分析</span>
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[10px] font-mono text-slate-500">
                   {matrix.activeCell.stageLabel}
                 </span>
               </div>
 
-              <div className="text-sm font-bold text-white">{activeStackMeta.label}</div>
-              <p className="text-[10.5px] text-slate-400 leading-snug">
+              <div className="text-sm font-bold text-slate-900">{activeStackMeta.label}</div>
+              <p className="text-[10.5px] text-slate-600 leading-snug">
                 {activeStackMeta.description}
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-1 tabular-nums">
-                <div className="p-2 rounded-lg bg-black/45 border border-white/8">
-                  <div className="text-[10px] text-slate-400">环节加速倍率</div>
-                  <div className="text-xl font-black font-mono text-emerald-300 mt-0.5">
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-[10px] text-slate-500">环节加速倍率</div>
+                  <div className="text-xl font-black font-mono text-emerald-700 mt-0.5">
                     {matrix.activeCell.speedup.toFixed(2)}x
                   </div>
                 </div>
-                <div className="p-2 rounded-lg bg-black/45 border border-white/8">
-                  <div className="text-[10px] text-slate-400">耗时压缩比例</div>
-                  <div className="text-xl font-black font-mono text-gemini-cyan mt-0.5">
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-[10px] text-slate-500">耗时压缩比例</div>
+                  <div className="text-xl font-black font-mono text-sky-700 mt-0.5">
                     {matrix.activeCell.reductionPct >= 0
                       ? `-${matrix.activeCell.reductionPct}%`
                       : `+${Math.abs(matrix.activeCell.reductionPct)}%`}
@@ -560,8 +560,8 @@ export default function DeveloperVelocityHeatmap() {
               </div>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-black/45 border border-white/10 text-[11px] text-slate-200 leading-relaxed">
-              <span className="font-mono text-gemini-cyan">核心提效归因：</span>
+            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700 leading-relaxed">
+              <span className="font-mono text-sky-700 font-semibold">核心提效归因：</span>
               {matrix.activeCell.mechanism}
             </div>
           </div>

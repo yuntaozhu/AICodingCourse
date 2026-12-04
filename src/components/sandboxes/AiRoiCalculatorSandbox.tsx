@@ -232,15 +232,15 @@ export default function AiRoiCalculatorSandbox() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-5 shadow-2xl"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-5 shadow-sm text-slate-900 flex flex-col gap-3"
     >
       {/* Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-cyan tracking-wider uppercase">
+          <div className="text-[11px] font-mono text-sky-700 tracking-wider uppercase">
             MODULE 7 · AI 研发 ROI 计算沙盘（CURSOR + BUGBOT 效能经济模型）
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-0.5">
             AI 研发 ROI 计算器：量化引入 Cursor + Bugbot 的工时与成本回报
           </h2>
         </div>
@@ -251,7 +251,7 @@ export default function AiRoiCalculatorSandbox() {
               key={preset.id}
               type="button"
               onClick={() => applyPreset(preset.patch)}
-              className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 hover:bg-white/12 text-slate-200 border border-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {preset.label}
             </button>
@@ -259,7 +259,7 @@ export default function AiRoiCalculatorSandbox() {
           <button
             type="button"
             onClick={handleReset}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 hover:bg-white/12 text-slate-400 hover:text-white border border-white/10 transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-300 transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3 h-3" />
             <span>重置</span>
@@ -272,20 +272,20 @@ export default function AiRoiCalculatorSandbox() {
         {/* Left 5 cols: Baseline Inputs + Expected Improvement % Sliders */}
         <div className="col-span-5 flex flex-col gap-3">
           {/* Baseline Metrics Card */}
-          <div className="p-3.5 rounded-xl bg-white/[0.035] border border-white/10 space-y-2.5">
-            <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-gemini-cyan">
-              <span className="inline-flex items-center gap-1.5">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-sky-700">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
                 <Calculator className="w-3.5 h-3.5" />
                 <span>1. 输入当前基线开发效率指标</span>
               </span>
-              <span className="text-slate-400 tabular-nums">
+              <span className="text-slate-500 tabular-nums font-medium">
                 折合时薪 ¥{Math.round(metrics.hourlyRate)}/h
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 tabular-nums">
               <label className="space-y-1 block">
-                <span className="text-[10px] text-slate-400 block">团队人数（人）</span>
+                <span className="text-[10px] text-slate-600 block font-medium">团队人数（人）</span>
                 <input
                   type="number"
                   min={1}
@@ -295,12 +295,12 @@ export default function AiRoiCalculatorSandbox() {
                     updateField("teamSize", clampNum(Number(e.target.value), 1, 100))
                   }
                   onKeyDown={stopRevealKey}
-                  className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1 text-xs font-mono text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs font-mono text-slate-900 focus:outline-none focus:border-sky-600"
                 />
               </label>
 
               <label className="space-y-1 block">
-                <span className="text-[10px] text-slate-400 block">人均月成本（千元）</span>
+                <span className="text-[10px] text-slate-600 block font-medium">人均月成本（千元）</span>
                 <input
                   type="number"
                   min={8}
@@ -310,12 +310,12 @@ export default function AiRoiCalculatorSandbox() {
                     updateField("monthlyCostPerDev", clampNum(Number(e.target.value), 8, 120))
                   }
                   onKeyDown={stopRevealKey}
-                  className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1 text-xs font-mono text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs font-mono text-slate-900 focus:outline-none focus:border-sky-600"
                 />
               </label>
 
               <label className="space-y-1 block">
-                <span className="text-[10px] text-slate-400 block">单 Bug 修复时长（小时）</span>
+                <span className="text-[10px] text-slate-600 block font-medium">单 Bug 修复时长（小时）</span>
                 <input
                   type="number"
                   step={0.5}
@@ -326,12 +326,12 @@ export default function AiRoiCalculatorSandbox() {
                     updateField("bugFixHours", clampNum(Number(e.target.value), 0.5, 40))
                   }
                   onKeyDown={stopRevealKey}
-                  className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1 text-xs font-mono text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs font-mono text-slate-900 focus:outline-none focus:border-sky-600"
                 />
               </label>
 
               <label className="space-y-1 block">
-                <span className="text-[10px] text-slate-400 block">人均月交付需求（个）</span>
+                <span className="text-[10px] text-slate-600 block font-medium">人均月交付需求（个）</span>
                 <input
                   type="number"
                   min={1}
@@ -341,12 +341,12 @@ export default function AiRoiCalculatorSandbox() {
                     updateField("featuresPerMonth", clampNum(Number(e.target.value), 1, 40))
                   }
                   onKeyDown={stopRevealKey}
-                  className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1 text-xs font-mono text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs font-mono text-slate-900 focus:outline-none focus:border-sky-600"
                 />
               </label>
 
               <label className="space-y-1 block">
-                <span className="text-[10px] text-slate-400 block">人均月 Bug 数（个）</span>
+                <span className="text-[10px] text-slate-600 block font-medium">人均月 Bug 数（个）</span>
                 <input
                   type="number"
                   min={1}
@@ -356,12 +356,12 @@ export default function AiRoiCalculatorSandbox() {
                     updateField("bugsPerMonth", clampNum(Number(e.target.value), 1, 60))
                   }
                   onKeyDown={stopRevealKey}
-                  className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1 text-xs font-mono text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs font-mono text-slate-900 focus:outline-none focus:border-sky-600"
                 />
               </label>
 
               <label className="space-y-1 block">
-                <span className="text-[10px] text-slate-400 block">当前 CR 与返工耗时（%）</span>
+                <span className="text-[10px] text-slate-600 block font-medium">当前 CR 与返工耗时（%）</span>
                 <input
                   type="number"
                   min={5}
@@ -371,23 +371,23 @@ export default function AiRoiCalculatorSandbox() {
                     updateField("reworkPct", clampNum(Number(e.target.value), 5, 65))
                   }
                   onKeyDown={stopRevealKey}
-                  className="w-full rounded-lg bg-black/50 border border-white/15 px-2.5 py-1 text-xs font-mono text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs font-mono text-slate-900 focus:outline-none focus:border-sky-600"
                 />
               </label>
             </div>
           </div>
 
           {/* Cursor + Bugbot Expected Improvement Sliders */}
-          <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-gemini-purple/35 space-y-2.5">
-            <div className="text-[11px] font-mono text-gemini-purple">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-violet-200 space-y-2.5">
+            <div className="text-[11px] font-mono text-violet-700 font-semibold">
               2. 引入 Cursor + Bugbot 预期提升百分比
             </div>
 
             <div className="space-y-2 tabular-nums">
               <div>
                 <div className="flex justify-between text-[11px] mb-0.5">
-                  <span className="text-slate-300">代码与需求产出速度提升</span>
-                  <span className="font-mono font-bold text-gemini-cyan">
+                  <span className="text-slate-700">代码与需求产出速度提升</span>
+                  <span className="font-mono font-bold text-sky-700">
                     +{state.velocityGainPct}%
                   </span>
                 </div>
@@ -398,14 +398,14 @@ export default function AiRoiCalculatorSandbox() {
                   step={5}
                   value={state.velocityGainPct}
                   onChange={(e) => updateField("velocityGainPct", Number(e.target.value))}
-                  className="w-full accent-[#4cddec] cursor-pointer"
+                  className="w-full accent-sky-700 cursor-pointer"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-[11px] mb-0.5">
-                  <span className="text-slate-300">Bug 修复时长缩短（@终端自愈 + 定位）</span>
-                  <span className="font-mono font-bold text-emerald-400">
+                  <span className="text-slate-700">Bug 修复时长缩短（@终端自愈 + 定位）</span>
+                  <span className="font-mono font-bold text-emerald-700">
                     -{state.bugFixReductionPct}%
                   </span>
                 </div>
@@ -416,14 +416,14 @@ export default function AiRoiCalculatorSandbox() {
                   step={2}
                   value={state.bugFixReductionPct}
                   onChange={(e) => updateField("bugFixReductionPct", Number(e.target.value))}
-                  className="w-full accent-[#34d399] cursor-pointer"
+                  className="w-full accent-emerald-600 cursor-pointer"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-[11px] mb-0.5">
-                  <span className="text-slate-300">Bugbot 拦截导致的返工工时降幅</span>
-                  <span className="font-mono font-bold text-gemini-purple">
+                  <span className="text-slate-700">Bugbot 拦截导致的返工工时降幅</span>
+                  <span className="font-mono font-bold text-violet-700">
                     -{state.reworkReductionPct}%
                   </span>
                 </div>
@@ -434,13 +434,13 @@ export default function AiRoiCalculatorSandbox() {
                   step={2}
                   value={state.reworkReductionPct}
                   onChange={(e) => updateField("reworkReductionPct", Number(e.target.value))}
-                  className="w-full accent-[#9b72cb] cursor-pointer"
+                  className="w-full accent-violet-700 cursor-pointer"
                 />
               </div>
             </div>
 
             {metrics.paradoxWarning && (
-              <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-400/35 text-[10px] text-amber-200 leading-relaxed">
+              <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[10px] text-amber-800 leading-relaxed">
                 注意「Sonar 生产力悖论」：代码产出增速 ≥80% 但 Bugbot 降返工不足 30%，Review 队列极易堵塞。
               </div>
             )}
@@ -451,60 +451,60 @@ export default function AiRoiCalculatorSandbox() {
         <div className="col-span-7 flex flex-col gap-3">
           {/* Top 4 KPI Summary Cards */}
           <div className="grid grid-cols-4 gap-2.5 tabular-nums">
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/35">
-              <div className="text-[10px] font-mono text-emerald-300">月度净 ROI</div>
-              <div className="text-2xl font-black font-mono text-emerald-400 mt-0.5">
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 shadow-2xs">
+              <div className="text-[10px] font-mono text-emerald-800 font-semibold">月度净 ROI</div>
+              <div className="text-2xl font-black font-mono text-emerald-700 mt-0.5">
                 {metrics.roiPct > 0 ? `+${metrics.roiPct}%` : `${metrics.roiPct}%`}
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">
+              <div className="text-[10px] text-slate-500 mt-0.5">
                 工具投入 {formatRMB(metrics.monthlyToolCost)}/月
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-gemini-cyan/10 border border-gemini-cyan/35">
-              <div className="text-[10px] font-mono text-gemini-cyan">月度净省工时</div>
-              <div className="text-2xl font-black font-mono text-white mt-0.5">
+            <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 shadow-2xs">
+              <div className="text-[10px] font-mono text-sky-800 font-semibold">月度净省工时</div>
+              <div className="text-2xl font-black font-mono text-sky-700 mt-0.5">
                 {metrics.totalHoursSaved}h
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">
+              <div className="text-[10px] text-slate-500 mt-0.5">
                 等效净收益 {formatRMB(metrics.netMonthlyGain)}
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-gemini-purple/10 border border-gemini-purple/35">
-              <div className="text-[10px] font-mono text-gemini-purple">回本周期</div>
-              <div className="text-2xl font-black font-mono text-white mt-0.5">
+            <div className="p-3 rounded-xl bg-violet-50 border border-violet-200 shadow-2xs">
+              <div className="text-[10px] font-mono text-violet-800 font-semibold">回本周期</div>
+              <div className="text-2xl font-black font-mono text-violet-700 mt-0.5">
                 {metrics.paybackDays} 天
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">
+              <div className="text-[10px] text-slate-500 mt-0.5">
                 按每月 22 工作日折算
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-white/[0.04] border border-white/12">
-              <div className="text-[10px] font-mono text-slate-300">半年累计净收益</div>
-              <div className="text-2xl font-black font-mono text-amber-300 mt-0.5">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 shadow-2xs">
+              <div className="text-[10px] font-mono text-slate-700 font-semibold">半年累计净收益</div>
+              <div className="text-2xl font-black font-mono text-amber-800 mt-0.5">
                 {formatRMB(metrics.trajectory[metrics.trajectory.length - 1].netCum)}
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">
+              <div className="text-[10px] text-slate-500 mt-0.5">
                 有效研发时间 {metrics.baselineEffectiveOutputPct}% → {metrics.afterEffectiveOutputPct}%
               </div>
             </div>
           </div>
 
           {/* Chart 1: Before vs After Comparison Chart */}
-          <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 space-y-2.5">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-mono text-white inline-flex items-center gap-1.5">
-                <BarChart3 className="w-3.5 h-3.5 text-gemini-cyan" />
+              <span className="text-[11px] font-mono text-slate-900 font-semibold inline-flex items-center gap-1.5">
+                <BarChart3 className="w-3.5 h-3.5 text-sky-700" />
                 <span>效能对比图：传统研发基线 vs 引入 Cursor + Bugbot</span>
               </span>
               <div className="flex items-center gap-3 text-[10px] font-mono">
-                <span className="inline-flex items-center gap-1 text-slate-400">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-600 inline-block" /> 基线
+                <span className="inline-flex items-center gap-1 text-slate-500">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-400 inline-block" /> 基线
                 </span>
-                <span className="inline-flex items-center gap-1 text-gemini-cyan">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-gemini-cyan inline-block" /> Cursor + Bugbot
+                <span className="inline-flex items-center gap-1 text-sky-700 font-medium">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block" /> Cursor + Bugbot
                 </span>
               </div>
             </div>
@@ -517,7 +517,7 @@ export default function AiRoiCalculatorSandbox() {
                   after: metrics.newBugFixHours,
                   unit: "h",
                   delta: `-${state.bugFixReductionPct}%`,
-                  deltaColor: "text-emerald-400",
+                  deltaColor: "text-emerald-700",
                   max: Math.max(state.bugFixHours, metrics.newBugFixHours, 1),
                 },
                 {
@@ -526,7 +526,7 @@ export default function AiRoiCalculatorSandbox() {
                   after: metrics.afterFeaturesTotal,
                   unit: "个",
                   delta: `+${state.velocityGainPct}%`,
-                  deltaColor: "text-gemini-cyan",
+                  deltaColor: "text-sky-700",
                   max: Math.max(metrics.baselineFeaturesTotal, metrics.afterFeaturesTotal, 1),
                 },
                 {
@@ -535,7 +535,7 @@ export default function AiRoiCalculatorSandbox() {
                   after: Math.round(metrics.afterBugHours),
                   unit: "h",
                   delta: `-${Math.round(metrics.baselineBugHours - metrics.afterBugHours)}h`,
-                  deltaColor: "text-emerald-400",
+                  deltaColor: "text-emerald-700",
                   max: Math.max(metrics.baselineBugHours, metrics.afterBugHours, 1),
                 },
                 {
@@ -544,32 +544,32 @@ export default function AiRoiCalculatorSandbox() {
                   after: Math.round(metrics.afterReworkHours),
                   unit: "h",
                   delta: `-${Math.round(metrics.baselineReworkHours - metrics.afterReworkHours)}h`,
-                  deltaColor: "text-gemini-purple",
+                  deltaColor: "text-violet-700",
                   max: Math.max(metrics.baselineReworkHours, metrics.afterReworkHours, 1),
                 },
               ].map((row) => (
-                <div key={row.label} className="p-2.5 rounded-lg bg-white/[0.025] border border-white/8 space-y-1.5">
+                <div key={row.label} className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5 shadow-2xs">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-slate-200 font-medium truncate">{row.label}</span>
+                    <span className="text-slate-800 font-medium truncate">{row.label}</span>
                     <span className={`font-mono font-bold shrink-0 ${row.deltaColor}`}>
                       {row.delta}
                     </span>
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-[10px] font-mono">
-                      <span className="w-10 text-slate-400 shrink-0">{row.before}{row.unit}</span>
-                      <div className="flex-1 h-2 rounded-full bg-white/8 overflow-hidden">
+                      <span className="w-10 text-slate-500 shrink-0">{row.before}{row.unit}</span>
+                      <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
                         <div
-                          className="h-full bg-slate-500 rounded-full transition-all duration-300"
+                          className="h-full bg-slate-400 rounded-full transition-all duration-300"
                           style={{ width: `${(row.before / row.max) * 100}%` }}
                         />
                       </div>
                     </div>
                     <div className="flex items-center gap-2 text-[10px] font-mono">
-                      <span className="w-10 text-gemini-cyan font-semibold shrink-0">{row.after}{row.unit}</span>
-                      <div className="flex-1 h-2 rounded-full bg-white/8 overflow-hidden">
+                      <span className="w-10 text-sky-700 font-semibold shrink-0">{row.after}{row.unit}</span>
+                      <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-gemini-cyan to-emerald-400 rounded-full transition-all duration-300"
+                          className="h-full bg-gradient-to-r from-sky-600 to-emerald-600 rounded-full transition-all duration-300"
                           style={{ width: `${(row.after / row.max) * 100}%` }}
                         />
                       </div>
@@ -581,28 +581,28 @@ export default function AiRoiCalculatorSandbox() {
           </div>
 
           {/* Chart 2: 6-Month Cumulative ROI Curve (SVG) */}
-          <div className="flex-1 p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between">
+          <div className="flex-1 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-[11px] font-mono text-white inline-flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-[11px] font-mono text-slate-900 font-semibold inline-flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
                 <span>6 个月累计 ROI 曲线：节省研发价值 vs 工具投入成本</span>
               </span>
               <div className="flex items-center gap-3 text-[10px] font-mono">
-                <span className="text-gemini-cyan">— 累计节省价值</span>
-                <span className="text-gemini-purple">-- 累计订阅投入</span>
+                <span className="text-sky-700 font-medium">— 累计节省价值</span>
+                <span className="text-violet-700 font-medium">-- 累计订阅投入</span>
               </div>
             </div>
 
             <svg
               viewBox={`0 0 ${chartW} ${chartH}`}
-              className="w-full h-[126px] overflow-visible"
+              className="w-full h-[126px] overflow-visible bg-white rounded-xl border border-slate-200 p-2 shadow-2xs"
               role="img"
               aria-label="6 个月 Cursor + Bugbot 累计 ROI 曲线图"
             >
               <defs>
                 <linearGradient id="roiSavingsGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4cddec" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#4cddec" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#0284c7" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#0284c7" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
 
@@ -616,7 +616,7 @@ export default function AiRoiCalculatorSandbox() {
                     y1={y}
                     x2={chartW - padR}
                     y2={y}
-                    stroke="rgba(255,255,255,0.07)"
+                    stroke="rgba(148,163,184,0.3)"
                     strokeDasharray="3 3"
                   />
                 );
@@ -627,21 +627,21 @@ export default function AiRoiCalculatorSandbox() {
               <path
                 d={costLinePath}
                 fill="none"
-                stroke="#9b72cb"
+                stroke="#6d28d9"
                 strokeWidth="2"
                 strokeDasharray="5 4"
               />
-              <path d={savingsLinePath} fill="none" stroke="#4cddec" strokeWidth="2.5" />
+              <path d={savingsLinePath} fill="none" stroke="#0284c7" strokeWidth="2.5" />
 
               {/* Points & Month Labels */}
               {savingsPoints.map((pt) => (
                 <g key={pt.month}>
-                  <circle cx={pt.x} cy={pt.y} r="3.5" fill="#4cddec" stroke="#040711" strokeWidth="1.5" />
+                  <circle cx={pt.x} cy={pt.y} r="4" fill="#0284c7" stroke="#ffffff" strokeWidth="2" />
                   <text
                     x={pt.x}
                     y={chartH - 4}
                     textAnchor="middle"
-                    fill="#94a3b8"
+                    fill="#475569"
                     fontSize="9"
                     fontFamily="monospace"
                   >
@@ -652,9 +652,10 @@ export default function AiRoiCalculatorSandbox() {
                       x={pt.x}
                       y={Math.max(10, pt.y - 7)}
                       textAnchor={pt.month === 6 ? "end" : pt.month === 1 ? "start" : "middle"}
-                      fill="#e2e8f0"
+                      fill="#0f172a"
                       fontSize="9"
                       fontFamily="monospace"
+                      fontWeight="600"
                     >
                       {formatRMB(pt.cumSavings)}
                     </text>

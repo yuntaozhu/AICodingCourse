@@ -139,12 +139,14 @@ export interface AuthSessionData {
     id: number;
     uid: string;
     email: string;
+    phone?: string | null;
     displayName: string;
     avatarUrl: string;
   };
-  authMethod?: "email_otp" | "firebase";
+  authMethod?: "email_otp" | "phone_otp" | "firebase";
   authPolicy?: {
     primary: "email_otp";
+    channels?: string[];
     secondary: "firebase_auth";
     deprecated: string[];
   };
@@ -329,6 +331,39 @@ export function verifyEmailOtpApi(email: string, code: string) {
   }>("/api/auth/email/verify-otp", {
     method: "POST",
     body: JSON.stringify({ email, code }),
+  });
+}
+
+export interface PhoneOtpRequestResponse {
+  ok: true;
+  deliveryMode: "sms" | "dev_preview";
+  maskedPhone: string;
+  expiresInSeconds: number;
+  cooldownSeconds: number;
+  devPreviewCode?: string;
+}
+
+export function requestPhoneOtpApi(phone: string) {
+  return apiFetch<PhoneOtpRequestResponse>("/api/auth/phone/request-otp", {
+    method: "POST",
+    body: JSON.stringify({ phone }),
+  });
+}
+
+export function verifyPhoneOtpApi(phone: string, code: string) {
+  return apiFetch<{
+    ok: true;
+    token: string;
+    user: {
+      id: number;
+      email: string;
+      phone: string | null;
+      displayName: string;
+      avatarUrl: string;
+    };
+  }>("/api/auth/phone/verify-otp", {
+    method: "POST",
+    body: JSON.stringify({ phone, code }),
   });
 }
 
@@ -2559,6 +2594,266 @@ export function replyInstructorGuidanceApi(requestId: number, replyMarkdown: str
   );
 }
 
+export interface StaffCustomCapacitySummary {
+  proposalMetrics: {
+    totalDraftsAndProposals: number;
+    aiDraftOnlyCount: number;
+    submittedCount: number;
+    pendingReviewCount: number;
+    needsClarificationCount: number;
+    confirmedOrInProgressCount: number;
+    withdrawnCount: number;
+    draftToSubmitRate: number;
+    clarificationOrWithdrawRate: number;
+    avgReviewLatencyMinutes: number | null;
+  };
+  guidanceMetrics: {
+    totalRequests: number;
+    activeQueueCount: number;
+    completedCount: number;
+    cancelledCount: number;
+    cancelRate: number;
+    avgResponseLatencyMinutes: number | null;
+  };
+  phaseReadiness: {
+    phase1Status: "open";
+    phase2Ready: boolean;
+    phase3Ready: boolean;
+    statusLabel: string;
+  };
+}
 
+export function fetchInstructorCustomCapacityApi() {
+  return apiFetch<{ ok: true; summary: StaffCustomCapacitySummary }>(
+    "/api/instructor/custom-capacity"
+  );
+}
 
+// ============================================================
+// Dual-Bayesian Living Courseware & Cognitive Fog APIs (v4.1)
+// ============================================================
 
+import type {
+  EpistemicProfile,
+  LivingCoursewareUnitPublic,
+  SandboxParams,
+  SimulationOutput,
+} from "@/data/livingCourseware";
+
+export interface LearnerBayesianStateRecord {
+  id: number;
+  userId: number;
+  conceptId: string;
+  moduleId: string;
+  pKnow: number;
+  pLearn: number;
+  pGuess: number;
+  pSlip: number;
+  pForget: number;
+  betaMemory: number;
+  klDivergenceEgoAlter: number;
+  cognitiveDebtRiskScore: number;
+  masteryTier: "none" | "instant_pass" | "steady_internalized";
+  kappaSampling: number;
+  totalActionCount: number;
+  repairActionCount: number;
+  interactionCountSinceColdStart: number;
+  firstInteractionAt: string;
+  lastInterventionAt: string | null;
+  lastInterventionActionCount: number;
+  avgHesitationMs: number;
+  ordinalConfidenceLogJson: number[];
+  exploredBranchesJson: string[];
+  epistemicProfileJson: EpistemicProfile;
+  comprehensionGatePassed: boolean;
+  feynmanDebugPassed: boolean;
+  delayedDueAt3d: string | null;
+  delayedDueAt7d: string | null;
+  delayedPassedAt: string | null;
+  updatedAt: string;
+}
+
+export interface SandboxMutationPatchRecord {
+  id: number;
+  userId: number;
+  conceptId: string;
+  triggerReason: string;
+  trajectoryPhase: string;
+  targetLayer: string;
+  patchPayloadJson: {
+    triggerReason?: string;
+    misconceptionTitle?: string;
+    contrastiveExplanation?: string;
+    minimalCounterexample?: SandboxParams;
+    crvAdaptedHint?: string;
+    maskingBlockedTokens?: string[];
+  };
+  maskingAuditPassed: boolean;
+  createdAt: string;
+}
+
+export interface LivingCoursewareBundleResponse {
+  ok: true;
+  courseware: LivingCoursewareUnitPublic;
+  tddInvariants: Array<{ testName: string; passed: boolean; detail: string }>;
+  learnerBundle: {
+    state: LearnerBayesianStateRecord;
+    recentPatches: SandboxMutationPatchRecord[];
+    delayedCheckDueNow: boolean;
+    tddInvariants: Array<{ testName: string; passed: boolean; detail: string }>;
+  } | null;
+}
+
+export function fetchM1LivingCoursewareApi() {
+  return apiFetch<LivingCoursewareBundleResponse>("/api/living-courseware/m1");
+}
+
+export function updateEpistemicProfileApi(profile: Partial<EpistemicProfile>) {
+  return apiFetch<{ ok: true; state: LearnerBayesianStateRecord }>(
+    "/api/living-courseware/epistemic-profile",
+    {
+      method: "POST",
+      body: JSON.stringify(profile),
+    }
+  );
+}
+
+export function submitPriorProbeApi(payload: {
+  selectedOptionIndex: number;
+  confidenceRating: number;
+  hesitationMs?: number;
+}) {
+  return apiFetch<{
+    ok: true;
+    state: LearnerBayesianStateRecord;
+    isCorrect: boolean;
+    maskedFeedback: string;
+    klAfter: number;
+  }>("/api/living-courseware/prior-probe", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitLivingSampleApi(payload: {
+  params: SandboxParams;
+  branchLabel?: string;
+  isRepairAction?: boolean;
+  hesitationMs?: number;
+}) {
+  return apiFetch<{
+    ok: true;
+    state: LearnerBayesianStateRecord;
+    simulation: SimulationOutput;
+    iaifDecision: {
+      decision: "SILENT" | "TRIGGER_PROBE";
+      reason: string;
+    };
+    emittedPatch: {
+      triggerReason: string;
+      misconceptionTitle: string;
+      contrastiveExplanation: string;
+      minimalCounterexample: SandboxParams;
+      crvAdaptedHint: string;
+      maskingBlockedTokens: string[];
+    } | null;
+    repairRate: number;
+  }>("/api/living-courseware/sample", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitComprehensionGateApi(payload: {
+  selectedOptionIndex: number;
+  confidenceRating: number;
+  hesitationMs?: number;
+}) {
+  return apiFetch<{
+    ok: true;
+    state: LearnerBayesianStateRecord;
+    isCorrect: boolean;
+    explanation: string;
+  }>("/api/living-courseware/comprehension-gate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitFeynmanDebugApi(learnerRuleText: string) {
+  return apiFetch<{
+    ok: true;
+    state: LearnerBayesianStateRecord;
+    evaluation: {
+      passed: boolean;
+      score: number;
+      matchedSignals: string[];
+      missingSignals: string[];
+      feedback: string;
+      calibratedParams: SandboxParams;
+    };
+    calibratedSimulation: SimulationOutput;
+  }>("/api/living-courseware/feynman-debug", {
+    method: "POST",
+    body: JSON.stringify({ learnerRuleText }),
+  });
+}
+
+export function submitDelayedRetrievalApi(payload: {
+  selectedOptionIndex: number;
+  confidenceRating: number;
+}) {
+  return apiFetch<{
+    ok: true;
+    state: LearnerBayesianStateRecord;
+    isCorrect: boolean;
+    explanation: string;
+  }>("/api/living-courseware/delayed-retrieval", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface InstructorCognitiveFogOverview {
+  conceptNode: {
+    conceptId: string;
+    title: string;
+    versionLabel: string;
+    misconceptionsJson: Array<{
+      misconceptionId: string;
+      title: string;
+      triggerPattern: string;
+      contrastiveExplanation: string;
+    }>;
+  } | null;
+  summary: {
+    totalTrackedLearners: number;
+    avgKlDivergence: number;
+    highCognitiveDebtCount: number;
+    instantPassCount: number;
+    steadyMasteryCount: number;
+  };
+  topMisconceptions: Array<{
+    title: string;
+    count: number;
+    minimalCounterexample?: SandboxParams;
+  }>;
+  learnerFogRows: Array<{
+    userId: number;
+    displayName: string;
+    pKnow: number;
+    pForget: number;
+    klDivergence: number;
+    cognitiveDebtRiskScore: number;
+    masteryTier: "none" | "instant_pass" | "steady_internalized";
+    repairRate: number;
+    exploredBranchesCount: number;
+    feynmanDebugPassed: boolean;
+  }>;
+}
+
+export function fetchInstructorCognitiveFogApi() {
+  return apiFetch<{ ok: true; overview: InstructorCognitiveFogOverview }>(
+    "/api/instructor/cognitive-fog"
+  );
+}

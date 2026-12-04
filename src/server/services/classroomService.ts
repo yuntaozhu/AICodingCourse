@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import {
   evalRuns,
+  learnerBayesianStates,
   learnerPhaseCheckins,
   liveClassroomSessions,
   moduleParticipationEvents,
@@ -57,6 +58,7 @@ export async function getThreeStateProgressForUser(
     evalRows,
     subRows,
     grantRows,
+    bayesianRows,
   ] = await Promise.all([
     db
       .select()
@@ -76,6 +78,10 @@ export async function getThreeStateProgressForUser(
       .where(eq(submissions.userId, userId))
       .orderBy(desc(submissions.updatedAt)),
     db.select().from(skillGrants).where(eq(skillGrants.userId, userId)),
+    db
+      .select()
+      .from(learnerBayesianStates)
+      .where(eq(learnerBayesianStates.userId, userId)),
   ]);
 
   const subIds = subRows.map((s) => s.id);
@@ -89,12 +95,14 @@ export async function getThreeStateProgressForUser(
 
   return targetModules.map((moduleId) => {
     const modMeta = COURSE_MODULES.find((m) => m.id === moduleId);
+    const bayes = bayesianRows.find((b) => b.moduleId === moduleId) ?? null;
     const modSlides = participationRows.filter(
       (p) => p.moduleId === moduleId && p.eventType === "reveal_slide_viewed"
     ).length;
     const modUnits = unitRows.filter((u) => u.moduleId === moduleId && u.completed).length;
     const modCheckins = checkinRows.filter((c) => c.moduleId === moduleId).length;
-    const hasParticipation = modSlides > 0 || modUnits > 0 || modCheckins > 0;
+    const hasParticipation =
+      modSlides > 0 || modUnits > 0 || modCheckins > 0 || (bayes?.totalActionCount ?? 0) > 0;
 
     const modQuizzes = quizRows.filter((q) => q.moduleId === moduleId);
     const bestQuiz = modQuizzes.reduce<number | null>(
@@ -108,7 +116,10 @@ export async function getThreeStateProgressForUser(
     const modEvalsPassed = evalRows.filter(
       (e) => e.moduleId === moduleId && e.passed
     ).length;
-    const hasVerifiedMastery = quizPassed || modAuditsPassed > 0 || modEvalsPassed > 0;
+    const bayesianMastered =
+      bayes?.masteryTier === "instant_pass" || bayes?.masteryTier === "steady_internalized";
+    const hasVerifiedMastery =
+      quizPassed || modAuditsPassed > 0 || modEvalsPassed > 0 || bayesianMastered;
 
     const modSubs = subRows.filter((s) => s.moduleId === moduleId);
     const latestSub = modSubs[0];
@@ -122,21 +133,40 @@ export async function getThreeStateProgressForUser(
       (g) => !g.revokedAt && expectedSkills.has(g.skillId as never)
     ).length;
 
-    const participationLabel = hasParticipation
-      ? `已参与（幻灯片 ${modSlides} 次 · 单元 ${modUnits} · 预测 ${modCheckins}）`
-      : "未开始浏览或参与";
+    const repairRate =
+      bayes && bayes.totalActionCount > 0
+        ? Math.round((bayes.repairActionCount / bayes.totalActionCount) * 100) / 100
+        : 0;
+    const exploredCount = bayes?.exploredBranchesJson?.length ?? 0;
 
-    const masteryLabel = hasVerifiedMastery
+    const participationLabel = bayes
+      ? `主动采样 ${bayes.totalActionCount} 次（分支 ${exploredCount} · 纠错率 ${Math.round(
+          repairRate * 100
+        )}% · 幻灯片 ${modSlides}）`
+      : hasParticipation
+      ? `已参与（幻灯片 ${modSlides} 次 · 单元 ${modUnits} · 预测 ${modCheckins}）`
+      : "未开始主动采样或参与";
+
+    const tierLabel =
+      bayes?.masteryTier === "steady_internalized"
+        ? "稳态内化（抗遗忘零债务）"
+        : bayes?.masteryTier === "instant_pass"
+        ? "瞬时通过（待 3/7 天延迟回访确认）"
+        : null;
+
+    const masteryLabel = tierLabel
+      ? `${tierLabel} · P(know)=${bayes!.pKnow} · D_KL=${bayes!.klDivergenceEgoAlter}`
+      : hasVerifiedMastery
       ? `已有实证（测验最高 ${bestQuiz ?? "--"}% · 审计通过 ${modAuditsPassed} · Eval通过 ${modEvalsPassed}）`
-      : "待实证验证（需过测验或静态/Eval 门禁）";
+      : "待实证验证（需过 5 秒理解门控、反教 AI 或静态/Eval 门禁）";
 
     const verdictLabel =
       latestDecision === "approved"
-        ? `教师已通过（授予技能 ${grantedSkillsCount} 项）`
+        ? `协同增益评审已通过（授予技能 ${grantedSkillsCount} 项）`
         : latestDecision === "changes_requested"
-        ? "教师退回修订中"
+        ? "教师退回修订认知边界中"
         : latestDecision === "submitted"
-        ? "已提交等待教师评审"
+        ? "已提交等待高阶协同增益评审"
         : "尚未提交人工评审";
 
     return {
@@ -162,6 +192,21 @@ export async function getThreeStateProgressForUser(
         feedbackSummary: latestReview?.feedbackMarkdown?.slice(0, 180) || "",
         label: verdictLabel,
       },
+      ...(bayes
+        ? {
+            bayesianTelemetry: {
+              masteryTier: bayes.masteryTier as "none" | "instant_pass" | "steady_internalized",
+              pKnow: bayes.pKnow,
+              pForget: bayes.pForget,
+              klDivergence: bayes.klDivergenceEgoAlter,
+              cognitiveDebtRiskScore: bayes.cognitiveDebtRiskScore,
+              repairRate,
+              exploredBranchesCount: exploredCount,
+              feynmanDebugPassed: bayes.feynmanDebugPassed,
+              deliberatelyUnaware: bayes.epistemicProfileJson.deliberatelyUnaware,
+            },
+          }
+        : {}),
     };
   });
 }

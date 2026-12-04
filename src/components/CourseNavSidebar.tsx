@@ -162,7 +162,7 @@ export default function CourseNavSidebar({
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -173,7 +173,7 @@ export default function CourseNavSidebar({
         aria-hidden={!isOpen}
         onWheel={stopRevealWheel}
         onKeyDown={stopRevealKey}
-        className={`fixed lg:relative inset-y-0 left-0 z-40 lg:z-20 shrink-0 bg-[#070a12]/96 backdrop-blur-md border-white/10 flex flex-col transition-all duration-200 ease-out overflow-hidden ${
+        className={`fixed lg:relative inset-y-0 left-0 z-40 lg:z-20 shrink-0 bg-white/98 backdrop-blur-md border-slate-200 text-slate-900 flex flex-col transition-all duration-200 ease-out overflow-hidden ${
           isOpen
             ? "w-76 border-r translate-x-0"
             : "w-76 lg:w-0 -translate-x-full lg:translate-x-0 border-r-0 pointer-events-none"
@@ -181,19 +181,19 @@ export default function CourseNavSidebar({
       >
         <div className="w-76 h-full flex flex-col">
           {/* Header */}
-          <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 bg-white">
             <div className="min-w-0">
-              <div className="text-xs font-mono tracking-wider text-gemini-cyan">
+              <div className="text-xs font-mono tracking-wider text-sky-700 font-semibold">
                 课程导航与学习路径
               </div>
-              <h2 className="text-sm font-semibold text-white truncate">
+              <h2 className="text-sm font-semibold text-slate-900 truncate">
                 AI Coding 工程化目录
               </h2>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
               title="收起侧边栏导航"
               aria-label="收起侧边栏导航"
             >
@@ -202,18 +202,18 @@ export default function CourseNavSidebar({
           </div>
 
           {/* Course Progress Bar */}
-          <div className="px-4 py-3 border-b border-white/10 bg-white/[0.02] shrink-0">
+          <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 shrink-0">
             <div className="flex items-baseline justify-between gap-2 mb-1.5">
-              <span className="text-xs text-slate-300 font-medium">
+              <span className="text-xs text-slate-700 font-medium">
                 当前模块课程占比
               </span>
-              <span className="text-base font-bold font-mono text-gemini-cyan tabular-nums">
+              <span className="text-base font-bold font-mono text-sky-700 tabular-nums">
                 {modulePercent}%
               </span>
             </div>
 
             <div
-              className="h-2 w-full rounded-full bg-white/10 overflow-hidden"
+              className="h-2 w-full rounded-full bg-slate-200 overflow-hidden"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -221,12 +221,12 @@ export default function CourseNavSidebar({
               aria-label="当前所属模块在整个课程中的百分比"
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-gemini-cyan to-gemini-purple transition-all duration-300 ease-out"
+                className="h-full rounded-full bg-gradient-to-r from-sky-600 to-violet-600 transition-all duration-300 ease-out"
                 style={{ width: `${modulePercent}%` }}
               />
             </div>
 
-            <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
+            <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-500 tabular-nums">
               <span title="幻灯片已浏览仅记录参与行为，不代表章节掌握或技能认证">
                 幻灯片已浏览 {completedCount}/{totalModules}
               </span>
@@ -236,7 +236,7 @@ export default function CourseNavSidebar({
             </div>
 
             {currentModule && (
-              <div className="mt-1 text-[11px] text-slate-400 truncate" title={currentModule.title}>
+              <div className="mt-1 text-[11px] text-slate-600 truncate" title={currentModule.title}>
                 当前：{currentModule.label}
               </div>
             )}
@@ -261,18 +261,18 @@ export default function CourseNavSidebar({
               title="汇总 Lab 01–03 的规格蓝图、.mdc 规则、.cursor/mcp.json 与 DoD 清单"
               className={`mt-2 w-full px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 copiedHandoff
-                  ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-300"
-                  : "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 hover:text-white"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  : "bg-white border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
               {copiedHandoff ? (
                 <>
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
                   <span>已复制工程交付包 (.md)</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-gemini-cyan" />
+                  <Copy className="w-3.5 h-3.5 text-sky-600" />
                   <span>复制我的工程交付包 (.md)</span>
                 </>
               )}
@@ -280,17 +280,17 @@ export default function CourseNavSidebar({
           </div>
 
           {/* Learner Persona Path Switcher */}
-          <div className="px-3 py-2.5 border-b border-white/10 bg-[#090d16] shrink-0 space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-slate-300">
+          <div className="px-3 py-2.5 border-b border-slate-200 bg-slate-50 shrink-0 space-y-2">
+            <div className="flex items-center justify-between text-[11px] text-slate-700">
               <span className="inline-flex items-center gap-1 font-medium">
-                <Compass className="w-3.5 h-3.5 text-gemini-cyan" />
+                <Compass className="w-3.5 h-3.5 text-sky-600" />
                 按学习者角色筛选路径
               </span>
               {activePathDef && (
                 <button
                   type="button"
                   onClick={() => handleSelectPath("all")}
-                  className="text-[11px] text-slate-400 hover:text-white cursor-pointer whitespace-nowrap shrink-0"
+                  className="text-[11px] text-sky-700 hover:underline cursor-pointer whitespace-nowrap shrink-0"
                 >
                   恢复全部
                 </button>
@@ -298,7 +298,7 @@ export default function CourseNavSidebar({
             </div>
 
             <div
-              className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/10"
+              className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-200/70 border border-slate-200"
               role="tablist"
               aria-label="学习者角色路径切换"
             >
@@ -309,8 +309,8 @@ export default function CourseNavSidebar({
                 onClick={() => handleSelectPath("all")}
                 className={`px-1.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap truncate ${
                   selectedPath === "all"
-                    ? "bg-white text-slate-950 font-semibold"
-                    : "text-slate-300 hover:text-white hover:bg-white/10"
+                    ? "bg-white text-slate-900 shadow-sm font-semibold"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                 }`}
               >
                 全部
@@ -325,8 +325,8 @@ export default function CourseNavSidebar({
                   title={p.label}
                   className={`px-1 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap truncate ${
                     selectedPath === p.id
-                      ? "bg-gemini-cyan text-slate-950 font-semibold"
-                      : "text-slate-300 hover:text-white hover:bg-white/10"
+                      ? "bg-sky-700 text-white font-semibold"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                   }`}
                 >
                   {p.id === "indie-dev"
@@ -343,15 +343,15 @@ export default function CourseNavSidebar({
             </div>
 
             {activePathDef && (
-              <div className="rounded-lg bg-white/[0.03] border border-gemini-cyan/25 p-2 space-y-1.5 text-[11px]">
+              <div className="rounded-lg bg-white border border-sky-200 p-2 space-y-1.5 text-[11px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-white">{activePathDef.label}</span>
-                  <span className="font-mono text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+                  <span className="font-semibold text-slate-900">{activePathDef.label}</span>
+                  <span className="font-mono text-slate-500 tabular-nums whitespace-nowrap shrink-0">
                     {activePathDef.recommendedModuleIds.length} 模块 · {activePathDef.estimatedTotalHours}
                   </span>
                 </div>
-                <p className="text-slate-300 leading-relaxed">{activePathDef.goal}</p>
-                <p className="text-amber-300/90 leading-relaxed">
+                <p className="text-slate-700 leading-relaxed">{activePathDef.goal}</p>
+                <p className="text-amber-800 leading-relaxed">
                   安全边界：{activePathDef.focusBoundary}
                 </p>
                 <div className="flex items-center gap-1.5 pt-0.5">
@@ -359,7 +359,7 @@ export default function CourseNavSidebar({
                     <button
                       type="button"
                       onClick={() => onSelectModule(firstPathModule.startIndex)}
-                      className="flex-1 px-2 py-1 rounded bg-gemini-cyan text-slate-950 font-semibold text-[11px] hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap truncate"
+                      className="flex-1 px-2 py-1 rounded bg-sky-700 hover:bg-sky-800 text-white font-semibold text-[11px] transition-colors cursor-pointer whitespace-nowrap truncate"
                     >
                       从首站 {firstPathModule.id.toUpperCase()} 开始
                     </button>
@@ -367,7 +367,7 @@ export default function CourseNavSidebar({
                   <button
                     type="button"
                     onClick={() => handleJumpLab(activePathDef.starterLabId)}
-                    className="px-2 py-1 rounded bg-white/10 hover:bg-white/15 text-slate-200 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     起点沙盘
                   </button>
@@ -379,7 +379,7 @@ export default function CourseNavSidebar({
           {/* Module List */}
           <nav
             aria-label="课程模块列表"
-            className="flex-1 overflow-y-auto custom-scrollbar px-2.5 py-2.5 space-y-1.5"
+            className="flex-1 overflow-y-auto custom-scrollbar px-2.5 py-2.5 space-y-1.5 bg-slate-50/30"
           >
             {orderedModules.map((mod, renderIdx) => {
               const originalIndex = modules.findIndex((m) => m.id === mod.id);
@@ -409,7 +409,7 @@ export default function CourseNavSidebar({
               return (
                 <div key={mod.id}>
                   {showOutOfPathDivider && (
-                    <div className="px-2 pt-2 pb-1 text-[10px] font-mono text-slate-500 border-t border-white/10 mt-1">
+                    <div className="px-2 pt-2 pb-1 text-[10px] font-mono text-slate-500 border-t border-slate-200 mt-1">
                       路径外可扩展阅读模块
                     </div>
                   )}
@@ -417,12 +417,12 @@ export default function CourseNavSidebar({
                   <div
                     className={`rounded-xl border transition-colors ${
                       isActive
-                        ? "bg-gemini-cyan/12 border-gemini-cyan/45 text-white"
+                        ? "bg-sky-50 border-sky-300 text-slate-900 shadow-sm"
                         : isCompleted
-                        ? "bg-white/[0.025] border-white/8 text-slate-200"
+                        ? "bg-white border-slate-200 text-slate-800"
                         : isOutOfPath
                         ? "bg-transparent border-transparent text-slate-500"
-                        : "bg-transparent border-white/5 text-slate-300"
+                        : "bg-white border-slate-200/80 text-slate-800 hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-start gap-1.5 px-2.5 py-2">
@@ -437,15 +437,15 @@ export default function CourseNavSidebar({
                           {isCompleted ? (
                             <CheckCircle2
                               className={`w-4 h-4 ${
-                                isActive ? "text-gemini-cyan" : "text-emerald-400"
+                                isActive ? "text-sky-600" : "text-emerald-600"
                               }`}
                             />
                           ) : isActive ? (
                             <span className="inline-flex items-center justify-center w-4 h-4">
-                              <span className="w-2.5 h-2.5 rounded-full bg-gemini-cyan shadow-[0_0_8px_rgba(76,221,236,0.75)]" />
+                              <span className="w-2.5 h-2.5 rounded-full bg-sky-600 shadow-sm" />
                             </span>
                           ) : (
-                            <Circle className="w-4 h-4 text-slate-600" />
+                            <Circle className="w-4 h-4 text-slate-400" />
                           )}
                         </span>
 
@@ -454,10 +454,10 @@ export default function CourseNavSidebar({
                             <span
                               className={`text-xs font-semibold truncate ${
                                 isActive
-                                  ? "text-gemini-cyan"
+                                  ? "text-sky-800"
                                   : isOutOfPath
-                                  ? "text-slate-400"
-                                  : "text-slate-200"
+                                  ? "text-slate-500"
+                                  : "text-slate-900"
                               }`}
                             >
                               {pathStep ? `第${pathStep}站 · ` : ""}
@@ -466,9 +466,9 @@ export default function CourseNavSidebar({
                             <span
                               className={`text-[10px] font-mono whitespace-nowrap shrink-0 tabular-nums ${
                                 isActive
-                                  ? "text-gemini-cyan"
+                                  ? "text-sky-700 font-semibold"
                                   : isCompleted
-                                  ? "text-emerald-400"
+                                  ? "text-emerald-700"
                                   : "text-slate-500"
                               }`}
                             >
@@ -483,7 +483,7 @@ export default function CourseNavSidebar({
                           </div>
                           <div
                             className={`text-[11px] truncate mt-0.5 ${
-                              isOutOfPath ? "text-slate-500" : "text-slate-400"
+                              isOutOfPath ? "text-slate-400" : "text-slate-600"
                             }`}
                           >
                             {shortTitle}
@@ -506,7 +506,7 @@ export default function CourseNavSidebar({
                           aria-expanded={isExpanded}
                           aria-label={`${isExpanded ? "收起" : "展开"}${mod.label}大纲与交付物`}
                           title="查看先修知识、目标、交付物与关联沙盘"
-                          className="mt-0.5 p-1 rounded text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                          className="mt-0.5 p-1 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                         >
                           {isExpanded ? (
                             <ChevronDown className="w-3.5 h-3.5" />
@@ -518,12 +518,12 @@ export default function CourseNavSidebar({
                     </div>
 
                     {isExpanded && meta && (
-                      <div className="px-2.5 pb-2.5 pt-2 border-t border-white/10 space-y-2 text-[11px]">
-                        <div className="text-slate-400 font-mono tabular-nums">
+                      <div className="px-2.5 pb-2.5 pt-2 border-t border-slate-200 space-y-2 text-[11px]">
+                        <div className="text-slate-500 font-mono tabular-nums">
                           {meta.estimatedMinutes} 分钟 · {meta.slideCount} 节 · 核验 {meta.lastReviewedAt} ·{" "}
                           <span
                             className={
-                              meta.status === "needs-review" ? "text-amber-300" : "text-emerald-300"
+                              meta.status === "needs-review" ? "text-amber-700 font-semibold" : "text-emerald-700 font-semibold"
                             }
                           >
                             {meta.status === "needs-review" ? "部分内容待复核" : "结构已核验"}
@@ -531,18 +531,18 @@ export default function CourseNavSidebar({
                         </div>
 
                         <div>
-                          <div className="text-slate-400 font-medium mb-0.5">先修要求</div>
-                          <div className="text-slate-300 leading-relaxed">
+                          <div className="text-slate-500 font-medium mb-0.5">先修要求</div>
+                          <div className="text-slate-700 leading-relaxed">
                             {meta.prerequisites.join("；")}
                           </div>
                         </div>
 
                         <div>
-                          <div className="text-slate-400 font-medium mb-0.5">可验证学习目标</div>
-                          <ul className="space-y-1 text-slate-200 leading-relaxed">
+                          <div className="text-slate-500 font-medium mb-0.5">可验证学习目标</div>
+                          <ul className="space-y-1 text-slate-800 leading-relaxed">
                             {meta.learningObjectives.map((obj, idx) => (
                               <li key={idx} className="flex items-start gap-1.5">
-                                <span className="text-gemini-cyan font-mono shrink-0">
+                                <span className="text-sky-700 font-mono shrink-0 font-semibold">
                                   {idx + 1}.
                                 </span>
                                 <span>{obj}</span>
@@ -552,22 +552,22 @@ export default function CourseNavSidebar({
                         </div>
 
                         <div>
-                          <div className="text-slate-400 font-medium mb-0.5">模块交付物</div>
-                          <ul className="space-y-0.5 text-slate-300 leading-relaxed">
+                          <div className="text-slate-500 font-medium mb-0.5">模块交付物</div>
+                          <ul className="space-y-0.5 text-slate-700 leading-relaxed">
                             {meta.deliverables.map((d, idx) => (
                               <li key={idx}>· {d}</li>
                             ))}
                           </ul>
                         </div>
 
-                        <div className="text-amber-300/90 leading-relaxed">
+                        <div className="text-amber-800 leading-relaxed">
                           边界与安全：{meta.boundaryNote}
                         </div>
 
                         {teachingPkg && (
-                          <div className="pt-1 border-t border-white/10 space-y-1">
-                            <div className="text-slate-400 font-medium">灵活授课模式与迁移</div>
-                            <div className="text-[10px] font-mono text-slate-300 leading-relaxed">
+                          <div className="pt-1 border-t border-slate-200 space-y-1">
+                            <div className="text-slate-500 font-medium">灵活授课模式与迁移</div>
+                            <div className="text-[10px] font-mono text-slate-700 leading-relaxed">
                               {teachingPkg.deliveryModes.map((dm) => `${dm.label}`).join(" · ")}
                             </div>
                           </div>
@@ -583,8 +583,8 @@ export default function CourseNavSidebar({
                                 onClick={() => handleJumpLab(lab.id)}
                                 className={`inline-flex items-center gap-1 px-2 py-1 rounded font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                                   labDone
-                                    ? "bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/25"
-                                    : "bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 text-slate-200"
+                                    ? "bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+                                    : "bg-slate-100 border border-slate-200 hover:bg-sky-700 hover:text-white hover:border-sky-700 text-slate-700"
                                 }`}
                               >
                                 <FlaskConical className="w-3 h-3" />
@@ -598,7 +598,7 @@ export default function CourseNavSidebar({
                           <button
                             type="button"
                             onClick={() => handleOpenModuleTeamKb(meta.code)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-gemini-purple/15 hover:bg-gemini-purple/30 border border-gemini-purple/35 text-purple-200 hover:text-white font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                           >
                             <BookOpen className="w-3 h-3" />
                             <span>
@@ -608,7 +608,7 @@ export default function CourseNavSidebar({
                           <button
                             type="button"
                             onClick={() => handleOpenModuleResources(meta.code)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/5 hover:bg-white/15 border border-white/15 text-slate-300 hover:text-white font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                           >
                             <BookOpen className="w-3 h-3" />
                             <span>来源索引 ({meta.resourceIds.length})</span>
@@ -630,7 +630,7 @@ export default function CourseNavSidebar({
           />
 
           {/* Footer */}
-          <div className="px-4 py-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400 shrink-0">
+          <div className="px-4 py-2.5 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 shrink-0 bg-white">
             <span className="tabular-nums">
               幻灯片 {totalH > 0 ? `${currentH + 1}/${totalH}` : "0/0"}
             </span>
@@ -638,7 +638,7 @@ export default function CourseNavSidebar({
               <button
                 type="button"
                 onClick={onResetProgress}
-                className="inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title="清除已完成模块状态标记"
               >
                 <RotateCcw className="w-3 h-3" />

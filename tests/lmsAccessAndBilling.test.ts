@@ -610,4 +610,50 @@ test("Stage 0: evaluateAdminBootstrapCheck and validateWebhookOrderConsistency e
 
   const envExample = fs.readFileSync(path.resolve(process.cwd(), ".env.example"), "utf8");
   assert.ok(envExample.includes("ADMIN_BOOTSTRAP_TOKEN="));
+  assert.ok(envExample.includes("SMS_WEBHOOK_URL="));
 });
+
+test("phoneOtpService normalizes CN/E.164 numbers, masks phones, hashes/verifies 6-digit OTPs, and exposes routes + modal UI", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const {
+    hashPhoneOtpCode,
+    maskPhoneNumber,
+    normalizePhoneNumber,
+    verifyPhoneOtpHash,
+  } = await import("../src/server/services/phoneOtpService.ts");
+
+  assert.equal(normalizePhoneNumber(" 138-0013-8000 "), "+8613800138000");
+  assert.equal(normalizePhoneNumber("86 13912345678"), "+8613912345678");
+  assert.equal(normalizePhoneNumber("0086 15012345678"), "+8615012345678");
+  assert.equal(normalizePhoneNumber("+14155552671"), "+14155552671");
+  assert.equal(normalizePhoneNumber("+86123"), null);
+  assert.equal(normalizePhoneNumber("12345"), null);
+
+  assert.equal(maskPhoneNumber("+8613800138000"), "+86 138****8000");
+  assert.equal(maskPhoneNumber("+14155552671"), "+141****2671");
+
+  const storedHash = hashPhoneOtpCode("13800138000", "654321", "phone-salt-xyz");
+  assert.equal(verifyPhoneOtpHash("+8613800138000", "654321", storedHash), true);
+  assert.equal(verifyPhoneOtpHash("13800138000", "654321", storedHash), true);
+  assert.equal(verifyPhoneOtpHash("+8613900139000", "654321", storedHash), false);
+  assert.equal(verifyPhoneOtpHash("+8613800138000", "000000", storedHash), false);
+  assert.equal(verifyPhoneOtpHash("+8613800138000", "654321", "malformed"), false);
+
+  const serverAppSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/server/app.ts"),
+    "utf8"
+  );
+  assert.ok(serverAppSrc.includes('"/api/auth/phone/request-otp"'));
+  assert.ok(serverAppSrc.includes('"/api/auth/phone/verify-otp"'));
+
+  const loginModalSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/components/lms/EmailLoginModal.tsx"),
+    "utf8"
+  );
+  assert.ok(loginModalSrc.includes("手机验证码"));
+  assert.ok(loginModalSrc.includes("邮箱验证码"));
+  assert.ok(loginModalSrc.includes("requestPhoneOtp"));
+  assert.ok(loginModalSrc.includes("verifyPhoneOtp"));
+});
+

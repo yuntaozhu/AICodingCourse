@@ -1,5 +1,6 @@
 import {
   boolean,
+  doublePrecision,
   integer,
   jsonb,
   pgTable,
@@ -13,6 +14,7 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   uid: text("uid").notNull().unique(),
   email: text("email").notNull(),
+  phone: text("phone"),
   displayName: text("display_name").notNull().default(""),
   avatarUrl: text("avatar_url").notNull().default(""),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -22,6 +24,17 @@ export const users = pgTable("users", {
 export const emailOtpChallenges = pgTable("email_otp_challenges", {
   id: serial("id").primaryKey(),
   email: text("email").notNull(),
+  codeHash: text("code_hash").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  maxAttempts: integer("max_attempts").notNull().default(5),
+  consumedAt: timestamp("consumed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const phoneOtpChallenges = pgTable("phone_otp_challenges", {
+  id: serial("id").primaryKey(),
+  phone: text("phone").notNull(),
   codeHash: text("code_hash").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   attempts: integer("attempts").notNull().default(0),
@@ -846,6 +859,125 @@ export const practiceGuidanceRequests = pgTable("practice_guidance_requests", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// v4.1 Living Courseware Spec & Dual-Bayesian Cognitive Resonance Tables
+export const pedagogicalConceptNodes = pgTable("pedagogical_concept_nodes", {
+  id: serial("id").primaryKey(),
+  conceptId: text("concept_id").notNull().unique(),
+  moduleId: text("module_id").notNull(),
+  title: text("title").notNull(),
+  versionLabel: text("version_label").notNull().default("v4.1"),
+  prerequisitesJson: jsonb("prerequisites_json").$type<string[]>().notNull().default([]),
+  invariantsJson: jsonb("invariants_json")
+    .$type<Array<{ testName: string; inputParams: Record<string, number>; expectedConstraint: string }>>()
+    .notNull()
+    .default([]),
+  misconceptionsJson: jsonb("misconceptions_json")
+    .$type<
+      Array<{
+        misconceptionId: string;
+        title: string;
+        triggerPattern: string;
+        minimalCounterexample: Record<string, number>;
+        contrastiveExplanation: string;
+      }>
+    >()
+    .notNull()
+    .default([]),
+  difficultyKnobsJson: jsonb("difficulty_knobs_json")
+    .$type<Array<{ knobId: string; label: string; scaffoldingLevel: "HIGH" | "MEDIUM" | "LOW" | "NONE" }>>()
+    .notNull()
+    .default([]),
+  maskingForbiddenTokensJson: jsonb("masking_forbidden_tokens_json").$type<string[]>().notNull().default([]),
+  manifestJson: jsonb("manifest_json").$type<Record<string, unknown>>().notNull().default({}),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const learnerBayesianStates = pgTable(
+  "learner_bayesian_states",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id)
+      .notNull(),
+    conceptId: text("concept_id").notNull(),
+    moduleId: text("module_id").notNull(),
+    pKnow: doublePrecision("p_know").notNull().default(0.25),
+    pLearn: doublePrecision("p_learn").notNull().default(0.22),
+    pGuess: doublePrecision("p_guess").notNull().default(0.18),
+    pSlip: doublePrecision("p_slip").notNull().default(0.1),
+    pForget: doublePrecision("p_forget").notNull().default(0.05),
+    betaMemory: doublePrecision("beta_memory").notNull().default(0),
+    kappaSampling: doublePrecision("kappa_sampling").notNull().default(1.0),
+    kappaInference: doublePrecision("kappa_inference").notNull().default(1.0),
+    omegaBiasEntropy: doublePrecision("omega_bias_entropy").notNull().default(0.15),
+    epistemicProfileJson: jsonb("epistemic_profile_json")
+      .$type<{
+        rPrecisionRecall: number;
+        presentationOrder: "evidence_first" | "concept_first";
+        scaffoldingBudget: number;
+        deliberatelyUnaware: boolean;
+      }>()
+      .notNull()
+      .default({
+        rPrecisionRecall: 0.65,
+        presentationOrder: "evidence_first",
+        scaffoldingBudget: 0.7,
+        deliberatelyUnaware: false,
+      }),
+    repairActionCount: integer("repair_action_count").notNull().default(0),
+    totalActionCount: integer("total_action_count").notNull().default(0),
+    avgHesitationMs: integer("avg_hesitation_ms").notNull().default(0),
+    ordinalConfidenceLogJson: jsonb("ordinal_confidence_log_json").$type<number[]>().notNull().default([]),
+    exploredBranchesJson: jsonb("explored_branches_json").$type<string[]>().notNull().default([]),
+    interactionCountSinceColdStart: integer("interaction_count_since_cold_start").notNull().default(0),
+    firstInteractionAt: timestamp("first_interaction_at").defaultNow().notNull(),
+    lastInterventionAt: timestamp("last_intervention_at"),
+    lastInterventionActionCount: integer("last_intervention_action_count").notNull().default(0),
+    klDivergenceEgoAlter: doublePrecision("kl_divergence_ego_alter").notNull().default(0.65),
+    cognitiveDebtRiskScore: doublePrecision("cognitive_debt_risk_score").notNull().default(0),
+    masteryTier: text("mastery_tier").notNull().default("none"), // 'none' | 'instant_pass' | 'steady_internalized'
+    comprehensionGatePassed: boolean("comprehension_gate_passed").notNull().default(false),
+    feynmanDebugPassed: boolean("feynman_debug_passed").notNull().default(false),
+    delayedDueAt3d: timestamp("delayed_due_at_3d"),
+    delayedDueAt7d: timestamp("delayed_due_at_7d"),
+    delayedPassedAt: timestamp("delayed_passed_at"),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("learner_bayesian_user_concept_uidx").on(t.userId, t.conceptId)]
+);
+
+export const bayesianTelemetryLogs = pgTable("bayesian_telemetry_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  conceptId: text("concept_id").notNull(),
+  moduleId: text("module_id").notNull(),
+  eventKind: text("event_kind").notNull(), // 'prior_probe' | 'sampling_step' | 'repair' | 'iaif_probe' | 'comprehension_gate' | 'feynman_debug' | 'delayed_retrieval'
+  confidenceRating: integer("confidence_rating"),
+  hesitationMs: integer("hesitation_ms"),
+  paramsSnapshotJson: jsonb("params_snapshot_json").$type<Record<string, unknown>>().notNull().default({}),
+  outcomeCorrect: boolean("outcome_correct"),
+  klBefore: doublePrecision("kl_before").notNull().default(0),
+  klAfter: doublePrecision("kl_after").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const sandboxMutationPatches = pgTable("sandbox_mutation_patches", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  conceptId: text("concept_id").notNull(),
+  triggerReason: text("trigger_reason").notNull(), // 'KL_SPIKE' | 'MISCONCEPTION_HIT' | 'COGNITIVE_DEBT_ALERT' | 'MASTERY_GATE' | 'DELAYED_RETRIEVAL'
+  trajectoryPhase: text("trajectory_phase").notNull(), // 'HUMAN_SAMPLING' | 'CONTRASTIVE_PROBE' | 'FEYNMAN_DEBUG' | 'COMPREHENSION_GATE'
+  targetLayer: text("target_layer").notNull().default("LAYER_1_SLIDERS"),
+  patchPayloadJson: jsonb("patch_payload_json").$type<Record<string, unknown>>().notNull().default({}),
+  maskingAuditPassed: boolean("masking_audit_passed").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 
 
 

@@ -368,8 +368,8 @@ function App() {
     <main
       className={
         appMode === "slides"
-          ? "h-screen w-screen overflow-hidden bg-[#020205]"
-          : "min-h-screen w-screen bg-[#020205]"
+          ? "h-screen w-screen overflow-hidden bg-[#020205] text-slate-100"
+          : "min-h-screen w-screen bg-[#F8FAFC] text-slate-900"
       }
     >
       {appMode === "website" && (
@@ -395,6 +395,7 @@ function App() {
           onOpenBlogPost={(slug, preview) => handleOpenBlogPost(slug, preview)}
           onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
           onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onEnterProjects={() => handleOpenCourseSystem(undefined, "projects")}
           onStartCustomProject={handleStartCustomProjectFromWebsite}
           onOpenBilling={() => setBillingOpen(true)}
           onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
@@ -411,6 +412,7 @@ function App() {
           onNavigatePage={handleNavigateWebsitePage}
           onEnterWorkspace={(moduleId) => handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog")}
           onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onEnterProjects={() => handleOpenCourseSystem(undefined, "projects")}
           onStartCustomProject={handleStartCustomProjectFromWebsite}
           onOpenBilling={() => setBillingOpen(true)}
           onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}

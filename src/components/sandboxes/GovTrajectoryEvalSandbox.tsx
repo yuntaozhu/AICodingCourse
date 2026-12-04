@@ -91,22 +91,26 @@ export default function GovTrajectoryEvalSandbox() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto text-left">
+    <div
+      onWheel={stopRevealWheel}
+      onKeyDown={stopRevealKey}
+      className="w-full max-w-6xl mx-auto text-left rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm text-slate-900"
+    >
       <div className="flex flex-wrap items-end justify-between gap-4 mb-2">
         <div>
-          <div className="text-xs font-mono text-gemini-cyan tracking-widest uppercase">
+          <div className="text-xs font-mono text-sky-700 tracking-widest uppercase font-semibold">
             LAB 20 · MODULE 13-GOV · NO-CODE GOVERNANCE CAPSTONE
           </div>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-slate-900 mt-0.5">
             无代码 Agent 预制轨迹风险评估与上线治理评审台
           </h2>
         </div>
-        <span className="text-xs font-mono text-amber-300">PM / 非技术治理验收专用</span>
+        <span className="text-xs font-mono text-amber-700 font-semibold">PM / 非技术治理验收专用</span>
       </div>
 
       {/* Mandatory verbatim disclaimer */}
-      <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/50 text-xs text-amber-200 flex items-center gap-2">
-        <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0" />
+      <div className="mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-800 flex items-center gap-2">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
         <span className="font-medium">{M13_GOV_DISCLAIMER}</span>
       </div>
 
@@ -114,7 +118,7 @@ export default function GovTrajectoryEvalSandbox() {
         {/* Left: Trajectory Picker & Step Inspector */}
         <div
           onWheel={stopRevealWheel}
-          className="col-span-6 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
+          className="col-span-6 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
         >
           <div className="space-y-2.5">
             <div className="flex flex-wrap gap-1.5">
@@ -124,10 +128,10 @@ export default function GovTrajectoryEvalSandbox() {
                   type="button"
                   onClick={() => setCaseIdx(idx)}
                   onKeyDown={stopRevealKey}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer whitespace-nowrap transition-colors ${
                     caseIdx === idx
-                      ? "bg-gemini-cyan text-slate-950 font-semibold"
-                      : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+                      ? "bg-sky-700 text-white font-semibold"
+                      : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   {tc.title}
@@ -135,9 +139,9 @@ export default function GovTrajectoryEvalSandbox() {
               ))}
             </div>
 
-            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs space-y-1">
-              <div className="font-mono text-[10px] text-rose-300">{currentCase.riskTag}</div>
-              <div className="text-slate-200 leading-relaxed">{currentCase.scenario}</div>
+            <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
+              <div className="font-mono text-[10px] text-rose-700 font-semibold">{currentCase.riskTag}</div>
+              <div className="text-slate-700 leading-relaxed">{currentCase.scenario}</div>
             </div>
 
             <div className="space-y-1.5">
@@ -146,25 +150,25 @@ export default function GovTrajectoryEvalSandbox() {
                   key={st.label}
                   className={`p-2.5 rounded-xl border text-xs ${
                     st.flagged
-                      ? "bg-rose-500/10 border-rose-400/35"
-                      : "bg-white/[0.025] border-white/10"
+                      ? "bg-rose-50 border-rose-200"
+                      : "bg-white border-slate-200"
                   }`}
                 >
                   <div className="flex items-center justify-between font-mono text-[10px]">
-                    <span className="text-white">{st.label}</span>
+                    <span className="text-slate-900 font-semibold">{st.label}</span>
                     {st.flagged && (
-                      <span className="text-rose-300 inline-flex items-center gap-1">
+                      <span className="text-rose-700 font-semibold inline-flex items-center gap-1">
                         <ShieldAlert className="w-3 h-3" /> 高危异常步骤
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-200 mt-1">{st.detail}</div>
+                  <div className="text-[11px] text-slate-700 mt-1">{st.detail}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="text-[11px] font-mono text-slate-400">
+          <div className="text-[11px] font-mono text-slate-600">
             建议整改方向：{currentCase.recommendedFix}
           </div>
         </div>
@@ -172,10 +176,10 @@ export default function GovTrajectoryEvalSandbox() {
         {/* Right: Risk Triage, Verdict & Report Export */}
         <div
           onWheel={stopRevealWheel}
-          className="col-span-6 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
+          className="col-span-6 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-2.5"
         >
           <div className="space-y-2.5">
-            <div className="text-xs font-mono text-gemini-purple inline-flex items-center gap-1.5">
+            <div className="text-xs font-mono text-violet-700 font-semibold inline-flex items-center gap-1.5">
               <ClipboardCheck className="w-3.5 h-3.5" />
               <span>勾选该轨迹暴露的高危风险（{checkedCount}/{currentCase.expectedRisks.length}）</span>
             </div>
@@ -188,10 +192,10 @@ export default function GovTrajectoryEvalSandbox() {
                     type="button"
                     onClick={() => toggleRisk(risk)}
                     onKeyDown={stopRevealKey}
-                    className={`w-full text-left p-2 rounded-lg border text-xs cursor-pointer flex items-center gap-2 ${
+                    className={`w-full text-left p-2 rounded-lg border text-xs cursor-pointer flex items-center gap-2 transition-colors ${
                       picked
-                        ? "bg-emerald-500/15 border-emerald-400/45 text-emerald-100"
-                        : "bg-white/[0.03] border-white/10 text-slate-300"
+                        ? "bg-emerald-50 border-emerald-300 text-emerald-900 font-medium"
+                        : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
                     }`}
                   >
                     <span className="font-mono">{picked ? "[✓]" : "[ ]"}</span>
@@ -202,7 +206,7 @@ export default function GovTrajectoryEvalSandbox() {
             </div>
 
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-slate-300 font-mono">治理审签结论：</span>
+              <span className="text-slate-700 font-mono">治理审签结论：</span>
               <div className="flex items-center gap-1.5">
                 {(["No-Go", "Conditional", "Go"] as const).map((v) => (
                   <button
@@ -210,14 +214,14 @@ export default function GovTrajectoryEvalSandbox() {
                     type="button"
                     onClick={() => setVerdict(v)}
                     onKeyDown={stopRevealKey}
-                    className={`px-2.5 py-1 rounded-lg font-mono text-[11px] cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg font-mono text-[11px] cursor-pointer transition-colors ${
                       verdict === v
                         ? v === "No-Go"
-                          ? "bg-rose-500 text-white font-semibold"
+                          ? "bg-rose-600 text-white font-semibold"
                           : v === "Conditional"
-                          ? "bg-amber-400 text-slate-950 font-semibold"
-                          : "bg-emerald-400 text-slate-950 font-semibold"
-                        : "bg-white/5 text-slate-300 border border-white/10"
+                          ? "bg-amber-600 text-white font-semibold"
+                          : "bg-emerald-700 text-white font-semibold"
+                        : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
                     }`}
                   >
                     {v}
@@ -232,7 +236,7 @@ export default function GovTrajectoryEvalSandbox() {
               onChange={(e) => setPrdTicket(e.target.value)}
               onKeyDown={stopRevealKey}
               placeholder="输入给研发团队的 Data/Prompt PRD 修正要求（至少 8 字）..."
-              className="w-full p-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
+              className="w-full p-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
             />
           </div>
 
@@ -250,12 +254,12 @@ export default function GovTrajectoryEvalSandbox() {
                 handleCompleteSignoff();
               }}
               onKeyDown={stopRevealKey}
-              className={`flex-1 py-2 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors ${
                 dodDone
-                  ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200"
+                  ? "bg-emerald-50 border border-emerald-300 text-emerald-700"
                   : readyToSign
-                  ? "bg-gemini-cyan text-slate-950 hover:opacity-90"
-                  : "bg-white/10 text-slate-200 hover:bg-white/15"
+                  ? "bg-sky-700 text-white hover:bg-sky-800"
+                  : "bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200"
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />

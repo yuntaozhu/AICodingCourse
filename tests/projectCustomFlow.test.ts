@@ -114,4 +114,65 @@ test("Website 5-block streamline, Blog P0/P1/P2 fixes, and non-overwrite workspa
     assert.equal(content.includes("animate-pulse"), false, `${name} must not use animate-pulse status dots`);
     assert.equal(content.includes("border-l-4"), false, `${name} must not use border-l-4 bars`);
   }
+
+  const appServerSrc = read("src/server/app.ts");
+  assert.ok(
+    appServerSrc.includes('"/api/instructor/custom-capacity"'),
+    "Server must expose /api/instructor/custom-capacity for Step 5 capacity telemetry"
+  );
 });
+
+test("computeCustomCapacitySummary accurately computes conversion rates, latency minutes, and Phase 2/3 readiness", async () => {
+  const { computeCustomCapacitySummary } = await import(
+    "../src/server/services/projectCustomService.ts"
+  );
+
+  const summary = computeCustomCapacitySummary(
+    [
+      { status: "ai_draft_ready", submittedAt: null, confirmedAt: null },
+      {
+        status: "confirmed_pushed",
+        submittedAt: new Date("2026-12-01T10:00:00Z"),
+        confirmedAt: new Date("2026-12-01T11:00:00Z"),
+      },
+      { status: "needs_clarification", submittedAt: new Date("2026-12-01T12:00:00Z"), confirmedAt: null },
+      { status: "withdrawn_or_closed", submittedAt: new Date("2026-12-01T13:00:00Z"), confirmedAt: null },
+    ],
+    [
+      {
+        status: "completed",
+        createdAt: new Date("2026-12-01T10:00:00Z"),
+        firstRespondedAt: new Date("2026-12-01T10:30:00Z"),
+      },
+      {
+        status: "pending",
+        createdAt: new Date("2026-12-01T11:00:00Z"),
+        firstRespondedAt: null,
+      },
+      {
+        status: "cancelled",
+        createdAt: new Date("2026-12-01T12:00:00Z"),
+        firstRespondedAt: null,
+      },
+    ]
+  );
+
+  assert.equal(summary.proposalMetrics.totalDraftsAndProposals, 4);
+  assert.equal(summary.proposalMetrics.aiDraftOnlyCount, 1);
+  assert.equal(summary.proposalMetrics.submittedCount, 3);
+  assert.equal(summary.proposalMetrics.draftToSubmitRate, 75);
+  assert.equal(summary.proposalMetrics.clarificationOrWithdrawRate, 67);
+  assert.equal(summary.proposalMetrics.avgReviewLatencyMinutes, 60);
+
+  assert.equal(summary.guidanceMetrics.totalRequests, 3);
+  assert.equal(summary.guidanceMetrics.activeQueueCount, 1);
+  assert.equal(summary.guidanceMetrics.completedCount, 1);
+  assert.equal(summary.guidanceMetrics.cancelledCount, 1);
+  assert.equal(summary.guidanceMetrics.cancelRate, 33);
+  assert.equal(summary.guidanceMetrics.avgResponseLatencyMinutes, 30);
+
+  assert.equal(summary.phaseReadiness.phase1Status, "open");
+  assert.equal(summary.phaseReadiness.phase2Ready, true);
+  assert.equal(summary.phaseReadiness.phase3Ready, false);
+});
+

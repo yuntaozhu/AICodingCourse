@@ -372,15 +372,15 @@ export default function AgentOrchestrationVisualizer() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-5 shadow-2xl"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-5 shadow-sm text-slate-900"
     >
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3.5 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-cyan tracking-wider uppercase">
+          <div className="text-[11px] font-mono text-sky-700 tracking-wider uppercase font-semibold">
             AGENT ORCHESTRATION VISUALIZER · MODULE 9 白盒流水线推演
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-0.5">
             基于 Sonar「7 Habits」的 Agent 任务拆解与上下文流转可视化
           </h2>
         </div>
@@ -393,8 +393,8 @@ export default function AgentOrchestrationVisualizer() {
               onClick={() => handleSelectScenario(item.id)}
               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 item.id === scenario.id
-                  ? "bg-gemini-cyan text-slate-950 border-gemini-cyan font-semibold"
-                  : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"
+                  ? "bg-sky-700 text-white border-sky-700 font-semibold"
+                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
               }`}
             >
               {item.label}
@@ -404,9 +404,9 @@ export default function AgentOrchestrationVisualizer() {
       </div>
 
       {/* Goal + Playback Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/8">
-        <div className="text-xs text-slate-200 min-w-0 truncate">
-          <span className="font-mono text-gemini-purple mr-2">TARGET:</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+        <div className="text-xs text-slate-700 min-w-0 truncate">
+          <span className="font-mono text-violet-700 font-semibold mr-2">TARGET:</span>
           {scenario.goal}
         </div>
 
@@ -418,7 +418,7 @@ export default function AgentOrchestrationVisualizer() {
               setActiveStepIndex((prev) => Math.max(0, prev - 1));
             }}
             disabled={activeStepIndex === 0}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/12 text-slate-200 disabled:opacity-35 border border-white/10 transition-colors cursor-pointer disabled:cursor-not-allowed"
+            className="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 disabled:opacity-35 border border-slate-200 transition-colors cursor-pointer disabled:cursor-not-allowed"
             title="上一步"
             aria-label="上一步"
           >
@@ -430,8 +430,8 @@ export default function AgentOrchestrationVisualizer() {
             onClick={handleTogglePlay}
             className={`px-3 py-1 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               isPlaying
-                ? "bg-amber-400/20 text-amber-200 border-amber-400/40"
-                : "bg-gemini-purple/25 hover:bg-gemini-purple/35 text-white border-gemini-purple/50"
+                ? "bg-amber-100 text-amber-800 border-amber-300"
+                : "bg-violet-700 hover:bg-violet-800 text-white border-violet-700 font-semibold"
             }`}
           >
             {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
@@ -445,7 +445,7 @@ export default function AgentOrchestrationVisualizer() {
               setActiveStepIndex((prev) => Math.min(steps.length - 1, prev + 1));
             }}
             disabled={activeStepIndex === steps.length - 1}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/12 text-slate-200 disabled:opacity-35 border border-white/10 transition-colors cursor-pointer disabled:cursor-not-allowed"
+            className="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 disabled:opacity-35 border border-slate-200 transition-colors cursor-pointer disabled:cursor-not-allowed"
             title="下一步"
             aria-label="下一步"
           >
@@ -455,7 +455,7 @@ export default function AgentOrchestrationVisualizer() {
           <button
             type="button"
             onClick={handleReset}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/12 text-slate-400 hover:text-white border border-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 transition-colors cursor-pointer"
             title="重置到第 1 步"
             aria-label="重置"
           >
@@ -479,25 +479,25 @@ export default function AgentOrchestrationVisualizer() {
               }}
               className={`relative p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                 isActive
-                  ? "bg-gemini-cyan/15 border-gemini-cyan text-white shadow-[0_0_16px_rgba(76,221,236,0.18)]"
+                  ? "bg-sky-50 border-sky-400 text-slate-900 shadow-sm"
                   : isCompleted
-                  ? "bg-emerald-500/8 border-emerald-400/35 text-slate-200 hover:bg-emerald-500/12"
-                  : "bg-white/[0.03] border-white/10 text-slate-400 hover:bg-white/[0.06]"
+                  ? "bg-emerald-50 border-emerald-200 text-slate-800 hover:bg-emerald-100/70"
+                  : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
               }`}
             >
               <div className="flex items-center justify-between gap-1 text-[10px] font-mono mb-1">
-                <span className={isActive ? "text-gemini-cyan font-bold" : isCompleted ? "text-emerald-400" : "text-slate-500"}>
+                <span className={isActive ? "text-sky-700 font-bold" : isCompleted ? "text-emerald-700 font-semibold" : "text-slate-500"}>
                   STEP {step.stepNum}
                 </span>
                 {isCompleted ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 ) : (
-                  <Cpu className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-gemini-cyan" : "text-slate-600"}`} />
+                  <Cpu className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-sky-700" : "text-slate-400"}`} />
                 )}
               </div>
-              <div className="text-[11px] font-bold text-white truncate">{step.agentRole}</div>
-              <div className="text-[10px] text-slate-300 truncate mt-0.5">{step.title}</div>
-              <div className="mt-1.5 text-[9px] font-mono text-gemini-purple truncate">
+              <div className="text-[11px] font-bold text-slate-900 truncate">{step.agentRole}</div>
+              <div className="text-[10px] text-slate-600 truncate mt-0.5">{step.title}</div>
+              <div className="mt-1.5 text-[9px] font-mono text-violet-700 truncate font-medium">
                 {step.habitTag.split("·")[0].trim()}
               </div>
             </button>
@@ -508,63 +508,63 @@ export default function AgentOrchestrationVisualizer() {
       {/* Bottom 12-Col Context Flow & Guardrail Inspector */}
       <div className="grid grid-cols-12 gap-4 items-stretch">
         {/* Left: Context Packet & Subtask Decomposition (6 cols) */}
-        <div className="col-span-6 p-4 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between gap-3">
+        <div className="col-span-6 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-gemini-cyan">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-sky-700 font-semibold">
                 <Layers className="w-3.5 h-3.5 shrink-0" />
                 <span>上下文切片与任务状态流转（Context Flow）</span>
               </div>
-              <span className="text-[11px] font-mono text-slate-300 tabular-nums">
+              <span className="text-[11px] font-mono text-slate-600 tabular-nums">
                 上下文占用：{activeStep.tokenUsagePct}%
               </span>
             </div>
 
             {/* Context Window Budget Bar */}
-            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden mb-3">
+            <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden mb-3">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-gemini-cyan to-gemini-purple transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-sky-600 to-violet-600 transition-all duration-300"
                 style={{ width: `${activeStep.tokenUsagePct}%` }}
               />
             </div>
 
             <div className="space-y-2 text-[11px]">
-              <div className="p-2.5 rounded-lg bg-white/[0.03] border border-white/8">
-                <div className="font-mono text-[10px] text-slate-400 mb-1">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                <div className="font-mono text-[10px] text-slate-500 mb-1">
                   INBOUND CONTEXT（当前 Agent 接收的精确上下文）
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {activeStep.contextIn.map((ctx) => (
                     <span
                       key={ctx}
-                      className="px-2 py-0.5 rounded bg-gemini-cyan/12 border border-gemini-cyan/30 text-[10px] font-mono text-gemini-cyan"
+                      className="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-[10px] font-mono text-sky-800"
                     >
                       {ctx}
                     </span>
                   ))}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1.5">
+                <div className="text-[10px] text-slate-600 mt-1.5">
                   剪枝策略：{activeStep.contextPruned}
                 </div>
               </div>
 
               {/* Subtasks */}
-              <div className="p-2.5 rounded-lg bg-white/[0.03] border border-white/8 space-y-1">
-                <div className="font-mono text-[10px] text-slate-400 mb-1">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                <div className="font-mono text-[10px] text-slate-500 mb-1">
                   TASK DECOMPOSITION（子任务拆解执行态）
                 </div>
                 {activeStep.subtasks.map((task) => (
                   <div key={task.label} className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className={task.status === "done" ? "text-emerald-300" : task.status === "active" ? "text-white font-medium" : "text-slate-500"}>
+                    <span className={task.status === "done" ? "text-emerald-700 font-medium" : task.status === "active" ? "text-slate-900 font-semibold" : "text-slate-500"}>
                       {task.label}
                     </span>
                     <span
-                      className={`text-[10px] font-mono shrink-0 ${
+                      className={`text-[10px] font-mono shrink-0 font-semibold ${
                         task.status === "done"
-                          ? "text-emerald-400"
+                          ? "text-emerald-700"
                           : task.status === "active"
-                          ? "text-gemini-cyan"
-                          : "text-slate-600"
+                          ? "text-sky-700"
+                          : "text-slate-400"
                       }`}
                     >
                       {task.status === "done" ? "DONE" : task.status === "active" ? "RUNNING" : "QUEUED"}
@@ -576,46 +576,46 @@ export default function AgentOrchestrationVisualizer() {
           </div>
 
           {/* Outbound Handoff */}
-          <div className="px-3 py-2 rounded-lg bg-gemini-purple/12 border border-gemini-purple/35 flex items-center justify-between gap-2 text-[11px] font-mono">
-            <span className="text-gemini-purple shrink-0">OUTBOUND HANDOFF</span>
-            <span className="text-white truncate flex items-center gap-1">
-              <ArrowRight className="w-3 h-3 text-gemini-cyan shrink-0" />
+          <div className="px-3 py-2 rounded-lg bg-violet-50 border border-violet-200 flex items-center justify-between gap-2 text-[11px] font-mono">
+            <span className="text-violet-700 font-semibold shrink-0">OUTBOUND HANDOFF</span>
+            <span className="text-slate-900 truncate flex items-center gap-1">
+              <ArrowRight className="w-3 h-3 text-sky-700 shrink-0" />
               {activeStep.contextOut}
             </span>
           </div>
         </div>
 
         {/* Right: Sonar 7 Habits Guardrail + Artifact Preview (6 cols) */}
-        <div className="col-span-6 p-4 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between gap-3">
+        <div className="col-span-6 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-mono text-amber-300 font-semibold">
+              <span className="text-xs font-mono text-amber-700 font-semibold">
                 {activeStep.habitTag}
               </span>
-              <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+              <span className="text-[10px] font-mono text-slate-500 tabular-nums">
                 Step {activeStepIndex + 1}/{steps.length}
               </span>
             </div>
 
-            <p className="text-xs text-slate-200 leading-relaxed">
+            <p className="text-xs text-slate-700 leading-relaxed">
               {activeStep.habitDetail}
             </p>
 
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30 flex items-start gap-2 text-[11px] text-emerald-200">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-start gap-2 text-[11px] text-emerald-800">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
               <span>{activeStep.guardrailCheck}</span>
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#040711] border border-white/10 p-3">
-            <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 text-gemini-cyan">
+          <div className="rounded-xl bg-white border border-slate-200 p-3">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-500 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 text-sky-700 font-semibold">
                 <FileCode2 className="w-3.5 h-3.5" />
                 {activeStep.artifactTitle}
               </span>
               <span>STEP ARTIFACT</span>
             </div>
-            <pre className="text-[11px] font-mono text-slate-200 leading-relaxed overflow-x-auto custom-scrollbar whitespace-pre-wrap">
+            <pre className="text-[11px] font-mono text-slate-800 leading-relaxed overflow-x-auto custom-scrollbar whitespace-pre-wrap">
               <code>{activeStep.artifactSnippet}</code>
             </pre>
           </div>

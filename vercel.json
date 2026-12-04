@@ -16,6 +16,10 @@
       "destination": "/api/index"
     },
     {
+      "source": "/(robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|rss\\.xml)",
+      "destination": "/api/index"
+    },
+    {
       "source": "/((?!assets/|vite\\.svg).*)",
       "destination": "/index.html"
     }

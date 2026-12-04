@@ -242,18 +242,18 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
       aria-label="AI 书籍与课程来源索引侧栏"
       aria-hidden={!isOpen}
       onWheel={stopRevealWheel}
-      className={`fixed top-0 right-0 bottom-0 z-50 w-[420px] max-w-[92vw] bg-[#090d16]/96 backdrop-blur-md border-l border-white/10 shadow-2xl flex flex-col transition-transform duration-200 ease-out ${
+      className={`fixed top-0 right-0 bottom-0 z-50 w-[420px] max-w-[92vw] bg-white/98 backdrop-blur-md border-l border-slate-200 shadow-2xl text-slate-900 flex flex-col transition-transform duration-200 ease-out ${
         isOpen ? "translate-x-0 pointer-events-auto" : "translate-x-full pointer-events-none"
       }`}
     >
       {/* Header */}
-      <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+      <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 bg-white">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <BookOpen className="w-4 h-4 text-gemini-cyan shrink-0" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <BookOpen className="w-4 h-4 text-sky-600 shrink-0" />
             <span className="truncate">知识库与课程来源索引</span>
           </div>
-          <div className="text-[11px] font-mono text-slate-400 mt-0.5 tabular-nums">
+          <div className="text-[11px] font-mono text-slate-500 mt-0.5 tabular-nums">
             {activeTab === "books"
               ? `书库 ${AI_BOOKS_KNOWLEDGE_BASE.length} 册 · 显示 ${filteredBooks.length} 册`
               : activeTab === "team-kb"
@@ -269,7 +269,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             type="button"
             onClick={handleOpenLab05}
             onKeyDown={stopRevealKey}
-            className="px-2.5 py-1.5 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-[11px] font-medium text-gemini-cyan transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-gemini-cyan"
+            className="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-medium text-sky-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-sky-600"
             title="前往 Lab 05 知识库智能备课工作台"
           >
             <Sparkles className="w-3 h-3" />
@@ -280,7 +280,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             onClick={onClose}
             onKeyDown={stopRevealKey}
             aria-label="收起知识库侧栏"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-gemini-cyan"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-600"
           >
             <X className="w-4 h-4" />
           </button>
@@ -288,9 +288,9 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
       </div>
 
       {/* Mode Switcher Tabs */}
-      <div className="px-3 pt-2.5 pb-2 border-b border-white/10 bg-[#0a0f1a] shrink-0">
+      <div className="px-3 pt-2.5 pb-2 border-b border-slate-200 bg-slate-50 shrink-0">
         <div
-          className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/10"
+          className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-200/70 border border-slate-200"
           role="tablist"
           aria-label="知识库视图切换"
         >
@@ -302,8 +302,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             onKeyDown={stopRevealKey}
             className={`px-2 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap truncate ${
               activeTab === "books"
-                ? "bg-white text-slate-950 font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-white text-slate-900 shadow-sm font-semibold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
             }`}
           >
             书籍论文 ({AI_BOOKS_KNOWLEDGE_BASE.length})
@@ -321,8 +321,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             onKeyDown={stopRevealKey}
             className={`px-2 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap truncate ${
               activeTab === "team-kb"
-                ? "bg-gemini-purple text-white font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-violet-700 text-white font-semibold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
             }`}
           >
             链路A·工程KB ({TEAM_KNOWLEDGE_BASE.length})
@@ -340,8 +340,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             onKeyDown={stopRevealKey}
             className={`px-2 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap truncate ${
               activeTab === "runtime-kb"
-                ? "bg-emerald-400 text-slate-950 font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-emerald-700 text-white font-semibold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
             }`}
           >
             链路B·运行时 ({RUNTIME_WORKSHOP_KNOWLEDGE_BASE.length})
@@ -354,8 +354,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             onKeyDown={stopRevealKey}
             className={`px-2 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap truncate ${
               activeTab === "sources"
-                ? "bg-gemini-cyan text-slate-950 font-semibold"
-                : "text-slate-300 hover:text-white hover:bg-white/10"
+                ? "bg-sky-700 text-white font-semibold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
             }`}
           >
             来源索引 ({COURSE_RESOURCES.length})
@@ -364,7 +364,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
       </div>
 
       {/* Search & Filter Controls */}
-      <div className="p-3 border-b border-white/10 space-y-2 shrink-0 bg-[#0b101b]">
+      <div className="p-3 border-b border-slate-200 space-y-2 shrink-0 bg-slate-50/70">
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -390,7 +390,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                 ? "检索运行时领域知识库工坊"
                 : "检索课程来源索引"
             }
-            className="w-full pl-8 pr-8 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
+            className="w-full pl-8 pr-8 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
           />
           {searchQuery && (
             <button
@@ -398,7 +398,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               onClick={() => setSearchQuery("")}
               onKeyDown={stopRevealKey}
               aria-label="清空检索词"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer p-0.5"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -412,10 +412,10 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               onChange={(e) => setCategoryFilter(e.target.value as BookCategory | "ALL")}
               onKeyDown={stopRevealKey}
               aria-label="按分类筛选"
-              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200 focus:outline-none focus:border-gemini-cyan cursor-pointer"
+              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-800 focus:outline-none focus:border-sky-600 cursor-pointer"
             >
               {BOOK_CATEGORY_LIST.map((cat) => (
-                <option key={cat.id} value={cat.id} className="bg-[#090d16]">
+                <option key={cat.id} value={cat.id} className="bg-white text-slate-900">
                   {cat.label}
                 </option>
               ))}
@@ -426,13 +426,13 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               onChange={(e) => setKbCategoryFilter(e.target.value as KnowledgeCategory | "ALL")}
               onKeyDown={stopRevealKey}
               aria-label="按团队知识类型筛选"
-              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200 focus:outline-none focus:border-gemini-cyan cursor-pointer"
+              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-800 focus:outline-none focus:border-sky-600 cursor-pointer"
             >
-              <option value="ALL" className="bg-[#090d16]">
+              <option value="ALL" className="bg-white text-slate-900">
                 全部 9 类工程知识
               </option>
               {(Object.keys(KNOWLEDGE_CATEGORY_LABELS) as KnowledgeCategory[]).map((cat) => (
-                <option key={cat} value={cat} className="bg-[#090d16]">
+                <option key={cat} value={cat} className="bg-white text-slate-900">
                   {KNOWLEDGE_CATEGORY_LABELS[cat]}
                 </option>
               ))}
@@ -443,13 +443,13 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               onChange={(e) => setRuntimeStageFilter(e.target.value as RuntimePipelineStage | "ALL")}
               onKeyDown={stopRevealKey}
               aria-label="按运行时管线阶段筛选"
-              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-400 cursor-pointer"
+              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-800 focus:outline-none focus:border-emerald-600 cursor-pointer"
             >
-              <option value="ALL" className="bg-[#090d16]">
+              <option value="ALL" className="bg-white text-slate-900">
                 全部 6 个运行时管线阶段
               </option>
               {(Object.keys(RUNTIME_PIPELINE_STAGE_LABELS) as RuntimePipelineStage[]).map((st) => (
-                <option key={st} value={st} className="bg-[#090d16]">
+                <option key={st} value={st} className="bg-white text-slate-900">
                   {RUNTIME_PIPELINE_STAGE_LABELS[st]}
                 </option>
               ))}
@@ -460,13 +460,13 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               onChange={(e) => setSourceTypeFilter(e.target.value as ResourceSourceType | "ALL")}
               onKeyDown={stopRevealKey}
               aria-label="按来源类型筛选"
-              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200 focus:outline-none focus:border-gemini-cyan cursor-pointer"
+              className="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-800 focus:outline-none focus:border-sky-600 cursor-pointer"
             >
-              <option value="ALL" className="bg-[#090d16]">
+              <option value="ALL" className="bg-white text-slate-900">
                 全部来源类型
               </option>
               {(Object.keys(SOURCE_TYPE_LABELS) as ResourceSourceType[]).map((st) => (
-                <option key={st} value={st} className="bg-[#090d16]">
+                <option key={st} value={st} className="bg-white text-slate-900">
                   {SOURCE_TYPE_LABELS[st]}
                 </option>
               ))}
@@ -478,9 +478,9 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             onChange={(e) => setModuleFilter(e.target.value as ModuleFilter)}
             onKeyDown={stopRevealKey}
             aria-label="按课程模块筛选"
-            className="w-24 shrink-0 px-2 py-1.5 rounded-lg bg-white/5 border border-white/15 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-gemini-cyan cursor-pointer"
+            className="w-24 shrink-0 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] font-mono text-slate-800 focus:outline-none focus:border-sky-600 cursor-pointer"
           >
-            <option value="ALL" className="bg-[#090d16]">
+            <option value="ALL" className="bg-white text-slate-900">
               全部模块
             </option>
             {(activeTab === "team-kb"
@@ -489,7 +489,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               ? RUNTIME_WORKSHOP_MODULE_CODES
               : (["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13-Gov", "M13-Eng"] as const)
             ).map((m) => (
-              <option key={m} value={m} className="bg-[#090d16]">
+              <option key={m} value={m} className="bg-white text-slate-900">
                 {m}
               </option>
             ))}
@@ -501,8 +501,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             onKeyDown={stopRevealKey}
             className={`px-2 py-1.5 rounded-lg text-[11px] font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               expandAllDetails
-                ? "bg-white text-slate-950 border-white font-semibold"
-                : "bg-white/5 text-slate-300 border-white/15 hover:bg-white/10"
+                ? "bg-sky-700 text-white border-sky-700 font-semibold"
+                : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
             }`}
           >
             {expandAllDetails ? "收起详情" : "全部展开"}
@@ -517,8 +517,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               onKeyDown={stopRevealKey}
               className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 tagFilter === "ALL"
-                  ? "bg-white text-slate-950 font-semibold"
-                  : "text-slate-400 hover:text-white hover:bg-white/10"
+                  ? "bg-sky-700 text-white font-semibold"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/70"
               }`}
             >
               全部标签
@@ -531,8 +531,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                 onKeyDown={stopRevealKey}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   tagFilter === def.id
-                    ? "bg-gemini-purple text-white font-semibold"
-                    : "bg-white/5 text-slate-300 hover:text-white hover:bg-white/15"
+                    ? "bg-violet-700 text-white font-semibold"
+                    : "bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100"
                 }`}
               >
                 {def.label}
@@ -557,8 +557,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   onKeyDown={stopRevealKey}
                   className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     kbStatusFilter === item.id
-                      ? "bg-white text-slate-950 font-semibold"
-                      : "bg-white/5 text-slate-300 hover:text-white hover:bg-white/15"
+                      ? "bg-sky-700 text-white font-semibold"
+                      : "bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100"
                   }`}
                 >
                   {item.label}
@@ -574,7 +574,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                 type="button"
                 onClick={handleResetFilters}
                 onKeyDown={stopRevealKey}
-                className="text-[11px] text-slate-400 hover:text-white cursor-pointer whitespace-nowrap shrink-0"
+                className="text-[11px] text-sky-700 hover:underline cursor-pointer whitespace-nowrap shrink-0"
               >
                 清空筛选
               </button>
@@ -597,8 +597,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   onKeyDown={stopRevealKey}
                   className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     statusFilter === item.id
-                      ? "bg-white text-slate-950 font-semibold"
-                      : "bg-white/5 text-slate-300 hover:text-white hover:bg-white/15"
+                      ? "bg-sky-700 text-white font-semibold"
+                      : "bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100"
                   }`}
                 >
                   {item.label}
@@ -613,7 +613,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                 type="button"
                 onClick={handleResetFilters}
                 onKeyDown={stopRevealKey}
-                className="text-[11px] text-slate-400 hover:text-white cursor-pointer whitespace-nowrap shrink-0"
+                className="text-[11px] text-sky-700 hover:underline cursor-pointer whitespace-nowrap shrink-0"
               >
                 清空筛选
               </button>
@@ -623,42 +623,42 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
       </div>
 
       {/* Scrollable Catalog */}
-      <div onWheel={stopRevealWheel} className="flex-1 overflow-y-auto p-3 space-y-2">
+      <div onWheel={stopRevealWheel} className="flex-1 overflow-y-auto p-3 space-y-2 bg-slate-50/40">
         {activeTab === "team-kb" && (
-          <div className="rounded-xl border border-gemini-purple/30 bg-gemini-purple/[0.08] p-2.5 text-[11px] text-slate-300 leading-relaxed space-y-1">
-            <div className="flex items-center justify-between gap-2 font-medium text-white">
+          <div className="rounded-xl border border-violet-200 bg-violet-50/70 p-2.5 text-[11px] text-slate-700 leading-relaxed space-y-1">
+            <div className="flex items-center justify-between gap-2 font-medium text-slate-900">
               <span>链路 A · 团队工程知识库与仓库映射</span>
-              <span className="font-mono text-[10px] text-purple-200">
+              <span className="font-mono text-[10px] text-violet-700">
                 {KB_GOVERNANCE_RULES.repoRootPath}
               </span>
             </div>
-            <p className="text-slate-300">{KB_GOVERNANCE_RULES.personalVsTeamBoundary}</p>
-            <p className="text-slate-400">
+            <p className="text-slate-700">{KB_GOVERNANCE_RULES.personalVsTeamBoundary}</p>
+            <p className="text-slate-600">
               用后闭环：{KB_GOVERNANCE_RULES.postUseActions.join(" / ")}
             </p>
           </div>
         )}
 
         {activeTab === "runtime-kb" && (
-          <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/[0.08] p-2.5 text-[11px] text-slate-300 leading-relaxed space-y-1">
-            <div className="flex items-center justify-between gap-2 font-medium text-white">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-[11px] text-slate-700 leading-relaxed space-y-1">
+            <div className="flex items-center justify-between gap-2 font-medium text-slate-900">
               <span>链路 B · Agent 运行时领域知识库工坊</span>
-              <span className="font-mono text-[10px] text-emerald-300">
+              <span className="font-mono text-[10px] text-emerald-700">
                 {RUNTIME_KB_WORKSHOP_RULES.repoRootPath}
               </span>
             </div>
-            <p className="text-slate-300">{RUNTIME_KB_WORKSHOP_RULES.separationBoundary}</p>
-            <p className="text-amber-300/90">{RUNTIME_KB_WORKSHOP_RULES.simulationNotice}</p>
+            <p className="text-slate-700">{RUNTIME_KB_WORKSHOP_RULES.separationBoundary}</p>
+            <p className="text-amber-800">{RUNTIME_KB_WORKSHOP_RULES.simulationNotice}</p>
           </div>
         )}
 
         {activeTab === "sources" && (
-          <div className="rounded-xl border border-white/10 bg-white/[0.025] p-2.5 text-[11px] text-slate-300 leading-relaxed space-y-1">
-            <div className="flex items-center gap-1.5 font-medium text-white">
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+          <div className="rounded-xl border border-slate-200 bg-white p-2.5 text-[11px] text-slate-700 leading-relaxed space-y-1">
+            <div className="flex items-center gap-1.5 font-medium text-slate-900">
+              <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span>版权归属与核验原则（最近核验：{COURSE_LAST_REVIEWED_AT}）</span>
             </div>
-            <p className="text-slate-400">
+            <p className="text-slate-600">
               本索引仅做第一手链接归属、方法提炼与模块映射，不代表任何外部机构授权或背书；离线环境未逐仓库抓取 SPDX 原文的条目一律标为“许可证：待核验”。
             </p>
           </div>
@@ -666,14 +666,14 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
 
         {activeTab === "books" ? (
           filteredBooks.length === 0 ? (
-            <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-400 space-y-2">
+            <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-500 space-y-2">
               <BookOpen className="w-6 h-6 opacity-50" />
               <p>未找到匹配的书籍或论文。</p>
               <button
                 type="button"
                 onClick={handleResetFilters}
                 onKeyDown={stopRevealKey}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs cursor-pointer transition-colors"
               >
                 重置筛选条件
               </button>
@@ -686,8 +686,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   key={book.id}
                   className={`rounded-xl border transition-colors ${
                     isExpanded
-                      ? "bg-white/[0.06] border-gemini-cyan/40"
-                      : "bg-white/[0.02] border-white/10 hover:border-white/20"
+                      ? "bg-white border-sky-300 shadow-sm"
+                      : "bg-white border-slate-200 hover:border-slate-300"
                   }`}
                 >
                   <button
@@ -700,17 +700,17 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                     className="w-full p-2.5 text-left flex items-start justify-between gap-2 cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-white leading-snug">
+                      <div className="text-xs font-semibold text-slate-900 leading-snug">
                         {book.title}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
+                      <div className="text-[11px] font-mono text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
                         <span>{book.authorOrSource}</span>
                         <span aria-hidden="true">·</span>
                         <span>{book.sizeMB.toFixed(1)} MB</span>
                         <span aria-hidden="true">·</span>
-                        <span className="text-gemini-cyan">{book.targetModules.join("/")}</span>
+                        <span className="text-sky-700 font-semibold">{book.targetModules.join("/")}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="text-slate-300">
+                        <span className="text-slate-600">
                           {(bookTagsMap[book.id] || []).join(" / ")}
                         </span>
                       </div>
@@ -725,13 +725,13 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   </button>
 
                   {isExpanded && (
-                    <div className="px-2.5 pb-2.5 pt-1 border-t border-white/10 space-y-2 text-[11px]">
-                      <p className="text-slate-300 leading-relaxed">
-                        <span className="font-mono text-slate-400">核心提炼：</span>
+                    <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200 space-y-2 text-[11px]">
+                      <p className="text-slate-700 leading-relaxed">
+                        <span className="font-mono text-slate-500">核心提炼：</span>
                         {book.coreTakeaways}
                       </p>
-                      <p className="text-slate-200 leading-relaxed">
-                        <span className="font-mono text-gemini-cyan">课程应用：</span>
+                      <p className="text-slate-800 leading-relaxed">
+                        <span className="font-mono text-sky-700 font-semibold">课程应用：</span>
                         {book.courseApplication}
                       </p>
                       <div className="flex items-center gap-1 flex-wrap">
@@ -743,8 +743,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                             onKeyDown={stopRevealKey}
                             className={`px-1.5 py-0.5 rounded font-medium cursor-pointer transition-colors ${
                               tagFilter === tag
-                                ? "bg-gemini-purple text-white"
-                                : "bg-white/10 hover:bg-gemini-purple/60 text-slate-200"
+                                ? "bg-violet-700 text-white"
+                                : "bg-slate-100 hover:bg-violet-100 text-slate-700"
                             }`}
                           >
                             {tag}
@@ -759,7 +759,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                               type="button"
                               onClick={() => handleJumpModule(mod)}
                               onKeyDown={stopRevealKey}
-                              className="px-2 py-0.5 rounded bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 font-mono text-white transition-colors cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 hover:bg-sky-700 hover:text-white hover:border-sky-700 font-mono text-slate-700 transition-colors cursor-pointer"
                             >
                               {mod}
                             </button>
@@ -769,7 +769,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                           href={getBookGithubUrl(book)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-gemini-cyan hover:underline whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1 font-mono text-sky-700 font-semibold hover:underline whitespace-nowrap shrink-0"
                         >
                           <span>{book.externalUrl ? "arXiv PDF" : "GitHub PDF"}</span>
                           <ExternalLink className="w-3 h-3" />
@@ -783,14 +783,14 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
           )
         ) : activeTab === "team-kb" ? (
           filteredTeamKb.length === 0 ? (
-            <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-400 space-y-2">
+            <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-500 space-y-2">
               <BookOpen className="w-6 h-6 opacity-50" />
               <p>未找到匹配的团队工程知识条目。</p>
               <button
                 type="button"
                 onClick={handleResetFilters}
                 onKeyDown={stopRevealKey}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs cursor-pointer transition-colors"
               >
                 重置筛选条件
               </button>
@@ -800,19 +800,19 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
               const isExpanded = expandAllDetails || expandedKbId === entry.id;
               const statusTone =
                 entry.validationStatus === "deprecated"
-                  ? "text-rose-300"
+                  ? "text-rose-700 font-semibold"
                   : entry.validationStatus === "hypothesis"
-                  ? "text-amber-300"
-                  : "text-emerald-300";
+                  ? "text-amber-700 font-semibold"
+                  : "text-emerald-700 font-semibold";
               return (
                 <div
                   key={entry.id}
                   className={`rounded-xl border transition-colors ${
                     entry.validationStatus === "deprecated"
-                      ? "bg-rose-500/[0.04] border-rose-400/25"
+                      ? "bg-rose-50/60 border-rose-200"
                       : isExpanded
-                      ? "bg-white/[0.06] border-gemini-purple/45"
-                      : "bg-white/[0.02] border-white/10 hover:border-white/20"
+                      ? "bg-white border-violet-300 shadow-sm"
+                      : "bg-white border-slate-200 hover:border-slate-300"
                   }`}
                 >
                   <button
@@ -823,11 +823,11 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                     className="w-full p-2.5 text-left flex items-start justify-between gap-2 cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-white leading-snug">
+                      <div className="text-xs font-semibold text-slate-900 leading-snug">
                         {entry.title}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
-                        <span className="text-purple-200">
+                      <div className="text-[11px] font-mono text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
+                        <span className="text-violet-700 font-semibold">
                           {KNOWLEDGE_CATEGORY_LABELS[entry.category]}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -846,7 +846,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                         <span aria-hidden="true">·</span>
                         <span>{entry.updatedAt}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="text-gemini-cyan">{entry.modules.join("/")}</span>
+                        <span className="text-sky-700">{entry.modules.join("/")}</span>
                       </div>
                     </div>
                     <span className="text-slate-400 mt-0.5 shrink-0">
@@ -859,59 +859,59 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   </button>
 
                   {isExpanded && (
-                    <div className="px-2.5 pb-2.5 pt-1.5 border-t border-white/10 space-y-2 text-[11px]">
-                      <div className="text-slate-400 font-mono">
+                    <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200 space-y-2 text-[11px]">
+                      <div className="text-slate-500 font-mono">
                         维护人：{entry.owner} · 适用范围：{entry.scope}
                       </div>
-                      <p className="text-slate-200 leading-relaxed">{entry.summary}</p>
-                      <p className="text-slate-300 leading-relaxed">
-                        <span className="font-mono text-gemini-cyan">何时使用：</span>
+                      <p className="text-slate-800 leading-relaxed">{entry.summary}</p>
+                      <p className="text-slate-700 leading-relaxed">
+                        <span className="font-mono text-sky-700 font-semibold">何时使用：</span>
                         {entry.whenToUse}
                       </p>
                       <p
                         className={`leading-relaxed ${
                           entry.validationStatus === "deprecated"
-                            ? "text-rose-300"
-                            : "text-amber-300/95"
+                            ? "text-rose-700"
+                            : "text-amber-800"
                         }`}
                       >
-                        <span className="font-mono">警示与边界：</span>
+                        <span className="font-mono font-semibold">警示与边界：</span>
                         {entry.antiPatternOrWarning}
                       </p>
-                      <p className="text-slate-300 leading-relaxed">
-                        <span className="font-mono text-slate-400">迁移与裁剪：</span>
+                      <p className="text-slate-700 leading-relaxed">
+                        <span className="font-mono text-slate-500">迁移与裁剪：</span>
                         {entry.migrationNotes}
                       </p>
-                      <p className="text-slate-300 leading-relaxed">
-                        <span className="font-mono text-emerald-300">用后反馈：</span>
+                      <p className="text-slate-700 leading-relaxed">
+                        <span className="font-mono text-emerald-700 font-semibold">用后反馈：</span>
                         {entry.feedbackLoop}
                       </p>
 
-                      <div className="rounded-lg bg-black/55 border border-white/10 p-2 space-y-1.5">
+                      <div className="rounded-lg bg-slate-50 border border-slate-200 p-2 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] text-slate-400 truncate">
+                          <span className="font-mono text-[10px] text-slate-500 truncate">
                             仓库文件：{entry.repoPath}
                           </span>
                           <button
                             type="button"
                             onClick={() => void handleCopyKbSnippet(entry)}
                             onKeyDown={stopRevealKey}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
                           >
                             {copiedKbId === entry.id ? (
                               <>
-                                <Check className="w-3 h-3 text-emerald-400" />
+                                <Check className="w-3 h-3 text-emerald-600" />
                                 <span>已复制</span>
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3 h-3 text-gemini-cyan" />
+                                <Copy className="w-3 h-3 text-sky-600" />
                                 <span>复制片段</span>
                               </>
                             )}
                           </button>
                         </div>
-                        <pre className="font-mono text-[10px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+                        <pre className="font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
                           {entry.copyableSnippet}
                         </pre>
                       </div>
@@ -924,7 +924,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                               type="button"
                               onClick={() => handleJumpModule(mod)}
                               onKeyDown={stopRevealKey}
-                              className="px-2 py-0.5 rounded bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 font-mono text-white transition-colors cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 hover:bg-sky-700 hover:text-white hover:border-sky-700 font-mono text-slate-700 transition-colors cursor-pointer"
                             >
                               {mod}
                             </button>
@@ -942,14 +942,14 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
           )
         ) : activeTab === "runtime-kb" ? (
           filteredRuntimeKb.length === 0 ? (
-            <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-400 space-y-2">
+            <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-500 space-y-2">
               <BookOpen className="w-6 h-6 opacity-50" />
               <p>未找到匹配的运行时领域知识库工坊条目。</p>
               <button
                 type="button"
                 onClick={handleResetFilters}
                 onKeyDown={stopRevealKey}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs cursor-pointer transition-colors"
               >
                 重置筛选条件
               </button>
@@ -962,8 +962,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   key={entry.id}
                   className={`rounded-xl border transition-colors ${
                     isExpanded
-                      ? "bg-white/[0.06] border-emerald-400/45"
-                      : "bg-white/[0.02] border-white/10 hover:border-white/20"
+                      ? "bg-white border-emerald-300 shadow-sm"
+                      : "bg-white border-slate-200 hover:border-slate-300"
                   }`}
                 >
                   <button
@@ -974,11 +974,11 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                     className="w-full p-2.5 text-left flex items-start justify-between gap-2 cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-white leading-snug">
+                      <div className="text-xs font-semibold text-slate-900 leading-snug">
                         {entry.title}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
-                        <span className="text-emerald-300">
+                      <div className="text-[11px] font-mono text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
+                        <span className="text-emerald-700 font-semibold">
                           {RUNTIME_PIPELINE_STAGE_LABELS[entry.pipelineStage]}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -986,7 +986,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                         <span aria-hidden="true">·</span>
                         <span>{entry.version}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="text-gemini-cyan">{entry.modules.join("/")}</span>
+                        <span className="text-sky-700">{entry.modules.join("/")}</span>
                       </div>
                     </div>
                     <span className="text-slate-400 mt-0.5 shrink-0">
@@ -999,44 +999,44 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   </button>
 
                   {isExpanded && (
-                    <div className="px-2.5 pb-2.5 pt-1.5 border-t border-white/10 space-y-2 text-[11px]">
-                      <div className="text-slate-400 font-mono">
+                    <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200 space-y-2 text-[11px]">
+                      <div className="text-slate-500 font-mono">
                         维护人：{entry.owner} · 适用范围：{entry.scope}
                       </div>
-                      <p className="text-slate-200 leading-relaxed">{entry.summary}</p>
-                      <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/25 text-emerald-100">
-                        <span className="font-mono text-emerald-300">客观验收门禁：</span>
+                      <p className="text-slate-800 leading-relaxed">{entry.summary}</p>
+                      <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+                        <span className="font-mono text-emerald-700 font-semibold">客观验收门禁：</span>
                         {entry.evalGate}
                       </div>
-                      <p className="text-amber-300/95 leading-relaxed">
-                        <span className="font-mono">风险边界：</span>
+                      <p className="text-amber-800 leading-relaxed">
+                        <span className="font-mono font-semibold">风险边界：</span>
                         {entry.antiPatternOrWarning}
                       </p>
-                      <div className="rounded-lg bg-black/55 border border-white/10 p-2 space-y-1.5">
+                      <div className="rounded-lg bg-slate-50 border border-slate-200 p-2 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] text-slate-400 truncate">
+                          <span className="font-mono text-[10px] text-slate-500 truncate">
                             参考实现：{entry.repoPath}
                           </span>
                           <button
                             type="button"
                             onClick={() => void handleCopyKbSnippet(entry)}
                             onKeyDown={stopRevealKey}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
                           >
                             {copiedKbId === entry.id ? (
                               <>
-                                <Check className="w-3 h-3 text-emerald-400" />
+                                <Check className="w-3 h-3 text-emerald-600" />
                                 <span>已复制</span>
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3 h-3 text-emerald-300" />
+                                <Copy className="w-3 h-3 text-emerald-600" />
                                 <span>复制契约</span>
                               </>
                             )}
                           </button>
                         </div>
-                        <pre className="font-mono text-[10px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+                        <pre className="font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
                           {entry.copyableSnippet}
                         </pre>
                       </div>
@@ -1048,7 +1048,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                               type="button"
                               onClick={() => handleJumpModule(mod)}
                               onKeyDown={stopRevealKey}
-                              className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-400 hover:text-slate-950 font-mono text-emerald-200 transition-colors cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-700 hover:text-white hover:border-emerald-700 font-mono text-emerald-800 transition-colors cursor-pointer"
                             >
                               {mod}
                             </button>
@@ -1065,14 +1065,14 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             })
           )
         ) : filteredResources.length === 0 ? (
-          <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-400 space-y-2">
+          <div className="h-48 flex flex-col items-center justify-center text-center px-4 text-xs text-slate-500 space-y-2">
             <BookOpen className="w-6 h-6 opacity-50" />
             <p>未找到匹配的课程来源记录。</p>
             <button
               type="button"
               onClick={handleResetFilters}
               onKeyDown={stopRevealKey}
-              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs cursor-pointer transition-colors"
             >
               重置筛选条件
             </button>
@@ -1085,8 +1085,8 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                 key={res.id}
                 className={`rounded-xl border transition-colors ${
                   isExpanded
-                    ? "bg-white/[0.06] border-gemini-cyan/40"
-                    : "bg-white/[0.02] border-white/10 hover:border-white/20"
+                    ? "bg-white border-sky-300 shadow-sm"
+                    : "bg-white border-slate-200 hover:border-slate-300"
                 }`}
               >
                 <button
@@ -1099,23 +1099,23 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                   className="w-full p-2.5 text-left flex items-start justify-between gap-2 cursor-pointer"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-white leading-snug">
+                    <div className="text-xs font-semibold text-slate-900 leading-snug">
                       {res.title}
                     </div>
-                    <div className="text-[11px] font-mono text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
+                    <div className="text-[11px] font-mono text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap tabular-nums">
                       <span>{res.organization}</span>
                       <span aria-hidden="true">·</span>
                       <span>{SOURCE_TYPE_LABELS[res.sourceType]}</span>
                       <span aria-hidden="true">·</span>
                       <span
                         className={
-                          res.status === "needs-review" ? "text-amber-300" : "text-emerald-300"
+                          res.status === "needs-review" ? "text-amber-700 font-semibold" : "text-emerald-700 font-semibold"
                         }
                       >
                         {res.status === "needs-review" ? "随版本待复核" : "来源已核对"}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="text-slate-400">
+                      <span className="text-slate-500">
                         许可证：{res.licenseVerified ? res.license : "待核验"}
                       </span>
                     </div>
@@ -1130,22 +1130,22 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                 </button>
 
                 {isExpanded && (
-                  <div className="px-2.5 pb-2.5 pt-1 border-t border-white/10 space-y-2 text-[11px]">
-                    <p className="text-slate-300 leading-relaxed">
-                      <span className="font-mono text-slate-400">来源摘要：</span>
+                  <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200 space-y-2 text-[11px]">
+                    <p className="text-slate-700 leading-relaxed">
+                      <span className="font-mono text-slate-500">来源摘要：</span>
                       {res.summary}
                     </p>
-                    <p className="text-slate-200 leading-relaxed">
-                      <span className="font-mono text-gemini-cyan">课程用途：</span>
+                    <p className="text-slate-800 leading-relaxed">
+                      <span className="font-mono text-sky-700 font-semibold">课程用途：</span>
                       {res.useInCourse}
                     </p>
                     {res.cautions && (
-                      <p className="text-amber-300/90 leading-relaxed">
-                        <span className="font-mono">核验提醒：</span>
+                      <p className="text-amber-800 leading-relaxed">
+                        <span className="font-mono font-semibold">核验提醒：</span>
                         {res.cautions}
                       </p>
                     )}
-                    <div className="text-[10px] font-mono text-slate-400 tabular-nums">
+                    <div className="text-[10px] font-mono text-slate-500 tabular-nums">
                       核验日期：{res.reviewedAt} · 关联模块：{res.relatedModules.join(" / ")}
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-1">
@@ -1156,7 +1156,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                             type="button"
                             onClick={() => handleJumpModule(mod)}
                             onKeyDown={stopRevealKey}
-                            className="px-2 py-0.5 rounded bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 font-mono text-white transition-colors cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 hover:bg-sky-700 hover:text-white hover:border-sky-700 font-mono text-slate-700 transition-colors cursor-pointer"
                           >
                             {mod}
                           </button>
@@ -1166,7 +1166,7 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                         href={res.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-gemini-cyan hover:underline whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 font-mono text-sky-700 font-semibold hover:underline whitespace-nowrap shrink-0"
                       >
                         <span>原始出处</span>
                         <ExternalLink className="w-3 h-3" />

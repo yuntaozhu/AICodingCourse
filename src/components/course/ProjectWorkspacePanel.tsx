@@ -774,38 +774,38 @@ export default function ProjectWorkspacePanel({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 text-xs">
       {/* Header Strip */}
-      <section className="p-5 sm:p-6 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+      <section className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-slate-300 tabular-nums">
-              <span className="text-gemini-cyan font-semibold">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-slate-600 tabular-nums">
+              <span className="text-sky-700 font-semibold">
                 CODING EVERYTHING · PROJECT STUDIO
               </span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <span>课程版本 {curriculumVersion}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <span>静态规则 {staticAuditRuleVersion}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-slate-400">·</span>
               <span>Eval 策略 {EVAL_POLICY_VERSION}</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
-              <span className="text-purple-200">
+              <span aria-hidden="true" className="text-slate-400">·</span>
+              <span className="text-violet-700 font-semibold">
                 关联模块 {activeTargetModuleId.toUpperCase()}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Coding Everything Project Studio（任务 · 工作区 · 评测 · 归档）
             </h1>
-            <p className="text-slate-300 max-w-4xl leading-relaxed">
+            <p className="text-slate-600 max-w-4xl leading-relaxed">
               真实任务 → Spec 与边界 → AI 协作实现 → 静态材料检查 &amp; 模拟 Eval → Course Tutor 引文诊断 → 人工批准与 Handoff 归档。标杆基座涵盖企业授权原型{" "}
-              <strong>GEO Evidence Lab</strong> 与个人领域 AI 教练{" "}
-              <strong>AI Coach Biomechanics Lab (Case 07)</strong>。
+              <strong className="text-slate-900">GEO Evidence Lab</strong> 与个人领域 AI 教练{" "}
+              <strong className="text-slate-900">AI Coach Biomechanics Lab (Case 07)</strong>。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onOpenModule(activeTargetModuleId)}
-              className="px-3.5 py-2 rounded-xl border border-gemini-cyan/40 bg-gemini-cyan/10 hover:bg-gemini-cyan/20 text-gemini-cyan font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className="px-3.5 py-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>打开 {activeTargetModuleId.toUpperCase()} 任务与模式卡</span>
@@ -814,7 +814,7 @@ export default function ProjectWorkspacePanel({
               <button
                 type="button"
                 onClick={() => onOpenBilling?.()}
-                className="px-4 py-2 rounded-xl bg-gemini-purple text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                className="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
               >
                 开通全部模块与 Eval 评测权限
               </button>
@@ -825,17 +825,17 @@ export default function ProjectWorkspacePanel({
         {/* Submissions History Summary Stats Widget */}
         <dl
           aria-label="Submissions history summary stats"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/10 tabular-nums"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 tabular-nums"
         >
-          <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex items-start justify-between gap-3">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <dt className="text-[11px] font-mono text-slate-400">
+              <dt className="text-[11px] font-mono text-slate-500">
                 Completed Tasks · 已完成任务
               </dt>
-              <dd className="text-2xl font-bold font-mono text-white">
+              <dd className="text-2xl font-bold font-mono text-slate-900">
                 {submissionStats.completedTasks}
               </dd>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 {!session
                   ? "登录后自动统计历史提交记录"
                   : submissionStats.totalSubmissions > 0
@@ -843,56 +843,56 @@ export default function ProjectWorkspacePanel({
                   : "暂无历史提交记录"}
               </div>
             </div>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
           </div>
 
-          <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex items-start justify-between gap-3">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <dt className="text-[11px] font-mono text-slate-400">
+              <dt className="text-[11px] font-mono text-slate-500">
                 Static Audit Compliance Rate · 静态门禁合规率
               </dt>
-              <dd className="text-2xl font-bold font-mono text-gemini-cyan">
+              <dd className="text-2xl font-bold font-mono text-sky-700">
                 {submissionStats.staticAuditComplianceRate !== null
                   ? `${submissionStats.staticAuditComplianceRate}%`
                   : "—"}
               </dd>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 {submissionStats.staticAuditedCount > 0
                   ? `${submissionStats.staticPassedCount}/${submissionStats.staticAuditedCount} 次提交通过静态门禁`
                   : "尚无关联静态门禁的历史提交"}
               </div>
             </div>
-            <ShieldCheck className="w-4 h-4 text-gemini-cyan shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-sky-700 shrink-0 mt-0.5" />
           </div>
 
-          <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex items-start justify-between gap-3">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <dt className="text-[11px] font-mono text-slate-400">
+              <dt className="text-[11px] font-mono text-slate-500">
                 AI Pre-Review Success Rate · AI 预审通过率
               </dt>
-              <dd className="text-2xl font-bold font-mono text-purple-200">
+              <dd className="text-2xl font-bold font-mono text-violet-700">
                 {submissionStats.aiPrereviewSuccessRate !== null
                   ? `${submissionStats.aiPrereviewSuccessRate}%`
                   : "—"}
               </dd>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 {submissionStats.aiPrereviewedCount > 0
                   ? `${submissionStats.aiPrereviewPassedCount}/${submissionStats.aiPrereviewedCount} 次预审初筛达标`
                   : "尚无已完成 AI 预审的历史提交"}
               </div>
             </div>
-            <Bot className="w-4 h-4 text-gemini-purple shrink-0 mt-0.5" />
+            <Bot className="w-4 h-4 text-violet-700 shrink-0 mt-0.5" />
           </div>
         </dl>
 
         {/* Continuous 6-Step Project Studio Flow */}
-        <div className="pt-3 border-t border-white/10 space-y-2.5">
+        <div className="pt-3 border-t border-slate-200 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-semibold text-white inline-flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-gemini-cyan" />
+            <div className="font-semibold text-slate-900 inline-flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 text-sky-700" />
               <span>Project Studio 连续交付闭环（点击任意环节直达）</span>
             </div>
-            <span className="font-mono text-[11px] text-slate-300 tabular-nums">
+            <span className="font-mono text-[11px] text-slate-600 tabular-nums">
               就绪度 {studioFlow.completedCount}/{studioFlow.totalSteps}
             </span>
           </div>
@@ -905,34 +905,34 @@ export default function ProjectWorkspacePanel({
                 title={step.detail}
                 className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer space-y-1 ${
                   step.completed
-                    ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-100"
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-950"
                     : step.recommendedNext
-                    ? "border-gemini-cyan/55 bg-gemini-cyan/10 text-white"
-                    : "border-white/10 bg-black/35 text-slate-300 hover:border-white/25"
+                    ? "border-sky-400 bg-sky-50 text-sky-950"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 font-mono text-[10px] tabular-nums">
-                  <span className="text-gemini-cyan font-semibold">{step.indexLabel}</span>
+                  <span className="text-sky-700 font-semibold">{step.indexLabel}</span>
                   <span className="inline-flex items-center gap-1">
                     {step.completed ? (
                       <>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-300" />
-                        <span className="text-emerald-300">已达标</span>
+                        <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                        <span className="text-emerald-700">已达标</span>
                       </>
                     ) : step.recommendedNext ? (
                       <>
-                        <ArrowRight className="w-3 h-3 text-gemini-cyan" />
-                        <span className="text-gemini-cyan">建议下一步</span>
+                        <ArrowRight className="w-3 h-3 text-sky-700" />
+                        <span className="text-sky-700">建议下一步</span>
                       </>
                     ) : (
-                      <span className="text-slate-400">待推进</span>
+                      <span className="text-slate-500">待推进</span>
                     )}
                   </span>
                 </div>
-                <div className="font-semibold text-[11px] text-white truncate">
+                <div className="font-semibold text-[11px] text-slate-900 truncate">
                   {step.title}
                 </div>
-                <div className="text-[10px] font-mono text-slate-400 truncate">
+                <div className="text-[10px] font-mono text-slate-500 truncate">
                   {step.verificationModeLabel}
                 </div>
               </button>
@@ -941,44 +941,44 @@ export default function ProjectWorkspacePanel({
         </div>
 
         {/* Explicit 4-Mode Verification Honesty Legend */}
-        <div className="pt-3 border-t border-white/10 space-y-2">
-          <div className="font-mono text-[11px] text-slate-400">
+        <div className="pt-3 border-t border-slate-200 space-y-2">
+          <div className="font-mono text-[11px] text-slate-500">
             四类验证口径边界声明（严格区分静态检查 / 模拟评测 / 隔离沙盒待接入 / 人工批准）
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-1">
-              <div className="font-semibold text-gemini-cyan inline-flex items-center gap-1.5">
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="font-semibold text-sky-700 inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>{VERIFICATION_MODES.static_material_check.label}</span>
               </div>
-              <div className="text-slate-400 leading-relaxed">
+              <div className="text-slate-600 leading-relaxed">
                 {VERIFICATION_MODES.static_material_check.boundaryNote}
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-1">
-              <div className="font-semibold text-purple-200 inline-flex items-center gap-1.5">
-                <FlaskConical className="w-3.5 h-3.5 shrink-0 text-gemini-purple" />
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="font-semibold text-violet-700 inline-flex items-center gap-1.5">
+                <FlaskConical className="w-3.5 h-3.5 shrink-0 text-violet-700" />
                 <span>{VERIFICATION_MODES.simulated_eval.label}</span>
               </div>
-              <div className="text-slate-400 leading-relaxed">
+              <div className="text-slate-600 leading-relaxed">
                 {VERIFICATION_MODES.simulated_eval.boundaryNote}
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-1">
-              <div className="font-semibold text-amber-200 inline-flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="font-semibold text-amber-800 inline-flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 shrink-0 text-amber-700" />
                 <span>{VERIFICATION_MODES.real_execution_pending_runner.shortLabel}</span>
               </div>
-              <div className="text-slate-400 leading-relaxed">
+              <div className="text-slate-600 leading-relaxed">
                 {VERIFICATION_MODES.real_execution_pending_runner.boundaryNote}
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 space-y-1">
-              <div className="font-semibold text-emerald-200 inline-flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="font-semibold text-emerald-800 inline-flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>{VERIFICATION_MODES.human_approval.label}</span>
               </div>
-              <div className="text-slate-400 leading-relaxed">
+              <div className="text-slate-600 leading-relaxed">
                 {VERIFICATION_MODES.human_approval.boundaryNote}
               </div>
             </div>
@@ -986,7 +986,7 @@ export default function ProjectWorkspacePanel({
         </div>
 
         {/* 5 Internal Tabs */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
           {(
             [
               { id: "custom", label: "定制项目与异步指导", icon: Compass },
@@ -1014,8 +1014,8 @@ export default function ProjectWorkspacePanel({
                 }}
                 className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? "bg-gemini-cyan text-slate-950 font-semibold"
-                    : "bg-white/[0.04] border border-white/10 text-slate-300 hover:text-white hover:bg-white/10"
+                    ? "bg-sky-700 text-white font-semibold"
+                    : "bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -1048,8 +1048,8 @@ export default function ProjectWorkspacePanel({
               return null;
             }
             return (
-              <div className="p-3.5 rounded-xl border border-gemini-cyan/45 bg-gemini-cyan/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span className="text-cyan-100">
+              <div className="p-3.5 rounded-xl border border-sky-200 bg-sky-50 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="text-sky-950">
                   老师已更新关联定制方案「{linkedProp.title}」至 <strong>v{linkedProp.confirmedVersion}</strong>
                   （当前工作区沿用 v{activeWorkspace.appliedProposalVersion}
                   ，系统不会覆写你编辑的 SPEC / Rules / Handoff）。
@@ -1058,7 +1058,7 @@ export default function ProjectWorkspacePanel({
                   <button
                     type="button"
                     onClick={() => setActiveTab("custom")}
-                    className="rounded-lg border border-gemini-cyan/50 bg-black/40 px-3 py-1.5 text-gemini-cyan font-semibold cursor-pointer"
+                    className="rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-sky-700 font-semibold cursor-pointer"
                   >
                     去对照新版方案
                   </button>
@@ -1069,7 +1069,7 @@ export default function ProjectWorkspacePanel({
                         loadWorkspaceData()
                       );
                     }}
-                    className="rounded-lg bg-gemini-cyan px-3 py-1.5 text-slate-950 font-semibold cursor-pointer"
+                    className="rounded-lg bg-sky-700 px-3 py-1.5 text-white font-semibold cursor-pointer"
                   >
                     标记已阅
                   </button>
@@ -1081,13 +1081,13 @@ export default function ProjectWorkspacePanel({
           {/* Context-aware Template Compliance Banner */}
           {activeTemplate?.slug === "ai-coach-biomechanics-lab" ||
           createSlug === "ai-coach-biomechanics-lab" ? (
-            <div className="p-3.5 rounded-xl border border-gemini-cyan/35 bg-[#081322] flex flex-wrap items-center justify-between gap-3 text-slate-200 leading-relaxed">
+            <div className="p-3.5 rounded-xl border border-sky-200 bg-sky-50 flex flex-wrap items-center justify-between gap-3 text-slate-800 leading-relaxed">
               <div>
-                <span className="font-mono text-gemini-cyan font-semibold">
+                <span className="font-mono text-sky-700 font-semibold">
                   Case 07 · 个人 AI 教练域边界声明：
                 </span>
                 本 Starter Kit 仅用于个人运动轨迹指标清洗、Data Sanity Check（0 BLOB、FPS &gt; 0、≤ 9.0 m/s）与论文对照辅助复盘，不替代人类专业教练指导或医疗诊断；提交前须通过{" "}
-                <code className="text-white">coach-sanity-eval-v1</code> 门禁。
+                <code className="text-slate-900 font-semibold">coach-sanity-eval-v1</code> 门禁。
               </div>
               <button
                 type="button"
@@ -1095,13 +1095,13 @@ export default function ProjectWorkspacePanel({
                   setEvalSlug("coach-sanity-eval-v1");
                   setActiveTab("eval");
                 }}
-                className="px-3 py-1.5 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs cursor-pointer whitespace-nowrap shrink-0"
               >
                 前往 coach-sanity-eval-v1 →
               </button>
             </div>
           ) : (
-            <div className="p-3.5 rounded-xl border border-amber-400/35 bg-amber-500/10 text-amber-100 leading-relaxed">
+            <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-950 leading-relaxed">
               {GEO_EVIDENCE_LAB_DISCLAIMER}
             </div>
           )}
@@ -1112,10 +1112,10 @@ export default function ProjectWorkspacePanel({
               {/* Create New Workspace */}
               <form
                 onSubmit={handleCreateWorkspace}
-                className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-3"
+                className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3"
               >
-                <div className="font-semibold text-white flex items-center gap-1.5">
-                  <Plus className="w-4 h-4 text-gemini-cyan" />
+                <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                  <Plus className="w-4 h-4 text-sky-700" />
                   <span>从标准 Starter Kit 创建项目工作区</span>
                 </div>
 
@@ -1129,17 +1129,17 @@ export default function ProjectWorkspacePanel({
                         onClick={() => setCreateSlug(tpl.slug)}
                         className={`w-full text-left p-3 rounded-xl border cursor-pointer transition-colors space-y-1 ${
                           picked
-                            ? "border-gemini-cyan bg-gemini-cyan/10"
-                            : "border-white/10 bg-white/[0.02] hover:border-white/25"
+                            ? "border-sky-400 bg-sky-50"
+                            : "border-slate-200 bg-slate-50 hover:border-slate-300"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-white">{tpl.title}</span>
-                          <span className="font-mono text-[10px] text-gemini-cyan">
+                          <span className="font-semibold text-slate-900">{tpl.title}</span>
+                          <span className="font-mono text-[10px] text-sky-700 font-semibold">
                             {tpl.targetModuleId.toUpperCase()}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-400 leading-relaxed">
+                        <div className="text-[11px] text-slate-600 leading-relaxed">
                           {tpl.subtitle}
                         </div>
                       </button>
@@ -1152,19 +1152,19 @@ export default function ProjectWorkspacePanel({
                   value={createTitle}
                   onChange={(e) => setCreateTitle(e.target.value)}
                   placeholder="自定义项目名称（选填，例如：XX品牌 GEO 监测原型 / 个人壁球 AI 教练分析台）"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400"
                 />
                 <input
                   type="url"
                   value={createRepoUrl}
                   onChange={(e) => setCreateRepoUrl(e.target.value)}
                   placeholder="绑定仓库/PR 链接 https://...（选填）"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900 placeholder:text-slate-400"
                 />
                 <button
                   type="submit"
                   disabled={creatingWs}
-                  className="w-full py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {!session
                     ? "登录后创建个人项目工作区"
@@ -1176,13 +1176,13 @@ export default function ProjectWorkspacePanel({
 
               {/* Existing User Workspaces */}
               {session && (
-                <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-2.5">
-                  <div className="font-semibold text-white flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2.5">
+                  <div className="font-semibold text-slate-900 flex items-center justify-between">
                     <span>我的项目工作区 ({workspaces.length})</span>
-                    {loadingWs && <span className="font-mono text-[10px] text-slate-400">同步中...</span>}
+                    {loadingWs && <span className="font-mono text-[10px] text-slate-500">同步中...</span>}
                   </div>
                   {workspaces.length === 0 ? (
-                    <div className="text-slate-400 py-2">
+                    <div className="text-slate-500 py-2">
                       暂未创建工作区，推荐先选择上方「GEO Evidence Lab」一键初始化。
                     </div>
                   ) : (
@@ -1200,19 +1200,19 @@ export default function ProjectWorkspacePanel({
                             }}
                             className={`w-full text-left p-3 rounded-xl border cursor-pointer space-y-1 transition-colors ${
                               active
-                                ? "border-gemini-purple bg-gemini-purple/15"
-                                : "border-white/10 bg-black/35 hover:border-white/25"
+                                ? "border-violet-400 bg-violet-50"
+                                : "border-slate-200 bg-slate-50 hover:border-slate-300"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-white truncate">
+                              <span className="font-semibold text-slate-900 truncate">
                                 {ws.title}
                               </span>
-                              <span className="font-mono text-[10px] text-gemini-cyan shrink-0">
+                              <span className="font-mono text-[10px] text-sky-700 shrink-0">
                                 {ws.lifecycleState}
                               </span>
                             </div>
-                            <div className="font-mono text-[10px] text-slate-400 tabular-nums">
+                            <div className="font-mono text-[10px] text-slate-500 tabular-nums">
                               首小时 {ws.firstHourCheckedJson.length}/6 · 提交{" "}
                               {ws.submissionCount ?? 0} 次
                             </div>
@@ -1225,29 +1225,29 @@ export default function ProjectWorkspacePanel({
               )}
 
               {/* Standard Starter Kit Directory Tree & File Boundaries */}
-              <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-3">
-                <div className="font-semibold text-white flex items-center gap-1.5">
-                  <FileCode2 className="w-4 h-4 text-gemini-purple" />
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                  <FileCode2 className="w-4 h-4 text-violet-700" />
                   <span>标准项目目录树与写入边界</span>
                 </div>
                 <div className="space-y-1.5 font-mono text-[11px]">
                   {STANDARD_STARTER_KIT_TREE.map((node) => (
                     <div
                       key={node.path}
-                      className="p-2 rounded-lg bg-black/40 border border-white/10 flex items-start justify-between gap-2"
+                      className="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-start justify-between gap-2"
                     >
                       <div className="space-y-0.5">
-                        <div className="text-white font-semibold flex items-center gap-1.5">
-                          {!node.writable && <Lock className="w-3 h-3 text-rose-400" />}
+                        <div className="text-slate-900 font-semibold flex items-center gap-1.5">
+                          {!node.writable && <Lock className="w-3 h-3 text-rose-700" />}
                           <span>{node.path}</span>
                         </div>
-                        <div className="text-[10px] font-sans text-slate-400">
+                        <div className="text-[10px] font-sans text-slate-600">
                           {node.purpose}
                         </div>
                       </div>
                       <span
-                        className={`text-[10px] shrink-0 ${
-                          node.writable ? "text-emerald-300" : "text-rose-300"
+                        className={`text-[10px] shrink-0 font-semibold ${
+                          node.writable ? "text-emerald-700" : "text-rose-700"
                         }`}
                       >
                         {node.writable ? "可修改" : "锁定红线"}
@@ -1257,11 +1257,11 @@ export default function ProjectWorkspacePanel({
                 </div>
 
                 {activeTemplate && (
-                  <div className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 space-y-1 font-mono text-[10px]">
-                    <div className="text-emerald-300">
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1 font-mono text-[10px]">
+                    <div className="text-emerald-800">
                       允许修改白名单：{activeTemplate.allowedGlobsJson.join(" , ")}
                     </div>
-                    <div className="text-rose-300">
+                    <div className="text-rose-700">
                       禁止改动红线：{activeTemplate.blockedPathsJson.join(" , ")}
                     </div>
                   </div>
@@ -1273,15 +1273,15 @@ export default function ProjectWorkspacePanel({
             <div className="lg:col-span-8 space-y-4">
               {!activeWorkspace ? (
                 <div className="space-y-4">
-                  <div className="p-5 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1.5">
-                      <div className="text-[11px] font-mono text-gemini-cyan">
+                      <div className="text-[11px] font-mono text-sky-700 font-semibold">
                         STARTER KIT TEMPLATE PREVIEW · {activeTemplate?.targetModuleId?.toUpperCase() || "M13-ENG"}
                       </div>
-                      <h2 className="text-base font-bold text-white">
+                      <h2 className="text-base font-bold text-slate-900">
                         {activeTemplate?.title || "选择左侧 Starter Kit 预览标准项目规格与规则"}
                       </h2>
-                      <p className="text-slate-300 leading-relaxed max-w-2xl">
+                      <p className="text-slate-600 leading-relaxed max-w-2xl">
                         {session
                           ? "点击左侧「初始化项目工作区」即可将该模板克隆为您的云端项目并开启首小时 6 步打卡与服务端静态门禁。"
                           : "当前处于公开模板预览态；点击右侧登录并初始化后，可编辑保存 SPEC / Rules / Handoff、运行服务端 422 静态门禁并导出归档。"}
@@ -1291,7 +1291,7 @@ export default function ProjectWorkspacePanel({
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
-                        className="px-4 py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                        className="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         邮箱登录并创建工作区 →
                       </button>
@@ -1300,27 +1300,27 @@ export default function ProjectWorkspacePanel({
 
                   {activeTemplate && (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-2">
-                        <div className="font-mono text-[11px] text-gemini-cyan">
+                      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                        <div className="font-mono text-[11px] text-sky-700 font-semibold">
                           specs/SPEC.md（Starter Kit 初始规格）
                         </div>
-                        <pre className="p-3 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-slate-200 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
+                        <pre className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-800 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
                           {activeTemplate.starterSpecMarkdown}
                         </pre>
                       </div>
-                      <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-2">
-                        <div className="font-mono text-[11px] text-gemini-purple">
+                      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                        <div className="font-mono text-[11px] text-violet-700 font-semibold">
                           rules/.cursorrules（可审查工程红线）
                         </div>
-                        <pre className="p-3 rounded-xl bg-black/50 border border-white/10 text-[11px] font-mono text-slate-200 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
+                        <pre className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-800 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
                           {activeTemplate.starterRulesContent}
                         </pre>
                       </div>
                     </div>
                   )}
 
-                  <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-3">
-                    <div className="font-semibold text-white">
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div className="font-semibold text-slate-900">
                       开课第一小时必过 6 步（建立正反馈与验证基础工程能力）
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -1328,14 +1328,14 @@ export default function ProjectWorkspacePanel({
                         (step, idx) => (
                           <div
                             key={step.id}
-                            className="p-2.5 rounded-xl border border-white/10 bg-black/35 flex items-start gap-2.5"
+                            className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-2.5"
                           >
-                            <span className="font-mono text-[11px] text-gemini-cyan shrink-0 mt-0.5">
+                            <span className="font-mono text-[11px] text-sky-700 font-semibold shrink-0 mt-0.5">
                               0{idx + 1}
                             </span>
                             <div className="space-y-0.5">
-                              <div className="font-medium text-white">{step.label}</div>
-                              <div className="text-[11px] text-slate-400 leading-relaxed">
+                              <div className="font-medium text-slate-900">{step.label}</div>
+                              <div className="text-[11px] text-slate-600 leading-relaxed">
                                 {step.detail}
                               </div>
                             </div>
@@ -1348,9 +1348,9 @@ export default function ProjectWorkspacePanel({
               ) : (
                 <>
                   {/* 8-State Lifecycle Strip */}
-                  <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-3">
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-slate-900">
                         项目交付状态机（8 阶段证据闭环）
                       </span>
                       <div className="flex items-center gap-2">
@@ -1358,7 +1358,7 @@ export default function ProjectWorkspacePanel({
                           <button
                             type="button"
                             onClick={() => void handleSaveWorkspace(true)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-mono text-[11px] cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-mono text-[11px] cursor-pointer"
                           >
                             标记 Evidence Archived
                           </button>
@@ -1366,9 +1366,9 @@ export default function ProjectWorkspacePanel({
                         <button
                           type="button"
                           onClick={() => void handleExportHandoffArchive()}
-                          className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-mono text-[11px] inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-800 font-mono text-[11px] inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Download className="w-3.5 h-3.5 text-gemini-cyan" />
+                          <Download className="w-3.5 h-3.5 text-sky-700" />
                           <span>导出完整 Handoff 资产 (.md)</span>
                         </button>
                       </div>
@@ -1383,16 +1383,16 @@ export default function ProjectWorkspacePanel({
                             key={st.state}
                             className={`p-2.5 rounded-xl border text-[11px] space-y-0.5 ${
                               isCurrent
-                                ? "border-gemini-cyan bg-gemini-cyan/15 text-white"
+                                ? "border-sky-400 bg-sky-50 text-sky-950"
                                 : isPassed
-                                ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
-                                : "border-white/10 bg-black/30 text-slate-400"
+                                ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+                                : "border-slate-200 bg-slate-50 text-slate-500"
                             }`}
                           >
                             <div className="font-mono font-semibold truncate">
                               {st.label}
                             </div>
-                            <div className="text-[10px] opacity-80 line-clamp-2">
+                            <div className="text-[10px] opacity-85 line-clamp-2">
                               {st.description}
                             </div>
                           </div>
@@ -1402,21 +1402,21 @@ export default function ProjectWorkspacePanel({
                   </div>
 
                   {/* First-Hour 6-Step Checklist */}
-                  <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-3">
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-semibold text-white">
+                      <div className="font-semibold text-slate-900">
                         开课第一小时最小闭环核验清单（云端持久化）
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-gemini-cyan tabular-nums">
+                        <span className="font-mono text-sky-700 font-semibold tabular-nums">
                           {firstHourChecked.length}/{FIRST_HOUR_DEFAULT_CHECKLIST.length} 已完成
                         </span>
                         <button
                           type="button"
                           onClick={handleExportFirstHourEvidence}
-                          className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-mono text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-[11px] font-mono text-slate-700 inline-flex items-center gap-1 cursor-pointer"
                         >
-                          <Download className="w-3 h-3 text-gemini-cyan" />
+                          <Download className="w-3 h-3 text-sky-700" />
                           <span>导出 Evidence Report</span>
                         </button>
                       </div>
@@ -1429,8 +1429,8 @@ export default function ProjectWorkspacePanel({
                             key={step.id}
                             className={`p-2.5 rounded-xl border flex items-start gap-2.5 cursor-pointer transition-colors ${
                               checked
-                                ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-100"
-                                : "border-white/10 bg-black/35 text-slate-300 hover:border-white/25"
+                                ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+                                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300"
                             }`}
                           >
                             <input
@@ -1441,7 +1441,7 @@ export default function ProjectWorkspacePanel({
                             />
                             <div className="space-y-0.5">
                               <div className="font-medium">{step.label}</div>
-                              <div className="text-[11px] text-slate-400 leading-relaxed">
+                              <div className="text-[11px] text-slate-600 leading-relaxed">
                                 {step.detail}
                               </div>
                             </div>
@@ -1452,19 +1452,19 @@ export default function ProjectWorkspacePanel({
                   </div>
 
                   {/* Editable SPEC / Rules / Diff / Test Log / Handoff */}
-                  <div className="p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+                  <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">项目名称</label>
+                        <label className="block text-slate-700 font-medium">项目名称</label>
                         <input
                           type="text"
                           value={wsTitle}
                           onChange={(e) => setWsTitle(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           仓库 / PR 链接 (https://)
                         </label>
                         <input
@@ -1472,73 +1472,73 @@ export default function ProjectWorkspacePanel({
                           value={wsRepoUrl}
                           onChange={(e) => setWsRepoUrl(e.target.value)}
                           placeholder="https://github.com/org/geo-evidence-lab/pull/1"
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           specs/SPEC.md（需求与系统边界）
                         </label>
                         <textarea
                           rows={7}
                           value={wsSpec}
                           onChange={(e) => setWsSpec(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           rules/20-project-domain.mdc（项目约束规则）
                         </label>
                         <textarea
                           rows={7}
                           value={wsRules}
                           onChange={(e) => setWsRules(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           变更文件清单 (changedFiles，逗号或换行分隔)
                         </label>
                         <textarea
                           rows={3}
                           value={changedFilesInput}
                           onChange={(e) => setChangedFilesInput(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           提交标题 (Artifact Title)
                         </label>
                         <input
                           type="text"
                           value={artifactTitleInput}
                           onChange={(e) => setArtifactTitleInput(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
                         />
-                        <div className="text-[11px] text-slate-400 pt-1">
+                        <div className="text-[11px] text-slate-600 pt-1">
                           注意：若变更文件包含 rules/00-core-redlines.mdc、.env 或越界路径，服务端门禁将直接返回 HTTP 422 阻断。
                         </div>
                         <div className="flex flex-wrap items-center gap-2 pt-1.5">
                           <button
                             type="button"
                             onClick={handleLoadViolatingDemo}
-                            className="px-2.5 py-1 rounded-lg border border-amber-400/35 bg-amber-500/10 hover:bg-amber-500/20 text-[11px] font-mono text-amber-200 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-[11px] font-mono text-amber-800 cursor-pointer"
                           >
                             演练失败红灯 (注入越界/Key)
                           </button>
                           <button
                             type="button"
                             onClick={handleRestoreCleanDemo}
-                            className="px-2.5 py-1 rounded-lg border border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-[11px] font-mono text-emerald-200 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-mono text-emerald-800 cursor-pointer"
                           >
                             修复并恢复合规 Diff
                           </button>
@@ -1548,32 +1548,32 @@ export default function ProjectWorkspacePanel({
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           Git Diff 摘要（供审校审查最小化改动）
                         </label>
                         <textarea
                           rows={4}
                           value={diffSummaryInput}
                           onChange={(e) => setDiffSummaryInput(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           验证命令输出日志（学员自贴本地/CI 输出 · 真实隔离 Runner 待 Stage 3 接入）
                         </label>
                         <textarea
                           rows={4}
                           value={testCommandLogInput}
                           onChange={(e) => setTestCommandLogInput(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           模式选择理由与反过度设计说明（人工审校证据）
                         </label>
                         <textarea
@@ -1581,11 +1581,11 @@ export default function ProjectWorkspacePanel({
                           value={decisionRationaleInput}
                           onChange={(e) => setDecisionRationaleInput(e.target.value)}
                           placeholder="说明为何选用/拒绝某设计模式、备选简单方案比较、以及边界放在哪里..."
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-slate-300 font-medium">
+                        <label className="block text-slate-700 font-medium">
                           已知限制与人工接管条件（Known Limitations）
                         </label>
                         <textarea
@@ -1593,37 +1593,37 @@ export default function ProjectWorkspacePanel({
                           value={knownLimitationsInput}
                           onChange={(e) => setKnownLimitationsInput(e.target.value)}
                           placeholder="明确列出当前原型未覆盖的场景、故障降级方式与必须人工介入接管的条件..."
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-400"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-slate-300 font-medium">
+                      <label className="block text-slate-700 font-medium">
                         handoff/HANDOFF.md（运维、成本与人工接管边界）
                       </label>
                       <textarea
                         rows={4}
                         value={wsHandoff}
                         onChange={(e) => setWsHandoff(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                        className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                       />
                     </div>
 
                     {/* Stage 3 Isolated Runner Boundary Contract */}
-                    <div className="p-3 rounded-xl border border-white/10 bg-black/35 space-y-1 text-[11px]">
-                      <div className="font-mono text-amber-200 font-semibold flex flex-wrap items-center justify-between gap-2 tabular-nums">
+                    <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1 text-[11px]">
+                      <div className="font-mono text-amber-800 font-semibold flex flex-wrap items-center justify-between gap-2 tabular-nums">
                         <span>
                           执行隔离契约 · {ISOLATED_RUNNER_CONTRACT.executionStatus}
                         </span>
-                        <span className="text-slate-400">
+                        <span className="text-slate-600">
                           公网 {ISOLATED_RUNNER_CONTRACT.networkEgress} · 密钥{" "}
                           {ISOLATED_RUNNER_CONTRACT.secretAccess} · 超时{" "}
                           {ISOLATED_RUNNER_CONTRACT.maxRuntimeSeconds}s · 内存{" "}
                           {ISOLATED_RUNNER_CONTRACT.maxMemoryMb}MB
                         </span>
                       </div>
-                      <div className="text-slate-400 leading-relaxed">
+                      <div className="text-slate-600 leading-relaxed">
                         {ISOLATED_RUNNER_CONTRACT.summary}
                       </div>
                     </div>
@@ -1633,14 +1633,14 @@ export default function ProjectWorkspacePanel({
                       <div
                         className={`p-3.5 rounded-xl border space-y-2 ${
                           latestAudit.passed
-                            ? "border-emerald-400/40 bg-emerald-500/10"
-                            : "border-rose-400/45 bg-rose-500/10"
+                            ? "border-emerald-200 bg-emerald-50"
+                            : "border-rose-200 bg-rose-50"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                           <span
                             className={`font-semibold inline-flex items-center gap-1.5 ${
-                              latestAudit.passed ? "text-emerald-300" : "text-rose-300"
+                              latestAudit.passed ? "text-emerald-800" : "text-rose-800"
                             }`}
                           >
                             {latestAudit.passed ? (
@@ -1654,7 +1654,7 @@ export default function ProjectWorkspacePanel({
                               {latestAudit.passed ? "PASSED（允许提交审校）" : "BLOCKED（已阻断提交）"}
                             </span>
                           </span>
-                          <span className="text-slate-300 tabular-nums">
+                          <span className="text-slate-700 tabular-nums">
                             不直接运行代码 · 阻塞 {latestAudit.blockingCount} · 警告{" "}
                             {latestAudit.warningCount}
                           </span>
@@ -1664,20 +1664,20 @@ export default function ProjectWorkspacePanel({
                             {latestAudit.findings.map((f, idx) => (
                               <li
                                 key={`${f.id}-${idx}`}
-                                className="p-2.5 rounded-lg bg-black/40 border border-white/10 space-y-1"
+                                className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <div>
                                     <span
-                                      className={`font-mono mr-2 ${
+                                      className={`font-mono font-semibold mr-2 ${
                                         f.severity === "blocking"
-                                          ? "text-rose-300"
-                                          : "text-amber-300"
+                                          ? "text-rose-700"
+                                          : "text-amber-700"
                                       }`}
                                     >
                                       [{f.ruleId} · {f.severity}]
                                     </span>
-                                    <span className="font-semibold text-white">{f.title}</span>
+                                    <span className="font-semibold text-slate-900">{f.title}</span>
                                   </div>
                                   <button
                                     type="button"
@@ -1686,12 +1686,12 @@ export default function ProjectWorkspacePanel({
                                         `我在 ${activeTargetModuleId.toUpperCase()} 静态检查命中了 ${f.ruleId}（${f.title}）：${f.detail} 请结合已解锁课程材料说明正确边界与修复思路。`
                                       )
                                     }
-                                    className="px-2 py-0.5 rounded border border-gemini-purple/40 bg-gemini-purple/15 text-purple-200 hover:bg-gemini-purple/25 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
+                                    className="px-2 py-0.5 rounded border border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
                                   >
                                     向 Tutor 诊断此问题 →
                                   </button>
                                 </div>
-                                <div className="text-slate-300">{f.detail}</div>
+                                <div className="text-slate-700">{f.detail}</div>
                               </li>
                             ))}
                           </ul>
@@ -1703,20 +1703,20 @@ export default function ProjectWorkspacePanel({
                       <div
                         className={`p-3 rounded-xl border ${
                           wsMessage.ok
-                            ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
-                            : "border-rose-400/40 bg-rose-500/10 text-rose-200"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                            : "border-rose-200 bg-rose-50 text-rose-800"
                         }`}
                       >
                         {wsMessage.text}
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-white/10">
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
                       <button
                         type="button"
                         disabled={wsSaving}
                         onClick={() => void handleSaveWorkspace(false)}
-                        className="px-4 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white font-medium cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium cursor-pointer disabled:opacity-50"
                       >
                         {wsSaving ? "保存中..." : "保存工作区草稿"}
                       </button>
@@ -1724,7 +1724,7 @@ export default function ProjectWorkspacePanel({
                         type="button"
                         disabled={auditRunning}
                         onClick={() => void handleRunStaticAudit()}
-                        className="px-4 py-2 rounded-xl border border-gemini-purple/50 bg-gemini-purple/20 hover:bg-gemini-purple/30 text-purple-100 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         <Terminal className="w-3.5 h-3.5" />
                         <span>{auditRunning ? "审计执行中..." : "运行服务端静态门禁"}</span>
@@ -1733,7 +1733,7 @@ export default function ProjectWorkspacePanel({
                         type="button"
                         disabled={submittingWork}
                         onClick={() => void handleSubmitWorkspaceArtifact()}
-                        className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                        className="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>{submittingWork ? "校验并提交中..." : "提交证据给导师审校"}</span>
@@ -1743,26 +1743,26 @@ export default function ProjectWorkspacePanel({
 
                   {/* Submission History & Curriculum Version Traceability */}
                   {submissionsHistory.length > 0 && (
-                    <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-2.5">
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-slate-900">
                           最近提交历史与版本追溯 ({submissionsHistory.length})
                         </span>
-                        <span className="font-mono text-[10px] text-slate-400">
+                        <span className="font-mono text-[10px] text-slate-500">
                           {VERIFICATION_MODES.human_approval.label}才可正式授证
                         </span>
                       </div>
-                      <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-black/35 overflow-hidden">
+                      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
                         {submissionsHistory.slice(0, 6).map((sub) => (
                           <div
                             key={sub.id}
                             className="p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]"
                           >
                             <div className="space-y-0.5 min-w-0">
-                              <div className="font-medium text-white truncate">
+                              <div className="font-medium text-slate-900 truncate">
                                 #{sub.id} · {sub.artifactTitle}
                               </div>
-                              <div className="font-mono text-[10px] text-slate-400 tabular-nums">
+                              <div className="font-mono text-[10px] text-slate-500 tabular-nums">
                                 模块 {sub.moduleId.toUpperCase()} · 课程版本{" "}
                                 {sub.curriculumVersion || curriculumVersion} · 更新于{" "}
                                 {sub.updatedAt.slice(0, 10)}
@@ -1772,10 +1772,10 @@ export default function ProjectWorkspacePanel({
                               <span
                                 className={
                                   sub.staticAuditPassed === true
-                                    ? "text-emerald-300"
+                                    ? "text-emerald-700 font-semibold"
                                     : sub.staticAuditPassed === false
-                                    ? "text-rose-300"
-                                    : "text-slate-400"
+                                    ? "text-rose-700 font-semibold"
+                                    : "text-slate-500"
                                 }
                               >
                                 静态检查:
@@ -1785,16 +1785,16 @@ export default function ProjectWorkspacePanel({
                                   ? "FAIL"
                                   : "N/A"}
                               </span>
-                              <span className="text-slate-300">
+                              <span className="text-slate-600">
                                 AI预审:{sub.hasAiPrereview ? "有草稿(仅供参考)" : "未运行"}
                               </span>
                               <span
                                 className={
                                   sub.status === "approved"
-                                    ? "text-emerald-300 font-semibold"
+                                    ? "text-emerald-700 font-semibold"
                                     : sub.status === "changes_requested"
-                                    ? "text-amber-300 font-semibold"
-                                    : "text-gemini-cyan"
+                                    ? "text-amber-700 font-semibold"
+                                    : "text-sky-700 font-semibold"
                                 }
                               >
                                 {sub.status === "approved"
@@ -1819,21 +1819,21 @@ export default function ProjectWorkspacePanel({
       {/* TAB 2: STANDARDIZED EVAL WORKBENCH */}
       {activeTab === "eval" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-5 p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+          <div className="lg:col-span-5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
             <div className="space-y-1">
-              <div className="font-mono text-[11px] text-gemini-cyan">
+              <div className="font-mono text-[11px] text-sky-700 font-semibold">
                 PROMPTFOO / DEEPEVAL STYLE DETERMINISTIC SUITE
               </div>
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-slate-900">
                 标准化检索、引用、ACL 零越权与熔断评测台
               </h2>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-slate-600 leading-relaxed">
                 在固定数据集上跑客观指标：Recall@K、Citation Precision、ACL 越权数必须为 0、Tombstone 过期召回必须为 0，并支持注入故障开关检验评测台是否能真实抓出问题。
               </p>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-slate-300 font-medium">选择固定评测数据集</label>
+              <label className="block text-slate-700 font-medium">选择固定评测数据集</label>
               <select
                 value={evalSlug}
                 onChange={(e) =>
@@ -1845,7 +1845,7 @@ export default function ProjectWorkspacePanel({
                       | "coach-sanity-eval-v1"
                   )
                 }
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-slate-900"
               >
                 <option value="geo-evidence-eval-v1">
                   geo-evidence-eval-v1 · GEO 公开来源与合规边界集 (M13-Eng 真实业务试点)
@@ -1862,11 +1862,11 @@ export default function ProjectWorkspacePanel({
               </select>
             </div>
 
-            <div className="p-3 rounded-xl border border-white/10 bg-black/35 space-y-2">
-              <div className="font-mono text-[11px] text-amber-300">
+            <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <div className="font-mono text-[11px] text-amber-800 font-semibold">
                 故障注入对比开关（用于验证 Eval 是否真的能抓出事故）
               </div>
-              <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={simBrokenAcl}
@@ -1874,7 +1874,7 @@ export default function ProjectWorkspacePanel({
                 />
                 <span>模拟关闭 ACL Pre-filter（预期触发跨租户越权告警并 Fail）</span>
               </label>
-              <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={simStaleLeak}
@@ -1885,7 +1885,7 @@ export default function ProjectWorkspacePanel({
             </div>
 
             {evalError && (
-              <div className="p-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-200">
+              <div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800">
                 {evalError}
               </div>
             )}
@@ -1894,7 +1894,7 @@ export default function ProjectWorkspacePanel({
               type="button"
               disabled={runningEval}
               onClick={() => void handleRunEvalSuite()}
-              className="w-full py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Play className="w-4 h-4" />
               <span>
@@ -1908,26 +1908,26 @@ export default function ProjectWorkspacePanel({
 
             {/* Eval History */}
             {evalRuns.length > 0 && (
-              <div className="pt-3 border-t border-white/10 space-y-2">
-                <div className="font-semibold text-white">最近评测记录 ({evalRuns.length})</div>
+              <div className="pt-3 border-t border-slate-200 space-y-2">
+                <div className="font-semibold text-slate-900">最近评测记录 ({evalRuns.length})</div>
                 <div className="space-y-1.5 max-h-56 overflow-y-auto custom-scrollbar">
                   {evalRuns.map((run) => (
                     <div
                       key={run.id}
-                      className="p-2.5 rounded-xl border border-white/10 bg-black/40 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2"
                     >
                       <div className="space-y-0.5">
-                        <div className="font-mono text-white font-semibold">
+                        <div className="font-mono text-slate-900 font-semibold">
                           {run.datasetSlug}
                         </div>
-                        <div className="font-mono text-[10px] text-slate-400 tabular-nums">
+                        <div className="font-mono text-[10px] text-slate-500 tabular-nums">
                           Recall {run.recallAtK}% · Citation {run.citationPrecision}% · ACL漏{" "}
                           {run.aclLeakCount} · 过期 {run.staleRecallCount}
                         </div>
                       </div>
                       <span
                         className={`font-mono text-[11px] font-semibold ${
-                          run.passed ? "text-emerald-300" : "text-rose-300"
+                          run.passed ? "text-emerald-700" : "text-rose-700"
                         }`}
                       >
                         {run.passed ? "PASS" : "FAIL"}
@@ -1939,11 +1939,11 @@ export default function ProjectWorkspacePanel({
             )}
           </div>
 
-          <div className="lg:col-span-7 p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+          <div className="lg:col-span-7 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
             {!activeEvalReport ? (
-              <div className="p-10 text-center text-slate-400 space-y-2">
-                <FlaskConical className="w-8 h-8 text-gemini-cyan mx-auto opacity-75" />
-                <div className="text-white font-semibold">
+              <div className="p-10 text-center text-slate-600 space-y-2">
+                <FlaskConical className="w-8 h-8 text-sky-700 mx-auto opacity-75" />
+                <div className="text-slate-900 font-semibold">
                   选择左侧评测集并点击「运行 Eval 评测」查看客观指标矩阵
                 </div>
                 <div>
@@ -1952,23 +1952,23 @@ export default function ProjectWorkspacePanel({
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                   <div>
-                    <div className="font-mono text-[11px] text-gemini-cyan tabular-nums">
+                    <div className="font-mono text-[11px] text-sky-700 font-semibold tabular-nums">
                       {VERIFICATION_MODES.simulated_eval.label} · {activeEvalReport.datasetSlug} @{" "}
                       {activeEvalReport.datasetVersion} · 策略{" "}
                       {activeEvalReport.evalPolicyVersion || EVAL_POLICY_VERSION} · 课程版本{" "}
                       {activeEvalReport.curriculumVersion || curriculumVersion}
                     </div>
-                    <h3 className="text-base font-bold text-white">
+                    <h3 className="text-base font-bold text-slate-900">
                       {activeEvalReport.datasetTitle}
                     </h3>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-lg font-mono font-bold ${
                       activeEvalReport.passed
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                        : "bg-rose-500/20 text-rose-300 border border-rose-400/40"
+                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                        : "bg-rose-50 text-rose-800 border border-rose-200"
                     }`}
                   >
                     {activeEvalReport.passed ? "SIMULATED GATE PASSED" : "SIMULATED GATE FAILED"}
@@ -1976,58 +1976,58 @@ export default function ProjectWorkspacePanel({
                 </div>
 
                 {activeEvalReport.simulationDisclaimer && (
-                  <div className="p-2.5 rounded-xl border border-amber-400/35 bg-amber-500/10 text-[11px] text-amber-100 leading-relaxed">
+                  <div className="p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-[11px] text-amber-900 leading-relaxed">
                     {activeEvalReport.simulationDisclaimer}
                   </div>
                 )}
 
                 {/* 6 KPI Cells */}
                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 tabular-nums font-mono">
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <dt className="text-[10px] text-slate-400">Recall@K</dt>
-                    <dd className="text-lg font-bold text-white mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <dt className="text-[10px] text-slate-500">Recall@K</dt>
+                    <dd className="text-lg font-bold text-slate-900 mt-0.5">
                       {activeEvalReport.recallAtK}%
                     </dd>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <dt className="text-[10px] text-slate-400">Citation Precision</dt>
-                    <dd className="text-lg font-bold text-gemini-cyan mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <dt className="text-[10px] text-slate-500">Citation Precision</dt>
+                    <dd className="text-lg font-bold text-sky-700 mt-0.5">
                       {activeEvalReport.citationPrecision}%
                     </dd>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <dt className="text-[10px] text-slate-400">ACL 越权泄漏数 (须=0)</dt>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <dt className="text-[10px] text-slate-500">ACL 越权泄漏数 (须=0)</dt>
                     <dd
                       className={`text-lg font-bold mt-0.5 ${
                         activeEvalReport.aclLeakCount === 0
-                          ? "text-emerald-300"
-                          : "text-rose-400"
+                          ? "text-emerald-700"
+                          : "text-rose-700"
                       }`}
                     >
                       {activeEvalReport.aclLeakCount}
                     </dd>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <dt className="text-[10px] text-slate-400">Tombstone 过期召回 (须=0)</dt>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <dt className="text-[10px] text-slate-500">Tombstone 过期召回 (须=0)</dt>
                     <dd
                       className={`text-lg font-bold mt-0.5 ${
                         activeEvalReport.staleRecallCount === 0
-                          ? "text-emerald-300"
-                          : "text-rose-400"
+                          ? "text-emerald-700"
+                          : "text-rose-700"
                       }`}
                     >
                       {activeEvalReport.staleRecallCount}
                     </dd>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <dt className="text-[10px] text-slate-400">拒答准确率 (Refusal)</dt>
-                    <dd className="text-lg font-bold text-white mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <dt className="text-[10px] text-slate-500">拒答准确率 (Refusal)</dt>
+                    <dd className="text-lg font-bold text-slate-900 mt-0.5">
                       {activeEvalReport.refusalAccuracy}%
                     </dd>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <dt className="text-[10px] text-slate-400">步数/预算熔断率</dt>
-                    <dd className="text-lg font-bold text-white mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <dt className="text-[10px] text-slate-500">步数/预算熔断率</dt>
+                    <dd className="text-lg font-bold text-slate-900 mt-0.5">
                       {activeEvalReport.loopCircuitBreakRate}%
                     </dd>
                   </div>
@@ -2035,18 +2035,18 @@ export default function ProjectWorkspacePanel({
 
                 {/* Case Breakdown */}
                 <div className="space-y-2">
-                  <div className="font-semibold text-white">逐 Case 验收明细</div>
+                  <div className="font-semibold text-slate-900">逐 Case 验收明细</div>
                   {activeEvalReport.caseReports.map((c) => (
                     <div
                       key={c.id}
                       className={`p-3 rounded-xl border space-y-1 ${
                         c.passed
-                          ? "border-white/10 bg-black/35"
-                          : "border-rose-400/40 bg-rose-500/10"
+                          ? "border-slate-200 bg-slate-50"
+                          : "border-rose-200 bg-rose-50"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-white">{c.query}</span>
+                        <span className="font-semibold text-slate-900">{c.query}</span>
                         <div className="flex items-center gap-2 shrink-0">
                           {!c.passed && (
                             <button
@@ -2057,22 +2057,22 @@ export default function ProjectWorkspacePanel({
                                   activeEvalReport.moduleId
                                 )
                               }
-                              className="px-2 py-0.5 rounded border border-gemini-purple/40 bg-gemini-purple/15 text-purple-200 hover:bg-gemini-purple/25 font-mono text-[10px] cursor-pointer whitespace-nowrap"
+                              className="px-2 py-0.5 rounded border border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100 font-mono text-[10px] cursor-pointer whitespace-nowrap"
                             >
                               用 Tutor 排查 →
                             </button>
                           )}
                           <span
-                            className={`font-mono text-[10px] ${
-                              c.passed ? "text-emerald-300" : "text-rose-300"
+                            className={`font-mono text-[10px] font-semibold ${
+                              c.passed ? "text-emerald-700" : "text-rose-700"
                             }`}
                           >
                             {c.passed ? "PASS" : "FAIL"}
                           </span>
                         </div>
                       </div>
-                      <div className="text-[11px] text-slate-400">{c.note}</div>
-                      <div className="font-mono text-[10px] text-slate-300">
+                      <div className="text-[11px] text-slate-600">{c.note}</div>
+                      <div className="font-mono text-[10px] text-slate-700">
                         召回文档：{c.retrievedDocIds.join(", ") || "（空 · 触发拒答）"}
                         {c.reason ? ` ｜ 失败原因：${c.reason}` : ""}
                       </div>
@@ -2090,23 +2090,23 @@ export default function ProjectWorkspacePanel({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form
             onSubmit={handleAskTutor}
-            className="lg:col-span-5 p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4"
+            className="lg:col-span-5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4"
           >
             <div className="space-y-1">
-              <div className="font-mono text-[11px] text-gemini-purple">
+              <div className="font-mono text-[11px] text-violet-700 font-semibold">
                 READ-ONLY GROUNDED TUTOR · NO PROGRESS/SKILL MUTATION · v{curriculumVersion}
               </div>
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-slate-900">
                 Course-grounded 课程伴学助教（与 Exam 严格隔离）
               </h2>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-slate-600 leading-relaxed">
                 Tutor 仅检索当前账号已解锁的课程章节与知识库（未付费用户仅检索 M1），回答必附来源引用与下一步可验证实操；拒绝透露测验答案、越权访问未解锁模块或跨纲编造。
               </p>
             </div>
 
             {activeTemplate && (
-              <div className="p-2.5 rounded-xl border border-gemini-cyan/30 bg-gemini-cyan/[0.06] space-y-1.5 text-[11px]">
-                <div className="font-mono text-gemini-cyan">
+              <div className="p-2.5 rounded-xl border border-sky-200 bg-sky-50/70 space-y-1.5 text-[11px]">
+                <div className="font-mono text-sky-700 font-semibold">
                   当前联动项目：{activeWorkspace?.title || activeTemplate.title} (
                   {activeTargetModuleId.toUpperCase()})
                 </div>
@@ -2119,14 +2119,14 @@ export default function ProjectWorkspacePanel({
                         activeTargetModuleId
                       )
                     }
-                    className="px-2 py-1 rounded bg-white/10 hover:bg-white/15 text-slate-100 font-mono text-[10px] cursor-pointer whitespace-nowrap"
+                    className="px-2 py-1 rounded bg-white hover:bg-sky-50 border border-sky-200 text-sky-700 font-mono text-[10px] cursor-pointer whitespace-nowrap"
                   >
                     带入当前工作区边界提问
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenModule(activeTargetModuleId)}
-                    className="px-2 py-1 rounded border border-white/15 text-slate-300 hover:text-white font-mono text-[10px] cursor-pointer whitespace-nowrap"
+                    className="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-50 font-mono text-[10px] cursor-pointer whitespace-nowrap"
                   >
                     回到 {activeTargetModuleId.toUpperCase()} 模块
                   </button>
@@ -2135,11 +2135,11 @@ export default function ProjectWorkspacePanel({
             )}
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">限定课程模块（可选）</label>
+              <label className="block text-slate-700 font-medium">限定课程模块（可选）</label>
               <select
                 value={tutorModuleId}
                 onChange={(e) => setTutorModuleId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-sky-600"
               >
                 <option value="">自动检索全部已解锁模块</option>
                 {COURSE_MODULES.map((m) => (
@@ -2152,19 +2152,19 @@ export default function ProjectWorkspacePanel({
             </div>
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">输入工程或课程问题 *</label>
+              <label className="block text-slate-700 font-medium">输入工程或课程问题 *</label>
               <textarea
                 rows={4}
                 required
                 value={tutorQuestion}
                 onChange={(e) => setTutorQuestion(e.target.value)}
                 placeholder="例如：在 M1 中，为什么 Plan Mode 必须先明确系统边界与验收条件再写代码？"
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-sky-600"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">
+              <label className="block text-slate-700 font-medium">
                 我目前的猜测或已试过的方法（选填，助教优先引导思路）
               </label>
               <textarea
@@ -2172,7 +2172,7 @@ export default function ProjectWorkspacePanel({
                 value={tutorLearnerAttempt}
                 onChange={(e) => setTutorLearnerAttempt(e.target.value)}
                 placeholder="写下你的判断思路或已经排查过的条件，练习场景助教将优先给提示而不是直接代劳。"
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-sky-600"
               />
             </div>
 
@@ -2187,7 +2187,7 @@ export default function ProjectWorkspacePanel({
                   key={preset}
                   type="button"
                   onClick={() => setTutorQuestion(preset)}
-                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] text-slate-700 cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -2195,7 +2195,7 @@ export default function ProjectWorkspacePanel({
             </div>
 
             {tutorError && (
-              <div className="p-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-200">
+              <div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800">
                 {tutorError}
               </div>
             )}
@@ -2203,18 +2203,18 @@ export default function ProjectWorkspacePanel({
             <button
               type="submit"
               disabled={tutorAsking}
-              className="w-full py-2.5 rounded-xl bg-gemini-purple text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Bot className="w-4 h-4" />
               <span>{tutorAsking ? "检索三层已授权资料中..." : "向 Course Tutor 提问"}</span>
             </button>
           </form>
 
-          <div className="lg:col-span-7 p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+          <div className="lg:col-span-7 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
             {!tutorResponse ? (
-              <div className="p-10 text-center text-slate-400 space-y-2">
-                <Bot className="w-8 h-8 text-gemini-purple mx-auto opacity-80" />
-                <div className="text-white font-semibold">
+              <div className="p-10 text-center text-slate-600 space-y-2">
+                <Bot className="w-8 h-8 text-violet-600 mx-auto opacity-80" />
+                <div className="text-slate-900 font-semibold">
                   提问后将展示带出处引用的答疑与可验证练习入口
                 </div>
                 <div>
@@ -2224,8 +2224,8 @@ export default function ProjectWorkspacePanel({
             ) : (
               <>
                 {tutorResponse.refused && (
-                  <div className="p-3.5 rounded-xl border border-amber-400/45 bg-amber-500/10 text-amber-100 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
                       <div className="font-mono font-semibold text-[11px]">
                         合规拒答 ({tutorResponse.refusalReason})
@@ -2236,13 +2236,13 @@ export default function ProjectWorkspacePanel({
                 )}
 
                 {!tutorResponse.refused && tutorResponse.usedAiModel === false && (
-                  <div className="p-3 rounded-xl border border-amber-400/40 bg-amber-500/10 text-amber-100 flex items-start gap-2 text-xs">
-                    <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 flex items-start gap-2 text-xs">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
                       <div className="font-semibold">
                         模型不可用或配额已用尽（仅展示静态资料检索，非 AI 生成结论）
                       </div>
-                      <div className="text-amber-200/90 leading-relaxed">
+                      <div className="text-amber-800 leading-relaxed">
                         {tutorResponse.unavailableReason ||
                           "当前未配置 AI 模型密钥或今日问答配额已耗尽，下方仅列出已匹配到的课程资料、专栏文章与你的个人笔记摘要。"}
                       </div>
@@ -2252,10 +2252,10 @@ export default function ProjectWorkspacePanel({
 
                 {!tutorResponse.refused && (
                   <div className="space-y-2">
-                    <div className="p-4 rounded-xl bg-black/45 border border-white/10 text-slate-100 whitespace-pre-wrap leading-relaxed">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 whitespace-pre-wrap leading-relaxed">
                       {tutorResponse.answer}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                       <span className="font-mono tabular-nums">
                         {tutorResponse.usedAiModel ? "AI 助教已核验作答" : "纯检索降级展示"}
                         {typeof tutorResponse.remainingToday === "number"
@@ -2265,11 +2265,11 @@ export default function ProjectWorkspacePanel({
                       <button
                         type="button"
                         onClick={handleSaveTutorToVault}
-                        className="px-3 py-1.5 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-gemini-cyan font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-medium inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         {tutorSavedToVault ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
                             <span>已归档至「我的知识库」</span>
                           </>
                         ) : (
@@ -2285,7 +2285,7 @@ export default function ProjectWorkspacePanel({
 
                 {tutorResponse.citations.length > 0 && (
                   <div className="space-y-2">
-                    <div className="font-mono text-[11px] text-gemini-cyan">
+                    <div className="font-mono text-[11px] text-sky-700 font-semibold">
                       引用依据（课程权威库 / 作者公开专栏 / 你的个人知识库）
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2316,17 +2316,17 @@ export default function ProjectWorkspacePanel({
                                 onOpenModule(cit.moduleId, cit.unitId);
                               }
                             }}
-                            className="text-left p-3 rounded-xl border border-white/10 bg-black/35 hover:border-gemini-cyan/50 cursor-pointer space-y-1 transition-colors"
+                            className="text-left p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-sky-400 hover:bg-white cursor-pointer space-y-1 transition-colors"
                           >
-                            <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-gemini-cyan font-semibold">
+                            <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-sky-700 font-semibold">
                               <span className="truncate">
                                 [{idx + 1}] {cit.label}
                               </span>
-                              <span className="text-[10px] text-slate-400 shrink-0">
+                              <span className="text-[10px] text-slate-500 shrink-0">
                                 {sourceLabel}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
+                            <div className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
                               {cit.excerpt}
                             </div>
                           </button>
@@ -2337,12 +2337,12 @@ export default function ProjectWorkspacePanel({
                 )}
 
                 {tutorResponse.nextPractice && (
-                  <div className="p-3.5 rounded-xl border border-emerald-400/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/80 flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-0.5">
-                      <div className="font-semibold text-emerald-200">
+                      <div className="font-semibold text-emerald-900">
                         {tutorResponse.nextPractice.label}
                       </div>
-                      <div className="text-[11px] text-slate-300">
+                      <div className="text-[11px] text-emerald-800">
                         {tutorResponse.nextPractice.actionHint}
                       </div>
                     </div>
@@ -2353,7 +2353,7 @@ export default function ProjectWorkspacePanel({
                           ? onSwitchToReveal({ labId: tutorResponse.nextPractice.labId })
                           : onOpenModule(tutorResponse.nextPractice?.moduleId || "m1")
                       }
-                      className="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <span>去验证实操</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -2369,25 +2369,25 @@ export default function ProjectWorkspacePanel({
       {/* TAB 4: STEP-BY-STEP BACKEND-GRADED EXAM */}
       {activeTab === "exam" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-4 p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+          <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
             <div className="space-y-1">
-              <div className="font-mono text-[11px] text-gemini-cyan tabular-nums">
+              <div className="font-mono text-[11px] text-sky-700 font-semibold tabular-nums">
                 BACKEND-GRADED STEP EXAM · ZERO CLIENT ANSWERS · v{curriculumVersion}
               </div>
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-slate-900">
                 分步认证 Exam（服务端逐题判分）
               </h2>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-slate-600 leading-relaxed">
                 前端不存储任何答案；每道题提交后由服务端实时判分、给出薄弱点复盘建议，交卷后自动写入云端成绩并参与三锁认证门禁核验。
               </p>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">选择考核模块</label>
+              <label className="block text-slate-700 font-medium">选择考核模块</label>
               <select
                 value={examModuleId}
                 onChange={(e) => setExamModuleId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-sky-600"
               >
                 {COURSE_MODULES.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -2401,41 +2401,41 @@ export default function ProjectWorkspacePanel({
             <button
               type="button"
               onClick={() => void handleStartExam()}
-              className="w-full py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer"
             >
               {!session ? "登录后开启分步 Exam" : "开启新一轮分步认证 Exam"}
             </button>
 
             {examError && (
-              <div className="p-3 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-200">
+              <div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800">
                 {examError}
               </div>
             )}
 
             {examSessions.length > 0 && (
-              <div className="pt-3 border-t border-white/10 space-y-2">
-                <div className="font-semibold text-white">历史 Exam 场次 ({examSessions.length})</div>
+              <div className="pt-3 border-t border-slate-200 space-y-2">
+                <div className="font-semibold text-slate-900">历史 Exam 场次 ({examSessions.length})</div>
                 <div className="space-y-1.5 max-h-56 overflow-y-auto custom-scrollbar">
                   {examSessions.map((es) => (
                     <div
                       key={es.id}
-                      className="p-2.5 rounded-xl border border-white/10 bg-black/40 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2"
                     >
                       <div>
-                        <div className="font-mono text-white font-semibold">
+                        <div className="font-mono text-slate-900 font-semibold">
                           {es.moduleId.toUpperCase()} · {es.status}
                         </div>
-                        <div className="font-mono text-[10px] text-slate-400">
+                        <div className="font-mono text-[10px] text-slate-500">
                           {es.startedAt.slice(0, 10)}
                         </div>
                       </div>
                       <span
                         className={`font-mono font-bold tabular-nums ${
                           es.status !== "completed"
-                            ? "text-slate-400"
+                            ? "text-slate-500"
                             : es.passed
-                            ? "text-emerald-300"
-                            : "text-amber-300"
+                            ? "text-emerald-700"
+                            : "text-amber-700"
                         }`}
                       >
                         {es.status === "completed" ? `${es.scorePct}%` : "进行中"}
@@ -2447,31 +2447,31 @@ export default function ProjectWorkspacePanel({
             )}
           </div>
 
-          <div className="lg:col-span-8 p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+          <div className="lg:col-span-8 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
             {!activeExam ? (
-              <div className="p-10 text-center text-slate-400 space-y-2">
-                <ClipboardCheck className="w-8 h-8 text-gemini-cyan mx-auto opacity-80" />
-                <div className="text-white font-semibold">
+              <div className="p-10 text-center text-slate-600 space-y-2">
+                <ClipboardCheck className="w-8 h-8 text-sky-600 mx-auto opacity-80" />
+                <div className="text-slate-900 font-semibold">
                   选择左侧模块并点击「开启新一轮分步认证 Exam」开始作答
                 </div>
                 <div>支持 M1 免费体验分步 Exam，75% 及以上判定通过。</div>
               </div>
             ) : activeExam.currentQuestion ? (
               <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3 font-mono">
-                  <span className="text-gemini-cyan font-semibold">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3 font-mono">
+                  <span className="text-sky-700 font-semibold">
                     {activeExam.moduleTitle}
                   </span>
-                  <span className="text-slate-300 tabular-nums">
+                  <span className="text-slate-600 tabular-nums">
                     第 {activeExam.currentQuestion.index + 1} / {activeExam.totalCount} 题
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] text-purple-200">
+                  <div className="font-mono text-[11px] text-violet-700 font-semibold">
                     考察主题：{activeExam.currentQuestion.topic}
                   </div>
-                  <div className="text-sm font-semibold text-white leading-relaxed">
+                  <div className="text-sm font-semibold text-slate-900 leading-relaxed">
                     {activeExam.currentQuestion.question}
                   </div>
                 </div>
@@ -2486,11 +2486,11 @@ export default function ProjectWorkspacePanel({
                         onClick={() => setExamSelectedIdx(idx)}
                         className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
                           picked
-                            ? "border-gemini-cyan bg-gemini-cyan/15 text-white"
-                            : "border-white/10 bg-black/40 text-slate-200 hover:border-white/25"
+                            ? "border-sky-500 bg-sky-50 text-slate-900 font-semibold"
+                            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50"
                         }`}
                       >
-                        <span className="font-mono text-gemini-cyan mr-2">
+                        <span className="font-mono text-sky-700 mr-2">
                           {String.fromCharCode(65 + idx)}.
                         </span>
                         <span>{opt}</span>
@@ -2503,8 +2503,8 @@ export default function ProjectWorkspacePanel({
                   <div
                     className={`p-3 rounded-xl border space-y-1 ${
                       examStepFeedback.isCorrect
-                        ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-100"
-                        : "border-amber-400/40 bg-amber-500/10 text-amber-100"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        : "border-amber-200 bg-amber-50 text-amber-900"
                     }`}
                   >
                     <div className="font-mono font-semibold text-[11px]">
@@ -2520,7 +2520,7 @@ export default function ProjectWorkspacePanel({
                     type="button"
                     disabled={examSelectedIdx === null || examSubmitting}
                     onClick={() => void handleSubmitExamStep()}
-                    className="px-5 py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer disabled:opacity-50"
                   >
                     {examSubmitting ? "判分中..." : "提交本题并进入下一题"}
                   </button>
@@ -2531,18 +2531,18 @@ export default function ProjectWorkspacePanel({
                 <div
                   className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
                     activeExam.session.passed
-                      ? "border-emerald-400/45 bg-emerald-500/10"
-                      : "border-amber-400/45 bg-amber-500/10"
+                      ? "border-emerald-200 bg-emerald-50"
+                      : "border-amber-200 bg-amber-50"
                   }`}
                 >
                   <div className="space-y-1">
-                    <div className="font-mono text-[11px] text-slate-300">
+                    <div className="font-mono text-[11px] text-slate-600">
                       EXAM COMPLETED · BACKEND VERIFIED
                     </div>
-                    <div className="text-lg font-bold text-white inline-flex items-center gap-2">
+                    <div className="text-lg font-bold text-slate-900 inline-flex items-center gap-2">
                       <CheckCircle2
                         className={`w-5 h-5 ${
-                          activeExam.session.passed ? "text-emerald-300" : "text-amber-300"
+                          activeExam.session.passed ? "text-emerald-600" : "text-amber-600"
                         }`}
                       />
                       <span>
@@ -2552,29 +2552,29 @@ export default function ProjectWorkspacePanel({
                       </span>
                     </div>
                   </div>
-                  <div className="text-2xl font-bold font-mono text-white tabular-nums">
+                  <div className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
                     {activeExam.session.scorePct}%
                   </div>
                 </div>
 
                 {examStepFeedback && (
-                  <div className="p-3 rounded-xl border border-white/10 bg-black/40 space-y-1">
-                    <div className="font-mono text-[11px] text-slate-300">
+                  <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                    <div className="font-mono text-[11px] text-slate-600">
                       末题解析（{examStepFeedback.topic}）：
                     </div>
-                    <div className="text-slate-200">{examStepFeedback.explanation}</div>
+                    <div className="text-slate-800">{examStepFeedback.explanation}</div>
                   </div>
                 )}
 
                 {examRemediationPlan.length > 0 && (
                   <div className="space-y-2">
-                    <div className="font-semibold text-amber-200">
+                    <div className="font-semibold text-amber-900">
                       薄弱知识点复盘作业清单：
                     </div>
                     {examRemediationPlan.map((item) => (
                       <div
                         key={item.topic}
-                        className="p-3 rounded-xl border border-amber-400/30 bg-amber-500/10 text-amber-100"
+                        className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900"
                       >
                         <div className="font-semibold">{item.topic}</div>
                         <div className="text-[11px] mt-0.5">{item.recommendation}</div>

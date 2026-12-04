@@ -14,7 +14,9 @@ import {
   claimFirstAdminApi,
   fetchMySession,
   requestEmailOtpApi,
+  requestPhoneOtpApi,
   verifyEmailOtpApi,
+  verifyPhoneOtpApi,
   type AuthSessionData,
 } from "@/lib/apiClient";
 import { getMemoryIdToken, setMemoryIdToken } from "@/lib/authTokenStore";
@@ -168,6 +170,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const requestPhoneOtp = useCallback(async (phone: string) => {
+    setAuthError(null);
+    try {
+      const res = await requestPhoneOtpApi(phone);
+      return {
+        deliveryMode: res.deliveryMode,
+        maskedPhone: res.maskedPhone,
+        cooldownSeconds: res.cooldownSeconds,
+        devPreviewCode: res.devPreviewCode,
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "发送手机验证码失败";
+      setAuthError(msg);
+      throw err;
+    }
+  }, []);
+
+  const verifyPhoneOtp = useCallback(async (phone: string, code: string) => {
+    setAuthError(null);
+    setLoading(true);
+    try {
+      const res = await verifyPhoneOtpApi(phone, code);
+      setMemoryIdToken(res.token);
+      const data = await fetchMySession();
+      setSession(data);
+      setAuthError(null);
+    } catch (err) {
+      setMemoryIdToken(null);
+      const msg = err instanceof Error ? err.message : "手机验证码校验失败";
+      setAuthError(msg);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -182,6 +220,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         claimInitialAdmin,
         requestEmailOtp,
         verifyEmailOtp,
+        requestPhoneOtp,
+        verifyPhoneOtp,
       }}
     >
       {children}

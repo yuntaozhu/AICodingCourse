@@ -42,7 +42,7 @@ async function sendNonBlockingStatusEmail(input: {
   bodyText: string;
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey || !input.toEmail) return;
+  if (!apiKey || !input.toEmail || input.toEmail.trim().toLowerCase().endsWith(".local")) return;
   const fromAddress =
     process.env.EMAIL_FROM?.trim() || "Coding Everything 项目学院 <onboarding@resend.dev>";
   try {
@@ -1346,3 +1346,160 @@ export async function markUserCustomAlertsRead(userId: number) {
   ]);
   return { ok: true as const };
 }
+
+export interface StaffCustomCapacitySummary {
+  proposalMetrics: {
+    totalDraftsAndProposals: number;
+    aiDraftOnlyCount: number;
+    submittedCount: number;
+    pendingReviewCount: number;
+    needsClarificationCount: number;
+    confirmedOrInProgressCount: number;
+    withdrawnCount: number;
+    draftToSubmitRate: number;
+    clarificationOrWithdrawRate: number;
+    avgReviewLatencyMinutes: number | null;
+  };
+  guidanceMetrics: {
+    totalRequests: number;
+    activeQueueCount: number;
+    completedCount: number;
+    cancelledCount: number;
+    cancelRate: number;
+    avgResponseLatencyMinutes: number | null;
+  };
+  phaseReadiness: {
+    phase1Status: "open";
+    phase2Ready: boolean;
+    phase3Ready: boolean;
+    statusLabel: string;
+  };
+}
+
+export function computeCustomCapacitySummary(
+  proposals: Array<{
+    status: string;
+    submittedAt: Date | string | null;
+    confirmedAt: Date | string | null;
+  }>,
+  guidanceRows: Array<{
+    status: string;
+    createdAt: Date | string;
+    firstRespondedAt: Date | string | null;
+  }>
+): StaffCustomCapacitySummary {
+  const totalDraftsAndProposals = proposals.length;
+  const aiDraftOnlyCount = proposals.filter((p) => p.status === "ai_draft_ready").length;
+  const submittedProposals = proposals.filter(
+    (p) => Boolean(p.submittedAt) || p.status !== "ai_draft_ready"
+  );
+  const submittedCount = submittedProposals.length;
+  const pendingReviewCount = proposals.filter((p) => p.status === "submitted_pending_review").length;
+  const needsClarificationCount = proposals.filter((p) => p.status === "needs_clarification").length;
+  const confirmedOrInProgressCount = proposals.filter(
+    (p) => p.status === "confirmed_pushed" || p.status === "in_progress" || p.status === "completed"
+  ).length;
+  const withdrawnCount = proposals.filter((p) => p.status === "withdrawn_or_closed").length;
+
+  const reviewLatenciesMin = proposals
+    .map((p) => {
+      if (!p.submittedAt || !p.confirmedAt) return null;
+      const diffMs = new Date(p.confirmedAt).getTime() - new Date(p.submittedAt).getTime();
+      return diffMs >= 0 ? diffMs / 60_000 : null;
+    })
+    .filter((v): v is number => v !== null);
+
+  const avgReviewLatencyMinutes =
+    reviewLatenciesMin.length > 0
+      ? Math.round(reviewLatenciesMin.reduce((a, b) => a + b, 0) / reviewLatenciesMin.length)
+      : null;
+
+  const totalRequests = guidanceRows.length;
+  const activeQueueCount = guidanceRows.filter(
+    (g) => g.status === "pending" || g.status === "in_review"
+  ).length;
+  const completedCount = guidanceRows.filter((g) => g.status === "completed").length;
+  const cancelledCount = guidanceRows.filter((g) => g.status === "cancelled").length;
+
+  const responseLatenciesMin = guidanceRows
+    .map((g) => {
+      if (!g.firstRespondedAt) return null;
+      const diffMs = new Date(g.firstRespondedAt).getTime() - new Date(g.createdAt).getTime();
+      return diffMs >= 0 ? diffMs / 60_000 : null;
+    })
+    .filter((v): v is number => v !== null);
+
+  const avgResponseLatencyMinutes =
+    responseLatenciesMin.length > 0
+      ? Math.round(responseLatenciesMin.reduce((a, b) => a + b, 0) / responseLatenciesMin.length)
+      : null;
+
+  const phase2Ready =
+    activeQueueCount <= 5 &&
+    pendingReviewCount <= 8 &&
+    (avgResponseLatencyMinutes === null || avgResponseLatencyMinutes <= 720);
+  const phase3Ready = phase2Ready && completedCount >= 10;
+
+  const statusLabel = !phase2Ready
+    ? "队列负载偏高：优先消化当前待审提案与一期异步点评队列"
+    : phase3Ready
+    ? "容量健康且已有充分批复样本：可评估开放二期里程碑审校与三期 1 对 1 预约"
+    : "一期履约健康：持续观测批复耗时与撤回率，暂保持二/三期按计划排队";
+
+  return {
+    proposalMetrics: {
+      totalDraftsAndProposals,
+      aiDraftOnlyCount,
+      submittedCount,
+      pendingReviewCount,
+      needsClarificationCount,
+      confirmedOrInProgressCount,
+      withdrawnCount,
+      draftToSubmitRate:
+        totalDraftsAndProposals > 0
+          ? Math.round((submittedCount / totalDraftsAndProposals) * 100)
+          : 0,
+      clarificationOrWithdrawRate:
+        submittedCount > 0
+          ? Math.round(((needsClarificationCount + withdrawnCount) / submittedCount) * 100)
+          : 0,
+      avgReviewLatencyMinutes,
+    },
+    guidanceMetrics: {
+      totalRequests,
+      activeQueueCount,
+      completedCount,
+      cancelledCount,
+      cancelRate: totalRequests > 0 ? Math.round((cancelledCount / totalRequests) * 100) : 0,
+      avgResponseLatencyMinutes,
+    },
+    phaseReadiness: {
+      phase1Status: "open",
+      phase2Ready,
+      phase3Ready,
+      statusLabel,
+    },
+  };
+}
+
+export async function getStaffCustomCapacitySummary(): Promise<StaffCustomCapacitySummary> {
+  const [proposalRows, guidanceRows] = await Promise.all([
+    db
+      .select({
+        status: studentProjectProposals.status,
+        submittedAt: studentProjectProposals.submittedAt,
+        confirmedAt: studentProjectProposals.confirmedAt,
+      })
+      .from(studentProjectProposals),
+    db
+      .select({
+        status: practiceGuidanceRequests.status,
+        createdAt: practiceGuidanceRequests.createdAt,
+        firstRespondedAt: practiceGuidanceRequests.firstRespondedAt,
+      })
+      .from(practiceGuidanceRequests),
+  ]);
+
+  return computeCustomCapacitySummary(proposalRows, guidanceRows);
+}
+

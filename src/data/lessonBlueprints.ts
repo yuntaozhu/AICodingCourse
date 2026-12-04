@@ -124,6 +124,17 @@ export interface ThreeStateModuleProgress {
     feedbackSummary: string;
     label: string;
   };
+  bayesianTelemetry?: {
+    masteryTier: "none" | "instant_pass" | "steady_internalized";
+    pKnow: number;
+    pForget: number;
+    klDivergence: number;
+    cognitiveDebtRiskScore: number;
+    repairRate: number;
+    exploredBranchesCount: number;
+    feynmanDebugPassed: boolean;
+    deliberatelyUnaware: boolean;
+  };
 }
 
 export const PEDAGOGICAL_ARCHETYPE_META: Record<

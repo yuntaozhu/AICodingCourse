@@ -18,6 +18,13 @@ export interface AuthContextValue {
     devPreviewCode?: string;
   }>;
   verifyEmailOtp: (email: string, code: string) => Promise<void>;
+  requestPhoneOtp: (phone: string) => Promise<{
+    deliveryMode: "sms" | "dev_preview";
+    maskedPhone: string;
+    cooldownSeconds: number;
+    devPreviewCode?: string;
+  }>;
+  verifyPhoneOtp: (phone: string, code: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

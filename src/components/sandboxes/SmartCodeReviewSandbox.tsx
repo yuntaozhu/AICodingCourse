@@ -352,19 +352,19 @@ const PRIORITY_STYLE: Record<
   { badge: string; label: string; border: string }
 > = {
   P0: {
-    badge: "bg-rose-500/20 text-rose-300 border-rose-400/50",
+    badge: "bg-rose-100 text-rose-700 border-rose-300",
     label: "P0 阻塞级",
-    border: "border-rose-400/40 bg-rose-500/8",
+    border: "border-rose-300 bg-rose-50",
   },
   P1: {
-    badge: "bg-amber-500/20 text-amber-300 border-amber-400/50",
+    badge: "bg-amber-100 text-amber-800 border-amber-300",
     label: "P1 高危",
-    border: "border-amber-400/35 bg-amber-500/8",
+    border: "border-amber-300 bg-amber-50",
   },
   P2: {
-    badge: "bg-gemini-cyan/15 text-gemini-cyan border-gemini-cyan/45",
+    badge: "bg-sky-100 text-sky-800 border-sky-300",
     label: "P2 规范债",
-    border: "border-gemini-cyan/35 bg-gemini-cyan/8",
+    border: "border-sky-300 bg-sky-50",
   },
 };
 
@@ -409,12 +409,10 @@ export default function SmartCodeReviewSandbox() {
     setSelectedBugId(null);
   };
 
-  // Real-time matching engine reacting to Prompt rule toggles, custom prompt keywords & strictness
   const analysis = useMemo(() => {
     const promptLower = customPrompt.toLowerCase();
     const currentStrictRank = STRICTNESS_META[strictness].rank;
 
-    // Keywords typed into custom prompt also activate corresponding rules
     const keywordActivatedRules = new Set<RuleId>();
     for (const rule of BUGBOT_RULES) {
       if (rule.keywords.some((kw) => promptLower.includes(kw))) {
@@ -442,7 +440,6 @@ export default function SmartCodeReviewSandbox() {
       }
     }
 
-    // Sort detected bugs by P0 -> P1 -> P2 then line number
     detectedBugs.sort((a, b) => {
       const pDiff = PRIORITY_ORDER[a.basePriority] - PRIORITY_ORDER[b.basePriority];
       return pDiff !== 0 ? pDiff : a.line - b.line;
@@ -461,12 +458,12 @@ export default function SmartCodeReviewSandbox() {
     const recallPct = Math.round((counts.total / counts.possible) * 100);
     const gateVerdict =
       counts.p0 > 0
-        ? { label: "阻断合并 (PR Blocked)", tone: "text-rose-300", icon: AlertOctagon }
+        ? { label: "阻断合并 (PR Blocked)", tone: "text-rose-700 font-bold", icon: AlertOctagon }
         : counts.p1 > 0
-        ? { label: "需高危修复后放行", tone: "text-amber-300", icon: AlertTriangle }
+        ? { label: "需高危修复后放行", tone: "text-amber-800 font-bold", icon: AlertTriangle }
         : counts.missed > 0
-        ? { label: "表面放行（存在漏检隐患）", tone: "text-amber-200", icon: ShieldAlert }
-        : { label: "通过审查门禁", tone: "text-emerald-300", icon: CheckCircle2 };
+        ? { label: "表面放行（存在漏检隐患）", tone: "text-amber-700 font-bold", icon: ShieldAlert }
+        : { label: "通过审查门禁", tone: "text-emerald-700 font-bold", icon: CheckCircle2 };
 
     const bugByLine = new Map<number, SeededBug[]>();
     for (const b of detectedBugs) {
@@ -496,15 +493,14 @@ export default function SmartCodeReviewSandbox() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-5 shadow-2xl flex flex-col gap-3"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm text-slate-900 flex flex-col gap-3"
     >
-      {/* Top Header: Role Play Context + File Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-cyan tracking-wide">
+          <div className="text-[11px] font-mono text-sky-700 tracking-wide uppercase">
             Module 6 · Smart Code Review Sandbox · 扮演 Bugbot 配置 Prompt 规则
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-0.5">
             Smart Code Review Sandbox：Bugbot 规则配置与修复优先级预测
           </h2>
         </div>
@@ -522,8 +518,8 @@ export default function SmartCodeReviewSandbox() {
                 }}
                 className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   active
-                    ? "bg-gemini-cyan text-slate-950 border-gemini-cyan font-bold"
-                    : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"
+                    ? "bg-sky-700 text-white border-sky-700 font-bold"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                 }`}
               >
                 <FileCode2 className="w-3.5 h-3.5 shrink-0" />
@@ -534,47 +530,43 @@ export default function SmartCodeReviewSandbox() {
         </div>
       </div>
 
-      {/* Main 3-Column Interactive Arena */}
       <div className="grid grid-cols-12 gap-3.5 items-stretch text-xs">
-        {/* Column 1 (4 cols): Bugbot Prompt Rules & Strictness Config */}
-        <div className="col-span-4 p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between gap-2.5">
+        <div className="col-span-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-mono text-gemini-purple font-semibold inline-flex items-center gap-1.5">
+              <span className="text-[11px] font-mono text-violet-700 font-semibold inline-flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
                 <span>Bugbot Prompt 规则装配台</span>
               </span>
-              <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+              <span className="text-[10px] font-mono text-slate-500 tabular-nums">
                 {activeRuleIds.length}/{BUGBOT_RULES.length} 已启用
               </span>
             </div>
 
-            {/* Quick Presets */}
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => applyPresetConfig("security-only")}
-                className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/12 border border-white/10 text-[10px] font-mono text-slate-300 cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer whitespace-nowrap shrink-0"
               >
                 仅安全基线
               </button>
               <button
                 type="button"
                 onClick={() => applyPresetConfig("balanced")}
-                className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/12 border border-white/10 text-[10px] font-mono text-gemini-cyan cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-mono text-sky-700 cursor-pointer whitespace-nowrap shrink-0"
               >
                 均衡推荐
               </button>
               <button
                 type="button"
                 onClick={() => applyPresetConfig("full-7-habits")}
-                className="px-2 py-1 rounded-md bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-mono text-emerald-300 cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-[10px] font-mono text-emerald-800 cursor-pointer whitespace-nowrap shrink-0"
               >
                 7 Habits 满配
               </button>
             </div>
 
-            {/* 6 Rule Toggles */}
             <div className="space-y-1.5">
               {BUGBOT_RULES.map((rule) => {
                 const checked = activeRuleIds.includes(rule.id);
@@ -587,10 +579,10 @@ export default function SmartCodeReviewSandbox() {
                     onClick={() => toggleRule(rule.id)}
                     className={`w-full p-2 rounded-lg border text-left transition-colors cursor-pointer ${
                       checked
-                        ? "bg-gemini-purple/14 border-gemini-purple/50 text-white"
+                        ? "bg-violet-50 border-violet-300 text-slate-900 font-medium"
                         : keywordTriggered
-                        ? "bg-gemini-cyan/10 border-gemini-cyan/40 text-slate-200"
-                        : "bg-white/[0.025] border-white/10 text-slate-400 hover:text-slate-200"
+                        ? "bg-sky-50 border-sky-300 text-slate-900"
+                        : "bg-white border-slate-200 text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
@@ -599,7 +591,7 @@ export default function SmartCodeReviewSandbox() {
                         {checked ? "✓ 已挂载" : keywordTriggered ? "关键词命中" : "+ 启用"}
                       </span>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5 line-clamp-1">
+                    <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">
                       {rule.promptClause}
                     </div>
                   </button>
@@ -608,8 +600,7 @@ export default function SmartCodeReviewSandbox() {
             </div>
           </div>
 
-          {/* Strictness + Custom Prompt Directive */}
-          <div className="pt-2 border-t border-white/10 space-y-2">
+          <div className="pt-2 border-t border-slate-200 space-y-2">
             <div className="flex items-center justify-between gap-1.5">
               {(["lenient", "balanced", "strict"] as StrictnessMode[]).map((mode) => (
                 <button
@@ -618,8 +609,8 @@ export default function SmartCodeReviewSandbox() {
                   onClick={() => setStrictness(mode)}
                   className={`flex-1 py-1 px-1.5 rounded-md border text-[10px] font-mono transition-colors cursor-pointer whitespace-nowrap ${
                     strictness === mode
-                      ? "bg-gemini-cyan text-slate-950 border-gemini-cyan font-bold"
-                      : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"
+                      ? "bg-sky-700 text-white border-sky-700 font-bold"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   {mode === "lenient" ? "宽松" : mode === "balanced" ? "平衡" : "零容忍"}
@@ -630,7 +621,7 @@ export default function SmartCodeReviewSandbox() {
             <div>
               <label
                 htmlFor="bugbot-custom-prompt"
-                className="block text-[10px] font-mono text-slate-400 mb-1"
+                className="block text-[10px] font-mono text-slate-600 mb-1"
               >
                 自定义 Bugbot System Prompt（输入关键词可动态激活规则）：
               </label>
@@ -642,25 +633,24 @@ export default function SmartCodeReviewSandbox() {
                 onWheel={stopRevealWheel}
                 rows={2}
                 placeholder="例如：严查硬编码密钥、any 类型与空 catch..."
-                className="w-full p-2 rounded-lg bg-black/50 border border-white/12 font-mono text-[10px] text-gemini-cyan focus:outline-none focus:border-gemini-cyan resize-none leading-snug"
+                className="w-full p-2 rounded-lg bg-white border border-slate-300 font-mono text-[10px] text-slate-900 focus:outline-none focus:border-sky-700 resize-none leading-snug"
               />
             </div>
           </div>
         </div>
 
-        {/* Column 2 (4 cols): Simulated Repository Code View */}
-        <div className="col-span-4 rounded-xl bg-[#0b0f19] border border-white/10 overflow-hidden flex flex-col">
-          <div className="px-3 py-2 bg-white/[0.04] border-b border-white/10 flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] text-slate-200 truncate">
+        <div className="col-span-4 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col">
+          <div className="px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] text-slate-800 truncate font-semibold">
               {currentSnippet.filePath}
             </span>
-            <span className="text-[10px] font-mono text-slate-400 shrink-0">
+            <span className="text-[10px] font-mono text-slate-500 shrink-0">
               {currentSnippet.domain}
             </span>
           </div>
 
           <div
-            className="flex-1 p-2.5 overflow-y-auto font-mono text-[11px] space-y-0.5 leading-relaxed"
+            className="flex-1 p-2.5 overflow-y-auto font-mono text-[11px] space-y-0.5 leading-relaxed bg-white"
             onWheel={stopRevealWheel}
           >
             {currentSnippet.lines.map((lineText, index) => {
@@ -678,19 +668,19 @@ export default function SmartCodeReviewSandbox() {
                   className={`flex items-start gap-2 px-1.5 py-0.5 rounded transition-colors ${
                     topBug
                       ? isFocused
-                        ? "bg-gemini-cyan/18 border border-gemini-cyan/45 cursor-pointer"
+                        ? "bg-sky-100 border border-sky-300 cursor-pointer"
                         : topBug.basePriority === "P0"
-                        ? "bg-rose-500/14 hover:bg-rose-500/20 cursor-pointer"
+                        ? "bg-rose-50 hover:bg-rose-100 cursor-pointer"
                         : topBug.basePriority === "P1"
-                        ? "bg-amber-500/12 hover:bg-amber-500/18 cursor-pointer"
-                        : "bg-gemini-cyan/10 hover:bg-gemini-cyan/16 cursor-pointer"
-                      : "text-slate-300"
+                        ? "bg-amber-50 hover:bg-amber-100 cursor-pointer"
+                        : "bg-sky-50 hover:bg-sky-100 cursor-pointer"
+                      : "text-slate-800"
                   }`}
                 >
-                  <span className="w-4 text-right text-[10px] text-slate-500 select-none shrink-0 tabular-nums">
+                  <span className="w-4 text-right text-[10px] text-slate-400 select-none shrink-0 tabular-nums">
                     {lineNumber}
                   </span>
-                  <span className="flex-1 break-all whitespace-pre-wrap text-[10.5px] text-slate-200">
+                  <span className="flex-1 break-all whitespace-pre-wrap text-[10.5px] text-slate-900">
                     {lineText}
                   </span>
                   {lineBugs.length > 0 && (
@@ -708,17 +698,15 @@ export default function SmartCodeReviewSandbox() {
             })}
           </div>
 
-          <div className="px-3 py-2 border-t border-white/10 bg-white/[0.02] flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <div className="px-3 py-2 border-t border-slate-200 bg-slate-100 flex items-center justify-between text-[10px] font-mono text-slate-600">
             <span>{STRICTNESS_META[strictness].note}</span>
           </div>
         </div>
 
-        {/* Column 3 (4 cols): Real-Time Bug Count + Fix Priority Forecast */}
         <div className="col-span-4 flex flex-col justify-between gap-2.5">
-          {/* Top KPI Summary Strip */}
-          <div className="p-3 rounded-xl bg-[#0b0f19] border border-white/10 space-y-2.5 tabular-nums">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 tabular-nums">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono text-gemini-cyan inline-flex items-center gap-1.5">
+              <span className="text-[11px] font-mono text-sky-700 inline-flex items-center gap-1.5 font-semibold">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>AI 实时识别与门禁预测</span>
               </span>
@@ -731,65 +719,63 @@ export default function SmartCodeReviewSandbox() {
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <div className="p-2 rounded-lg bg-black/45 border border-white/8">
-                <div className="text-[10px] text-slate-400">识别 Bug 数量</div>
-                <div className="text-xl font-black font-mono text-white mt-0.5">
+              <div className="p-2 rounded-lg bg-white border border-slate-200">
+                <div className="text-[10px] text-slate-500">识别 Bug 数量</div>
+                <div className="text-xl font-black font-mono text-slate-900 mt-0.5">
                   {analysis.counts.total}
-                  <span className="text-[10px] text-slate-400 font-normal">
+                  <span className="text-[10px] text-slate-500 font-normal">
                     {" "}
                     / {analysis.counts.possible} 项
                   </span>
                 </div>
               </div>
 
-              <div className="p-2 rounded-lg bg-black/45 border border-white/8">
-                <div className="text-[10px] text-slate-400">检出覆盖率</div>
+              <div className="p-2 rounded-lg bg-white border border-slate-200">
+                <div className="text-[10px] text-slate-500">检出覆盖率</div>
                 <div
                   className={`text-xl font-black font-mono mt-0.5 ${
                     analysis.recallPct >= 85
-                      ? "text-emerald-300"
+                      ? "text-emerald-700"
                       : analysis.recallPct >= 50
-                      ? "text-amber-300"
-                      : "text-rose-300"
+                      ? "text-amber-800"
+                      : "text-rose-700"
                   }`}
                 >
                   {analysis.recallPct}%
                 </div>
               </div>
 
-              <div className="p-2 rounded-lg bg-black/45 border border-white/8">
-                <div className="text-[10px] text-slate-400 flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-gemini-cyan" />
+              <div className="p-2 rounded-lg bg-white border border-slate-200">
+                <div className="text-[10px] text-slate-500 flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-sky-700" />
                   <span>预计修复</span>
                 </div>
-                <div className="text-xl font-black font-mono text-gemini-cyan mt-0.5">
+                <div className="text-xl font-black font-mono text-sky-700 mt-0.5">
                   {analysis.counts.totalEstMinutes}
-                  <span className="text-[10px] text-slate-400 font-normal"> 分钟</span>
+                  <span className="text-[10px] text-slate-500 font-normal"> 分钟</span>
                 </div>
               </div>
             </div>
 
-            {/* P0 / P1 / P2 Distribution Bar */}
-            <div className="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-white/8">
-              <span className="text-rose-300">P0 阻塞: {analysis.counts.p0}</span>
-              <span className="text-amber-300">P1 高危: {analysis.counts.p1}</span>
-              <span className="text-gemini-cyan">P2 规范债: {analysis.counts.p2}</span>
-              <span className="text-slate-400">未覆盖漏检: {analysis.counts.missed}</span>
+            <div className="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-slate-200">
+              <span className="text-rose-700 font-medium">P0 阻塞: {analysis.counts.p0}</span>
+              <span className="text-amber-800 font-medium">P1 高危: {analysis.counts.p1}</span>
+              <span className="text-sky-700 font-medium">P2 规范债: {analysis.counts.p2}</span>
+              <span className="text-slate-500">未覆盖漏检: {analysis.counts.missed}</span>
             </div>
           </div>
 
-          {/* Priority Forecast Queue */}
-          <div className="flex-1 p-3 rounded-xl bg-[#0b0f19] border border-white/10 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
-              <span className="inline-flex items-center gap-1.5">
-                <ListChecks className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <div className="flex-1 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-700">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <ListChecks className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                 <span>修复优先级预测队列（点击看修复方案）</span>
               </span>
             </div>
 
             {analysis.detectedBugs.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-3 text-[11px] text-slate-400">
-                <ShieldAlert className="w-5 h-5 text-amber-300 mb-1.5" />
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-3 text-[11px] text-slate-600">
+                <ShieldAlert className="w-5 h-5 text-amber-600 mb-1.5" />
                 <span>当前 Prompt 规则过少，未能检出代码中的真实隐患。</span>
                 <span className="text-[10px] text-slate-500 mt-0.5">
                   请尝试勾选左侧规则或在输入框加入“注入 / 竞态 / 密钥”。
@@ -810,12 +796,12 @@ export default function SmartCodeReviewSandbox() {
                       onClick={() => setSelectedBugId(bug.id)}
                       className={`w-full p-2 rounded-lg border text-left transition-colors cursor-pointer ${
                         selected
-                          ? style.border
-                          : "bg-white/[0.02] border-white/8 hover:bg-white/[0.05]"
+                          ? style.border + " font-semibold"
+                          : "bg-white border-slate-200 hover:bg-slate-100"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-white truncate">
+                        <span className="text-[11px] font-semibold text-slate-900 truncate">
                           #{idx + 1} · L{bug.line} {bug.title}
                         </span>
                         <span
@@ -830,10 +816,9 @@ export default function SmartCodeReviewSandbox() {
               </div>
             )}
 
-            {/* Selected Bug Fix Suggestion */}
             {analysis.activeBug && (
-              <div className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-mono text-gemini-cyan">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                <div className="flex items-center justify-between text-[10px] font-mono text-sky-700 font-semibold">
                   <span>
                     L{analysis.activeBug.line} 根因与 Bugbot 修复建议
                   </span>
@@ -841,10 +826,10 @@ export default function SmartCodeReviewSandbox() {
                     预计耗时 {analysis.activeBug.estMinutes} 分钟
                   </span>
                 </div>
-                <p className="text-[10.5px] text-slate-300 leading-snug">
+                <p className="text-[10.5px] text-slate-700 leading-snug">
                   {analysis.activeBug.explanation}
                 </p>
-                <div className="text-[10.5px] text-emerald-300 font-medium leading-snug">
+                <div className="text-[10.5px] text-emerald-700 font-semibold leading-snug">
                   建议动作：{analysis.activeBug.fixAction}
                 </div>
               </div>

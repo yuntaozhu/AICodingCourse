@@ -8,13 +8,14 @@ import { getAdminAuth } from "../lib/firebase-admin.ts";
 import { resolveUserEntitlementSnapshot } from "./services/entitlementService.ts";
 import { verifyToken } from "./services/tokenService.ts";
 
-export type AuthMethod = "email_otp" | "firebase";
+export type AuthMethod = "email_otp" | "phone_otp" | "firebase";
 
 export interface AuthContext {
   user: {
     id: number;
     uid: string;
     email: string;
+    phone?: string | null;
     displayName: string;
     avatarUrl: string;
   };
@@ -39,12 +40,13 @@ export async function resolveAuthFromHeader(
   if (!token) return null;
 
   let email = "";
+  let phone: string | null | undefined = undefined;
   let uid = "";
   let displayName = "";
   let avatarUrl = "";
   let authMethod: AuthMethod = "email_otp";
 
-  // 1. Primary auth channel: Email OTP HMAC-SHA256 Bearer session token
+  // 1. Primary auth channel: Email / Phone OTP HMAC-SHA256 Bearer session token
   const jwtSession = await verifyToken(token);
   if (jwtSession) {
     const [dbUser] = await withDbRetry(() =>
@@ -52,10 +54,12 @@ export async function resolveAuthFromHeader(
     );
     if (dbUser) {
       email = dbUser.email;
+      phone = dbUser.phone ?? null;
       uid = dbUser.uid;
       displayName = dbUser.displayName;
       avatarUrl = dbUser.avatarUrl;
-      authMethod = "email_otp";
+      authMethod =
+        dbUser.phone && dbUser.email.endsWith("@phone.local") ? "phone_otp" : "email_otp";
     }
   }
 
@@ -82,6 +86,7 @@ export async function resolveAuthFromHeader(
   const dbUser = await getOrCreateUser({
     uid: uid || `email-${email}`,
     email,
+    ...(phone !== undefined ? { phone } : {}),
     displayName,
     avatarUrl,
   });
@@ -104,6 +109,7 @@ export async function resolveAuthFromHeader(
       id: dbUser.id,
       uid: dbUser.uid,
       email: dbUser.email,
+      phone: dbUser.phone ?? null,
       displayName: dbUser.displayName,
       avatarUrl: dbUser.avatarUrl,
     },
@@ -368,6 +374,15 @@ export async function findUserByEmail(email: string) {
     .select()
     .from(users)
     .where(eq(users.email, email.trim().toLowerCase()))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function findUserByPhone(phone: string) {
+  const rows = await db
+    .select()
+    .from(users)
+    .where(eq(users.phone, phone.trim()))
     .limit(1);
   return rows[0] ?? null;
 }

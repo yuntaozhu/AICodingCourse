@@ -20,6 +20,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import CanvasConvoVaultView from "@/components/course/CanvasConvoVaultView";
 import { useAuth } from "@/context/authContextCore";
 import {
   annotateVaultItemWithDiff,
@@ -123,6 +124,7 @@ export default function PersonalVaultWorkspace({
 
   // AI Vault Organizer Drawer (Preview-Before-Apply)
   const [organizerOpen, setOrganizerOpen] = useState(false);
+  const [vaultViewMode, setVaultViewMode] = useState<"editor" | "canvas">("canvas");
   const [proposals, setProposals] = useState<AiVaultProposalRecord[]>([]);
   const [generatingProposals, setGeneratingProposals] = useState(false);
   const [proposalBanner, setProposalBanner] = useState<string | null>(null);
@@ -220,17 +222,17 @@ export default function PersonalVaultWorkspace({
     });
   }, [items, searchQuery, sourceFilter, onlyUpdates]);
 
-  const handleCreateBlankNote = async (presetTitle?: string) => {
+  const handleCreateBlankNote = async (presetTitle?: string, presetModuleCode?: string, presetNotes?: string) => {
     const now = new Date().toISOString();
     const id = createVaultClientId("vault");
     const newItem: PersonalVaultItem = annotateVaultItemWithDiff({
       id,
       title: presetTitle || "新建个人理解与复盘笔记",
       entryKind: "project_note",
-      moduleCode: "M1",
+      moduleCode: presetModuleCode || "M1",
       tags: ["复盘"],
-      wikilinks: [],
-      personalNotes: "",
+      wikilinks: extractWikilinks(presetNotes || ""),
+      personalNotes: presetNotes || "",
       personalQuestions: "",
       sourceType: "manual",
       sourceId: "",
@@ -246,7 +248,7 @@ export default function PersonalVaultWorkspace({
     const nextList = upsertLocalVaultItem(newItem);
     syncItems(nextList);
     setSelectedId(newItem.id);
-    setNotice({ ok: true, text: "已创建个人笔记条目（支持离线编辑与 [[双向链接]]）。" });
+    setNotice({ ok: true, text: "已创建个人笔记条目（支持 CanvasConvo 空间节点与 [[双向链接]]）。" });
 
     if (session) {
       try {
@@ -533,39 +535,64 @@ export default function PersonalVaultWorkspace({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       {/* Header Zone */}
-      <div className="p-5 rounded-2xl bg-[#0b0f19] border border-white/12 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span className="font-mono text-gemini-cyan">个人学习资产中心</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span className="font-mono font-semibold text-sky-700">个人认知资产与 CanvasConvo 工作台</span>
             <span aria-hidden="true">·</span>
             <span>Local-First 本地优先</span>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">共 {items.filter((i) => !i.archived).length} 条笔记</span>
+            <span className="tabular-nums">共 {items.filter((i) => !i.archived).length} 条节点</span>
             {updateCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-amber-300 font-medium tabular-nums">
+                <span className="text-amber-700 font-semibold tabular-nums">
                   {updateCount} 条来源已更新
                 </span>
               </>
             )}
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white">
-            我的知识库（可带走的个人认知资产）
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+            我的知识库（CanvasConvo 空间分支 & 活体 Markdown 导出）
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
-            独立于教师只读课程库。每条笔记完整分离「我的理解与疑问」与「只读来源快照」，支持 Obsidian 双向链接语法、随时导出 Markdown/JSON 带走。
+          <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
+            支持「空间分支画布（含认识论盲区层与局部上下文微对话）」与「双栏笔记编辑」，导出 `.md` 时自动附带 Mermaid 认知拓扑图与 M1 活体沙盒参数直达链接。
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setVaultViewMode("canvas")}
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer transition-colors ${
+                vaultViewMode === "canvas"
+                  ? "bg-white text-sky-700 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              CanvasConvo 空间画布
+            </button>
+            <button
+              type="button"
+              onClick={() => setVaultViewMode("editor")}
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer transition-colors ${
+                vaultViewMode === "editor"
+                  ? "bg-white text-sky-700 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              双栏笔记编辑器
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => void handleCreateBlankNote()}
-            className="px-3.5 py-2 rounded-xl bg-gemini-cyan text-slate-950 text-xs font-semibold hover:opacity-90 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>新建笔记</span>
+            <span>新建节点</span>
           </button>
 
           <button
@@ -578,10 +605,10 @@ export default function PersonalVaultWorkspace({
               )
             }
             disabled={items.length === 0}
-            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
+            className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-700 font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
           >
-            <Download className="w-3.5 h-3.5 text-gemini-cyan" />
-            <span>导出 .md</span>
+            <Download className="w-3.5 h-3.5 text-sky-600" />
+            <span>导出活体 .md</span>
           </button>
 
           <button
@@ -594,9 +621,9 @@ export default function PersonalVaultWorkspace({
               )
             }
             disabled={items.length === 0}
-            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
+            className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-700 font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
           >
-            <Download className="w-3.5 h-3.5 text-slate-300" />
+            <Download className="w-3.5 h-3.5 text-slate-500" />
             <span>导出 .json</span>
           </button>
 
@@ -610,19 +637,19 @@ export default function PersonalVaultWorkspace({
           <button
             type="button"
             onClick={() => importInputRef.current?.click()}
-            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-700 font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
-            <Upload className="w-3.5 h-3.5 text-slate-300" />
+            <Upload className="w-3.5 h-3.5 text-slate-500" />
             <span>导入 .md / .json</span>
           </button>
 
           <button
             type="button"
             onClick={() => setOrganizerOpen((prev) => !prev)}
-            className={`px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               organizerOpen
-                ? "bg-gemini-purple text-white border-gemini-purple"
-                : "bg-gemini-purple/15 border-gemini-purple/40 text-purple-200 hover:bg-gemini-purple/25"
+                ? "bg-violet-700 text-white border-violet-700"
+                : "bg-violet-50 border-violet-200 text-violet-800 hover:bg-violet-100"
             }`}
           >
             <Bot className="w-3.5 h-3.5" />
@@ -633,12 +660,12 @@ export default function PersonalVaultWorkspace({
 
       {/* Post-Expiry Retention Guarantee Banner */}
       {session?.hasExpiredPaidEntitlement && (
-        <div className="p-3.5 rounded-xl border border-amber-400/35 bg-amber-500/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="space-y-0.5 text-amber-100">
+        <div className="p-3.5 rounded-xl border border-amber-300 bg-amber-50 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="space-y-0.5 text-amber-900">
             <div className="font-semibold">
               您的付费订阅已于 {session.latestExpiredAt ? session.latestExpiredAt.slice(0, 10) : "近期"} 到期
             </div>
-            <div className="text-amber-200/85">
+            <div className="text-amber-800">
               订阅已到期，但在您的账号正常存在期间，您仍可完整查看、编辑、检索并导出「我的知识库」中的所有内容（付费新课与 AI 助教调用已暂停）。
             </div>
           </div>
@@ -646,7 +673,7 @@ export default function PersonalVaultWorkspace({
             <button
               type="button"
               onClick={onOpenBilling}
-              className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               续费 / 查看权益
             </button>
@@ -658,15 +685,15 @@ export default function PersonalVaultWorkspace({
         <div
           className={`p-3 rounded-xl border flex items-center justify-between gap-3 text-xs ${
             notice.ok
-              ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
-              : "border-rose-400/35 bg-rose-500/10 text-rose-200"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-rose-200 bg-rose-50 text-rose-700"
           }`}
         >
           <span>{notice.text}</span>
           <button
             type="button"
             onClick={() => setNotice(null)}
-            className="text-slate-300 hover:text-white cursor-pointer"
+            className="text-slate-500 hover:text-slate-900 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -675,13 +702,13 @@ export default function PersonalVaultWorkspace({
 
       {/* Preview-Before-Apply AI Organizer Drawer */}
       {organizerOpen && (
-        <section className="p-4 sm:p-5 rounded-2xl border border-gemini-purple/40 bg-[#0d1222] space-y-3">
+        <section className="p-4 sm:p-5 rounded-2xl border border-violet-200 bg-violet-50/50 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <div className="text-xs font-mono text-purple-200">
+              <div className="text-xs font-mono text-violet-700">
                 PREVIEW-BEFORE-APPLY · 人工确认才改写，支持随时一键撤销
               </div>
-              <h2 className="text-sm font-bold text-white">
+              <h2 className="text-sm font-bold text-slate-900">
                 AI 知识整理与双向链接建议队列
               </h2>
             </div>
@@ -690,7 +717,7 @@ export default function PersonalVaultWorkspace({
                 type="button"
                 disabled={generatingProposals}
                 onClick={() => void handleGenerateProposals()}
-                className="px-3 py-1.5 rounded-lg bg-gemini-purple text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{generatingProposals ? "分析笔记中..." : "生成整理建议"}</span>
@@ -698,7 +725,7 @@ export default function PersonalVaultWorkspace({
               <button
                 type="button"
                 onClick={() => setOrganizerOpen(false)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
+                className="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -706,14 +733,14 @@ export default function PersonalVaultWorkspace({
           </div>
 
           {proposalBanner && (
-            <div className="p-3 rounded-xl border border-amber-400/35 bg-amber-500/10 text-xs text-amber-100 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>{proposalBanner}</span>
             </div>
           )}
 
           {proposals.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               点击上方「生成整理建议」，AI 将扫描您的云端笔记并生成标签、双向链接和归纳草案供您逐条审批；未点击「确认应用」前绝不会改写您的任何笔记。
             </p>
           ) : (
@@ -723,11 +750,11 @@ export default function PersonalVaultWorkspace({
                 return (
                   <div
                     key={prop.id}
-                    className="p-3.5 rounded-xl border border-white/12 bg-black/40 space-y-2 text-xs"
+                    className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 text-xs shadow-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-white">{prop.title}</span>
-                      <span className="font-mono text-[11px] text-slate-400">
+                      <span className="font-semibold text-slate-900">{prop.title}</span>
+                      <span className="font-mono text-[11px] text-slate-500">
                         {prop.status === "pending"
                           ? "待确认"
                           : prop.status === "applied"
@@ -737,11 +764,11 @@ export default function PersonalVaultWorkspace({
                           : prop.status}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-slate-500">
                       目标笔记：{targetNote?.title || prop.targetClientItemId}
                     </div>
-                    <p className="text-slate-300 leading-relaxed">{prop.rationale}</p>
-                    <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 font-mono text-[11px] text-slate-200 space-y-1">
+                    <p className="text-slate-700 leading-relaxed">{prop.rationale}</p>
+                    <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 space-y-1">
                       {prop.previewPayloadJson.suggestedTags &&
                         prop.previewPayloadJson.suggestedTags.length > 0 && (
                           <div>建议标签：{prop.previewPayloadJson.suggestedTags.join(" · ")}</div>
@@ -750,7 +777,7 @@ export default function PersonalVaultWorkspace({
                         <div>建议双向链接：[[{prop.previewPayloadJson.suggestedWikilink}]]</div>
                       )}
                       {prop.previewPayloadJson.suggestedSummaryAppend && (
-                        <div className="text-slate-300">
+                        <div className="text-slate-700">
                           建议补充：{prop.previewPayloadJson.suggestedSummaryAppend}
                         </div>
                       )}
@@ -761,7 +788,7 @@ export default function PersonalVaultWorkspace({
                           type="button"
                           disabled={applyingProposalId === prop.id}
                           onClick={() => void handleApplyProposal(prop.id)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-semibold cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer disabled:opacity-50"
                         >
                           确认应用
                         </button>
@@ -771,7 +798,7 @@ export default function PersonalVaultWorkspace({
                           type="button"
                           disabled={applyingProposalId === prop.id}
                           onClick={() => void handleRevertProposal(prop.id)}
-                          className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>一键撤销</span>
@@ -786,27 +813,27 @@ export default function PersonalVaultWorkspace({
         </section>
       )}
 
-      {/* Main Split Workspace */}
+      {/* Main Split Workspace or CanvasConvo */}
       {items.filter((i) => !i.archived).length === 0 ? (
-        <div className="p-6 sm:p-8 rounded-2xl bg-[#0b0f19] border border-white/12 space-y-5">
+        <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5">
           <div className="space-y-1.5 max-w-2xl">
-            <h2 className="text-lg font-bold text-white">
-              你的个人知识库还是空的 — 从下面任意一步开始沉淀
+            <h2 className="text-lg font-bold text-slate-900">
+              你的个人认知知识库还是空的 — 从下面任意一步开始沉淀
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              老师发布的公开专栏与课程讲义会在你保存时附带只读出处快照；所有个人理解、踩坑记录和未解疑问完全归属于你，随时可导出为 Obsidian 兼容的 Markdown。
+            <p className="text-sm text-slate-600 leading-relaxed">
+              老师发布的公开专栏与课程讲义会在你保存时附带只读出处快照；所有个人理解、踩坑记录和未解疑问完全归属于你，随时可导出为附带 Mermaid 拓扑图与 Obsidian 兼容的活体 Markdown。
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <button
               type="button"
               onClick={() => void handleCreateBlankNote()}
-              className="p-4 rounded-xl border border-gemini-cyan/35 bg-gemini-cyan/[0.06] hover:bg-gemini-cyan/[0.1] text-left space-y-1.5 cursor-pointer transition-colors"
+              className="p-4 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-50 text-left space-y-1.5 cursor-pointer transition-colors"
             >
-              <FilePlus2 className="w-4 h-4 text-gemini-cyan" />
-              <div className="text-sm font-bold text-white">新建第一条个人复盘笔记</div>
-              <div className="text-slate-300 leading-relaxed">
-                记录今天在练习中踩到的坑、你的模型判断标准或 [[双向链接]]。
+              <FilePlus2 className="w-4 h-4 text-sky-600" />
+              <div className="text-sm font-bold text-slate-900">新建第一条认知复盘节点</div>
+              <div className="text-slate-600 leading-relaxed">
+                记录今天在练习中踩到的坑、你的边界规则或 [[双向链接]]。
               </div>
             </button>
 
@@ -819,11 +846,11 @@ export default function PersonalVaultWorkspace({
                   })
                 )
               }
-              className="p-4 rounded-xl border border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-left space-y-1.5 cursor-pointer transition-colors"
+              className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-left space-y-1.5 cursor-pointer transition-colors"
             >
-              <BookMarked className="w-4 h-4 text-purple-300" />
-              <div className="text-sm font-bold text-white">从公开专栏摘录并带出处保存</div>
-              <div className="text-slate-300 leading-relaxed">
+              <BookMarked className="w-4 h-4 text-violet-600" />
+              <div className="text-sm font-bold text-slate-900">从公开专栏摘录并带出处保存</div>
+              <div className="text-slate-600 leading-relaxed">
                 打开主讲人专栏代表作，一键保存并测试来源版本更新提醒。
               </div>
             </button>
@@ -831,21 +858,30 @@ export default function PersonalVaultWorkspace({
             <button
               type="button"
               onClick={() => importInputRef.current?.click()}
-              className="p-4 rounded-xl border border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-left space-y-1.5 cursor-pointer transition-colors"
+              className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-left space-y-1.5 cursor-pointer transition-colors"
             >
-              <Upload className="w-4 h-4 text-emerald-300" />
-              <div className="text-sm font-bold text-white">导入已有 .md / .json 笔记</div>
-              <div className="text-slate-300 leading-relaxed">
+              <Upload className="w-4 h-4 text-emerald-600" />
+              <div className="text-sm font-bold text-slate-900">导入已有 .md / .json 笔记</div>
+              <div className="text-slate-600 leading-relaxed">
                 支持从 Obsidian Markdown 或导出备份直接导入并建立本地索引。
               </div>
             </button>
           </div>
         </div>
+      ) : vaultViewMode === "canvas" ? (
+        <CanvasConvoVaultView
+          items={items}
+          selectedItemId={selectedId}
+          onSelectItem={(id) => setSelectedId(id)}
+          onCreateLinkedNote={(title, modCode, initialNotes) =>
+            void handleCreateBlankNote(title, modCode, initialNotes)
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Sidebar: Search, Source Filter & Note List */}
           <aside className="lg:col-span-4 space-y-3">
-            <div className="p-3.5 rounded-2xl bg-[#0b0f19] border border-white/12 space-y-3">
+            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -854,7 +890,7 @@ export default function PersonalVaultWorkspace({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="检索标题、笔记、标签或原文出处..."
                   aria-label="检索我的知识库"
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-gemini-cyan"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white"
                 />
               </div>
 
@@ -875,8 +911,8 @@ export default function PersonalVaultWorkspace({
                     onClick={() => setSourceFilter(tab.id)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer whitespace-nowrap transition-colors ${
                       sourceFilter === tab.id
-                        ? "bg-white text-slate-950 font-semibold"
-                        : "bg-white/5 text-slate-300 hover:bg-white/10"
+                        ? "bg-slate-900 text-white font-semibold"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                   >
                     {tab.label}
@@ -884,23 +920,23 @@ export default function PersonalVaultWorkspace({
                 ))}
               </div>
 
-              <label className="flex items-center justify-between gap-2 pt-1 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-center justify-between gap-2 pt-1 text-xs text-slate-600 cursor-pointer">
                 <span className="inline-flex items-center gap-1.5">
-                  <FolderSync className="w-3.5 h-3.5 text-amber-300" />
+                  <FolderSync className="w-3.5 h-3.5 text-amber-600" />
                   <span>仅看有原文更新 ({updateCount})</span>
                 </span>
                 <input
                   type="checkbox"
                   checked={onlyUpdates}
                   onChange={(e) => setOnlyUpdates(e.target.checked)}
-                  className="accent-amber-400 cursor-pointer"
+                  className="accent-amber-600 cursor-pointer"
                 />
               </label>
             </div>
 
             <div className="space-y-2 max-h-[68vh] overflow-y-auto custom-scrollbar pr-0.5">
               {filteredItems.length === 0 ? (
-                <div className="p-6 rounded-2xl bg-[#0b0f19] border border-white/10 text-center text-xs text-slate-400">
+                <div className="p-6 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
                   当前筛选条件下暂无笔记。
                 </div>
               ) : (
@@ -913,27 +949,27 @@ export default function PersonalVaultWorkspace({
                       onClick={() => setSelectedId(item.id)}
                       className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer space-y-1.5 ${
                         active
-                          ? "bg-[#11182c] border-gemini-cyan"
-                          : "bg-[#0b0f19] border-white/10 hover:border-white/25"
+                          ? "bg-sky-50 border-sky-400 shadow-sm"
+                          : "bg-white border-slate-200 hover:border-slate-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
                         <span>
                           {VAULT_SOURCE_TYPE_LABELS[item.sourceType]} · {item.moduleCode}
                         </span>
                         <span className="tabular-nums">{item.updatedAt.slice(0, 10)}</span>
                       </div>
-                      <div className="text-sm font-semibold text-white leading-snug line-clamp-2">
+                      <div className="text-sm font-semibold text-slate-900 leading-snug line-clamp-2">
                         {item.title}
                       </div>
                       {item.hasSourceUpdate && (
-                        <div className="text-[11px] text-amber-300 font-medium inline-flex items-center gap-1">
+                        <div className="text-[11px] text-amber-700 font-medium inline-flex items-center gap-1">
                           <GitCompare className="w-3 h-3" />
                           <span>来源已更新至 {item.latestSourceVersion}</span>
                         </div>
                       )}
                       {item.tags.length > 0 && (
-                        <div className="text-[11px] text-slate-400 truncate">
+                        <div className="text-[11px] text-slate-500 truncate">
                           {item.tags.join(" · ")}
                         </div>
                       )}
@@ -947,29 +983,29 @@ export default function PersonalVaultWorkspace({
           {/* Right Dual-Pane Editor & Read-Only Source Snapshot */}
           <section className="lg:col-span-8 space-y-4">
             {!selectedItem ? (
-              <div className="p-10 rounded-2xl bg-[#0b0f19] border border-white/10 text-center text-xs text-slate-400">
+              <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
                 请从左侧选择一条个人笔记，或点击「新建笔记」。
               </div>
             ) : (
               <>
                 {selectedItem.hasSourceUpdate && (
-                  <div className="p-4 rounded-xl border border-amber-400/35 bg-amber-500/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="p-4 rounded-xl border border-amber-300 bg-amber-50 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="space-y-0.5">
-                      <div className="font-semibold text-amber-200 inline-flex items-center gap-1.5">
-                        <GitCompare className="w-4 h-4 text-amber-300" />
+                      <div className="font-semibold text-amber-900 inline-flex items-center gap-1.5">
+                        <GitCompare className="w-4 h-4 text-amber-700" />
                         <span>
                           作者/课程源已更新至 {selectedItem.latestSourceVersion}（您当前保存的快照为{" "}
                           {selectedItem.sourceVersion}）
                         </span>
                       </div>
-                      <div className="text-amber-100/80">
+                      <div className="text-amber-800">
                         系统绝不自动覆写您的个人笔记；您可以对比新旧原文差异并自主选择处理方式。
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setDiffModalOpen(true)}
-                      className="px-3.5 py-2 rounded-lg bg-amber-400 text-slate-950 font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                      className="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
                     >
                       查看差异并决定同步方式
                     </button>
@@ -978,9 +1014,9 @@ export default function PersonalVaultWorkspace({
 
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
                   {/* Pane 1: Learner-Owned Editable Note */}
-                  <div className="xl:col-span-7 p-5 rounded-2xl bg-[#0b0f19] border border-white/12 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                      <div className="text-xs font-mono text-gemini-cyan">
+                  <div className="xl:col-span-7 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                      <div className="text-xs font-mono text-sky-700 font-semibold">
                         我的笔记区（可自由编辑 · 归属个人所有）
                       </div>
                       <div className="flex items-center gap-2">
@@ -993,7 +1029,7 @@ export default function PersonalVaultWorkspace({
                               "text/markdown;charset=utf-8"
                             )
                           }
-                          className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/12 text-[11px] text-slate-300 cursor-pointer whitespace-nowrap"
+                          className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] text-slate-700 cursor-pointer whitespace-nowrap"
                         >
                           导出此篇 .md
                         </button>
@@ -1002,14 +1038,14 @@ export default function PersonalVaultWorkspace({
                             <button
                               type="button"
                               onClick={() => void handleDeleteSelected(selectedItem.id)}
-                              className="px-2 py-1 rounded bg-rose-500 text-white font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded bg-rose-600 text-white font-semibold cursor-pointer"
                             >
                               确认删除
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2 py-1 rounded bg-white/10 text-slate-200 cursor-pointer"
+                              className="px-2 py-1 rounded bg-slate-100 text-slate-700 cursor-pointer"
                             >
                               取消
                             </button>
@@ -1018,7 +1054,7 @@ export default function PersonalVaultWorkspace({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(selectedItem.id)}
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-600 cursor-pointer"
                             aria-label="删除此条笔记"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1029,7 +1065,7 @@ export default function PersonalVaultWorkspace({
 
                     <div className="space-y-3 text-xs">
                       <div className="space-y-1">
-                        <label className="block text-slate-400">笔记标题</label>
+                        <label className="block text-slate-600 font-medium">笔记标题</label>
                         <input
                           type="text"
                           value={draftTitle}
@@ -1037,23 +1073,23 @@ export default function PersonalVaultWorkspace({
                             setDraftTitle(e.target.value);
                             setDirty(true);
                           }}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm font-semibold text-white focus:outline-none focus:border-gemini-cyan"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500 focus:bg-white"
                         />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div className="space-y-1">
-                          <label className="block text-slate-400">条目类型</label>
+                          <label className="block text-slate-600 font-medium">条目类型</label>
                           <select
                             value={draftKind}
                             onChange={(e) => {
                               setDraftKind(e.target.value as VaultEntryKind);
                               setDirty(true);
                             }}
-                            className="w-full px-2.5 py-2 rounded-lg bg-black/50 border border-white/15 text-slate-100"
+                            className="w-full px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900"
                           >
                             {(Object.keys(VAULT_ENTRY_KIND_LABELS) as VaultEntryKind[]).map((k) => (
-                              <option key={k} value={k} className="bg-[#090d16]">
+                              <option key={k} value={k}>
                                 {VAULT_ENTRY_KIND_LABELS[k]}
                               </option>
                             ))}
@@ -1061,17 +1097,17 @@ export default function PersonalVaultWorkspace({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-slate-400">关联模块</label>
+                          <label className="block text-slate-600 font-medium">关联模块</label>
                           <select
                             value={draftModuleCode}
                             onChange={(e) => {
                               setDraftModuleCode(e.target.value);
                               setDirty(true);
                             }}
-                            className="w-full px-2.5 py-2 rounded-lg bg-black/50 border border-white/15 text-slate-100 font-mono"
+                            className="w-full px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 font-mono"
                           >
                             {MODULE_OPTIONS.map((m) => (
-                              <option key={m} value={m} className="bg-[#090d16]">
+                              <option key={m} value={m}>
                                 {m}
                               </option>
                             ))}
@@ -1079,7 +1115,7 @@ export default function PersonalVaultWorkspace({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-slate-400">标签（逗号分隔）</label>
+                          <label className="block text-slate-600 font-medium">标签（逗号分隔）</label>
                           <input
                             type="text"
                             value={draftTagsText}
@@ -1088,13 +1124,13 @@ export default function PersonalVaultWorkspace({
                               setDirty(true);
                             }}
                             placeholder="例如：ACL, 踩坑, DoD"
-                            className="w-full px-2.5 py-2 rounded-lg bg-black/50 border border-white/15 text-slate-100"
+                            className="w-full px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-slate-400">
+                        <label className="block text-slate-600 font-medium">
                           我的理解与复盘（支持 Obsidian [[双向链接]]）
                         </label>
                         <textarea
@@ -1105,14 +1141,14 @@ export default function PersonalVaultWorkspace({
                             setDirty(true);
                           }}
                           placeholder="写下你的判断标准、代码踩坑总结，或使用 [[笔记标题]] 关联另一条笔记..."
-                          className="w-full p-3 rounded-xl bg-black/50 border border-white/15 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-gemini-cyan"
+                          className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 leading-relaxed focus:outline-none focus:border-sky-500 focus:bg-white"
                         />
                       </div>
 
                       {currentWikilinks.length > 0 && (
                         <div className="space-y-1">
-                          <div className="text-[11px] text-slate-400 inline-flex items-center gap-1">
-                            <Link2 className="w-3 h-3 text-gemini-cyan" />
+                          <div className="text-[11px] text-slate-500 inline-flex items-center gap-1">
+                            <Link2 className="w-3 h-3 text-sky-600" />
                             <span>双向链接跳转（点击跳转到已有卡片或新建对应卡片）：</span>
                           </div>
                           <div className="flex flex-wrap gap-1.5">
@@ -1125,7 +1161,7 @@ export default function PersonalVaultWorkspace({
                                   key={wl}
                                   type="button"
                                   onClick={() => handleClickWikilink(wl)}
-                                  className="px-2.5 py-1 rounded-lg bg-gemini-cyan/10 hover:bg-gemini-cyan/20 border border-gemini-cyan/30 text-[11px] font-mono text-gemini-cyan cursor-pointer whitespace-nowrap"
+                                  className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-mono text-sky-700 cursor-pointer whitespace-nowrap"
                                 >
                                   [[{wl}]] {exists ? "→" : "+"}
                                 </button>
@@ -1136,7 +1172,7 @@ export default function PersonalVaultWorkspace({
                       )}
 
                       <div className="space-y-1">
-                        <label className="block text-slate-400">我的待解问题 / 下次课堂提问</label>
+                        <label className="block text-slate-600 font-medium">我的待解问题 / 下次课堂提问</label>
                         <textarea
                           rows={3}
                           value={draftQuestions}
@@ -1145,12 +1181,12 @@ export default function PersonalVaultWorkspace({
                             setDirty(true);
                           }}
                           placeholder="记录还没彻底验证的疑问，课堂讨论或使用 AI 助教时直接带入..."
-                          className="w-full p-3 rounded-xl bg-black/50 border border-white/15 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-gemini-cyan"
+                          className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed focus:outline-none focus:border-sky-500 focus:bg-white"
                         />
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-1">
-                        <span className="text-[11px] font-mono text-slate-400">
+                        <span className="text-[11px] font-mono text-slate-500">
                           {selectedItem.syncState === "synced" ? "已同步云端" : "本地优先存储"}
                           {dirty ? " · 有未保存更改" : ""}
                         </span>
@@ -1158,7 +1194,7 @@ export default function PersonalVaultWorkspace({
                           type="button"
                           disabled={saving}
                           onClick={() => void handleSaveSelected()}
-                          className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                          className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                         >
                           {saving ? (
                             <span>保存中...</span>
@@ -1179,15 +1215,15 @@ export default function PersonalVaultWorkspace({
                   </div>
 
                   {/* Pane 2: Read-Only Source Snapshot */}
-                  <div className="xl:col-span-5 p-5 rounded-2xl bg-[#090d16] border border-white/10 space-y-3 text-xs">
-                    <div className="border-b border-white/10 pb-3 space-y-1">
-                      <div className="font-mono text-[11px] text-slate-400">
+                  <div className="xl:col-span-5 p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+                    <div className="border-b border-slate-200 pb-3 space-y-1">
+                      <div className="font-mono text-[11px] text-slate-500">
                         来源依据快照（只读锚点）
                       </div>
-                      <div className="text-sm font-semibold text-white">
+                      <div className="text-sm font-semibold text-slate-900">
                         {selectedItem.sourceTitle || VAULT_SOURCE_TYPE_LABELS[selectedItem.sourceType]}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 tabular-nums">
                         <span>{VAULT_SOURCE_TYPE_LABELS[selectedItem.sourceType]}</span>
                         <span aria-hidden="true">·</span>
                         <span>保存版本 {selectedItem.sourceVersion || "v1.0"}</span>
@@ -1198,7 +1234,7 @@ export default function PersonalVaultWorkspace({
                       <button
                         type="button"
                         onClick={() => handleOpenSourceLink(selectedItem)}
-                        className="w-full px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/12 text-gemini-cyan font-mono text-[11px] flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full px-3 py-2 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-sky-700 font-mono text-[11px] flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <span className="truncate">打开原文出处：{selectedItem.sourceUrl}</span>
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -1206,10 +1242,10 @@ export default function PersonalVaultWorkspace({
                     )}
 
                     <div className="space-y-1.5">
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-slate-500">
                         保存时摘录的原文/课程依据（只读，更新不会覆盖左侧笔记）：
                       </div>
-                      <pre className="p-3 rounded-xl bg-black/50 border border-white/10 font-sans text-xs text-slate-300 whitespace-pre-wrap leading-relaxed max-h-[26rem] overflow-y-auto custom-scrollbar">
+                      <pre className="p-3 rounded-xl bg-white border border-slate-200 font-sans text-xs text-slate-700 whitespace-pre-wrap leading-relaxed max-h-[26rem] overflow-y-auto custom-scrollbar">
                         {selectedItem.sourceSnapshot.trim() ||
                           "该条目为个人新建笔记或暂未附加原文段落快照。"}
                       </pre>
@@ -1225,34 +1261,34 @@ export default function PersonalVaultWorkspace({
       {/* Side-by-Side Non-Destructive Source Diff Modal */}
       {diffModalOpen && selectedItem && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="来源版本更新差异对比"
         >
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-amber-400/40 bg-[#0b0f19] p-5 sm:p-6 space-y-4 text-xs custom-scrollbar">
-            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl p-5 sm:p-6 space-y-4 text-xs custom-scrollbar">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
               <div className="space-y-1">
-                <div className="font-mono text-[11px] text-amber-300">
+                <div className="font-mono text-[11px] text-amber-700">
                   非破坏性来源同步 · {selectedItem.sourceVersion} → {selectedItem.latestSourceVersion}
                 </div>
-                <h2 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-bold text-slate-900">
                   查看作者/课程原文更新差异
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setDiffModalOpen(false)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {selectedItem.latestSourceChangelog && selectedItem.latestSourceChangelog.length > 0 && (
-              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.03] space-y-1">
-                <div className="font-semibold text-white">本次版本更新说明：</div>
-                <ul className="space-y-1 text-slate-300">
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                <div className="font-semibold text-slate-900">本次版本更新说明：</div>
+                <ul className="space-y-1 text-slate-700">
                   {selectedItem.latestSourceChangelog.map((line, i) => (
                     <li key={i}>• {line}</li>
                   ))}
@@ -1262,29 +1298,29 @@ export default function PersonalVaultWorkspace({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <div className="font-mono text-[11px] text-slate-400">
+                <div className="font-mono text-[11px] text-slate-500">
                   您保存时的旧版快照 ({selectedItem.sourceVersion})
                 </div>
-                <pre className="p-3 rounded-xl bg-black/55 border border-white/10 font-sans text-slate-300 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
+                <pre className="p-3 rounded-xl bg-slate-50 border border-slate-200 font-sans text-slate-700 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
                   {selectedItem.sourceSnapshot || "（旧版快照为空）"}
                 </pre>
               </div>
               <div className="space-y-1.5">
-                <div className="font-mono text-[11px] text-emerald-300">
+                <div className="font-mono text-[11px] text-emerald-700 font-semibold">
                   最新原文内容 ({selectedItem.latestSourceVersion})
                 </div>
-                <pre className="p-3 rounded-xl bg-emerald-500/[0.05] border border-emerald-400/25 font-sans text-slate-100 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
+                <pre className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-sans text-slate-900 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto custom-scrollbar">
                   {selectedItem.latestSourceSnapshot || "（暂无新增摘要）"}
                 </pre>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/10">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
               <button
                 type="button"
                 disabled={resolvingDiff}
                 onClick={() => setDiffModalOpen(false)}
-                className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer"
               >
                 暂不处理
               </button>
@@ -1292,7 +1328,7 @@ export default function PersonalVaultWorkspace({
                 type="button"
                 disabled={resolvingDiff}
                 onClick={() => void handleResolveDiff("snapshot_only")}
-                className="px-3.5 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer disabled:opacity-50"
               >
                 仅更新引用快照（保留我的笔记）
               </button>
@@ -1300,7 +1336,7 @@ export default function PersonalVaultWorkspace({
                 type="button"
                 disabled={resolvingDiff}
                 onClick={() => void handleResolveDiff("append_to_notes")}
-                className="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-semibold cursor-pointer inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <span>将新要点追加到我的备注</span>
                 <ArrowRight className="w-3.5 h-3.5" />

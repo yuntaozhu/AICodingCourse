@@ -95,6 +95,7 @@ import { AI_COACH_COURSE_BRANCH } from "@/data/caseStudies";
 import AiCoachSanityLab from "@/components/sandboxes/AiCoachSanityLab";
 import BlueprintLearningStage from "./BlueprintLearningStage";
 import DesignPatternPilotStudio from "./DesignPatternPilotStudio";
+import DualBayesianSandboxLab from "./DualBayesianSandboxLab";
 
 interface ModuleLearningPageProps {
   moduleRecord: CourseModuleRecord;
@@ -782,33 +783,33 @@ export default function ModuleLearningPage({
 
   if (!serverModuleAllowed && !isFreeTrial) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6 text-slate-900">
         <button
           type="button"
           onClick={onBackToCatalog}
-          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 cursor-pointer inline-flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs text-slate-700 cursor-pointer inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>返回课程目录</span>
         </button>
 
-        <div className="p-6 sm:p-8 rounded-2xl border border-gemini-purple/45 bg-[#0b0f19] space-y-5">
+        <div className="p-6 sm:p-8 rounded-2xl border border-violet-200 bg-white shadow-sm space-y-5">
           <div className="space-y-2">
-            <div className="text-xs font-mono text-amber-300">
+            <div className="text-xs font-mono text-amber-700 font-semibold">
               ENTITLEMENT REQUIRED · {moduleRecord.code} 付费课程模块
             </div>
-            <h1 className="text-2xl font-bold text-white">{moduleRecord.title}</h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <h1 className="text-2xl font-bold text-slate-900">{moduleRecord.title}</h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
               M1 模块为开放免费试学样板；M2–M13-Eng 完整教学单元、交互沙盘、服务端测验与云端同步需登录账号并具备有效订阅或班级权益。
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2 text-xs">
-            <div className="font-semibold text-white">本模块核心学习目标（公开大纲）：</div>
-            <ul className="space-y-1.5 text-slate-300">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div className="font-semibold text-slate-900">本模块核心学习目标（公开大纲）：</div>
+            <ul className="space-y-1.5 text-slate-700">
               {moduleRecord.learningObjectives.map((obj, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                   <span>{obj}</span>
                 </li>
               ))}
@@ -819,14 +820,14 @@ export default function ModuleLearningPage({
             <button
               type="button"
               onClick={() => onOpenBilling?.()}
-              className="px-5 py-2.5 rounded-xl bg-gemini-purple text-white font-semibold text-xs hover:opacity-90 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-violet-700 text-white font-semibold text-xs hover:bg-violet-800 cursor-pointer"
             >
               登录 / 订阅或兑换激活码解锁
             </button>
             <button
               type="button"
               onClick={() => onOpenModule("m1")}
-              className="px-4 py-2.5 rounded-xl border border-gemini-cyan/40 bg-gemini-cyan/10 text-gemini-cyan font-semibold text-xs hover:bg-gemini-cyan/20 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-800 font-semibold text-xs hover:bg-sky-100 cursor-pointer"
             >
               前往 M1 免费试学 →
             </button>
@@ -837,20 +838,20 @@ export default function ModuleLearningPage({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 text-slate-900">
       {/* Top Breadcrumb + Module Overview */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
               type="button"
               onClick={onBackToCatalog}
-              className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>返回课程目录</span>
             </button>
-            <span className="font-mono text-slate-400">
+            <span className="font-mono text-slate-500">
               {moduleRecord.code} ·{" "}
               {moduleRecord.exemplarLevel === "complete-exemplar"
                 ? "专项精修样板"
@@ -858,13 +859,13 @@ export default function ModuleLearningPage({
               · 更新 {moduleRecord.updatedAt} ·{" "}
               <span
                 className={
-                  moduleRecord.status === "needs-review" ? "text-amber-300" : "text-emerald-300"
+                  moduleRecord.status === "needs-review" ? "text-amber-700 font-semibold" : "text-emerald-700 font-semibold"
                 }
               >
                 {moduleRecord.status === "needs-review" ? "部分待复核" : "已核验"}
               </span>
               {moduleStage && moduleStage !== "not_started" && (
-                <span className="text-gemini-cyan">
+                <span className="text-sky-700 font-semibold">
                   {" "}
                   · 认证状态：{MODULE_STAGE_LABELS[moduleStage]}
                 </span>
@@ -875,7 +876,7 @@ export default function ModuleLearningPage({
                 <button
                   type="button"
                   onClick={() => onOpenModule(prevModule.id)}
-                  className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-slate-300 cursor-pointer"
+                  className="px-2 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-700 cursor-pointer"
                 >
                   ← {prevModule.code}
                 </button>
@@ -884,7 +885,7 @@ export default function ModuleLearningPage({
                 <button
                   type="button"
                   onClick={() => onOpenModule(nextModule.id)}
-                  className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-slate-300 cursor-pointer"
+                  className="px-2 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-700 cursor-pointer"
                 >
                   {nextModule.code} →
                 </button>
@@ -899,8 +900,8 @@ export default function ModuleLearningPage({
                 onClick={onToggleViewMode}
                 className={`px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                   isInstructorView
-                    ? "bg-gemini-purple text-white border-gemini-purple"
-                    : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/10"
+                    ? "bg-violet-700 text-white border-violet-700"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                 }`}
                 title="切换学员视图与教师备课/参考答案视图"
               >
@@ -911,7 +912,7 @@ export default function ModuleLearningPage({
                   </>
                 ) : (
                   <>
-                    <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                    <EyeOff className="w-3.5 h-3.5 text-slate-500" />
                     <span>当前：学员视图（参考答案默认隐藏）</span>
                   </>
                 )}
@@ -923,10 +924,10 @@ export default function ModuleLearningPage({
                 type="button"
                 disabled={exportingPlan}
                 onClick={() => void handleExportInstructorPlan()}
-                className="px-3 py-1.5 rounded-lg bg-gemini-purple/20 hover:bg-gemini-purple/30 border border-gemini-purple/45 text-xs text-purple-100 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-300 text-xs text-violet-800 font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
                 title="按当前选定的授课方案导出本模块教师备课讲义（含教学提示、示范与参考答案）"
               >
-                <Download className="w-3.5 h-3.5 text-gemini-purple" />
+                <Download className="w-3.5 h-3.5 text-violet-700" />
                 <span>{exportingPlan ? "导出中..." : "导出备课讲义 (.md)"}</span>
               </button>
             )}
@@ -936,7 +937,7 @@ export default function ModuleLearningPage({
                 <button
                   type="button"
                   onClick={() => onOpenProjectHub("workspace", moduleRecord.id)}
-                  className="px-2.5 py-1.5 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/40 text-xs text-gemini-cyan font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-300 text-xs text-sky-800 font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <FolderGit2 className="w-3.5 h-3.5" />
                   <span>Project Studio 工作区</span>
@@ -944,15 +945,15 @@ export default function ModuleLearningPage({
                 <button
                   type="button"
                   onClick={() => onOpenProjectHub("eval", moduleRecord.id)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-700 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
-                  <FlaskConical className="w-3.5 h-3.5 text-gemini-cyan" />
+                  <FlaskConical className="w-3.5 h-3.5 text-sky-700" />
                   <span>模拟 Eval</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenProjectHub("tutor", moduleRecord.id)}
-                  className="px-2.5 py-1.5 rounded-lg bg-gemini-purple/15 hover:bg-gemini-purple/25 border border-gemini-purple/40 text-xs text-purple-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-xs text-violet-800 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <Bot className="w-3.5 h-3.5" />
                   <span>问 Tutor</span>
@@ -960,7 +961,7 @@ export default function ModuleLearningPage({
                 <button
                   type="button"
                   onClick={() => onOpenProjectHub("exam", moduleRecord.id)}
-                  className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs text-emerald-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs text-emerald-800 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <ClipboardCheck className="w-3.5 h-3.5" />
                   <span>分步 Exam</span>
@@ -972,9 +973,9 @@ export default function ModuleLearningPage({
               type="button"
               onClick={() => onSwitchToReveal({ moduleId: moduleRecord.id })}
               title="课前预习、概念图解与课后速查幻灯片（不作完成标准）"
-              className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-700 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <PresentationIcon className="w-3.5 h-3.5 text-gemini-cyan" />
+              <PresentationIcon className="w-3.5 h-3.5 text-sky-700" />
               <span>预习/速查幻灯片 (Reveal)</span>
             </button>
           </div>
@@ -982,33 +983,33 @@ export default function ModuleLearningPage({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <div className="lg:col-span-7 space-y-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
               {moduleRecord.title}
             </h1>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-slate-500">
               先修要求：{moduleRecord.prerequisites.join("；")}
             </div>
-            <ul className="space-y-1 text-xs text-slate-200 pt-1">
+            <ul className="space-y-1 text-xs sm:text-[13px] text-slate-700 pt-1">
               {moduleRecord.learningObjectives.map((obj, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                   <span>{obj}</span>
                 </li>
               ))}
             </ul>
-            <div className="text-xs text-amber-300/90 pt-1">
+            <div className="text-xs text-amber-700 pt-1 font-medium">
               边界说明：{moduleRecord.boundaryNote}
             </div>
           </div>
 
           {/* Configurable Delivery Plan Picker */}
-          <div className="lg:col-span-5 p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+          <div className="lg:col-span-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-white inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-gemini-cyan" />
+              <span className="font-semibold text-slate-900 inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-sky-700" />
                 <span>授课方案组合（同一批单元按需选排）</span>
               </span>
-              <span className="font-mono text-[11px] text-gemini-cyan tabular-nums">
+              <span className="font-mono text-[11px] text-sky-700 font-semibold tabular-nums">
                 进度 {stats.completedCount}/{stats.totalCount}
               </span>
             </div>
@@ -1024,12 +1025,12 @@ export default function ModuleLearningPage({
                     onClick={() => handleSelectPlan(plan.id)}
                     className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-gemini-cyan/15 border-gemini-cyan text-white"
-                        : "bg-white/[0.02] border-white/10 text-slate-300 hover:border-white/25"
+                        ? "bg-sky-50 border-sky-400 text-slate-900"
+                        : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
                     }`}
                   >
                     <div className="text-xs font-semibold truncate">{plan.shortLabel}</div>
-                    <div className="text-[10px] font-mono text-slate-400 tabular-nums mt-0.5">
+                    <div className="text-[10px] font-mono text-slate-500 tabular-nums mt-0.5">
                       {plan.unitIds.length} 单元 · 约 {mins}m
                     </div>
                   </button>
@@ -1038,7 +1039,7 @@ export default function ModuleLearningPage({
             </div>
 
             {activePlan && !showAllModuleUnits && (
-              <div className="text-[11px] text-slate-300 leading-relaxed">
+              <div className="text-[11px] text-slate-600 leading-relaxed">
                 {activePlan.description}
               </div>
             )}
@@ -1047,7 +1048,7 @@ export default function ModuleLearningPage({
               <button
                 type="button"
                 onClick={() => setShowAllModuleUnits((v) => !v)}
-                className="font-mono text-gemini-cyan hover:underline cursor-pointer"
+                className="font-mono text-sky-700 hover:underline cursor-pointer font-medium"
               >
                 {showAllModuleUnits
                   ? "切回当前授课方案排序"
@@ -1056,7 +1057,7 @@ export default function ModuleLearningPage({
               <button
                 type="button"
                 onClick={() => onOpenKnowledgeBase(moduleRecord.code, kbTrackForModule)}
-                className="font-mono text-purple-200 hover:underline cursor-pointer"
+                className="font-mono text-violet-700 hover:underline cursor-pointer font-medium"
               >
                 打开 {moduleRecord.code} {isRuntimeModule ? "运行时工作坊" : "工程知识库"} →
               </button>
@@ -1067,10 +1068,10 @@ export default function ModuleLearningPage({
 
       {/* M13-Gov Verbatim Simulation Disclaimer */}
       {moduleRecord.id === "m13-gov" && (
-        <div className="p-4 rounded-2xl bg-amber-500/12 border border-amber-400/50 flex items-start gap-3 text-xs text-amber-100">
-          <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex items-start gap-3 text-xs text-amber-900">
+          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <div className="font-mono text-amber-300 font-semibold">
+            <div className="font-mono text-amber-800 font-semibold">
               无代码治理 Capstone 边界声明
             </div>
             <p className="leading-relaxed font-medium">{M13_GOV_SIMULATION_DISCLAIMER}</p>
@@ -1080,12 +1081,12 @@ export default function ModuleLearningPage({
 
       {/* Dual-Layer Prerequisite & Skill Verification Gate */}
       {(moduleRecord.prerequisiteModuleIds.length > 0 || gateSkillIds.length > 0) && (
-        <div className="p-4 rounded-2xl bg-[#0b0f19] border border-white/12 space-y-3 text-xs">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-semibold text-white">
+            <div className="flex items-center gap-2 font-semibold text-slate-900">
               <ShieldCheck
                 className={`w-4 h-4 ${
-                  readiness.ready ? "text-emerald-400" : "text-amber-300"
+                  readiness.ready ? "text-emerald-600" : "text-amber-600"
                 }`}
               />
               <span>
@@ -1096,7 +1097,7 @@ export default function ModuleLearningPage({
                   : "双层先修与能力门禁检查（建议先补齐缺失项）"}
               </span>
             </div>
-            <span className="font-mono text-[11px] text-slate-400">
+            <span className="font-mono text-[11px] text-slate-500">
               前置模块 {moduleRecord.prerequisiteModuleIds.length - readiness.missingModuleIds.length}/
               {moduleRecord.prerequisiteModuleIds.length} ·{" "}
               {moduleRecord.prerequisiteSkillIds.length > 0
@@ -1107,7 +1108,7 @@ export default function ModuleLearningPage({
 
           {moduleRecord.prerequisiteModuleIds.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-slate-400 font-mono">模块先修：</span>
+              <span className="text-slate-500 font-mono">模块先修：</span>
               {moduleRecord.prerequisiteModuleIds.map((pid) => {
                 const pMod = COURSE_MODULE_RECORDS.find((m) => m.id === pid);
                 const done = completedModuleIdsSet.has(pid);
@@ -1118,8 +1119,8 @@ export default function ModuleLearningPage({
                     onClick={() => onOpenModule(pid)}
                     className={`px-2 py-0.5 rounded-lg border font-mono text-[11px] cursor-pointer transition-colors ${
                       done
-                        ? "bg-emerald-500/12 border-emerald-400/40 text-emerald-200"
-                        : "bg-amber-500/10 border-amber-400/35 text-amber-200 hover:bg-amber-500/20"
+                        ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                        : "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"
                     }`}
                   >
                     {pMod?.code || pid.toUpperCase()} {done ? "[✓]" : "[未完成 · 前往]"}
@@ -1143,26 +1144,26 @@ export default function ModuleLearningPage({
                     key={sid}
                     className={`p-3 rounded-xl border space-y-2 ${
                       record
-                        ? "bg-emerald-500/[0.06] border-emerald-400/35"
-                        : "bg-white/[0.025] border-white/10"
+                        ? "bg-emerald-50/70 border-emerald-300"
+                        : "bg-slate-50 border-slate-200"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-semibold text-white">{skill.title}</span>
+                      <span className="font-semibold text-slate-900">{skill.title}</span>
                       <span
-                        className={`font-mono text-[10px] ${
-                          record ? "text-emerald-300" : "text-amber-300"
+                        className={`font-mono text-[10px] font-semibold ${
+                          record ? "text-emerald-700" : "text-amber-700"
                         }`}
                       >
                         {record ? `已核验 (${record.method})` : "待核验"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
                       {skill.evidencePrompt}
                     </p>
 
                     {record ? (
-                      <div className="text-[11px] font-mono text-emerald-200 bg-emerald-500/10 px-2.5 py-1.5 rounded-lg">
+                      <div className="text-[11px] font-mono text-emerald-800 bg-emerald-100/70 px-2.5 py-1.5 rounded-lg">
                         核验记录 ({record.verifiedAt})：{record.evidenceSummary}
                       </div>
                     ) : (
@@ -1179,12 +1180,12 @@ export default function ModuleLearningPage({
                                 }))
                               }
                               placeholder="贴入 Starter 鉴权路由/Webhook 验签说明及测试退出码 (≥15字)..."
-                              className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-[11px] text-white placeholder:text-slate-500"
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-900 placeholder:text-slate-400"
                             />
                             <button
                               type="button"
                               onClick={() => handleSubmitStarterEvidence(sid)}
-                              className="px-2.5 py-1 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-[11px] cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-sky-700 text-white font-semibold text-[11px] cursor-pointer"
                             >
                               提交可核验 Starter 证据并登记技能
                             </button>
@@ -1198,7 +1199,7 @@ export default function ModuleLearningPage({
                               onClick={() =>
                                 setActiveDiagSkillId((prev) => (prev === sid ? null : sid))
                               }
-                              className="px-2.5 py-1 rounded-lg bg-gemini-purple/20 hover:bg-gemini-purple/30 border border-gemini-purple/45 text-[11px] text-purple-100 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-300 text-[11px] text-violet-800 font-medium cursor-pointer"
                             >
                               {isDiagOpen ? "收起 2 题诊断测评" : "开始 2 题能力诊断测评 (需 2/2)"}
                             </button>
@@ -1207,7 +1208,7 @@ export default function ModuleLearningPage({
                             <button
                               type="button"
                               onClick={() => onOpenModule(skill.remediationModuleId!)}
-                              className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-slate-300 cursor-pointer"
+                              className="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-700 cursor-pointer"
                             >
                               前往 {skill.remediationModuleId.toUpperCase()} 补修 →
                             </button>
@@ -1215,12 +1216,12 @@ export default function ModuleLearningPage({
                         </div>
 
                         {isDiagOpen && (
-                          <div className="p-2.5 rounded-lg bg-black/50 border border-white/15 space-y-2.5">
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-2.5">
                             {skill.diagnosticQuestions.map((dq, dIdx) => {
                               const picked = diagAnswersBySkill[sid]?.[dq.id];
                               return (
                                 <div key={dq.id} className="space-y-1">
-                                  <div className="text-[11px] font-semibold text-white">
+                                  <div className="text-[11px] font-semibold text-slate-900">
                                     D{dIdx + 1}. {dq.prompt}
                                   </div>
                                   <div className="grid grid-cols-1 gap-1">
@@ -1239,8 +1240,8 @@ export default function ModuleLearningPage({
                                         }
                                         className={`px-2 py-1 rounded text-left text-[11px] border cursor-pointer ${
                                           picked === oIdx
-                                            ? "bg-gemini-cyan/20 border-gemini-cyan text-white"
-                                            : "bg-white/[0.03] border-white/10 text-slate-300"
+                                            ? "bg-sky-50 border-sky-400 text-sky-900 font-semibold"
+                                            : "bg-slate-50 border-slate-200 text-slate-700"
                                         }`}
                                       >
                                         {["A", "B", "C", "D"][oIdx]}. {opt}
@@ -1253,7 +1254,7 @@ export default function ModuleLearningPage({
                             <button
                               type="button"
                               onClick={() => handleSubmitSkillDiagnostic(sid)}
-                              className="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-[11px] cursor-pointer"
+                              className="px-3 py-1 rounded-lg bg-emerald-700 text-white font-semibold text-[11px] cursor-pointer"
                             >
                               提交诊断并验证
                             </button>
@@ -1261,7 +1262,7 @@ export default function ModuleLearningPage({
                         )}
 
                         {feedback && (
-                          <div className="text-[11px] text-amber-300">{feedback}</div>
+                          <div className="text-[11px] text-amber-700 font-medium">{feedback}</div>
                         )}
                       </div>
                     )}
@@ -1271,6 +1272,42 @@ export default function ModuleLearningPage({
             </div>
           )}
         </div>
+      )}
+
+      {/* M1 Dual-Bayesian Living Courseware Sandbox */}
+      {serverModuleAllowed && moduleRecord.id === "m1" && (
+        <DualBayesianSandboxLab
+          isSignedIn={isSignedIn}
+          onProgressUpdated={() => onRefreshCloudState?.()}
+          onSaveSnapshotToVault={(summaryMarkdown, title) => {
+            const now = new Date().toISOString();
+            const item = {
+              id: createVaultClientId("m1snap"),
+              title,
+              entryKind: "concept" as const,
+              moduleCode: "M1",
+              tags: ["双贝叶斯共振", "M1活体沙盒"],
+              wikilinks: ["M1 双贝叶斯活体沙盒"],
+              personalNotes: summaryMarkdown,
+              personalQuestions: "",
+              sourceType: "unit" as const,
+              sourceId: "m1-living-sandbox",
+              sourceTitle: "M1 活体认知沙盒参数快照",
+              sourceUrl: "/app?module=m1",
+              sourceVersion: "v4.1",
+              sourceSnapshot: summaryMarkdown,
+              archived: false,
+              syncState: "local_only" as const,
+              createdAt: now,
+              updatedAt: now,
+            };
+            upsertLocalVaultItem(item);
+            if (isSignedIn) {
+              void upsertPersonalVaultItemApi(item).catch(() => null);
+            }
+            onOpenPersonalVault?.();
+          }}
+        />
       )}
 
       {/* Unified LessonBlueprint Stage: 3-State Progress, Predictions & Attempt-First Grounded Hints */}
@@ -1309,16 +1346,16 @@ export default function ModuleLearningPage({
 
       {/* Personal AI Coach Course Branch Context & Inline Lab (M1, M5, M8, M11, M12, M13-Eng) */}
       {serverModuleAllowed && aiCoachBranchStep && (
-        <div className="p-4 rounded-2xl border border-gemini-cyan/30 bg-[#08101d] space-y-3 text-xs">
+        <div className="p-4 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1 max-w-4xl">
-              <div className="font-mono text-[11px] text-gemini-cyan">
+              <div className="font-mono text-[11px] text-sky-700 font-semibold">
                 AI COACH BRANCH · {moduleRecord.code} 与个人 AI 教练分支结合点 (Case 07 · 壁球生物力学范本)
               </div>
-              <div className="font-semibold text-white text-sm">
+              <div className="font-semibold text-slate-900 text-sm">
                 {aiCoachBranchStep.branchFocus}
               </div>
-              <div className="text-[11px] text-slate-300">
+              <div className="text-[11px] text-slate-600">
                 本节实证门禁：{aiCoachBranchStep.artifactOrGate}
               </div>
             </div>
@@ -1328,7 +1365,7 @@ export default function ModuleLearningPage({
                 <button
                   type="button"
                   onClick={() => setShowCoachLab((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-lg bg-sky-700 text-white font-semibold text-xs hover:bg-sky-800 cursor-pointer whitespace-nowrap"
                 >
                   {showCoachLab ? "收起 Data Sanity 实验室" : "启动 AI 教练 Data Sanity 实验室"}
                 </button>
@@ -1339,7 +1376,7 @@ export default function ModuleLearningPage({
                   onClick={() =>
                     onOpenProjectHub("eval", moduleRecord.id, "ai-coach-biomechanics-lab")
                   }
-                  className="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs text-slate-200 cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs text-slate-700 cursor-pointer whitespace-nowrap"
                 >
                   运行 coach-sanity-eval
                 </button>
@@ -1356,15 +1393,15 @@ export default function ModuleLearningPage({
         {/* Left: Unit Navigation List */}
         <aside
           aria-label="教学单元列表"
-          className="lg:col-span-4 p-3.5 rounded-2xl bg-[#0b0f19] border border-white/10 space-y-2 lg:sticky lg:top-20"
+          className="lg:col-span-4 p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2 lg:sticky lg:top-20"
         >
-          <div className="flex items-center justify-between gap-2 px-1 pb-1 border-b border-white/10">
-            <span className="text-xs font-semibold text-white">
+          <div className="flex items-center justify-between gap-2 px-1 pb-2 border-b border-slate-200">
+            <span className="text-xs font-semibold text-slate-900">
               {showAllModuleUnits
                 ? `全部单元 (${visibleUnits.length})`
                 : `${activePlan?.shortLabel || "方案"}单元序列 (${visibleUnits.length})`}
             </span>
-            <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+            <span className="text-[11px] font-mono text-slate-500 tabular-nums">
               约 {visibleUnits.reduce((s, u) => s + u.estimatedMinutes, 0)} 分钟
             </span>
           </div>
@@ -1380,28 +1417,28 @@ export default function ModuleLearningPage({
                   onClick={() => selectUnitAndScroll(unit.id)}
                   className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer flex items-start gap-2.5 ${
                     isSelected
-                      ? "bg-gemini-cyan/12 border-gemini-cyan text-white"
+                      ? "bg-sky-50 border-sky-400 text-slate-900"
                       : isDone
-                      ? "bg-emerald-500/[0.06] border-emerald-400/25 text-slate-200"
-                      : "bg-white/[0.02] border-white/5 text-slate-300 hover:border-white/20"
+                      ? "bg-emerald-50/70 border-emerald-200 text-slate-800"
+                      : "bg-slate-50/70 border-slate-200 text-slate-700 hover:border-slate-300"
                   }`}
                 >
                   <span
-                    className={`font-mono text-xs mt-0.5 shrink-0 ${
-                      isDone ? "text-emerald-400" : isSelected ? "text-gemini-cyan" : "text-slate-500"
+                    className={`font-mono text-xs mt-0.5 shrink-0 font-semibold ${
+                      isDone ? "text-emerald-700" : isSelected ? "text-sky-700" : "text-slate-400"
                     }`}
                   >
                     {isDone ? "[✓]" : `${String(idx + 1).padStart(2, "0")}`}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-semibold leading-snug">{unit.title}</div>
-                    <div className="text-[10px] font-mono text-slate-400 mt-0.5 tabular-nums">
+                    <div className="text-[10px] font-mono text-slate-500 mt-0.5 tabular-nums">
                       {COURSE_UNIT_TYPE_LABELS[unit.type]} · {unit.estimatedMinutes}m
                     </div>
                   </div>
                   <ChevronRight
                     className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      isSelected ? "text-gemini-cyan" : "text-slate-600"
+                      isSelected ? "text-sky-700" : "text-slate-400"
                     }`}
                   />
                 </button>
@@ -1413,12 +1450,12 @@ export default function ModuleLearningPage({
         {/* Right: Active Unit Player */}
         {activeUnit && (
           <section className="lg:col-span-8 space-y-4">
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#0b0f19] border border-white/12 space-y-5">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5">
               {/* Unit Header */}
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/10">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-200">
                 <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400 tabular-nums">
-                    <span className="text-gemini-cyan">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500 tabular-nums">
+                    <span className="text-sky-700 font-semibold">
                       {COURSE_UNIT_TYPE_LABELS[activeUnit.type]}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -1429,14 +1466,14 @@ export default function ModuleLearningPage({
                     <span
                       className={
                         activeUnit.verificationStatus === "needs-review"
-                          ? "text-amber-300"
-                          : "text-emerald-300"
+                          ? "text-amber-700 font-semibold"
+                          : "text-emerald-700 font-semibold"
                       }
                     >
                       {activeUnit.verificationStatus === "needs-review" ? "待复核" : "已核验"}
                     </span>
                   </div>
-                  <h2 className="text-xl font-bold text-white leading-snug">
+                  <h2 className="text-xl font-bold text-slate-900 leading-snug">
                     {activeUnit.title}
                   </h2>
                 </div>
@@ -1452,7 +1489,7 @@ export default function ModuleLearningPage({
                           slideOffset: activeUnit.revealJump?.slideOffset,
                         })
                       }
-                      className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-gemini-cyan hover:text-slate-950 border border-white/15 text-xs font-mono text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-sky-700 hover:text-white border border-slate-200 text-xs font-mono text-slate-700 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {activeUnit.revealJump.label || "打开 Reveal 演示"}
                     </button>
@@ -1463,8 +1500,8 @@ export default function ModuleLearningPage({
                     onClick={() => onToggleUnitComplete(activeUnit.id)}
                     className={`px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                       unitCompleted
-                        ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
-                        : "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10"
+                        ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1474,25 +1511,25 @@ export default function ModuleLearningPage({
               </div>
 
               {/* Objective + Summary */}
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-gemini-cyan/25 space-y-1.5">
-                <div className="text-[11px] font-mono text-gemini-cyan">本单元学习目标</div>
-                <div className="text-sm font-medium text-white leading-relaxed">
+              <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+                <div className="text-[11px] font-mono text-sky-700 font-semibold">本单元学习目标</div>
+                <div className="text-[15px] font-semibold text-slate-900 leading-relaxed">
                   {activeUnit.learningObjective}
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed pt-1">{activeUnit.summary}</p>
+                <p className="text-sm text-slate-600 leading-[1.7] pt-1">{activeUnit.summary}</p>
               </div>
 
               {/* Core Content Blocks */}
               {activeUnit.contentBlocks.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-mono text-slate-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-mono text-slate-500 uppercase tracking-wider font-semibold">
                     核心内容与适用说明
                   </h3>
                   <div className="space-y-2">
                     {activeUnit.contentBlocks.map((block, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-xl bg-white/[0.025] border border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed"
+                        className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-[1.7]"
                       >
                         {block}
                       </div>
@@ -1503,36 +1540,36 @@ export default function ModuleLearningPage({
 
               {/* Structured Traditional vs AI Comparison Matrix */}
               {activeUnit.type === "ai-vs-trad" && teachingPkg && (
-                <div className="p-4 rounded-xl bg-[#070b14] border border-gemini-cyan/30 space-y-3 text-xs">
+                <div className="p-4 rounded-xl bg-slate-50 border border-sky-200 space-y-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-gemini-cyan font-semibold">
+                    <span className="font-mono text-sky-700 font-semibold">
                       结构化工程对照：传统编程 vs AI Coding 协作
                     </span>
-                    <span className="text-[11px] text-amber-300">
+                    <span className="text-[11px] text-amber-700 font-medium">
                       瓶颈转移：{teachingPkg.traditionalVsAi.bottleneckShift}
                     </span>
                   </div>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto bg-white rounded-lg border border-slate-200 px-3">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-white/15 text-[11px] font-mono text-slate-400">
+                        <tr className="border-b border-slate-200 text-[11px] font-mono text-slate-500">
                           <th className="py-2 pr-3 font-medium">比较维度</th>
                           <th className="py-2 px-3 font-medium">传统编程做法</th>
-                          <th className="py-2 pl-3 font-medium text-gemini-cyan">
+                          <th className="py-2 pl-3 font-medium text-sky-700">
                             AI Coding 协作做法
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/10">
+                      <tbody className="divide-y divide-slate-200">
                         {teachingPkg.traditionalVsAi.rows.map((row, idx) => (
                           <tr key={idx} className="align-top">
-                            <td className="py-2.5 pr-3 font-semibold text-white whitespace-nowrap">
+                            <td className="py-2.5 pr-3 font-semibold text-slate-900 whitespace-nowrap">
                               {row.dimension}
                             </td>
-                            <td className="py-2.5 px-3 text-slate-300 leading-relaxed">
+                            <td className="py-2.5 px-3 text-slate-600 leading-relaxed">
                               {row.traditionalWay}
                             </td>
-                            <td className="py-2.5 pl-3 text-slate-200 leading-relaxed">
+                            <td className="py-2.5 pl-3 text-slate-800 leading-relaxed">
                               {row.aiCodingWay}
                             </td>
                           </tr>
@@ -1540,12 +1577,12 @@ export default function ModuleLearningPage({
                       </tbody>
                     </table>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-rose-500/[0.06] border border-rose-400/25 space-y-1">
-                    <div className="font-mono text-[11px] text-rose-300 font-semibold">
+                  <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 space-y-1">
+                    <div className="font-mono text-[11px] text-rose-700 font-semibold">
                       不可委托给 AI 拍板的边界场景：
                     </div>
                     {teachingPkg.traditionalVsAi.nonDelegableCases.map((c, idx) => (
-                      <div key={idx} className="text-slate-200 leading-relaxed">
+                      <div key={idx} className="text-rose-900 leading-relaxed">
                         · {c}
                       </div>
                     ))}
@@ -1556,26 +1593,26 @@ export default function ModuleLearningPage({
               {/* Instructor Demo Steps */}
               {activeUnit.demoSteps && activeUnit.demoSteps.length > 0 && (
                 <div className="space-y-2.5">
-                  <h3 className="text-xs font-mono text-gemini-cyan uppercase tracking-wider">
+                  <h3 className="text-xs font-mono text-sky-700 uppercase tracking-wider font-semibold">
                     演示控制流（暴露缺陷 → 加约束 → 命令验真）
                   </h3>
                   <div className="space-y-2.5">
                     {activeUnit.demoSteps.map((st, idx) => (
                       <div
                         key={idx}
-                        className="p-3.5 rounded-xl bg-[#070b14] border border-white/10 space-y-1.5 text-xs"
+                        className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs"
                       >
-                        <div className="font-bold text-white">{st.phase}</div>
-                        <div className="text-slate-300 leading-relaxed">
-                          <span className="font-mono text-slate-400">操作：</span>
+                        <div className="font-bold text-slate-900">{st.phase}</div>
+                        <div className="text-slate-700 leading-relaxed">
+                          <span className="font-mono text-slate-500">操作：</span>
                           {st.action}
                         </div>
-                        <div className="text-amber-200 leading-relaxed">
-                          <span className="font-mono text-amber-300">AI 表现/证据：</span>
+                        <div className="text-amber-800 leading-relaxed">
+                          <span className="font-mono text-amber-700 font-semibold">AI 表现/证据：</span>
                           {st.aiBehaviorOrEvidence}
                         </div>
-                        <div className="text-emerald-300 leading-relaxed">
-                          <span className="font-mono">人类把关：</span>
+                        <div className="text-emerald-800 leading-relaxed">
+                          <span className="font-mono font-semibold">人类把关：</span>
                           {st.humanControl}
                         </div>
                       </div>
@@ -1586,9 +1623,9 @@ export default function ModuleLearningPage({
 
               {/* Failure Case Analysis (Hides direct answer unless revealed or in Teacher View) */}
               {activeUnit.failureAnalysis && (
-                <div className="p-4 rounded-xl bg-rose-500/[0.05] border border-rose-400/30 space-y-3 text-xs">
+                <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-rose-300 inline-flex items-center gap-1.5 font-semibold">
+                    <span className="font-mono text-rose-700 inline-flex items-center gap-1.5 font-semibold">
                       <AlertTriangle className="w-4 h-4" />
                       <span>失败现场与“看起来对但实际错”排查</span>
                     </span>
@@ -1600,7 +1637,7 @@ export default function ModuleLearningPage({
                             prev === activeUnit.id ? null : activeUnit.id
                           )
                         }
-                        className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-white font-mono text-[11px] cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-rose-200 text-slate-800 font-mono text-[11px] cursor-pointer"
                       >
                         {revealedFailureSolutionUnitId === activeUnit.id
                           ? "收起参考剖析"
@@ -1609,28 +1646,28 @@ export default function ModuleLearningPage({
                     )}
                   </div>
 
-                  <p className="text-slate-200 leading-relaxed">
-                    <span className="font-mono text-rose-300">事故场景：</span>
+                  <p className="text-slate-800 leading-relaxed">
+                    <span className="font-mono text-rose-700 font-semibold">事故场景：</span>
                     {activeUnit.failureAnalysis.mistakeScenario}
                   </p>
 
                   <div className="space-y-1">
-                    <div className="font-mono text-amber-300">排查与反问问题：</div>
+                    <div className="font-mono text-amber-800 font-semibold">排查与反问问题：</div>
                     {activeUnit.failureAnalysis.analysisQuestions.map((q, i) => (
-                      <div key={i} className="text-slate-200">
+                      <div key={i} className="text-slate-800">
                         {i + 1}. {q}
                       </div>
                     ))}
                   </div>
 
                   {(isInstructorView || revealedFailureSolutionUnitId === activeUnit.id) && (
-                    <div className="pt-2.5 border-t border-rose-400/20 space-y-1.5">
-                      <div className="text-rose-200 leading-relaxed">
-                        <span className="font-mono text-rose-300">深层根因：</span>
+                    <div className="pt-2.5 border-t border-rose-200 space-y-1.5">
+                      <div className="text-rose-800 leading-relaxed">
+                        <span className="font-mono text-rose-700 font-semibold">深层根因：</span>
                         {activeUnit.failureAnalysis.rootCause}
                       </div>
-                      <div className="text-emerald-300 leading-relaxed">
-                        <span className="font-mono">纠偏与防复发做法：</span>
+                      <div className="text-emerald-800 leading-relaxed">
+                        <span className="font-mono font-semibold">纠偏与防复发做法：</span>
                         {activeUnit.failureAnalysis.fixGuidance}
                       </div>
                     </div>
@@ -1641,40 +1678,40 @@ export default function ModuleLearningPage({
               {/* Learner Task & Human vs AI Split */}
               {activeUnit.learnerTask && (
                 <div className="space-y-3">
-                  <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5 text-xs">
-                    <div className="font-semibold text-white text-sm">
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+                    <div className="font-semibold text-slate-900 text-sm">
                       学员协同练习目标：{activeUnit.learnerTask.goal}
                     </div>
-                    <ol className="space-y-1.5 text-slate-200 leading-relaxed">
+                    <ol className="space-y-1.5 text-slate-700 leading-relaxed">
                       {activeUnit.learnerTask.steps.map((step, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="font-mono text-gemini-cyan shrink-0">0{i + 1}.</span>
+                          <span className="font-mono text-sky-700 shrink-0 font-semibold">0{i + 1}.</span>
                           <span>{step}</span>
                         </li>
                       ))}
                     </ol>
-                    <div className="text-slate-400">
+                    <div className="text-slate-500">
                       所需材料：{activeUnit.learnerTask.requiredMaterials.join(" · ")}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3.5 rounded-xl bg-emerald-500/[0.06] border border-emerald-400/25 space-y-1.5">
-                      <div className="font-mono text-emerald-300 font-semibold">
+                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                      <div className="font-mono text-emerald-800 font-semibold">
                         必须由人负责的决策与检查
                       </div>
                       {activeUnit.learnerTask.humanResponsibilities.map((h, i) => (
-                        <div key={i} className="text-slate-200 leading-relaxed">
+                        <div key={i} className="text-slate-800 leading-relaxed">
                           · {h}
                         </div>
                       ))}
                     </div>
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
-                      <div className="font-mono text-gemini-cyan font-semibold">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                      <div className="font-mono text-sky-700 font-semibold">
                         AI 可接手起草的工作
                       </div>
                       {activeUnit.learnerTask.aiResponsibilities.map((a, i) => (
-                        <div key={i} className="text-slate-300 leading-relaxed">
+                        <div key={i} className="text-slate-700 leading-relaxed">
                           · {a}
                         </div>
                       ))}
@@ -1682,22 +1719,22 @@ export default function ModuleLearningPage({
                   </div>
 
                   {activeUnit.type === "collab-practice" && teachingPkg && (
-                    <div className="p-3.5 rounded-xl bg-[#070b14] border border-gemini-purple/30 space-y-2 text-xs">
-                      <div className="font-mono text-purple-200 font-semibold">
+                    <div className="p-3.5 rounded-xl bg-violet-50/50 border border-violet-200 space-y-2 text-xs">
+                      <div className="font-mono text-violet-800 font-semibold">
                         多维验收 Rubric（不以生成代码行数衡量）
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                         {teachingPkg.rubric.map((r, idx) => (
                           <div
                             key={idx}
-                            className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 space-y-1"
+                            className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1"
                           >
-                            <div className="font-semibold text-white">{r.dimension}</div>
-                            <div className="text-emerald-300 leading-relaxed">
+                            <div className="font-semibold text-slate-900">{r.dimension}</div>
+                            <div className="text-emerald-700 leading-relaxed">
                               合格：{r.passCriteria}
                             </div>
-                            <div className="text-slate-400 text-[11px]">证据：{r.evidence}</div>
-                            <div className="text-rose-300 text-[11px]">红线：{r.redFlag}</div>
+                            <div className="text-slate-500 text-[11px]">证据：{r.evidence}</div>
+                            <div className="text-rose-700 text-[11px]">红线：{r.redFlag}</div>
                           </div>
                         ))}
                       </div>
@@ -1708,13 +1745,13 @@ export default function ModuleLearningPage({
 
               {/* Starter Artifact Template */}
               {activeUnit.learnerArtifact && (
-                <div className="p-4 rounded-xl bg-[#070b14] border border-gemini-purple/35 space-y-2.5">
+                <div className="p-4 rounded-xl bg-slate-50 border border-violet-200 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="text-[11px] font-mono text-purple-200">
+                      <div className="text-[11px] font-mono text-violet-700 font-semibold">
                         产物模板 · {activeUnit.learnerArtifact.filename}
                       </div>
-                      <div className="text-sm font-bold text-white">
+                      <div className="text-sm font-bold text-slate-900">
                         {activeUnit.learnerArtifact.title}
                       </div>
                     </div>
@@ -1726,7 +1763,7 @@ export default function ModuleLearningPage({
                             artifactDraft: activeUnit.learnerArtifact!.templateContent,
                           })
                         }
-                        className="px-2.5 py-1 rounded-lg bg-gemini-cyan text-slate-950 font-semibold text-[11px] cursor-pointer whitespace-nowrap"
+                        className="px-2.5 py-1 rounded-lg bg-sky-700 text-white font-semibold text-[11px] cursor-pointer whitespace-nowrap"
                       >
                         填入下方练习草稿
                       </button>
@@ -1738,23 +1775,23 @@ export default function ModuleLearningPage({
                             activeUnit.learnerArtifact!.templateContent
                           )
                         }
-                        className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         {copiedId === activeUnit.id + "-tpl" ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-400" />
+                            <Check className="w-3 h-3 text-emerald-600" />
                             <span>已复制</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3 h-3 text-gemini-cyan" />
+                            <Copy className="w-3 h-3 text-sky-700" />
                             <span>复制模板</span>
                           </>
                         )}
                       </button>
                     </div>
                   </div>
-                  <pre className="p-3 rounded-lg bg-black/55 border border-white/10 font-mono text-[11px] text-slate-200 whitespace-pre-wrap leading-relaxed max-h-60 overflow-y-auto custom-scrollbar">
+                  <pre className="p-3 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed max-h-60 overflow-y-auto custom-scrollbar">
                     {activeUnit.learnerArtifact.templateContent}
                   </pre>
                 </div>
@@ -1762,21 +1799,21 @@ export default function ModuleLearningPage({
 
               {/* Sandbox Status & Jump */}
               {activeUnit.type === "sandbox" && activeUnit.revealJump?.labId && (
-                <div className="p-4 rounded-xl bg-[#070b14] border border-gemini-cyan/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   {(() => {
                     const lab = COURSE_LABS.find((l) => l.id === activeUnit.revealJump?.labId);
                     const done = lab ? completedLabIds.includes(lab.id) : false;
                     return (
                       <>
                         <div className="space-y-1 text-xs">
-                          <div className="font-mono text-gemini-cyan inline-flex items-center gap-1.5">
+                          <div className="font-mono text-sky-800 font-semibold inline-flex items-center gap-1.5">
                             <FlaskConical className="w-3.5 h-3.5" />
                             <span>
                               沙盘本地状态：{done ? "已完成全量验收 [✓]" : "待完成沙盘内验收勾选"}
                             </span>
                           </div>
                           {lab && (
-                            <div className="text-slate-300">
+                            <div className="text-slate-700">
                               交付物：{lab.deliverables.join("；")}
                             </div>
                           )}
@@ -1789,7 +1826,7 @@ export default function ModuleLearningPage({
                               labId: activeUnit.revealJump?.labId,
                             })
                           }
-                          className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                          className="px-4 py-2 rounded-xl bg-sky-700 text-white font-semibold text-xs hover:bg-sky-800 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           <Play className="w-3.5 h-3.5" />
                           <span>打开 Reveal 交互沙盘</span>
@@ -1824,29 +1861,29 @@ export default function ModuleLearningPage({
                 const pct = totalQ > 0 ? Math.round((gradedCorrectQ / totalQ) * 100) : 0;
 
                 return (
-                <div className="p-4 rounded-xl bg-[#070b14] border border-white/15 space-y-4">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-sm font-bold text-white">
+                    <div className="text-sm font-bold text-slate-900">
                       {moduleQuiz.moduleTitle} · {isSignedIn ? "服务端权威测验" : "M1 免费试学在线自测"}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {isSignedIn && serverQuizGrade ? (
-                        <span className="text-xs font-mono text-emerald-300 tabular-nums">
+                        <span className="text-xs font-mono text-emerald-700 font-semibold tabular-nums">
                           服务端判分：{serverQuizGrade.correctCount}/{serverQuizGrade.totalCount} (
                           {serverQuizGrade.scorePct}%) ·{" "}
                           {serverQuizGrade.passed ? "通过" : "建议巩固错题"}
                         </span>
                       ) : isSignedIn && latestQuizSummary ? (
-                        <span className="text-xs font-mono text-gemini-cyan tabular-nums">
+                        <span className="text-xs font-mono text-sky-700 font-semibold tabular-nums">
                           云端记录：{latestQuizSummary.correctCount}/{latestQuizSummary.totalCount} (
                           {latestQuizSummary.scorePct}%)
                         </span>
                       ) : gradedCount > 0 ? (
-                        <span className="text-xs font-mono text-gemini-cyan tabular-nums">
+                        <span className="text-xs font-mono text-sky-700 font-semibold tabular-nums">
                           已答 {answeredQ}/{totalQ} · 正确 {gradedCorrectQ} ({pct}%)
                         </span>
                       ) : answeredQ > 0 ? (
-                        <span className="text-xs font-mono text-gemini-cyan tabular-nums">
+                        <span className="text-xs font-mono text-sky-700 font-semibold tabular-nums">
                           已答 {answeredQ}/{totalQ}
                         </span>
                       ) : null}
@@ -1855,7 +1892,7 @@ export default function ModuleLearningPage({
                         <button
                           type="button"
                           onClick={handleRetryWrongQuiz}
-                          className="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] font-mono text-amber-200 cursor-pointer"
+                          className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] font-mono text-amber-800 cursor-pointer"
                         >
                           只重做错题 ({gradedWrongQ})
                         </button>
@@ -1864,7 +1901,7 @@ export default function ModuleLearningPage({
                         <button
                           type="button"
                           onClick={handleResetQuiz}
-                          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-mono text-slate-300 cursor-pointer inline-flex items-center gap-1"
+                          className="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-700 cursor-pointer inline-flex items-center gap-1"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>清空重测</span>
@@ -1898,10 +1935,10 @@ export default function ModuleLearningPage({
                       return (
                         <div
                           key={q.id}
-                          className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5 text-xs"
+                          className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5 text-xs"
                         >
-                          <div className="font-semibold text-white leading-relaxed">
-                            <span className="font-mono text-gemini-cyan mr-1.5">
+                          <div className="font-semibold text-slate-900 leading-relaxed">
+                            <span className="font-mono text-sky-700 mr-1.5">
                               Q{qIdx + 1}.
                             </span>
                             {q.question}
@@ -1913,13 +1950,13 @@ export default function ModuleLearningPage({
                               const isRightOpt =
                                 showGraded && typeof correctIdx === "number" && oIdx === correctIdx;
                               let cls = selected
-                                ? "bg-gemini-cyan/15 border-gemini-cyan text-white"
-                                : "bg-white/[0.02] border-white/10 text-slate-300 hover:border-white/25";
+                                ? "bg-sky-50 border-sky-400 text-sky-900 font-semibold"
+                                : "bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300";
                               if (showGraded) {
                                 if (isRightOpt) {
-                                  cls = "bg-emerald-500/15 border-emerald-400/50 text-emerald-200";
+                                  cls = "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold";
                                 } else if (selected && !isRightOpt) {
-                                  cls = "bg-rose-500/15 border-rose-400/50 text-rose-200";
+                                  cls = "bg-rose-50 border-rose-400 text-rose-900";
                                 }
                               }
                               return (
@@ -1942,8 +1979,8 @@ export default function ModuleLearningPage({
                             <div
                               className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${
                                 isCorrect
-                                  ? "bg-emerald-500/10 border-emerald-400/30 text-emerald-200"
-                                  : "bg-rose-500/10 border-rose-400/30 text-rose-200"
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                                  : "bg-rose-50 border-rose-200 text-rose-900"
                               }`}
                             >
                               <div>
@@ -1953,7 +1990,7 @@ export default function ModuleLearningPage({
                                 {explanation}
                               </div>
                               {!isCorrect && (
-                                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-slate-200">
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-slate-700">
                                   <span>
                                     补救建议：{activeGrade?.remediationAction ?? rem.reviewAction}
                                   </span>
@@ -1966,7 +2003,7 @@ export default function ModuleLearningPage({
                                           labId: rem.labId,
                                         })
                                       }
-                                      className="px-2 py-0.5 rounded bg-white/10 hover:bg-gemini-cyan hover:text-slate-950 font-mono text-[10px] cursor-pointer"
+                                      className="px-2 py-0.5 rounded bg-white hover:bg-sky-700 hover:text-white border border-slate-300 font-mono text-[10px] cursor-pointer"
                                     >
                                       前往 {rem.labLabel || rem.labId} →
                                     </button>
@@ -1981,8 +2018,8 @@ export default function ModuleLearningPage({
                   </div>
 
                   {isSignedIn && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
-                      <div className="text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                      <div className="text-[11px] text-slate-600">
                         {serverQuizGrade && serverQuizGrade.weakTopics.length > 0
                           ? `薄弱知识点：${serverQuizGrade.weakTopics.join("、")}`
                           : "作答完成后提交至服务端判分并写入云端档案。"}
@@ -1994,14 +2031,14 @@ export default function ModuleLearningPage({
                           Object.keys(quizAnswers).length < moduleQuiz.questions.length
                         }
                         onClick={() => void handleServerQuizSubmit()}
-                        className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-xs cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl bg-sky-700 text-white font-semibold text-xs cursor-pointer disabled:opacity-50"
                       >
                         {quizSubmitting ? "正在判分..." : "提交测验由服务端判分"}
                       </button>
                     </div>
                   )}
 
-                  {quizError && <div className="text-xs text-rose-300">{quizError}</div>}
+                  {quizError && <div className="text-xs text-rose-700">{quizError}</div>}
                 </div>
                 );
               })()}
@@ -2009,7 +2046,7 @@ export default function ModuleLearningPage({
               {/* 3-Tier Transfer Tasks Selector */}
               {(activeUnit.type === "transfer-task" || activeUnit.afterClassNote) && teachingPkg && (
                 <div className="space-y-2.5">
-                  <div className="text-xs font-mono text-emerald-300">
+                  <div className="text-xs font-mono text-emerald-700 font-semibold">
                     选择本周课后迁移任务档位（已选：
                     {unitPractice?.selectedTransferTier || "尚未选定"}）
                   </div>
@@ -2021,18 +2058,18 @@ export default function ModuleLearningPage({
                           key={hw.tier}
                           className={`p-3.5 rounded-xl border flex flex-col justify-between gap-2 text-xs ${
                             picked
-                              ? "bg-emerald-500/10 border-emerald-400/50"
-                              : "bg-white/[0.025] border-white/10"
+                              ? "bg-emerald-50 border-emerald-400"
+                              : "bg-slate-50 border-slate-200"
                           }`}
                         >
                           <div className="space-y-1.5">
-                            <div className="font-mono text-[10px] text-emerald-300">{hw.label}</div>
-                            <div className="font-bold text-white leading-snug">{hw.title}</div>
-                            <p className="text-slate-300 leading-relaxed">{hw.goal}</p>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="font-mono text-[10px] text-emerald-700 font-semibold">{hw.label}</div>
+                            <div className="font-bold text-slate-900 leading-snug">{hw.title}</div>
+                            <p className="text-slate-600 leading-relaxed">{hw.goal}</p>
+                            <div className="text-[11px] text-slate-500">
                               交付：{hw.deliverable}
                             </div>
-                            <div className="text-[11px] text-amber-300/90">
+                            <div className="text-[11px] text-amber-700">
                               人工核查：{hw.humanReviewGate}
                             </div>
                           </div>
@@ -2045,8 +2082,8 @@ export default function ModuleLearningPage({
                             }
                             className={`w-full py-1.5 rounded-lg font-mono text-[11px] cursor-pointer transition-colors ${
                               picked
-                                ? "bg-emerald-400 text-slate-950 font-semibold"
-                                : "bg-white/10 hover:bg-white/15 text-white"
+                                ? "bg-emerald-700 text-white font-semibold"
+                                : "bg-white border border-slate-200 hover:bg-slate-100 text-slate-700"
                             }`}
                           >
                             {picked ? "已选定本档任务" : "选定此迁移任务"}
@@ -2059,12 +2096,12 @@ export default function ModuleLearningPage({
               )}
 
               {/* Completion Criteria Checklist (>=3 items) */}
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono text-emerald-400 font-semibold">
+                  <span className="font-mono text-emerald-700 font-semibold">
                     本单元可验证完成标准（DoD 自检）
                   </span>
-                  <span className="font-mono text-slate-400 tabular-nums">
+                  <span className="font-mono text-slate-500 tabular-nums">
                     {unitDodChecked.length}/{activeUnit.completionCriteria.length}
                   </span>
                 </div>
@@ -2078,13 +2115,13 @@ export default function ModuleLearningPage({
                         onClick={() => onToggleCriterion(activeUnit.id, criterion)}
                         className={`w-full text-left p-2.5 rounded-lg border text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${
                           checked
-                            ? "bg-emerald-500/12 border-emerald-400/40 text-white"
-                            : "bg-white/[0.02] border-white/10 text-slate-300 hover:border-white/25"
+                            ? "bg-emerald-50 border-emerald-300 text-slate-900"
+                            : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
                         }`}
                       >
                         <span
-                          className={`font-mono shrink-0 ${
-                            checked ? "text-emerald-300" : "text-slate-500"
+                          className={`font-mono shrink-0 font-semibold ${
+                            checked ? "text-emerald-700" : "text-slate-400"
                           }`}
                         >
                           {checked ? "[✓]" : "[ ]"}
@@ -2097,15 +2134,15 @@ export default function ModuleLearningPage({
               </div>
 
               {/* Learner Practice Artifact & Reflection Notebook */}
-              <div className="p-4 rounded-xl bg-[#070b14] border border-white/12 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-mono text-gemini-cyan inline-flex items-center gap-1.5">
+                  <div className="text-xs font-mono text-sky-700 font-semibold inline-flex items-center gap-1.5">
                     <FileCode2 className="w-3.5 h-3.5" />
                     <span>学员产物草稿与复盘笔记（自动保存在本地浏览器）</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {unitPractice?.updatedAt && (
-                      <span className="text-[11px] font-mono text-emerald-300/90">
+                      <span className="text-[11px] font-mono text-emerald-700">
                         已本地保存 · {unitPractice.updatedAt}
                       </span>
                     )}
@@ -2118,7 +2155,7 @@ export default function ModuleLearningPage({
                             reflectionNote: "",
                           })
                         }
-                        className="px-2 py-0.5 rounded bg-white/5 hover:bg-rose-500/20 border border-white/10 text-[10px] font-mono text-slate-300 hover:text-rose-200 cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-white hover:bg-rose-50 border border-slate-200 text-[10px] font-mono text-slate-600 hover:text-rose-700 cursor-pointer"
                       >
                         清空本单元草稿
                       </button>
@@ -2132,7 +2169,7 @@ export default function ModuleLearningPage({
                   <div className="space-y-1">
                     <label
                       htmlFor={`artifact-${activeUnit.id}`}
-                      className="block text-[11px] text-slate-400"
+                      className="block text-[11px] text-slate-600"
                     >
                       产物草稿（可改写或粘贴你的 Plan / 规则 / 验证命令输出）
                     </label>
@@ -2144,7 +2181,7 @@ export default function ModuleLearningPage({
                         onSavePracticeNote(activeUnit.id, { artifactDraft: e.target.value })
                       }
                       placeholder="输入或点击上方「填入下方练习草稿」开始修改；切勿填写任何真实 API Key 或个人隐私。"
-                      className="w-full p-2.5 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-gemini-cyan"
+                      className="w-full p-2.5 rounded-lg bg-white border border-slate-300 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
                     />
                   </div>
                 )}
@@ -2152,7 +2189,7 @@ export default function ModuleLearningPage({
                 <div className="space-y-1">
                   <label
                     htmlFor={`reflection-${activeUnit.id}`}
-                    className="block text-[11px] text-slate-400"
+                    className="block text-[11px] text-slate-600"
                   >
                     学习复盘 / 人类裁决记录（记录 AI 哪里容易出错、你否决了什么、可沉淀什么规则）
                   </label>
@@ -2164,16 +2201,16 @@ export default function ModuleLearningPage({
                       onSavePracticeNote(activeUnit.id, { reflectionNote: e.target.value })
                     }
                     placeholder="写下 2~3 句复盘结论，导出学习成果时会汇总成 Markdown。"
-                    className="w-full p-2.5 rounded-lg bg-black/50 border border-white/15 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-gemini-cyan"
+                    className="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
                   />
                 </div>
               </div>
 
               {/* Knowledge Sedimentation & Linked Team KB */}
-              <div className="p-4 rounded-xl bg-white/[0.025] border border-gemini-purple/30 space-y-3">
+              <div className="p-4 rounded-xl bg-violet-50/40 border border-violet-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-purple-200 inline-flex items-center gap-1.5">
-                    <BookMarked className="w-3.5 h-3.5 text-gemini-purple" />
+                  <span className="text-xs font-mono text-violet-800 font-semibold inline-flex items-center gap-1.5">
+                    <BookMarked className="w-3.5 h-3.5 text-violet-700" />
                     <span>
                       知识库关联条目与沉淀 ({relatedKbEntries.length + moduleCustomKbs.length})
                     </span>
@@ -2183,7 +2220,7 @@ export default function ModuleLearningPage({
                       <button
                         type="button"
                         onClick={onOpenPersonalVault}
-                        className="text-xs font-mono text-emerald-300 hover:underline cursor-pointer inline-flex items-center gap-1"
+                        className="text-xs font-mono text-emerald-700 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1"
                       >
                         <NotebookPen className="w-3.5 h-3.5" />
                         <span>查看「我的知识库」→</span>
@@ -2192,29 +2229,29 @@ export default function ModuleLearningPage({
                     <button
                       type="button"
                       onClick={() => onOpenKnowledgeBase(moduleRecord.code, kbTrackForModule)}
-                      className="text-xs font-mono text-gemini-cyan hover:underline cursor-pointer"
+                      className="text-xs font-mono text-sky-700 font-semibold hover:underline cursor-pointer"
                     >
                       打开{isRuntimeModule ? "链路 B 运行时工作坊" : "链路 A 教师工程库"} →
                     </button>
                   </div>
                 </div>
 
-                <div className="text-xs text-slate-300">{activeUnit.knowledgeSedimentNote}</div>
+                <div className="text-xs text-slate-700">{activeUnit.knowledgeSedimentNote}</div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {relatedKbEntries.slice(0, 4).map((kb) => (
                     <div
                       key={kb.id}
-                      className="p-3 rounded-lg bg-black/40 border border-white/10 text-xs space-y-1.5 flex flex-col justify-between"
+                      className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5 flex flex-col justify-between"
                     >
                       <div className="space-y-1">
-                        <div className="font-semibold text-white leading-snug">{kb.title}</div>
-                        <div className="text-[10px] font-mono text-slate-400">
+                        <div className="font-semibold text-slate-900 leading-snug">{kb.title}</div>
+                        <div className="text-[10px] font-mono text-slate-500">
                           <span
                             className={
                               kb.kbTrack === "runtime-domain"
-                                ? "text-emerald-300"
-                                : "text-purple-200"
+                                ? "text-emerald-700 font-semibold"
+                                : "text-violet-700 font-semibold"
                             }
                           >
                             {kb.kbTrack === "runtime-domain" ? "运行时工作坊" : "教师工程 KB"}
@@ -2222,11 +2259,11 @@ export default function ModuleLearningPage({
                           · {KNOWLEDGE_CATEGORY_LABELS[kb.category]} ·{" "}
                           {KNOWLEDGE_STATUS_LABELS[kb.validationStatus]} · {kb.version}
                         </div>
-                        <div className="text-[11px] text-slate-300 line-clamp-2">{kb.summary}</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] text-slate-600 line-clamp-2">{kb.summary}</div>
+                        <div className="text-[10px] text-slate-500">
                           适用：{kb.scope}
                         </div>
-                        <div className="text-[10px] text-amber-300/90 line-clamp-1">
+                        <div className="text-[10px] text-amber-700 line-clamp-1">
                           注意：{kb.antiPatternOrWarning}
                         </div>
                       </div>
@@ -2253,11 +2290,11 @@ export default function ModuleLearningPage({
                               1800
                             );
                           }}
-                          className="px-2 py-1 rounded bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/35 text-[10px] font-mono text-gemini-cyan inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[10px] font-mono text-sky-800 inline-flex items-center gap-1 cursor-pointer"
                         >
                           {copiedId === `vault-${kb.id}` ? (
                             <>
-                              <Check className="w-3 h-3 text-emerald-400" />
+                              <Check className="w-3 h-3 text-emerald-600" />
                               <span>已存入我的库</span>
                             </>
                           ) : (
@@ -2270,16 +2307,16 @@ export default function ModuleLearningPage({
                         <button
                           type="button"
                           onClick={() => void handleCopy(`kb-${kb.id}`, kb.copyableSnippet)}
-                          className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono text-white inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-700 inline-flex items-center gap-1 cursor-pointer"
                         >
                           {copiedId === `kb-${kb.id}` ? (
                             <>
-                              <Check className="w-3 h-3 text-emerald-400" />
+                              <Check className="w-3 h-3 text-emerald-600" />
                               <span>已复制</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="w-3 h-3 text-gemini-cyan" />
+                              <Copy className="w-3 h-3 text-sky-700" />
                               <span>复制模板</span>
                             </>
                           )}
@@ -2291,15 +2328,15 @@ export default function ModuleLearningPage({
                   {moduleCustomKbs.map((ckb) => (
                     <div
                       key={ckb.id}
-                      className="p-3 rounded-lg bg-gemini-cyan/[0.06] border border-gemini-cyan/30 text-xs space-y-1 flex flex-col justify-between"
+                      className="p-3 rounded-lg bg-sky-50/50 border border-sky-200 text-xs space-y-1 flex flex-col justify-between"
                     >
                       <div className="space-y-1">
-                        <div className="font-semibold text-white leading-snug">{ckb.title}</div>
-                        <div className="text-[10px] font-mono text-gemini-cyan">
+                        <div className="font-semibold text-slate-900 leading-snug">{ckb.title}</div>
+                        <div className="text-[10px] font-mono text-sky-700">
                           个人/团队沉淀 · {KNOWLEDGE_CATEGORY_LABELS[ckb.category]} · {ckb.updatedAt}
                         </div>
-                        <div className="text-[11px] text-slate-300">适用：{ckb.scope}</div>
-                        <pre className="p-2 rounded bg-black/45 font-mono text-[10px] text-slate-200 whitespace-pre-wrap line-clamp-3">
+                        <div className="text-[11px] text-slate-600">适用：{ckb.scope}</div>
+                        <pre className="p-2 rounded bg-white border border-slate-200 font-mono text-[10px] text-slate-800 whitespace-pre-wrap line-clamp-3">
                           {ckb.content}
                         </pre>
                       </div>
@@ -2307,16 +2344,16 @@ export default function ModuleLearningPage({
                         <button
                           type="button"
                           onClick={() => void handleCopy(`ckb-${ckb.id}`, ckb.content)}
-                          className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono text-white inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-700 inline-flex items-center gap-1 cursor-pointer"
                         >
                           {copiedId === `ckb-${ckb.id}` ? (
                             <>
-                              <Check className="w-3 h-3 text-emerald-400" />
+                              <Check className="w-3 h-3 text-emerald-600" />
                               <span>已复制</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="w-3 h-3 text-gemini-cyan" />
+                              <Copy className="w-3 h-3 text-sky-700" />
                               <span>复制内容</span>
                             </>
                           )}
@@ -2329,9 +2366,9 @@ export default function ModuleLearningPage({
                 {activeUnit.type === "knowledge-base" && !isRuntimeModule && (
                   <form
                     onSubmit={handleSubmitQuickKb}
-                    className="pt-3 border-t border-white/10 space-y-2"
+                    className="pt-3 border-t border-violet-200 space-y-2"
                   >
-                    <div className="text-xs font-semibold text-white">
+                    <div className="text-xs font-semibold text-slate-900">
                       快速沉淀 1 条到我的工程知识草稿（归入链路 A · 随成果导出 Markdown）
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2341,16 +2378,16 @@ export default function ModuleLearningPage({
                         onChange={(e) => setKbTitle(e.target.value)}
                         placeholder="条目标题"
                         required
-                        className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                        className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900"
                       />
                       <select
                         value={kbCategory}
                         onChange={(e) => setKbCategory(e.target.value as KnowledgeCategory)}
-                        className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-slate-200"
+                        className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800"
                       >
                         {(Object.keys(KNOWLEDGE_CATEGORY_LABELS) as KnowledgeCategory[]).map(
                           (cat) => (
-                            <option key={cat} value={cat} className="bg-[#090d16]">
+                            <option key={cat} value={cat}>
                               {KNOWLEDGE_CATEGORY_LABELS[cat]}
                             </option>
                           )
@@ -2361,7 +2398,7 @@ export default function ModuleLearningPage({
                         value={kbScope}
                         onChange={(e) => setKbScope(e.target.value)}
                         placeholder="适用范围（例：个人 React 项目）"
-                        className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                        className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900"
                       />
                     </div>
                     <textarea
@@ -2370,15 +2407,15 @@ export default function ModuleLearningPage({
                       onChange={(e) => setKbContent(e.target.value)}
                       placeholder="填写可直接复用的规则内容、检查清单或避坑模板..."
                       required
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-mono text-xs text-slate-900"
                     />
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-emerald-300">
+                      <span className="text-[11px] font-mono text-emerald-700">
                         {kbSavedNotice ? "已保存至本地知识库中心！" : ""}
                       </span>
                       <button
                         type="submit"
-                        className="px-3 py-1.5 rounded-lg bg-gemini-purple text-white text-xs font-semibold cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-violet-700 text-white text-xs font-semibold cursor-pointer"
                       >
                         存入知识库
                       </button>
@@ -2387,14 +2424,14 @@ export default function ModuleLearningPage({
                 )}
 
                 {activeUnit.type === "knowledge-base" && isRuntimeModule && (
-                  <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-slate-300">
+                  <div className="pt-3 border-t border-violet-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-slate-700">
                       当前模块属于「链路 B · Agent 运行时领域知识库工坊」，与链路 A 个人工程草稿彻底隔离；请前往运行时工坊检索契约与导出规范。
                     </span>
                     <button
                       type="button"
                       onClick={() => onOpenKnowledgeBase(moduleRecord.code, "runtime-domain")}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-medium cursor-pointer whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-medium cursor-pointer whitespace-nowrap"
                     >
                       前往链路 B 运行时工作坊 →
                     </button>
@@ -2404,8 +2441,8 @@ export default function ModuleLearningPage({
 
               {/* Related External Resources */}
               {relatedResources.length > 0 && (
-                <div className="pt-2 border-t border-white/10 space-y-1.5">
-                  <div className="text-[11px] font-mono text-slate-400 inline-flex items-center gap-1.5">
+                <div className="pt-2 border-t border-slate-200 space-y-1.5">
+                  <div className="text-[11px] font-mono text-slate-500 inline-flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>关联一手参考来源（标注来源与核验态）</span>
                   </div>
@@ -2416,10 +2453,10 @@ export default function ModuleLearningPage({
                         href={res.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200 inline-flex items-center gap-1.5"
+                        className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] text-slate-700 inline-flex items-center gap-1.5"
                       >
                         <span>{res.title}</span>
-                        <span className="font-mono text-[10px] text-slate-400">
+                        <span className="font-mono text-[10px] text-slate-500">
                           ({res.organization} ·{" "}
                           {res.status === "needs-review" ? "待复核" : "已核对"})
                         </span>
@@ -2429,48 +2466,48 @@ export default function ModuleLearningPage({
                 </div>
               )}
 
-              {/* Teacher Materials Panel: STRICTLY GATED behind Instructor Authorization + Teacher View! */}
+              {/* Teacher Materials Panel */}
               {isInstructorView ? (
-                <div className="p-4 rounded-xl bg-gemini-purple/[0.09] border border-gemini-purple/45 space-y-2.5 text-xs">
+                <div className="p-4 rounded-xl bg-violet-50 border border-violet-200 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-purple-200 font-semibold inline-flex items-center gap-1.5">
-                      <GraduationCap className="w-4 h-4 text-gemini-purple" />
+                    <span className="font-mono text-violet-800 font-semibold inline-flex items-center gap-1.5">
+                      <GraduationCap className="w-4 h-4 text-violet-700" />
                       <span>教师备课指南与参考答案（仅教师视图可见）</span>
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-slate-500">
                       裁剪建议：{activeUnit.teacherMaterials.timeTrimNote}
                     </span>
                   </div>
-                  <div className="text-slate-200 leading-relaxed">
-                    <span className="font-mono text-purple-200">教学组织提示：</span>
+                  <div className="text-slate-800 leading-relaxed">
+                    <span className="font-mono text-violet-700 font-semibold">教学组织提示：</span>
                     {activeUnit.teacherMaterials.teachingTips}
                   </div>
                   <div className="space-y-1">
-                    <div className="font-mono text-emerald-300">参考答案与可接受解法：</div>
+                    <div className="font-mono text-emerald-700 font-semibold">参考答案与可接受解法：</div>
                     {activeUnit.teacherMaterials.referenceAnswers.map((ans, idx) => (
-                      <div key={idx} className="text-slate-200 leading-relaxed">
+                      <div key={idx} className="text-slate-800 leading-relaxed">
                         · {ans}
                       </div>
                     ))}
                   </div>
                   <div className="space-y-1">
-                    <div className="font-mono text-amber-300">课堂常见翻车点 / 引导预警：</div>
+                    <div className="font-mono text-amber-700 font-semibold">课堂常见翻车点 / 引导预警：</div>
                     {activeUnit.teacherMaterials.commonPitfalls.map((pit, idx) => (
-                      <div key={idx} className="text-amber-200/90 leading-relaxed">
+                      <div key={idx} className="text-amber-900 leading-relaxed">
                         · {pit}
                       </div>
                     ))}
                   </div>
                 </div>
               ) : isInstructorAuthorized ? (
-                <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.02] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
                   <span>
                     当前处于「学员视图」：讲师备课话术、卡住提示与参考答案默认隐藏，避免课堂直接剧透。
                   </span>
                   <button
                     type="button"
                     onClick={onToggleViewMode}
-                    className="font-mono text-purple-200 hover:underline cursor-pointer whitespace-nowrap"
+                    className="font-mono text-violet-700 font-medium hover:underline cursor-pointer whitespace-nowrap"
                   >
                     切换为教师视图 →
                   </button>
@@ -2478,15 +2515,15 @@ export default function ModuleLearningPage({
               ) : null}
 
               {/* Unit Footer Navigation */}
-              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   disabled={!prevUnit}
                   onClick={() => prevUnit && selectUnitAndScroll(prevUnit.id)}
                   className={`px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
                     prevUnit
-                      ? "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 cursor-pointer"
-                      : "bg-white/[0.02] border-white/5 text-slate-600 cursor-not-allowed"
+                      ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      : "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed"
                   }`}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -2497,7 +2534,7 @@ export default function ModuleLearningPage({
                   <button
                     type="button"
                     onClick={handleCompleteAndNext}
-                    className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-xs hover:opacity-90 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="px-4 py-2 rounded-xl bg-sky-700 text-white font-semibold text-xs hover:bg-sky-800 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <span>
                       {nextUnit
@@ -2513,7 +2550,7 @@ export default function ModuleLearningPage({
                     <button
                       type="button"
                       onClick={() => onOpenModule(nextModule.id)}
-                      className="px-3.5 py-2 rounded-xl bg-gemini-purple text-white font-semibold text-xs hover:opacity-90 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="px-3.5 py-2 rounded-xl bg-violet-700 text-white font-semibold text-xs hover:bg-violet-800 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <span>进入下一模块 ({nextModule.code})</span>
                       <ArrowRight className="w-3.5 h-3.5" />

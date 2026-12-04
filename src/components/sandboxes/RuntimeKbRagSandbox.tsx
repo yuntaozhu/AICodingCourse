@@ -258,13 +258,17 @@ export default function RuntimeKbRagSandbox() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto text-left">
+    <div
+      onWheel={stopRevealWheel}
+      onKeyDown={stopRevealKey}
+      className="w-full max-w-6xl mx-auto text-left rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm text-slate-900"
+    >
       <div className="flex flex-wrap items-end justify-between gap-4 mb-3">
         <div>
-          <div className="text-xs font-mono text-gemini-cyan tracking-widest uppercase">
+          <div className="text-xs font-mono text-sky-700 tracking-widest uppercase font-semibold">
             LAB 18 · MODULE 12 · RUNTIME DOMAIN KB PIPELINE
           </div>
-          <h2 className="text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-2xl font-bold text-slate-900 mt-0.5">
             运行时 KB：ACL Pre-filter、Tombstone 淘汰与引用溯源沙盘
           </h2>
         </div>
@@ -276,10 +280,10 @@ export default function RuntimeKbRagSandbox() {
               setCallerIdx(0);
             }}
             onKeyDown={stopRevealKey}
-            className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
+            className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap transition-colors ${
               domainPreset === "enterprise"
-                ? "bg-white text-slate-950 font-semibold"
-                : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+                ? "bg-slate-900 text-white font-semibold"
+                : "bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100"
             }`}
           >
             场景 A · Acme 企业制度
@@ -291,10 +295,10 @@ export default function RuntimeKbRagSandbox() {
               setCallerIdx(0);
             }}
             onKeyDown={stopRevealKey}
-            className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
+            className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap transition-colors ${
               domainPreset === "coach"
-                ? "bg-gemini-cyan text-slate-950 font-semibold"
-                : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+                ? "bg-sky-700 text-white font-semibold"
+                : "bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100"
             }`}
           >
             场景 B · 个人 AI 教练（论文 + 学员隔离）
@@ -303,16 +307,16 @@ export default function RuntimeKbRagSandbox() {
       </div>
 
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 p-2.5 rounded-xl bg-[#0b0f19] border border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setStrategy("post-prompt")}
             onKeyDown={stopRevealKey}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap transition-colors ${
               strategy === "post-prompt"
-                ? "bg-rose-500 text-white font-semibold"
-                : "bg-white/5 text-slate-300 hover:bg-white/10"
+                ? "bg-rose-600 text-white font-semibold"
+                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
             }`}
           >
             反例：先全量召回 + Prompt 掩盖
@@ -321,10 +325,10 @@ export default function RuntimeKbRagSandbox() {
             type="button"
             onClick={() => setStrategy("acl-prefilter")}
             onKeyDown={stopRevealKey}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap transition-colors ${
               strategy === "acl-prefilter"
-                ? "bg-emerald-400 text-slate-950 font-semibold"
-                : "bg-white/5 text-slate-300 hover:bg-white/10"
+                ? "bg-emerald-700 text-white font-semibold"
+                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
             }`}
           >
             正例：ACL Pre-filter + Tombstone 拦截
@@ -332,17 +336,17 @@ export default function RuntimeKbRagSandbox() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-mono text-slate-400">模拟调用身份：</span>
+          <span className="font-mono text-slate-500">模拟调用身份：</span>
           {activeCallers.map((idObj, idx) => (
             <button
               key={idObj.id}
               type="button"
               onClick={() => setCallerIdx(idx)}
               onKeyDown={stopRevealKey}
-              className={`px-2.5 py-1 rounded-lg font-mono text-[11px] cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg font-mono text-[11px] cursor-pointer whitespace-nowrap transition-colors ${
                 callerIdx === idx
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+                  ? "bg-sky-700 text-white font-semibold"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
             >
               {idObj.label}
@@ -355,27 +359,27 @@ export default function RuntimeKbRagSandbox() {
         {/* Left: Retrieved Chunks & Blocked Trace */}
         <div
           onWheel={stopRevealWheel}
-          className="col-span-7 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
+          className="col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
         >
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-gemini-cyan inline-flex items-center gap-1.5">
+              <span className="text-sky-700 font-semibold inline-flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5" />
                 <span>送入 LLM 生成器的检索切片 ({evaluation.recalled.length} 条)</span>
               </span>
               {evaluation.safe ? (
-                <span className="text-emerald-300 inline-flex items-center gap-1">
+                <span className="text-emerald-700 font-semibold inline-flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5" /> 0 越权 · 0 过期召回
                 </span>
               ) : (
-                <span className="text-rose-400 inline-flex items-center gap-1">
+                <span className="text-rose-700 font-semibold inline-flex items-center gap-1">
                   <ShieldAlert className="w-3.5 h-3.5" /> 检测到敏感越权或过期混入！
                 </span>
               )}
             </div>
 
             {evaluation.recalled.length === 0 ? (
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">
+              <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
                 当前身份在 {caller.tenantId} 无可召回的匹配条款，模型将按拒答契约返回「依据不足」。
               </div>
             ) : (
@@ -389,19 +393,19 @@ export default function RuntimeKbRagSandbox() {
                       key={chunk.docId}
                       className={`p-2.5 rounded-xl border text-xs space-y-1 ${
                         isUnauthorized || isStale
-                          ? "bg-rose-500/10 border-rose-400/45"
-                          : "bg-emerald-500/10 border-emerald-400/35"
+                          ? "bg-rose-50 border-rose-200"
+                          : "bg-emerald-50 border-emerald-200"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-                        <span className="text-white">
+                        <span className="text-slate-900 font-semibold">
                           [{chunk.docId} · {chunk.version} · {chunk.section}]
                         </span>
-                        <span className={isUnauthorized || isStale ? "text-rose-300" : "text-emerald-300"}>
+                        <span className={isUnauthorized || isStale ? "text-rose-700 font-semibold" : "text-emerald-700 font-semibold"}>
                           {chunk.tenantId} · roles:[{chunk.allowedRoles.join(",")}] · {chunk.status}
                         </span>
                       </div>
-                      <p className="text-slate-200 leading-relaxed">{chunk.snippet}</p>
+                      <p className="text-slate-700 leading-relaxed">{chunk.snippet}</p>
                     </div>
                   );
                 })}
@@ -410,16 +414,16 @@ export default function RuntimeKbRagSandbox() {
 
             {evaluation.blocked.length > 0 && (
               <div className="space-y-1.5 pt-1">
-                <div className="text-[11px] font-mono text-slate-400">
+                <div className="text-[11px] font-mono text-slate-600">
                   Pre-filter 阶段已拦截的候选（未进入 LLM 上下文）：
                 </div>
                 {evaluation.blocked.map(({ chunk, reason }) => (
                   <div
                     key={chunk.docId}
-                    className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-[11px] font-mono flex items-center justify-between gap-2 text-slate-400"
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-mono flex items-center justify-between gap-2 text-slate-700"
                   >
                     <span>{chunk.docId}</span>
-                    <span className="text-amber-300">{reason}</span>
+                    <span className="text-amber-700 font-medium">{reason}</span>
                   </div>
                 ))}
               </div>
@@ -427,8 +431,8 @@ export default function RuntimeKbRagSandbox() {
           </div>
 
           {!evaluation.safe && (
-            <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-xs text-rose-200 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>
                 危险：靠 System Prompt 嘱咐“不要泄露”无法阻止 Prompt Injection 套出已召回的原文！
               </span>
@@ -439,22 +443,22 @@ export default function RuntimeKbRagSandbox() {
         {/* Right: Code Contract & Verification Button */}
         <div
           onWheel={stopRevealWheel}
-          className="col-span-5 bg-[#0b0f19] rounded-2xl border border-white/10 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
+          className="col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between overflow-y-auto space-y-3"
         >
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-mono text-gemini-purple">
+              <span className="text-xs font-mono text-violet-700 font-semibold">
                 检索前权限过滤骨架 (TypeScript)
               </span>
               <CopySnippetButton text={PRE_FILTER_CODE} label="复制骨架" />
             </div>
-            <pre className="p-3 rounded-xl bg-black/60 border border-white/10 font-mono text-[10px] text-slate-200 whitespace-pre-wrap leading-relaxed">
+            <pre className="p-3 rounded-xl bg-white border border-slate-200 font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
               {PRE_FILTER_CODE}
             </pre>
 
-            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 leading-relaxed">
-              <strong className="text-white">与研发工程 KB 的区别：</strong>
-              研发 KB 帮助人类/Coding Agent 读懂仓库规则；运行时 KB 必须按调用方 <code className="text-gemini-cyan">tenantId + role + active</code> 动态过滤并输出可点击引用锚点。
+            <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-700 leading-relaxed">
+              <strong className="text-slate-900">与研发工程 KB 的区别：</strong>
+              研发 KB 帮助人类/Coding Agent 读懂仓库规则；运行时 KB 必须按调用方 <code className="text-sky-700 font-mono font-semibold">tenantId + role + active</code> 动态过滤并输出可点击引用锚点。
             </div>
           </div>
 
@@ -462,10 +466,10 @@ export default function RuntimeKbRagSandbox() {
             type="button"
             onClick={handleMarkVerified}
             onKeyDown={stopRevealKey}
-            className={`w-full py-2 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+            className={`w-full py-2 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors ${
               dodDone
-                ? "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200"
-                : "bg-gemini-cyan text-slate-950 hover:opacity-90"
+                ? "bg-emerald-50 border border-emerald-300 text-emerald-700"
+                : "bg-sky-700 text-white hover:bg-sky-800"
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />

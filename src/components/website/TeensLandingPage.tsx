@@ -32,9 +32,9 @@ const CORE_TEEN_CAPABILITIES = [
   },
   {
     index: "03.",
-    title: "独立把关与验真力",
+    title: "独立把关与验真力（拒绝认知拐杖）",
     detail:
-      "先自己动脑排查再对照解析，看懂报错出在哪一层、守住隐私与密钥边界，敢于质疑并揪出 AI 编造的假数据。",
+      "先自己提出先验判断再对照反例校准，看懂报错出在哪一层、守住隐私与密钥边界，敢于质疑并揪出 AI 编造的假数据。",
   },
 ];
 
@@ -52,7 +52,7 @@ const DELIVERY_RHYTHMS = [
   {
     name: "自主学习模式",
     cadence: "个人随时闯关",
-    fit: "内置先修门禁、沙盘实验与错题一键跳回重练",
+    fit: "内置先修门禁、活体沙盘实验与错题一键跳回重练",
   },
   {
     name: "双课时深度学习",
@@ -277,7 +277,7 @@ export default function TeensLandingPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#020205] text-slate-200 selection:bg-gemini-cyan/30 selection:text-white">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-sky-100 selection:text-sky-900">
       <WebsiteNavbar
         currentPage="teens"
         hasPaidAccess={hasPaidAccess}
@@ -291,19 +291,19 @@ export default function TeensLandingPage({
       />
 
       {/* Hero Section */}
-      <section className="border-b border-white/10 cyber-grid">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-20 space-y-8">
+      <section className="border-b border-slate-200 bg-[#F8FAFC] cyber-grid">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 lg:py-18 space-y-8">
           <div className="space-y-4 max-w-3xl">
-            <div className="text-xs font-mono text-gemini-cyan tracking-wide">
+            <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
               Coding Everything 项目学院 · 造物台青少年项目营（面向初一至高三同学与家长）
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15] [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] [text-wrap:balance]">
               从带 AI 做工具，到学会
-              <span className="text-gemini-cyan">驾驭 Agent 系统与知识复利</span>
+              <span className="text-sky-700">驾驭 Agent 系统与知识复利</span>
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-[15px] sm:text-base text-slate-700 leading-[1.75] max-w-2xl">
               做软件、搭智能体和冲刺数模科研，不再需要“数学满分 + 先敲几千行代码”。「造物台」培养初中与高中生成为
-              <strong className="text-white">“少年项目总导演 + 智能体安全裁判”</strong>
+              <strong className="text-slate-950 font-semibold">“少年项目总导演 + 智能体安全裁判”</strong>
               ——按统一 Starter Kit 写清边界（SPEC.md / .cursorrules）、攒下双链路 WIKI 知识库，再亲自运行验真并沉淀可交接作品。
             </p>
           </div>
@@ -312,7 +312,7 @@ export default function TeensLandingPage({
             <button
               type="button"
               onClick={() => onEnterWorkspace("m1")}
-              className="px-5 py-3 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-5 py-3 rounded-xl bg-sky-700 text-white font-semibold text-sm hover:bg-sky-800 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
             >
               <span>带孩子免费体验 M1 课程</span>
               <ArrowRight className="w-4 h-4" />
@@ -320,46 +320,46 @@ export default function TeensLandingPage({
             <button
               type="button"
               onClick={() => (onEnterProjects ? onEnterProjects() : onEnterWorkspace("m1"))}
-              className="px-4 py-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 hover:bg-emerald-400/20 text-sm font-medium text-emerald-200 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-sm font-semibold text-emerald-800 cursor-pointer whitespace-nowrap shrink-0"
             >
               看 Starter Kit 项目模板
             </button>
             <a
               href="#teens-cases"
-              className="px-5 py-3 rounded-xl border border-white/20 bg-white/[0.04] hover:bg-white/[0.08] text-sm font-medium text-white whitespace-nowrap shrink-0"
+              className="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-800 whitespace-nowrap shrink-0"
             >
               看 5 个中学生实战案例
             </a>
             <a
               href="#teens-inquiry"
-              className="px-4 py-3 rounded-xl text-xs font-medium text-slate-300 hover:text-gemini-cyan whitespace-nowrap shrink-0"
+              className="px-4 py-3 rounded-xl text-xs font-medium text-slate-600 hover:text-sky-700 whitespace-nowrap shrink-0"
             >
               预约小班 / 校园社团咨询 →
             </a>
           </div>
 
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6 border-t border-white/10 max-w-4xl">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6 border-t border-slate-200 max-w-4xl">
             <div>
-              <dt className="text-[11px] font-mono text-slate-400">三阶递进实战体系</dt>
-              <dd className="text-lg font-bold font-mono text-white tabular-nums mt-0.5">
+              <dt className="text-[11px] font-mono text-slate-500">三阶递进实战体系</dt>
+              <dd className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
                 {metrics.moduleCount} 模块 · {metrics.unitCount} 单元
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-mono text-slate-400">内置沙盘与随堂测验</dt>
-              <dd className="text-lg font-bold font-mono text-gemini-cyan tabular-nums mt-0.5">
+              <dt className="text-[11px] font-mono text-slate-500">内置沙盘与随堂测验</dt>
+              <dd className="text-lg font-bold font-mono text-sky-700 tabular-nums mt-0.5">
                 {metrics.labCount} 沙盘 · {metrics.quizQuestionCount} 测验
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-mono text-slate-400">双链路 WIKI 与双终点</dt>
-              <dd className="text-lg font-bold font-mono text-white tabular-nums mt-0.5">
+              <dt className="text-[11px] font-mono text-slate-500">双链路 WIKI 与双终点</dt>
+              <dd className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
                 M13-Gov / M13-Eng
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-mono text-slate-400">拓展书目与学术底线</dt>
-              <dd className="text-lg font-bold font-mono text-emerald-300 tabular-nums mt-0.5">
+              <dt className="text-[11px] font-mono text-slate-500">拓展书目与学术底线</dt>
+              <dd className="text-lg font-bold font-mono text-emerald-700 tabular-nums mt-0.5">
                 78 册书库 · 拒绝代写
               </dd>
             </div>
@@ -370,11 +370,13 @@ export default function TeensLandingPage({
       {/* Section 1: Why Teens Need Director + Safety Referee Mindset */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-10">
         <div className="space-y-3 max-w-3xl">
-          <div className="text-xs font-mono text-gemini-cyan">为什么初高中学 AI 不能只“背代码”或“瞎聊天”</div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight [text-wrap:balance]">
+          <div className="text-xs font-mono font-semibold text-sky-700">
+            为什么初高中学 AI 不能只“背代码”或“瞎聊天”
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight [text-wrap:balance]">
             传统编程只能在黑框打乘法表，直接聊天却往往“开头很酷、越改越崩”
           </h2>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-[15px] text-slate-600 leading-[1.75]">
             很多同学用 AI 写错题本或班委问答助手，5 分钟就有漂亮界面；一想加功能却把昨天写好的部分顺手改坏，长对话聊着聊着忘了规矩，还可能吐出过期资料或编造假数据。「造物台」用三项硬核基本功带同学走出误区：
           </p>
         </div>
@@ -383,25 +385,27 @@ export default function TeensLandingPage({
           {CORE_TEEN_CAPABILITIES.map((cap) => (
             <article
               key={cap.index}
-              className="p-6 rounded-2xl border border-white/10 bg-[#090c14] space-y-3"
+              className="p-6 rounded-2xl border border-slate-200 bg-white space-y-3 shadow-sm"
             >
-              <div className="text-xs font-mono text-gemini-cyan tabular-nums">{cap.index}</div>
-              <h3 className="text-base font-bold text-white">{cap.title}</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{cap.detail}</p>
+              <div className="text-xs font-mono font-semibold text-sky-700 tabular-nums">{cap.index}</div>
+              <h3 className="text-base font-bold text-slate-900">{cap.title}</h3>
+              <p className="text-[13px] text-slate-600 leading-[1.65]">{cap.detail}</p>
             </article>
           ))}
         </div>
       </section>
 
       {/* Section 2: Learning Cockpit, 4 Flexible Rhythms & Dual Capstones */}
-      <section className="border-y border-white/10 bg-[#060912]">
+      <section className="border-y border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-8">
           <div className="space-y-2 max-w-3xl">
-            <div className="text-xs font-mono text-gemini-purple">青少年专属“AI 造物与智能体模拟驾驶舱”</div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight [text-wrap:balance]">
+            <div className="text-xs font-mono font-semibold text-violet-700">
+              青少年专属“AI 造物与智能体模拟驾驶舱”
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight [text-wrap:balance]">
               {metrics.trackCount} 阶路线 × 4 种学习节奏 × 双轨结业终点
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-[15px] text-slate-600 leading-[1.7]">
               沿「基础入门与全栈心智 → AI 工程规范与长程接力 → Agent 蓝图、运行时知识库与双轨结业」推进（共 {metrics.slideCount} 节交互页面与 {metrics.labCount} 个互动沙盘）。翻车案例先由同学自己排查再揭晓思路，错题可一键跳回对应沙盘重练。
             </p>
           </div>
@@ -410,30 +414,36 @@ export default function TeensLandingPage({
             {DELIVERY_RHYTHMS.map((rhythm) => (
               <div
                 key={rhythm.name}
-                className="p-5 rounded-xl border border-white/10 bg-[#0b101d] space-y-2"
+                className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2"
               >
-                <div className="text-xs font-mono text-gemini-cyan tabular-nums">{rhythm.cadence}</div>
-                <h3 className="text-sm font-bold text-white">{rhythm.name}</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">{rhythm.fit}</p>
+                <div className="text-xs font-mono font-semibold text-sky-700 tabular-nums">
+                  {rhythm.cadence}
+                </div>
+                <h3 className="text-sm font-bold text-slate-900">{rhythm.name}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{rhythm.fit}</p>
               </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
-            <div className="lg:col-span-6 p-6 rounded-2xl border border-white/12 bg-[#0b101d] space-y-2">
-              <div className="text-xs font-mono text-emerald-300">结业路线 A · M13-Gov</div>
-              <h3 className="text-base font-bold text-white">无代码产品与治理结业（Agent 总监督）</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+            <div className="lg:col-span-6 p-6 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-2">
+              <div className="text-xs font-mono font-semibold text-emerald-700">
+                结业路线 A · M13-Gov
+              </div>
+              <h3 className="text-base font-bold text-slate-900">无代码产品与治理结业（Agent 总监督）</h3>
+              <p className="text-[13px] text-slate-700 leading-relaxed">
                 适合还没学深代码语法或偏爱人文/产品策划的同学，重点通过规格蓝图与 Lab 20 模拟轨迹评审台完成边界审查与人工签核。
               </p>
-              <p className="text-[11px] font-mono text-slate-400 pt-1">
+              <p className="text-[11px] font-mono text-slate-500 pt-1">
                 {M13_GOV_SIMULATION_DISCLAIMER}
               </p>
             </div>
-            <div className="lg:col-span-6 p-6 rounded-2xl border border-white/12 bg-[#0b101d] space-y-2">
-              <div className="text-xs font-mono text-gemini-cyan">结业路线 B · M13-Eng</div>
-              <h3 className="text-base font-bold text-white">全栈与工程实战结业（竞赛与科研冲刺）</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+            <div className="lg:col-span-6 p-6 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-2">
+              <div className="text-xs font-mono font-semibold text-sky-700">
+                结业路线 B · M13-Eng
+              </div>
+              <h3 className="text-base font-bold text-slate-900">全栈与工程实战结业（竞赛与科研冲刺）</h3>
+              <p className="text-[13px] text-slate-700 leading-relaxed">
                 适合立志冲刺全栈开发、科创与国际数模竞赛的高年级同学，打通长程接力、带权限隔离的运行时知识库与端到端自动化验证，并一键导出个人 WIKI Markdown 作品档案（配套 78 册经典 AI 书目索引）。
               </p>
             </div>
@@ -444,11 +454,11 @@ export default function TeensLandingPage({
       {/* Section 3: 5 Student & Secondary-Adapted Showcase Cases + Matrix */}
       <section id="teens-cases" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-10">
         <div className="space-y-3 max-w-3xl">
-          <div className="text-xs font-mono text-gemini-cyan">同龄榜样与中学生场景实战</div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight [text-wrap:balance]">
+          <div className="text-xs font-mono font-semibold text-sky-700">同龄榜样与中学生场景实战</div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight [text-wrap:balance]">
             看看中学生怎样用「造物台」做出真正有用的软件与竞赛作品
           </h2>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-[15px] text-slate-600 leading-[1.7]">
             涵盖国际数模竞赛、个人长篇创作、家族医疗业务、校园社团协作与文科哲学思辨 5 个案例；前 3 项源自真实学生交付归档，后 2 项明确标注为基于真实开源/在线原型的中学教学化改编呈现。
           </p>
         </div>
@@ -457,27 +467,27 @@ export default function TeensLandingPage({
           {STUDENT_CASES.map((item) => (
             <article
               key={item.id}
-              className="p-6 rounded-2xl border border-white/12 bg-[#0b101d] space-y-4 flex flex-col justify-between"
+              className="p-6 rounded-2xl border border-slate-200 bg-white space-y-4 flex flex-col justify-between shadow-sm"
             >
               <div className="space-y-3">
-                <div className="text-xs font-mono text-slate-400 flex flex-wrap items-center gap-2">
-                  <span className="text-gemini-cyan">{item.badge}</span>
+                <div className="text-xs font-mono text-slate-500 flex flex-wrap items-center gap-2">
+                  <span className="text-sky-700 font-semibold">{item.badge}</span>
                   <span aria-hidden="true">·</span>
                   <span>{item.meta}</span>
                 </div>
-                <h3 className="text-lg font-bold text-white leading-snug">{item.title}</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">{item.summary}</p>
+                <h3 className="text-lg font-bold text-slate-900 leading-snug">{item.title}</h3>
+                <p className="text-[13.5px] text-slate-700 leading-[1.65]">{item.summary}</p>
               </div>
 
-              <div className="pt-3 border-t border-white/10 space-y-2 text-[11px]">
-                <div className="text-emerald-300 font-medium">核心收获：{item.takeaway}</div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-slate-400 font-mono">
+              <div className="pt-3 border-t border-slate-200 space-y-2 text-xs">
+                <div className="text-emerald-700 font-semibold">核心收获：{item.takeaway}</div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-slate-500 font-mono text-[11px]">
                   <span>{item.sourceNote}</span>
                   <a
                     href={item.linkUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-gemini-cyan hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                    className="text-sky-700 font-semibold hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                   >
                     <span>{item.linkLabel}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -489,27 +499,27 @@ export default function TeensLandingPage({
         </div>
 
         {/* Case 5 Full-Width Spotlight */}
-        <article className="p-6 rounded-2xl border border-white/15 bg-[#0e0c1a] space-y-3">
-          <div className="text-xs font-mono text-slate-400 flex flex-wrap items-center gap-2">
-            <span className="text-purple-300">案例 05 · 文科与哲学破圈改编</span>
+        <article className="p-6 rounded-2xl border border-violet-200 bg-violet-50/60 space-y-3">
+          <div className="text-xs font-mono text-slate-600 flex flex-wrap items-center gap-2">
+            <span className="text-violet-700 font-semibold">案例 05 · 文科与哲学破圈改编</span>
             <span aria-hidden="true">·</span>
             <span>哲学思辨与分析系统 · 基于在线原型 哲学研究平台 教学化改编</span>
           </div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-slate-900">
             文科生与哲学爱好者的破圈之作：把“概念论证逻辑”翻译成专属《哲学思辨与分析系统》
           </h3>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <p className="text-[13.5px] sm:text-sm text-slate-700 leading-[1.7]">
             很多喜欢哲学、历史、语文思辨或辩论赛的同学以为“编程只是理科生的事”。参考在线原型《哲学研究平台》开展中学文科教学化适配后，同学不必死啃代码教材，而是直接把读康德、庄子、王阳明时最需要的“概念界定 → 核心论点 → 反驳路径 → 原始出处对照”写成清晰规格清单，在 AI Studio 中搭出自己的专属思辨地图——证明逻辑拆解力本身就是驾驭 AI 造软件的王牌优势。
           </p>
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-            <span className="text-purple-200">
+          <div className="pt-3 border-t border-violet-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+            <span className="text-violet-800">
               来源说明：基于真实在线原型《哲学研究平台》面向中学文史哲场景教学化呈现
             </span>
             <a
               href="https://ai.studio/apps/a6c24574-db81-4286-b826-23275c939f2e"
               target="_blank"
               rel="noreferrer"
-              className="text-gemini-cyan hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+              className="text-sky-700 font-semibold hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               <span>参考在线原型：哲学研究平台</span>
               <ExternalLink className="w-3 h-3" />
@@ -518,30 +528,30 @@ export default function TeensLandingPage({
         </article>
 
         {/* 5-Case Summary Matrix */}
-        <div className="rounded-2xl border border-white/10 bg-[#090c14] overflow-hidden">
-          <div className="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-white">五大青春实战案例对比一览</h3>
-            <span className="text-[11px] font-mono text-slate-400">
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+            <h3 className="text-sm font-bold text-slate-900">五大青春实战案例对比一览</h3>
+            <span className="text-[11px] font-mono text-slate-500">
               真实交付归档（1–3）与教学化原型改编（4–5）明确区分
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-white/10 bg-white/[0.02] text-slate-400 font-mono">
-                  <th className="py-3 px-4 font-medium">学生案例</th>
-                  <th className="py-3 px-4 font-medium">起点与来源属性</th>
-                  <th className="py-3 px-4 font-medium">做出了什么作品</th>
-                  <th className="py-3 px-4 font-medium">核心成长收获</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-mono">
+                  <th className="py-3 px-4 font-semibold">学生案例</th>
+                  <th className="py-3 px-4 font-semibold">起点与来源属性</th>
+                  <th className="py-3 px-4 font-semibold">做出了什么作品</th>
+                  <th className="py-3 px-4 font-semibold">核心成长收获</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10 text-slate-300">
+              <tbody className="divide-y divide-slate-200 text-slate-700">
                 {CASE_COMPARISON_ROWS.map((row) => (
-                  <tr key={row.name} className="hover:bg-white/[0.02]">
-                    <td className="py-3 px-4 font-semibold text-white whitespace-nowrap">{row.name}</td>
+                  <tr key={row.name} className="hover:bg-slate-50">
+                    <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">{row.name}</td>
                     <td className="py-3 px-4">{row.origin}</td>
-                    <td className="py-3 px-4 text-slate-200">{row.deliverable}</td>
-                    <td className="py-3 px-4 text-emerald-300">{row.growth}</td>
+                    <td className="py-3 px-4 text-slate-800">{row.deliverable}</td>
+                    <td className="py-3 px-4 text-emerald-700 font-medium">{row.growth}</td>
                   </tr>
                 ))}
               </tbody>
@@ -551,16 +561,16 @@ export default function TeensLandingPage({
       </section>
 
       {/* Section 4: Junior High vs Senior High Progression + 4 Honest Parent/School Principles */}
-      <section id="teens-stages" className="border-y border-white/10 bg-[#060912]">
+      <section id="teens-stages" className="border-y border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-12">
           {/* Junior vs Senior Progression */}
           <div className="space-y-6">
             <div className="space-y-2 max-w-3xl">
-              <div className="text-xs font-mono text-gemini-cyan">分学段进阶建议</div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              <div className="text-xs font-mono font-semibold text-sky-700">分学段进阶建议</div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
                 初中生 vs 高中生：推荐怎么两步衔接进阶？
               </h2>
-              <p className="text-sm text-slate-300">
+              <p className="text-sm text-slate-600">
                 按照“初中打底养成习惯 → 高中跨学科冲刺作品与赛事”两步衔接，不盲目跳级，每一阶段都留下可核验的过程产出。
               </p>
             </div>
@@ -569,19 +579,21 @@ export default function TeensLandingPage({
               {GRADE_STAGES.map((item) => (
                 <article
                   key={item.stage}
-                  className="p-6 rounded-2xl border border-white/12 bg-[#0b101d] space-y-4"
+                  className="p-6 rounded-2xl border border-slate-200 bg-slate-50 space-y-4"
                 >
                   <div className="space-y-1">
-                    <div className="text-xs font-mono text-gemini-cyan">{item.stage}</div>
-                    <h3 className="text-lg font-bold text-white">{item.goal}</h3>
+                    <div className="text-xs font-mono font-semibold text-sky-700">{item.stage}</div>
+                    <h3 className="text-lg font-bold text-slate-900">{item.goal}</h3>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{item.howToLearn}</p>
-                  <div className="pt-3 border-t border-white/10 space-y-2">
-                    <div className="text-[11px] font-mono text-emerald-300">能攒下的核心成果</div>
-                    <ul className="space-y-1.5 text-xs text-slate-200">
+                  <p className="text-[13px] text-slate-700 leading-relaxed">{item.howToLearn}</p>
+                  <div className="pt-3 border-t border-slate-200 space-y-2">
+                    <div className="text-[11px] font-mono font-semibold text-emerald-700">
+                      能攒下的核心成果
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-slate-700">
                       {item.outcomes.map((outcome) => (
                         <li key={outcome} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
                           <span>{outcome}</span>
                         </li>
                       ))}
@@ -594,34 +606,34 @@ export default function TeensLandingPage({
 
           {/* 4 Transparent Principles for Parents & Teachers + Teen FAQ */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 p-6 rounded-2xl border border-emerald-400/25 bg-[#0a121a] space-y-4">
-              <div className="flex items-center gap-2 text-xs font-mono text-emerald-300">
+            <div className="lg:col-span-6 p-6 rounded-2xl border border-emerald-200 bg-emerald-50/60 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700">
                 <ShieldCheck className="w-4 h-4" />
                 <span>给家长和指导老师的四项透明底线</span>
               </div>
-              <ul className="space-y-4 text-xs text-slate-200">
+              <ul className="space-y-4 text-xs text-slate-700">
                 {PARENT_TRUST_PRINCIPLES.map((item) => (
                   <li key={item.title} className="space-y-1">
-                    <div className="flex items-start gap-2 font-semibold text-white">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 font-semibold text-slate-900">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                       <span>{item.title}</span>
                     </div>
-                    <p className="text-slate-300 leading-relaxed pl-6">{item.detail}</p>
+                    <p className="text-slate-700 leading-relaxed pl-6">{item.detail}</p>
                   </li>
                 ))}
               </ul>
             </div>
 
             <div className="lg:col-span-6 space-y-4">
-              <h2 className="text-xl font-bold text-white">家长与同学常见问题</h2>
+              <h2 className="text-xl font-bold text-slate-900">家长与同学常见问题</h2>
               <div className="space-y-3">
                 {TEEN_FAQ_ITEMS.map((item) => (
                   <div
                     key={item.q}
-                    className="p-5 rounded-xl border border-white/10 bg-[#090d16] space-y-2"
+                    className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2"
                   >
-                    <h3 className="text-sm font-bold text-white">{item.q}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.a}</p>
+                    <h3 className="text-sm font-bold text-slate-900">{item.q}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.a}</p>
                   </div>
                 ))}
               </div>
@@ -631,51 +643,53 @@ export default function TeensLandingPage({
       </section>
 
       {/* Inquiry Form */}
-      <section id="teens-inquiry" className="bg-[#020205]">
+      <section id="teens-inquiry" className="bg-[#F8FAFC]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-6">
           <div className="space-y-2 text-center">
-            <div className="text-xs font-mono text-gemini-cyan">青少年营与学校合作咨询</div>
-            <h2 className="text-2xl font-bold text-white [text-wrap:balance]">
+            <div className="text-xs font-mono font-semibold text-sky-700">
+              青少年营与学校合作咨询
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900 [text-wrap:balance]">
               咨询青少年训练营排期，或学校社团 / 科创实验室合作
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
-              也可以直接点击“带孩子免费体验 M1 课程”，无需注册即可和孩子一起跑通第 1 个交互沙盘。
+            <p className="text-xs sm:text-sm text-slate-600">
+              也可以直接点击“带孩子免费体验 M1 课程”，无需注册即可和孩子一起跑通第 1 个活体认知沙盒。
             </p>
           </div>
 
           <form
             onSubmit={handleInquirySubmit}
-            className="p-6 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-4 text-xs"
+            className="p-6 rounded-2xl border border-slate-200 bg-white space-y-4 text-xs shadow-sm"
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">家长 / 老师称呼 *</label>
+                <label className="block text-slate-800 font-medium">家长 / 老师称呼 *</label>
                 <input
                   type="text"
                   required
                   value={inqName}
                   onChange={(e) => setInqName(e.target.value)}
                   placeholder="例如：王家长 / 陈老师"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">邮箱或微信号 *</label>
+                <label className="block text-slate-800 font-medium">邮箱或微信号 *</label>
                 <input
                   type="text"
                   required
                   value={inqContact}
                   onChange={(e) => setInqContact(e.target.value)}
                   placeholder="parent@example.com"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">咨询类型</label>
+                <label className="block text-slate-800 font-medium">咨询类型</label>
                 <select
                   value={inqType}
                   onChange={(e) => setInqType(e.target.value as "school" | "cohort")}
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white focus:outline-none focus:border-gemini-cyan"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-sky-600"
                 >
                   <option value="school">学校科创社团 / 短讲精要试点</option>
                   <option value="cohort">青少年寒暑假 / 周末工作坊小班</option>
@@ -684,25 +698,25 @@ export default function TeensLandingPage({
             </div>
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">学生年级或学校名称（选填）</label>
+              <label className="block text-slate-800 font-medium">学生年级或学校名称（选填）</label>
               <input
                 type="text"
                 value={inqGrade}
                 onChange={(e) => setInqGrade(e.target.value)}
                 placeholder="例如：初二 / 高一 / 某中学信息或辩论社团"
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white focus:outline-none focus:border-gemini-cyan"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">学习期望与基础情况 *</label>
+              <label className="block text-slate-800 font-medium">学习期望与基础情况 *</label>
               <textarea
                 rows={3}
                 required
                 value={inqMessage}
                 onChange={(e) => setInqMessage(e.target.value)}
                 placeholder="请简述学生学段（初中/高中）、当前基础与关注方向（如个人作品、数模训练、人文思辨工具或社团课程）..."
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white focus:outline-none focus:border-gemini-cyan"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
               />
             </div>
 
@@ -711,7 +725,7 @@ export default function TeensLandingPage({
                 {inqStatus && (
                   <span
                     className={
-                      inqStatus.ok ? "text-emerald-300 font-medium" : "text-rose-300 font-medium"
+                      inqStatus.ok ? "text-emerald-700 font-medium" : "text-rose-700 font-medium"
                     }
                   >
                     {inqStatus.text}
@@ -721,7 +735,7 @@ export default function TeensLandingPage({
               <button
                 type="submit"
                 disabled={inqSubmitting}
-                className="px-5 py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="px-5 py-2.5 rounded-xl bg-sky-700 text-white font-semibold text-xs hover:bg-sky-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0 shadow-sm"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{inqSubmitting ? "提交中..." : "提交咨询"}</span>
@@ -732,10 +746,10 @@ export default function TeensLandingPage({
       </section>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-white/10 py-8 px-4 sm:px-6 text-xs text-slate-500">
+      <footer className="border-t border-slate-200 bg-white py-8 px-4 sm:px-6 text-xs text-slate-500">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-slate-300 font-medium">
+            <div className="text-slate-900 font-semibold">
               Coding Everything 项目学院 · 造物台青少年 AI 造物营
             </div>
             <div>{M13_GOV_SIMULATION_DISCLAIMER}</div>
@@ -744,28 +758,28 @@ export default function TeensLandingPage({
             <button
               type="button"
               onClick={() => onNavigatePage("home")}
-              className="hover:text-gemini-cyan cursor-pointer whitespace-nowrap shrink-0"
+              className="hover:text-sky-700 cursor-pointer whitespace-nowrap shrink-0"
             >
               创作者主页
             </button>
             <button
               type="button"
               onClick={() => onNavigatePage("teams")}
-              className="hover:text-gemini-cyan cursor-pointer whitespace-nowrap shrink-0"
+              className="hover:text-sky-700 cursor-pointer whitespace-nowrap shrink-0"
             >
               团队内训页
             </button>
             <button
               type="button"
               onClick={() => onEnterWorkspace("m1")}
-              className="hover:text-gemini-cyan cursor-pointer whitespace-nowrap shrink-0"
+              className="hover:text-sky-700 cursor-pointer whitespace-nowrap shrink-0"
             >
               进入学习工作台
             </button>
             <button
               type="button"
               onClick={() => onEnterSlides("m1")}
-              className="hover:text-gemini-cyan cursor-pointer whitespace-nowrap shrink-0"
+              className="hover:text-sky-700 cursor-pointer whitespace-nowrap shrink-0"
             >
               课件演示模式
             </button>

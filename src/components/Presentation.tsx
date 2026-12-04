@@ -382,12 +382,12 @@ export default function Presentation({
       <div className="relative flex-1 min-w-0 h-screen overflow-hidden">
         {modules.length > 0 && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center max-w-[96%]">
-            <div className="flex items-center gap-1.5 rounded-xl bg-[#0b0f19]/92 backdrop-blur-md border border-white/10 px-2.5 py-1.5 shadow-lg max-w-full overflow-x-auto">
+            <div className="flex items-center gap-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 px-2.5 py-1.5 shadow-lg max-w-full overflow-x-auto">
               {onOpenCourseSystem && (
                 <button
                   type="button"
                   onClick={() => onOpenCourseSystem(modules[activeModuleIndex]?.id)}
-                  className="px-2.5 py-1 rounded-lg bg-gemini-cyan/15 hover:bg-gemini-cyan/25 border border-gemini-cyan/40 text-xs font-semibold text-gemini-cyan transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
                   title="返回课程课件系统（课程目录 / 单元学习 / 知识库 / 教师视图）"
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
@@ -401,8 +401,8 @@ export default function Presentation({
                 aria-expanded={courseSidebarOpen}
                 className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
                   courseSidebarOpen
-                    ? "bg-white/12 text-gemini-cyan"
-                    : "text-slate-300 hover:text-white hover:bg-white/10"
+                    ? "bg-sky-100 text-sky-800 font-semibold"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
                 }`}
                 title="展开或收起左侧课程进度导航栏"
               >
@@ -412,7 +412,7 @@ export default function Presentation({
 
               {navVisible ? (
                 <>
-                  <div className="h-4 w-px bg-white/15 mx-0.5 shrink-0" />
+                  <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
                   <div className="flex items-center gap-1">
                     {modules.map((mod, idx) => {
                       const isActive = idx === activeModuleIndex;
@@ -425,29 +425,29 @@ export default function Presentation({
                           title={mod.title}
                           className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
                             isActive
-                              ? "bg-gemini-cyan text-slate-950 font-semibold"
+                              ? "bg-sky-700 text-white font-semibold"
                               : isCompleted
-                              ? "text-emerald-300 hover:text-white hover:bg-white/10"
-                              : "text-slate-300 hover:text-white hover:bg-white/10"
+                              ? "text-emerald-700 hover:text-slate-900 hover:bg-slate-100"
+                              : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
                           }`}
                         >
                           {isCompleted && !isActive && (
-                            <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                            <Check className="w-3 h-3 text-emerald-600 shrink-0" />
                           )}
                           <span>{mod.label}</span>
                         </button>
                       );
                     })}
                   </div>
-                  <div className="h-4 w-px bg-white/15 mx-1 shrink-0" />
+                  <div className="h-4 w-px bg-slate-200 mx-1 shrink-0" />
                   {labs.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setLabMenuOpen((prev) => !prev)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
                         labMenuOpen
-                          ? "bg-gemini-purple text-white"
-                          : "text-gemini-cyan hover:bg-white/10"
+                          ? "bg-violet-700 text-white"
+                          : "text-sky-700 hover:bg-sky-50"
                       }`}
                     >
                       <FlaskConical className="w-3.5 h-3.5" />
@@ -465,8 +465,8 @@ export default function Presentation({
                     aria-expanded={blueprintSidebarOpen}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
                       blueprintSidebarOpen
-                        ? "bg-emerald-400 text-slate-950 font-semibold"
-                        : "text-emerald-200 hover:text-white hover:bg-white/10"
+                        ? "bg-emerald-700 text-white font-semibold"
+                        : "text-emerald-700 hover:bg-emerald-50"
                     }`}
                     title="展开或收起当前模块的统一课程蓝图、课堂同步与先验预测侧栏"
                   >
@@ -483,8 +483,8 @@ export default function Presentation({
                     aria-expanded={kbSidebarOpen}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
                       kbSidebarOpen
-                        ? "bg-gemini-cyan text-slate-950 font-semibold"
-                        : "text-slate-200 hover:text-white hover:bg-white/10"
+                        ? "bg-sky-700 text-white font-semibold"
+                        : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
                     }`}
                     title={`展开或收起 ${AI_BOOKS_KNOWLEDGE_BASE.length} 册 AI 书籍知识库侧栏`}
                   >
@@ -494,12 +494,12 @@ export default function Presentation({
                   <button
                     type="button"
                     onClick={handleToggleOverview}
-                    className="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     title="快捷键 O 打开/关闭全览"
                   >
                     全览
                   </button>
-                  <span className="px-2 text-xs font-mono text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+                  <span className="px-2 text-xs font-mono text-slate-500 tabular-nums whitespace-nowrap shrink-0">
                     {totalH > 0 ? `${currentH + 1}/${totalH}` : "加载中"}
                   </span>
                   <button
@@ -508,7 +508,7 @@ export default function Presentation({
                       setNavVisible(false);
                       setLabMenuOpen(false);
                     }}
-                    className="px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     收起
                   </button>
@@ -518,7 +518,7 @@ export default function Presentation({
                   <button
                     type="button"
                     onClick={() => setNavVisible(true)}
-                    className="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
                   >
                     顶部导航 · {totalH > 0 ? `${currentH + 1}/${totalH}` : ""}
                   </button>
@@ -528,8 +528,8 @@ export default function Presentation({
                     aria-expanded={kbSidebarOpen}
                     className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
                       kbSidebarOpen
-                        ? "bg-gemini-cyan text-slate-950 font-semibold"
-                        : "text-gemini-cyan hover:bg-white/10"
+                        ? "bg-sky-700 text-white font-semibold"
+                        : "text-sky-700 hover:bg-sky-50"
                     }`}
                   >
                     <BookOpen className="w-3.5 h-3.5" />
@@ -540,13 +540,13 @@ export default function Presentation({
             </div>
 
             {navVisible && labMenuOpen && labs.length > 0 && (
-              <div className="mt-1.5 rounded-xl bg-[#0b0f19]/95 backdrop-blur-md border border-white/15 p-1.5 shadow-xl flex flex-wrap gap-1.5 max-w-full">
+              <div className="mt-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 p-1.5 shadow-xl flex flex-wrap gap-1.5 max-w-full">
                 {labs.map((lab) => (
                   <button
                     key={lab.id}
                     type="button"
                     onClick={() => handleJumpTo(lab.h, lab.v)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-200 hover:text-slate-950 hover:bg-gemini-cyan transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-mono text-slate-700 hover:text-white hover:bg-sky-700 transition-colors cursor-pointer"
                   >
                     {lab.label}
                   </button>

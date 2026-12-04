@@ -203,15 +203,15 @@ export default function WorkflowEvolutionChartSandbox() {
     <div
       onWheel={stopRevealWheel}
       onKeyDown={stopRevealKey}
-      className="max-w-6xl mx-auto w-full rounded-2xl bg-[#070b14]/95 border border-white/12 p-5 shadow-2xl"
+      className="max-w-6xl mx-auto w-full rounded-2xl bg-white border border-slate-200 p-5 shadow-sm text-slate-900"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3.5 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-cyan tracking-wider uppercase">
+          <div className="text-[11px] font-mono text-sky-700 tracking-wider uppercase font-semibold">
             MODULE 7 · 7 HABITS WORKFLOW EVOLUTION SIMULATOR
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white mt-0.5">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-0.5">
             传统开发 vs AI-First 研发流程：需求变更响应与 Bug 修复周期演化图
           </h2>
         </div>
@@ -222,7 +222,7 @@ export default function WorkflowEvolutionChartSandbox() {
               key={preset.id}
               type="button"
               onClick={() => setHabits({ ...preset.state })}
-              className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 hover:bg-white/12 text-slate-200 border border-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {preset.label}
             </button>
@@ -230,7 +230,7 @@ export default function WorkflowEvolutionChartSandbox() {
           <button
             type="button"
             onClick={handleReset}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-white/5 hover:bg-white/12 text-slate-400 hover:text-white border border-white/10 transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3 h-3" />
             <span>重置</span>
@@ -239,9 +239,9 @@ export default function WorkflowEvolutionChartSandbox() {
       </div>
 
       {/* Sprint Timeline & Complexity Control Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5 px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/8 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-slate-400">需求复杂度:</span>
+          <span className="text-[11px] font-mono text-slate-600">需求复杂度:</span>
           {(Object.keys(COMPLEXITY_CONFIGS) as ChangeComplexity[]).map((key) => (
             <button
               key={key}
@@ -249,8 +249,8 @@ export default function WorkflowEvolutionChartSandbox() {
               onClick={() => setComplexity(key)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 complexity === key
-                  ? "bg-gemini-purple/25 border-gemini-purple text-white font-semibold"
-                  : "bg-black/40 border-white/10 text-slate-400 hover:text-white"
+                  ? "bg-violet-700 border-violet-700 text-white font-semibold"
+                  : "bg-white border-slate-200 text-slate-700 hover:text-slate-900"
               }`}
             >
               {COMPLEXITY_CONFIGS[key].label}
@@ -264,8 +264,8 @@ export default function WorkflowEvolutionChartSandbox() {
             onClick={handleTogglePlay}
             className={`px-3 py-1 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               isPlaying
-                ? "bg-amber-400/20 border-amber-400/45 text-amber-200"
-                : "bg-gemini-cyan text-slate-950 border-gemini-cyan font-semibold"
+                ? "bg-amber-100 border-amber-300 text-amber-800 font-semibold"
+                : "bg-sky-700 text-white border-sky-700 font-semibold hover:bg-sky-800"
             }`}
           >
             {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
@@ -273,7 +273,7 @@ export default function WorkflowEvolutionChartSandbox() {
           </button>
 
           <div className="flex items-center gap-2 flex-1 min-w-[160px] tabular-nums">
-            <span className="text-[11px] font-mono text-gemini-cyan whitespace-nowrap shrink-0">
+            <span className="text-[11px] font-mono text-sky-700 font-semibold whitespace-nowrap shrink-0">
               Sprint {currentSprint}/{TOTAL_SPRINTS}
             </span>
             <input
@@ -286,7 +286,7 @@ export default function WorkflowEvolutionChartSandbox() {
                 setCurrentSprint(Number(e.target.value));
               }}
               aria-label="演化周期 Sprint"
-              className="w-full accent-[#4cddec] cursor-pointer"
+              className="w-full accent-[#0284c7] cursor-pointer"
             />
           </div>
         </div>
@@ -296,13 +296,13 @@ export default function WorkflowEvolutionChartSandbox() {
       <div className="grid grid-cols-12 gap-4 items-stretch text-xs">
         {/* Left 4 cols: 7 Habits Practice Metrics Controls + Live Summary */}
         <div className="col-span-4 flex flex-col gap-3">
-          <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 space-y-2.5">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-gemini-cyan inline-flex items-center gap-1.5">
+              <span className="text-sky-700 font-semibold inline-flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>7 Habits 实践指标调节</span>
               </span>
-              <span className="text-white font-bold tabular-nums">
+              <span className="text-slate-900 font-bold tabular-nums">
                 综合指数 {simulation.habitScore}/100
               </span>
             </div>
@@ -313,34 +313,34 @@ export default function WorkflowEvolutionChartSandbox() {
                   key: "contextDocPct" as const,
                   label: "Habit #2 · 上下文文档化 (.mdc / AGENTS)",
                   val: habits.contextDocPct,
-                  accent: "accent-[#4cddec]",
-                  textColor: "text-gemini-cyan",
+                  accent: "accent-[#0284c7]",
+                  textColor: "text-sky-700",
                 },
                 {
                   key: "cleanCodePct" as const,
                   label: "Habit #3/#4 · 低复杂度 & 零残留代码",
                   val: habits.cleanCodePct,
-                  accent: "accent-[#9b72cb]",
-                  textColor: "text-gemini-purple",
+                  accent: "accent-[#6d28d9]",
+                  textColor: "text-violet-700",
                 },
                 {
                   key: "bugbotSastPct" as const,
                   label: "Habit #5 · Bugbot + SAST 自动拦截",
                   val: habits.bugbotSastPct,
-                  accent: "accent-[#34d399]",
-                  textColor: "text-emerald-400",
+                  accent: "accent-[#059669]",
+                  textColor: "text-emerald-700",
                 },
                 {
                   key: "testRigorPct" as const,
                   label: "Habit #6 · 独立单测反作弊严格度",
                   val: habits.testRigorPct,
-                  accent: "accent-[#fbbf24]",
-                  textColor: "text-amber-300",
+                  accent: "accent-[#d97706]",
+                  textColor: "text-amber-700",
                 },
               ].map((slider) => (
                 <div key={slider.key}>
                   <div className="flex justify-between text-[10px] mb-0.5">
-                    <span className="text-slate-300 truncate">{slider.label}</span>
+                    <span className="text-slate-700 truncate">{slider.label}</span>
                     <span className={`font-mono font-bold shrink-0 ${slider.textColor}`}>
                       {slider.val}%
                     </span>
@@ -360,36 +360,36 @@ export default function WorkflowEvolutionChartSandbox() {
           </div>
 
           {/* Real-time Sprint Delta Telemetry */}
-          <div className="flex-1 p-3.5 rounded-xl bg-white/[0.035] border border-white/10 flex flex-col justify-between gap-2 tabular-nums">
-            <div className="text-[11px] font-mono text-slate-400">
+          <div className="flex-1 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2 tabular-nums">
+            <div className="text-[11px] font-mono text-slate-500 font-semibold">
               SPRINT {currentSprint} 实时演化快照
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-lg bg-black/45 border border-gemini-cyan/30">
-                <div className="text-[10px] text-slate-400">变更响应提速</div>
-                <div className="text-xl font-black font-mono text-gemini-cyan mt-0.5">
+              <div className="p-2.5 rounded-lg bg-white border border-sky-200">
+                <div className="text-[10px] text-slate-600">变更响应提速</div>
+                <div className="text-xl font-black font-mono text-sky-700 mt-0.5">
                   {simulation.speedupRatio}x
                 </div>
-                <div className="text-[10px] font-mono text-slate-400">
+                <div className="text-[10px] font-mono text-slate-500">
                   {simulation.activePoint.tradLead}h → {simulation.activePoint.aiLead}h
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-black/45 border border-emerald-400/30">
-                <div className="text-[10px] text-slate-400">Bug 修复周期压缩</div>
-                <div className="text-xl font-black font-mono text-emerald-400 mt-0.5">
+              <div className="p-2.5 rounded-lg bg-white border border-emerald-200">
+                <div className="text-[10px] text-slate-600">Bug 修复周期压缩</div>
+                <div className="text-xl font-black font-mono text-emerald-700 mt-0.5">
                   {simulation.mttrCompressionPct >= 0
                     ? `-${simulation.mttrCompressionPct}%`
                     : `+${Math.abs(simulation.mttrCompressionPct)}%`}
                 </div>
-                <div className="text-[10px] font-mono text-slate-400">
+                <div className="text-[10px] font-mono text-slate-500">
                   {simulation.activePoint.tradMttr}h → {simulation.activePoint.aiMttr}h
                 </div>
               </div>
             </div>
 
-            <p className="text-[10px] text-slate-300 leading-relaxed">
+            <p className="text-[10px] text-slate-700 leading-relaxed">
               {simulation.habitScore >= 70
                 ? "✓ 高 7 Habits 实践使规则与单测形成复利：第 3 周起响应耗时持续下探。"
                 : simulation.habitScore >= 45
@@ -402,22 +402,22 @@ export default function WorkflowEvolutionChartSandbox() {
         {/* Right 8 cols: Dual Live SVG Evolution Charts */}
         <div className="col-span-8 flex flex-col gap-3">
           {/* Chart 1: Requirement Change Response Time */}
-          <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-white/10">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <span className="text-xs font-semibold text-white inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-gemini-cyan" />
+              <span className="text-xs font-semibold text-slate-900 inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-sky-700" />
                 <span>图表 01：需求变更响应时间演化（Change Lead Time · 小时，越低越快）</span>
               </span>
               <div className="flex items-center gap-3 text-[10px] font-mono">
-                <span className="text-slate-400">-- 传统研发</span>
-                <span className="text-amber-300">·· 盲目 Vibe</span>
-                <span className="text-gemini-cyan">— AI-First (7 Habits)</span>
+                <span className="text-slate-500">-- 传统研发</span>
+                <span className="text-amber-700 font-medium">·· 盲目 Vibe</span>
+                <span className="text-sky-700 font-semibold">— AI-First (7 Habits)</span>
               </div>
             </div>
 
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
-              className="w-full h-[145px] overflow-visible"
+              className="w-full h-[145px] overflow-visible bg-white rounded-lg border border-slate-200/80"
               role="img"
               aria-label="需求变更响应时间演化折线图"
             >
@@ -431,14 +431,14 @@ export default function WorkflowEvolutionChartSandbox() {
                       y1={y}
                       x2={svgW - padR}
                       y2={y}
-                      stroke="rgba(255,255,255,0.07)"
+                      stroke="rgba(148,163,184,0.35)"
                       strokeDasharray="3 3"
                     />
                     <text
                       x={padL - 4}
                       y={y + 3}
                       textAnchor="end"
-                      fill="#64748b"
+                      fill="#475569"
                       fontSize="8"
                       fontFamily="monospace"
                     >
@@ -454,7 +454,7 @@ export default function WorkflowEvolutionChartSandbox() {
                 y1={padT}
                 x2={activeX}
                 y2={padT + plotH}
-                stroke="rgba(76,221,236,0.35)"
+                stroke="rgba(2,132,199,0.35)"
                 strokeWidth="1.5"
               />
 
@@ -462,7 +462,7 @@ export default function WorkflowEvolutionChartSandbox() {
               <path
                 d={buildPath((p) => p.tradLead, simulation.maxLead, currentSprint)}
                 fill="none"
-                stroke="#94a3b8"
+                stroke="#64748b"
                 strokeWidth="1.8"
                 strokeDasharray="5 4"
               />
@@ -470,7 +470,7 @@ export default function WorkflowEvolutionChartSandbox() {
               <path
                 d={buildPath((p) => p.vibeLead, simulation.maxLead, currentSprint)}
                 fill="none"
-                stroke="#fbbf24"
+                stroke="#d97706"
                 strokeWidth="1.6"
                 strokeDasharray="2 3"
               />
@@ -478,7 +478,7 @@ export default function WorkflowEvolutionChartSandbox() {
               <path
                 d={buildPath((p) => p.aiLead, simulation.maxLead, currentSprint)}
                 fill="none"
-                stroke="#4cddec"
+                stroke="#0284c7"
                 strokeWidth="2.5"
               />
 
@@ -489,8 +489,8 @@ export default function WorkflowEvolutionChartSandbox() {
                 const cAi = getCoord(currentSprint - 1, pt.aiLead, simulation.maxLead);
                 return (
                   <>
-                    <circle cx={cTrad.x} cy={cTrad.y} r="3.5" fill="#94a3b8" />
-                    <circle cx={cAi.x} cy={cAi.y} r="4.5" fill="#4cddec" stroke="#040711" strokeWidth="1.5" />
+                    <circle cx={cTrad.x} cy={cTrad.y} r="3.5" fill="#64748b" stroke="#ffffff" strokeWidth="1" />
+                    <circle cx={cAi.x} cy={cAi.y} r="4.5" fill="#0284c7" stroke="#ffffff" strokeWidth="1.5" />
                   </>
                 );
               })()}
@@ -504,7 +504,7 @@ export default function WorkflowEvolutionChartSandbox() {
                     x={x}
                     y={svgH - 5}
                     textAnchor="middle"
-                    fill={pt.sprint === currentSprint ? "#4cddec" : "#64748b"}
+                    fill={pt.sprint === currentSprint ? "#0284c7" : "#475569"}
                     fontSize="8.5"
                     fontFamily="monospace"
                     fontWeight={pt.sprint === currentSprint ? "700" : "400"}
@@ -517,22 +517,22 @@ export default function WorkflowEvolutionChartSandbox() {
           </div>
 
           {/* Chart 2: Bug Fix Cycle (MTTR) */}
-          <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-white/10">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <span className="text-xs font-semibold text-white inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-xs font-semibold text-slate-900 inline-flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-emerald-700" />
                 <span>图表 02：Bug 平均修复周期演化（MTTR · 小时，越低越快）</span>
               </span>
               <div className="flex items-center gap-3 text-[10px] font-mono">
-                <span className="text-slate-400">-- 传统排障 MTTR</span>
-                <span className="text-amber-300">·· 盲目 Vibe</span>
-                <span className="text-emerald-400">— AI-First + Bugbot</span>
+                <span className="text-slate-500">-- 传统排障 MTTR</span>
+                <span className="text-amber-700 font-medium">·· 盲目 Vibe</span>
+                <span className="text-emerald-700 font-semibold">— AI-First + Bugbot</span>
               </div>
             </div>
 
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
-              className="w-full h-[145px] overflow-visible"
+              className="w-full h-[145px] overflow-visible bg-white rounded-lg border border-slate-200/80"
               role="img"
               aria-label="Bug 修复周期演化折线图"
             >
@@ -546,14 +546,14 @@ export default function WorkflowEvolutionChartSandbox() {
                       y1={y}
                       x2={svgW - padR}
                       y2={y}
-                      stroke="rgba(255,255,255,0.07)"
+                      stroke="rgba(148,163,184,0.35)"
                       strokeDasharray="3 3"
                     />
                     <text
                       x={padL - 4}
                       y={y + 3}
                       textAnchor="end"
-                      fill="#64748b"
+                      fill="#475569"
                       fontSize="8"
                       fontFamily="monospace"
                     >
@@ -569,28 +569,28 @@ export default function WorkflowEvolutionChartSandbox() {
                 y1={padT}
                 x2={activeX}
                 y2={padT + plotH}
-                stroke="rgba(52,211,153,0.35)"
+                stroke="rgba(5,150,105,0.35)"
                 strokeWidth="1.5"
               />
 
               <path
                 d={buildPath((p) => p.tradMttr, simulation.maxMttr, currentSprint)}
                 fill="none"
-                stroke="#94a3b8"
+                stroke="#64748b"
                 strokeWidth="1.8"
                 strokeDasharray="5 4"
               />
               <path
                 d={buildPath((p) => p.vibeMttr, simulation.maxMttr, currentSprint)}
                 fill="none"
-                stroke="#fbbf24"
+                stroke="#d97706"
                 strokeWidth="1.6"
                 strokeDasharray="2 3"
               />
               <path
                 d={buildPath((p) => p.aiMttr, simulation.maxMttr, currentSprint)}
                 fill="none"
-                stroke="#34d399"
+                stroke="#059669"
                 strokeWidth="2.5"
               />
 
@@ -600,8 +600,8 @@ export default function WorkflowEvolutionChartSandbox() {
                 const cAi = getCoord(currentSprint - 1, pt.aiMttr, simulation.maxMttr);
                 return (
                   <>
-                    <circle cx={cTrad.x} cy={cTrad.y} r="3.5" fill="#94a3b8" />
-                    <circle cx={cAi.x} cy={cAi.y} r="4.5" fill="#34d399" stroke="#040711" strokeWidth="1.5" />
+                    <circle cx={cTrad.x} cy={cTrad.y} r="3.5" fill="#64748b" stroke="#ffffff" strokeWidth="1" />
+                    <circle cx={cAi.x} cy={cAi.y} r="4.5" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
                   </>
                 );
               })()}
@@ -614,7 +614,7 @@ export default function WorkflowEvolutionChartSandbox() {
                     x={x}
                     y={svgH - 5}
                     textAnchor="middle"
-                    fill={pt.sprint === currentSprint ? "#34d399" : "#64748b"}
+                    fill={pt.sprint === currentSprint ? "#059669" : "#475569"}
                     fontSize="8.5"
                     fontFamily="monospace"
                     fontWeight={pt.sprint === currentSprint ? "700" : "400"}

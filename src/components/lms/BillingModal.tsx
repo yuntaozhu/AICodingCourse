@@ -218,14 +218,21 @@ export default function BillingModal({ open, onClose, onEntitled }: BillingModal
             <>
               <div className="space-y-1">
                 <div className="text-sm font-semibold text-white">
-                  {session.user.displayName || session.user.email}
+                  {session.user.displayName || session.user.phone || session.user.email}
                   <span className="ml-2 font-mono text-[11px] text-slate-400">
-                    ({session.user.email})
+                    ({session.user.email.endsWith(".local") && session.user.phone
+                      ? session.user.phone
+                      : session.user.email})
                   </span>
                 </div>
                 <div className="font-mono text-[11px] text-slate-300">
                   角色：{session.roles.join(" / ")} · 登录方式：
-                  {session.authMethod === "firebase" ? "Firebase Auth" : "邮箱验证码 OTP"} · 权益档位：{" "}
+                  {session.authMethod === "firebase"
+                    ? "Firebase Auth"
+                    : session.authMethod === "phone_otp"
+                    ? "手机短信验证码 OTP"
+                    : "邮箱验证码 OTP"}{" "}
+                  · 权益档位：{" "}
                   <span
                     className={
                       session.hasPaidAccess ? "text-emerald-300 font-semibold" : "text-amber-300"

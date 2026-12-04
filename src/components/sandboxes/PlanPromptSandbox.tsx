@@ -103,23 +103,23 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
 
   return (
     <div
-      className="w-full max-w-6xl mx-auto rounded-2xl bg-[#0b0f19] border border-white/10 p-4 flex flex-col gap-3"
+      className="w-full max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm text-slate-900 flex flex-col gap-3"
       onKeyDown={stopRevealKey}
       onWheel={stopRevealWheel}
     >
       {/* Header strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
         <div>
-          <div className="text-[11px] font-mono text-gemini-cyan uppercase tracking-wider">
+          <div className="text-[11px] font-mono text-sky-700 uppercase tracking-wider font-semibold">
             Interactive Lab 01 · Cursor Cmd+I Workbench
           </div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-slate-900">
             Plan → Agent → DoD 提示词装配沙盘
           </h3>
         </div>
         <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
           <div
-            className="flex items-center gap-1 p-0.5 rounded-lg bg-white/5 border border-white/10"
+            className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 border border-slate-200"
             role="tablist"
             aria-label="Lab 01 模式切换"
           >
@@ -130,8 +130,8 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
               onClick={() => setActiveTab("workbench")}
               className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === "workbench"
-                  ? "bg-white text-slate-950 font-semibold"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-white text-slate-900 font-semibold shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               提示词装配
@@ -143,15 +143,15 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
               onClick={() => setActiveTab("practice")}
               className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === "practice"
-                  ? "bg-gemini-cyan text-slate-950 font-semibold"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-sky-700 text-white font-semibold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               练习与 DoD ({auditPassedCount}/{auditReport.checks.length})
             </button>
           </div>
-          <div className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
-            蓝图审计 <span className="text-gemini-cyan font-bold">{auditReport.score}</span>/100
+          <div className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+            蓝图审计 <span className="text-sky-700 font-bold">{auditReport.score}</span>/100
           </div>
           <CopySnippetButton text={compiledPrompt} label="复制 Cursor 提示词" />
         </div>
@@ -169,7 +169,7 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
         <div className="lg:col-span-7 flex flex-col gap-2.5">
           {/* Scenario Preset Selector */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-mono text-slate-400 mr-1">产品场景:</span>
+            <span className="text-[11px] font-mono text-slate-500 mr-1">产品场景:</span>
             {PRODUCT_ARCHETYPES.map((preset) => (
               <button
                 key={preset.id}
@@ -177,8 +177,8 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
                 onClick={() => handleSelectPreset(preset.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   selectedPresetId === preset.id
-                    ? "bg-gemini-cyan text-slate-950 font-semibold"
-                    : "bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10"
+                    ? "bg-sky-700 text-white font-semibold"
+                    : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
               >
                 {preset.name}
@@ -195,8 +195,8 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
                 onClick={() => setMode(m)}
                 className={`px-2.5 py-1.5 rounded-lg text-left border transition-colors cursor-pointer ${
                   mode === m
-                    ? "bg-gemini-purple/20 border-gemini-purple text-white"
-                    : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white"
+                    ? "bg-violet-50 border-violet-300 text-violet-900"
+                    : "bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <div className="text-xs font-mono font-bold">
@@ -205,12 +205,12 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
               </button>
             ))}
           </div>
-          <div className="text-[11px] text-slate-400 px-1">{MODE_DESCRIPTIONS[mode]}</div>
+          <div className="text-[11px] text-slate-600 px-1">{MODE_DESCRIPTIONS[mode]}</div>
 
           {/* Idea Input */}
           <div className="flex flex-col gap-1">
-            <label className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-gemini-cyan" />
+            <label className="text-[11px] font-mono text-slate-600 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-sky-700" />
               <span>输入产品经理一句话需求（支持直接编辑体验）</span>
             </label>
             <textarea
@@ -218,15 +218,15 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
               onChange={(e) => setIdea(e.target.value)}
               onKeyDown={stopRevealKey}
               rows={2}
-              className="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-gemini-cyan resize-none leading-relaxed"
+              className="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-sky-600 resize-none leading-relaxed"
               placeholder="输入你想在 Cursor 中落地的功能..."
             />
           </div>
 
           {/* @ Context & DoD Checkboxes */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-2.5 rounded-xl bg-black/30 border border-white/10">
-              <div className="text-[11px] font-mono text-gemini-cyan mb-1.5 flex items-center gap-1">
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-[11px] font-mono text-sky-700 font-semibold mb-1.5 flex items-center gap-1">
                 <Layers className="w-3 h-3" />
                 <span>挂载 @ 上下文符号</span>
               </div>
@@ -241,8 +241,8 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
                       title={item.usageTip}
                       className={`px-2 py-0.5 rounded text-[11px] font-mono cursor-pointer transition-colors ${
                         active
-                          ? "bg-gemini-cyan/20 text-gemini-cyan border border-gemini-cyan/50"
-                          : "bg-white/5 text-slate-400 border border-white/10 hover:text-white"
+                          ? "bg-sky-100 text-sky-800 border border-sky-300 font-semibold"
+                          : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
                       }`}
                     >
                       {item.label}
@@ -252,8 +252,8 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-black/30 border border-white/10">
-              <div className="text-[11px] font-mono text-gemini-purple mb-1.5 flex items-center gap-1">
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-[11px] font-mono text-violet-700 font-semibold mb-1.5 flex items-center gap-1">
                 <Terminal className="w-3 h-3" />
                 <span>勾选 DoD 验收门禁</span>
               </div>
@@ -263,13 +263,13 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
                   return (
                     <label
                       key={d.id}
-                      className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none"
+                      className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleDod(d.id)}
-                        className="accent-[#4cddec] rounded"
+                        className="accent-[#0284c7] rounded"
                       />
                       <span>{d.label}</span>
                     </label>
@@ -281,13 +281,13 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
         </div>
 
         {/* Right 40% Compiled Output */}
-        <div className="lg:col-span-5 flex flex-col rounded-xl bg-black/60 border border-white/10 overflow-hidden">
-          <div className="px-3 py-2 bg-white/5 border-b border-white/10 flex items-center justify-between text-[11px] font-mono">
-            <span className="text-gemini-cyan">Cmd+I · 编译后可执行指令</span>
-            <span className="text-slate-400 tabular-nums">{selectedTags.length} 个上下文</span>
+        <div className="lg:col-span-5 flex flex-col rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
+          <div className="px-3 py-2 bg-white border-b border-slate-200 flex items-center justify-between text-[11px] font-mono">
+            <span className="text-sky-700 font-semibold">Cmd+I · 编译后可执行指令</span>
+            <span className="text-slate-500 tabular-nums">{selectedTags.length} 个上下文</span>
           </div>
           <pre
-            className="flex-1 p-3 text-[11px] font-mono text-slate-200 overflow-y-auto custom-scrollbar whitespace-pre-wrap leading-relaxed max-h-[340px]"
+            className="flex-1 p-3 text-[11px] font-mono text-slate-800 overflow-y-auto custom-scrollbar whitespace-pre-wrap leading-relaxed max-h-[340px]"
             onWheel={stopRevealWheel}
           >
             {compiledPrompt}

@@ -586,17 +586,17 @@ export const MATURITY_BADGE_MAP: Record<
 > = {
   implemented: {
     label: "已实现",
-    textClass: "text-emerald-300",
+    textClass: "text-emerald-700",
     shortTag: "状态 · 已实现",
   },
   demo_simulated: {
     label: "演示 / 模拟（部分演进中）",
-    textClass: "text-amber-300",
+    textClass: "text-amber-700",
     shortTag: "状态 · 演示/模拟",
   },
   planned: {
     label: "规划中",
-    textClass: "text-slate-300",
+    textClass: "text-slate-600",
     shortTag: "状态 · 规划中",
   },
 };
