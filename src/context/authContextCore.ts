@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { User } from "firebase/auth";
-import type { AuthSessionData } from "@/lib/apiClient";
+import type { AuthOtpOptions, AuthSessionData } from "@/lib/apiClient";
 
 export interface AuthContextValue {
   firebaseUser: User | null;
@@ -12,19 +12,33 @@ export interface AuthContextValue {
   signOutUser: () => Promise<void>;
   refreshSession: () => Promise<AuthSessionData | null>;
   claimInitialAdmin: (bootstrapToken?: string) => Promise<void>;
-  requestEmailOtp: (email: string) => Promise<{
+  requestEmailOtp: (
+    email: string,
+    options?: AuthOtpOptions
+  ) => Promise<{
     deliveryMode: "email" | "dev_preview";
     cooldownSeconds: number;
     devPreviewCode?: string;
   }>;
-  verifyEmailOtp: (email: string, code: string) => Promise<void>;
-  requestPhoneOtp: (phone: string) => Promise<{
+  verifyEmailOtp: (
+    email: string,
+    code: string,
+    options?: AuthOtpOptions
+  ) => Promise<{ isNewUser?: boolean }>;
+  requestPhoneOtp: (
+    phone: string,
+    options?: AuthOtpOptions
+  ) => Promise<{
     deliveryMode: "sms" | "dev_preview";
     maskedPhone: string;
     cooldownSeconds: number;
     devPreviewCode?: string;
   }>;
-  verifyPhoneOtp: (phone: string, code: string) => Promise<void>;
+  verifyPhoneOtp: (
+    phone: string,
+    code: string,
+    options?: AuthOtpOptions
+  ) => Promise<{ isNewUser?: boolean }>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

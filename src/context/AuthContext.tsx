@@ -135,76 +135,104 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refreshSession();
   }, [refreshSession]);
 
-  const requestEmailOtp = useCallback(async (email: string) => {
-    setAuthError(null);
-    try {
-      const res = await requestEmailOtpApi(email);
-      return {
-        deliveryMode: res.deliveryMode,
-        cooldownSeconds: res.cooldownSeconds,
-        devPreviewCode: res.devPreviewCode,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "发送邮箱验证码失败";
-      setAuthError(msg);
-      throw err;
-    }
-  }, []);
-
-  const verifyEmailOtp = useCallback(async (email: string, code: string) => {
-    setAuthError(null);
-    setLoading(true);
-    try {
-      const res = await verifyEmailOtpApi(email, code);
-      setMemoryIdToken(res.token);
-      const data = await fetchMySession();
-      setSession(data);
+  const requestEmailOtp = useCallback(
+    async (
+      email: string,
+      options?: { mode?: "login" | "register" | "auto"; displayName?: string }
+    ) => {
       setAuthError(null);
-    } catch (err) {
-      setMemoryIdToken(null);
-      const msg = err instanceof Error ? err.message : "验证码校验失败";
-      setAuthError(msg);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      try {
+        const res = await requestEmailOtpApi(email, options);
+        return {
+          deliveryMode: res.deliveryMode,
+          cooldownSeconds: res.cooldownSeconds,
+          devPreviewCode: res.devPreviewCode,
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "发送邮箱验证码失败";
+        setAuthError(msg);
+        throw err;
+      }
+    },
+    []
+  );
 
-  const requestPhoneOtp = useCallback(async (phone: string) => {
-    setAuthError(null);
-    try {
-      const res = await requestPhoneOtpApi(phone);
-      return {
-        deliveryMode: res.deliveryMode,
-        maskedPhone: res.maskedPhone,
-        cooldownSeconds: res.cooldownSeconds,
-        devPreviewCode: res.devPreviewCode,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "发送手机验证码失败";
-      setAuthError(msg);
-      throw err;
-    }
-  }, []);
-
-  const verifyPhoneOtp = useCallback(async (phone: string, code: string) => {
-    setAuthError(null);
-    setLoading(true);
-    try {
-      const res = await verifyPhoneOtpApi(phone, code);
-      setMemoryIdToken(res.token);
-      const data = await fetchMySession();
-      setSession(data);
+  const verifyEmailOtp = useCallback(
+    async (
+      email: string,
+      code: string,
+      options?: { mode?: "login" | "register" | "auto"; displayName?: string }
+    ) => {
       setAuthError(null);
-    } catch (err) {
-      setMemoryIdToken(null);
-      const msg = err instanceof Error ? err.message : "手机验证码校验失败";
-      setAuthError(msg);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      setLoading(true);
+      try {
+        const res = await verifyEmailOtpApi(email, code, options);
+        setMemoryIdToken(res.token);
+        const data = await fetchMySession();
+        setSession(data);
+        setAuthError(null);
+        return { isNewUser: res.isNewUser };
+      } catch (err) {
+        setMemoryIdToken(null);
+        const msg = err instanceof Error ? err.message : "验证码校验失败";
+        setAuthError(msg);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
+  const requestPhoneOtp = useCallback(
+    async (
+      phone: string,
+      options?: { mode?: "login" | "register" | "auto"; displayName?: string }
+    ) => {
+      setAuthError(null);
+      try {
+        const res = await requestPhoneOtpApi(phone, options);
+        return {
+          deliveryMode: res.deliveryMode,
+          maskedPhone: res.maskedPhone,
+          cooldownSeconds: res.cooldownSeconds,
+          devPreviewCode: res.devPreviewCode,
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "发送手机验证码失败";
+        setAuthError(msg);
+        throw err;
+      }
+    },
+    []
+  );
+
+  const verifyPhoneOtp = useCallback(
+    async (
+      phone: string,
+      code: string,
+      options?: { mode?: "login" | "register" | "auto"; displayName?: string }
+    ) => {
+      setAuthError(null);
+      setLoading(true);
+      try {
+        const res = await verifyPhoneOtpApi(phone, code, options);
+        setMemoryIdToken(res.token);
+        const data = await fetchMySession();
+        setSession(data);
+        setAuthError(null);
+        return { isNewUser: res.isNewUser };
+      } catch (err) {
+        setMemoryIdToken(null);
+        const msg = err instanceof Error ? err.message : "手机验证码校验失败";
+        setAuthError(msg);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
 
   return (
     <AuthContext.Provider

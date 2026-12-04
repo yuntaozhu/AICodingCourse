@@ -655,5 +655,69 @@ test("phoneOtpService normalizes CN/E.164 numbers, masks phones, hashes/verifies
   assert.ok(loginModalSrc.includes("邮箱验证码"));
   assert.ok(loginModalSrc.includes("requestPhoneOtp"));
   assert.ok(loginModalSrc.includes("verifyPhoneOtp"));
+  assert.ok(loginModalSrc.includes("注册账号"));
+  assert.ok(loginModalSrc.includes("称呼或昵称"));
+
+  const navbarSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/components/website/WebsiteNavbar.tsx"),
+    "utf8"
+  );
+  assert.ok(navbarSrc.includes("app:open-register"));
 });
+
+test("validateAuthAccountIntent cleanly separates register, login, and auto OTP flows", async () => {
+  const { normalizeRegisterDisplayName, validateAuthAccountIntent } = await import(
+    "../src/server/services/emailOtpService.ts"
+  );
+
+  assert.equal(normalizeRegisterDisplayName("  林   同学  "), "林 同学");
+
+  const dup = validateAuthAccountIntent({
+    mode: "register",
+    channelLabel: "手机号",
+    existingUserExists: true,
+    displayName: "林同学",
+  });
+  assert.equal(dup.ok, false);
+  if (!dup.ok) {
+    assert.equal(dup.status, 409);
+    assert.equal(dup.code, "ACCOUNT_EXISTS");
+  }
+
+  const badName = validateAuthAccountIntent({
+    mode: "register",
+    channelLabel: "邮箱",
+    existingUserExists: false,
+    displayName: "A",
+  });
+  assert.equal(badName.ok, false);
+  if (!badName.ok) {
+    assert.equal(badName.status, 400);
+    assert.equal(badName.code, "INVALID_DISPLAY_NAME");
+  }
+
+  const missingUser = validateAuthAccountIntent({
+    mode: "login",
+    channelLabel: "手机号",
+    existingUserExists: false,
+  });
+  assert.equal(missingUser.ok, false);
+  if (!missingUser.ok) {
+    assert.equal(missingUser.status, 404);
+    assert.equal(missingUser.code, "ACCOUNT_NOT_FOUND");
+  }
+
+  const regOk = validateAuthAccountIntent({
+    mode: "register",
+    channelLabel: "邮箱",
+    existingUserExists: false,
+    displayName: "  Alex  Chen ",
+  });
+  assert.deepEqual(regOk, {
+    ok: true,
+    mode: "register",
+    cleanedDisplayName: "Alex Chen",
+  });
+});
+
 

@@ -942,15 +942,25 @@ export default function CourseSystemApp({
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                disabled={authLoading}
-                onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
-                className="px-3 py-1.5 rounded-md bg-sky-600 text-white hover:bg-sky-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>登录解锁</span>
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={() => window.dispatchEvent(new CustomEvent("app:open-register"))}
+                  className="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
+                >
+                  注册
+                </button>
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
+                  className="px-3 py-1.5 rounded-md bg-sky-600 text-white hover:bg-sky-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap transition-colors"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>登录解锁</span>
+                </button>
+              </div>
             )}
           </div>
         </div>

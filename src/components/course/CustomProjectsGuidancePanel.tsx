@@ -99,8 +99,9 @@ export default function CustomProjectsGuidancePanel({
       if (pRes.proposals.length === 0) {
         setShowNewIntake(true);
       }
-      if (!selectedProposalId && pRes.proposals[0]) {
-        setSelectedProposalId(String(pRes.proposals[0].id));
+      if (pRes.proposals[0]) {
+        const firstProposalId = String(pRes.proposals[0].id);
+        setSelectedProposalId((prev) => prev || firstProposalId);
       }
       void markCustomAlertsReadApi().catch(() => null);
     } catch (err) {
@@ -111,7 +112,7 @@ export default function CustomProjectsGuidancePanel({
     } finally {
       setLoading(false);
     }
-  }, [session, selectedProposalId]);
+  }, [session]);
 
   useEffect(() => {
     void loadData();

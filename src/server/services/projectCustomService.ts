@@ -35,6 +35,15 @@ function checkUserRateLimit(userId: number, maxPerMinute = 6): boolean {
   return true;
 }
 
+function escapeEmailHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 async function sendNonBlockingStatusEmail(input: {
   toEmail: string;
   subject: string;
@@ -45,6 +54,8 @@ async function sendNonBlockingStatusEmail(input: {
   if (!apiKey || !input.toEmail || input.toEmail.trim().toLowerCase().endsWith(".local")) return;
   const fromAddress =
     process.env.EMAIL_FROM?.trim() || "Coding Everything 项目学院 <onboarding@resend.dev>";
+  const safeHeading = escapeEmailHtml(input.heading);
+  const safeBodyText = escapeEmailHtml(input.bodyText);
   try {
     await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -52,13 +63,14 @@ async function sendNonBlockingStatusEmail(input: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(2500),
       body: JSON.stringify({
         from: fromAddress,
         to: [input.toEmail],
         subject: input.subject,
         html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0b0f19;color:#e2e8f0;border-radius:12px;">
-          <h2 style="margin:0 0 12px;color:#4cddec;">${input.heading}</h2>
-          <p style="margin:0;font-size:14px;line-height:1.7;white-space:pre-line;">${input.bodyText}</p>
+          <h2 style="margin:0 0 12px;color:#4cddec;">${safeHeading}</h2>
+          <p style="margin:0;font-size:14px;line-height:1.7;white-space:pre-line;">${safeBodyText}</p>
         </div>`,
         text: `${input.heading}\n\n${input.bodyText}`,
       }),
@@ -829,7 +841,7 @@ export async function requestProposalClarificationByStaff(
     .where(eq(users.id, existing.userId))
     .limit(1);
   if (learner?.email) {
-    void sendNonBlockingStatusEmail({
+    await sendNonBlockingStatusEmail({
       toEmail: learner.email,
       subject: `【Coding Everything】您的定制项目「${existing.title}」需要补充说明`,
       heading: "老师审校反馈：请补充项目细节",
@@ -935,7 +947,7 @@ export async function confirmAndPushProposalByStaff(
     .where(eq(users.id, existing.userId))
     .limit(1);
   if (learner?.email) {
-    void sendNonBlockingStatusEmail({
+    await sendNonBlockingStatusEmail({
       toEmail: learner.email,
       subject: `【Coding Everything】您的项目「${existing.title}」已获老师确认并推送 (v${nextVersion})`,
       heading: "定制项目知识包已送达您的账户",
@@ -1281,7 +1293,7 @@ export async function replyAndCompleteGuidanceByStaff(
     .where(eq(users.id, existing.userId))
     .limit(1);
   if (learner?.email) {
-    void sendNonBlockingStatusEmail({
+    await sendNonBlockingStatusEmail({
       toEmail: learner.email,
       subject: `【Coding Everything】您的异步指导「${existing.title}」已获老师批复`,
       heading: "老师已完成异步指导拆解点评",

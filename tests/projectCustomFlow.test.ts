@@ -176,3 +176,27 @@ test("computeCustomCapacitySummary accurately computes conversion rates, latency
   assert.equal(summary.phaseReadiness.phase3Ready, false);
 });
 
+test("P0 structural fixes: ?q= sync, guidance loadData deps, escaped non-blocking email, unified SEO title", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const read = (rel: string) => fs.readFileSync(path.resolve(process.cwd(), rel), "utf8");
+
+  const blogHubSrc = read("src/components/website/BlogHubPage.tsx");
+  assert.ok(blogHubSrc.includes('.get("q")'));
+  assert.ok(blogHubSrc.includes('"popstate"'));
+
+  const guidanceSrc = read("src/components/course/CustomProjectsGuidancePanel.tsx");
+  assert.ok(guidanceSrc.includes("}, [session]);"));
+  assert.equal(guidanceSrc.includes("}, [session, selectedProposalId]);"), false);
+
+  const customServiceSrc = read("src/server/services/projectCustomService.ts");
+  assert.ok(customServiceSrc.includes("function escapeEmailHtml("));
+  assert.ok(customServiceSrc.includes("AbortSignal.timeout(2500)"));
+  assert.equal(customServiceSrc.includes("void sendNonBlockingStatusEmail("), false);
+  assert.ok(customServiceSrc.includes("await sendNonBlockingStatusEmail("));
+
+  const appSrc = read("src/App.tsx");
+  assert.ok(appSrc.includes("公开专栏 · Coding Everything ·"));
+});
+
+

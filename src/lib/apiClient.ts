@@ -303,6 +303,13 @@ export function claimFirstAdminApi(bootstrapToken?: string) {
   });
 }
 
+export type AuthOtpMode = "login" | "register" | "auto";
+
+export interface AuthOtpOptions {
+  mode?: AuthOtpMode;
+  displayName?: string;
+}
+
 export interface EmailOtpRequestResponse {
   ok: true;
   deliveryMode: "email" | "dev_preview";
@@ -311,17 +318,22 @@ export interface EmailOtpRequestResponse {
   devPreviewCode?: string;
 }
 
-export function requestEmailOtpApi(email: string) {
+export function requestEmailOtpApi(email: string, options: AuthOtpOptions = {}) {
   return apiFetch<EmailOtpRequestResponse>("/api/auth/email/request-otp", {
     method: "POST",
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({
+      email,
+      ...(options.mode ? { mode: options.mode } : {}),
+      ...(options.displayName ? { displayName: options.displayName } : {}),
+    }),
   });
 }
 
-export function verifyEmailOtpApi(email: string, code: string) {
+export function verifyEmailOtpApi(email: string, code: string, options: AuthOtpOptions = {}) {
   return apiFetch<{
     ok: true;
     token: string;
+    isNewUser?: boolean;
     user: {
       id: number;
       email: string;
@@ -330,7 +342,12 @@ export function verifyEmailOtpApi(email: string, code: string) {
     };
   }>("/api/auth/email/verify-otp", {
     method: "POST",
-    body: JSON.stringify({ email, code }),
+    body: JSON.stringify({
+      email,
+      code,
+      ...(options.mode ? { mode: options.mode } : {}),
+      ...(options.displayName ? { displayName: options.displayName } : {}),
+    }),
   });
 }
 
@@ -343,17 +360,22 @@ export interface PhoneOtpRequestResponse {
   devPreviewCode?: string;
 }
 
-export function requestPhoneOtpApi(phone: string) {
+export function requestPhoneOtpApi(phone: string, options: AuthOtpOptions = {}) {
   return apiFetch<PhoneOtpRequestResponse>("/api/auth/phone/request-otp", {
     method: "POST",
-    body: JSON.stringify({ phone }),
+    body: JSON.stringify({
+      phone,
+      ...(options.mode ? { mode: options.mode } : {}),
+      ...(options.displayName ? { displayName: options.displayName } : {}),
+    }),
   });
 }
 
-export function verifyPhoneOtpApi(phone: string, code: string) {
+export function verifyPhoneOtpApi(phone: string, code: string, options: AuthOtpOptions = {}) {
   return apiFetch<{
     ok: true;
     token: string;
+    isNewUser?: boolean;
     user: {
       id: number;
       email: string;
@@ -363,7 +385,12 @@ export function verifyPhoneOtpApi(phone: string, code: string) {
     };
   }>("/api/auth/phone/verify-otp", {
     method: "POST",
-    body: JSON.stringify({ phone, code }),
+    body: JSON.stringify({
+      phone,
+      code,
+      ...(options.mode ? { mode: options.mode } : {}),
+      ...(options.displayName ? { displayName: options.displayName } : {}),
+    }),
   });
 }
 

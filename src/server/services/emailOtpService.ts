@@ -10,6 +10,54 @@ export const OTP_TTL_SECONDS = 10 * 60;
 export const OTP_RESEND_COOLDOWN_SECONDS = 60;
 export const OTP_MAX_ATTEMPTS = 5;
 
+export type AuthOtpMode = "login" | "register" | "auto";
+
+export function normalizeRegisterDisplayName(raw?: string): string {
+  return (raw ?? "").replace(/\s+/g, " ").trim();
+}
+
+export function validateAuthAccountIntent(input: {
+  mode?: AuthOtpMode;
+  channelLabel: "邮箱" | "手机号";
+  existingUserExists: boolean;
+  displayName?: string;
+}):
+  | { ok: true; mode: AuthOtpMode; cleanedDisplayName: string }
+  | { ok: false; status: 400 | 404 | 409; code: string; error: string } {
+  const mode: AuthOtpMode = input.mode ?? "auto";
+  const cleanedDisplayName = normalizeRegisterDisplayName(input.displayName);
+
+  if (mode === "register") {
+    if (input.existingUserExists) {
+      return {
+        ok: false,
+        status: 409,
+        code: "ACCOUNT_EXISTS",
+        error: `该${input.channelLabel}已注册，请直接登录。`,
+      };
+    }
+    if (cleanedDisplayName.length < 2 || cleanedDisplayName.length > 40) {
+      return {
+        ok: false,
+        status: 400,
+        code: "INVALID_DISPLAY_NAME",
+        error: "请填写 2 至 40 个字符的称呼或昵称。",
+      };
+    }
+  }
+
+  if (mode === "login" && !input.existingUserExists) {
+    return {
+      ok: false,
+      status: 404,
+      code: "ACCOUNT_NOT_FOUND",
+      error: `该${input.channelLabel}尚未注册，请先注册账号。`,
+    };
+  }
+
+  return { ok: true, mode, cleanedDisplayName };
+}
+
 export function normalizeEmailAddress(raw: string): string {
   return raw.trim().toLowerCase();
 }
@@ -56,11 +104,18 @@ function isDevPreviewAllowed(): boolean {
   return process.env.NODE_ENV !== "production";
 }
 
-async function sendOtpEmailViaResend(email: string, code: string): Promise<{ ok: true } | { ok: false; error: string }> {
+async function sendOtpEmailViaResend(
+  email: string,
+  code: string,
+  mode: AuthOtpMode = "auto"
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     return { ok: false, error: "RESEND_API_KEY 未配置" };
   }
+  const isRegister = mode === "register";
+  const actionLabel = isRegister ? "账号注册" : "账号登录";
+  const codeLabel = isRegister ? "注册验证码" : "登录验证码";
   const fromAddress = process.env.EMAIL_FROM?.trim() || "Coding Everything 项目学院 <onboarding@resend.dev>";
   try {
     const resp = await fetch("https://api.resend.com/emails", {
@@ -72,14 +127,14 @@ async function sendOtpEmailViaResend(email: string, code: string): Promise<{ ok:
       body: JSON.stringify({
         from: fromAddress,
         to: [email],
-        subject: `【Coding Everything 项目学院】登录验证码：${code}`,
+        subject: `【Coding Everything 项目学院】${codeLabel}：${code}`,
         html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#0b0f19;color:#e2e8f0;border-radius:12px;">
-          <h2 style="margin:0 0 12px;color:#4cddec;">Coding Everything 项目学院 · 邮箱安全登录</h2>
-          <p style="margin:0 0 16px;font-size:14px;line-height:1.6;">您正在登录 Coding Everything 项目学院工作台，6 位一次性验证码如下（10 分钟内有效，请勿泄露给他人）：</p>
+          <h2 style="margin:0 0 12px;color:#4cddec;">Coding Everything 项目学院 · 邮箱${actionLabel}</h2>
+          <p style="margin:0 0 16px;font-size:14px;line-height:1.6;">您正在${isRegister ? "注册" : "登录"} Coding Everything 项目学院账号，6 位一次性验证码如下（10 分钟内有效，请勿泄露给他人）：</p>
           <div style="font-size:28px;font-weight:700;letter-spacing:6px;padding:14px 20px;background:#111827;border:1px solid #334155;border-radius:8px;text-align:center;color:#ffffff;">${code}</div>
           <p style="margin:16px 0 0;font-size:12px;color:#94a3b8;">如非本人操作，请直接忽略此邮件。</p>
         </div>`,
-        text: `Coding Everything 项目学院 登录验证码：${code}（10 分钟内有效，请勿泄露）。如非本人操作请忽略。`,
+        text: `Coding Everything 项目学院 ${codeLabel}：${code}（10 分钟内有效，请勿泄露）。如非本人操作请忽略。`,
       }),
     });
     if (!resp.ok) {
@@ -94,8 +149,22 @@ async function sendOtpEmailViaResend(email: string, code: string): Promise<{ ok:
   }
 }
 
-export async function requestEmailOtp(rawEmail: string) {
+export async function requestEmailOtp(
+  rawEmail: string,
+  options?: { mode?: AuthOtpMode; displayName?: string }
+) {
   const email = normalizeEmailAddress(rawEmail);
+  const existing = await findUserByEmail(email);
+  const intent = validateAuthAccountIntent({
+    mode: options?.mode,
+    channelLabel: "邮箱",
+    existingUserExists: Boolean(existing),
+    displayName: options?.displayName,
+  });
+  if (!intent.ok) {
+    return intent;
+  }
+
   const now = new Date();
 
   const [latest] = await db
@@ -142,7 +211,7 @@ export async function requestEmailOtp(rawEmail: string) {
     .returning();
 
   if (hasResend) {
-    const sent = await sendOtpEmailViaResend(email, code);
+    const sent = await sendOtpEmailViaResend(email, code, intent.mode);
     if (!sent.ok) {
       await db
         .update(emailOtpChallenges)
@@ -172,7 +241,11 @@ export async function requestEmailOtp(rawEmail: string) {
   };
 }
 
-export async function verifyEmailOtpAndLogin(rawEmail: string, rawCode: string) {
+export async function verifyEmailOtpAndLogin(
+  rawEmail: string,
+  rawCode: string,
+  options?: { mode?: AuthOtpMode; displayName?: string }
+) {
   const email = normalizeEmailAddress(rawEmail);
   const code = rawCode.trim();
   const now = new Date();
@@ -188,7 +261,7 @@ export async function verifyEmailOtpAndLogin(rawEmail: string, rawCode: string) 
     return {
       ok: false as const,
       status: 400,
-      error: "请先获取邮箱验证码后再登录。",
+      error: "请先获取邮箱验证码后再继续。",
     };
   }
 
@@ -226,6 +299,17 @@ export async function verifyEmailOtpAndLogin(rawEmail: string, rawCode: string) 
     };
   }
 
+  const existing = await findUserByEmail(email);
+  const intent = validateAuthAccountIntent({
+    mode: options?.mode,
+    channelLabel: "邮箱",
+    existingUserExists: Boolean(existing),
+    displayName: options?.displayName,
+  });
+  if (!intent.ok) {
+    return intent;
+  }
+
   const consumed = await db
     .update(emailOtpChallenges)
     .set({ consumedAt: now })
@@ -240,11 +324,14 @@ export async function verifyEmailOtpAndLogin(rawEmail: string, rawCode: string) 
     };
   }
 
-  const existing = await findUserByEmail(email);
   const dbUser = await getOrCreateUser({
     uid: existing?.uid || `email-${email}`,
     email,
-    displayName: existing?.displayName || email.split("@")[0] || "学员",
+    displayName:
+      existing?.displayName ||
+      intent.cleanedDisplayName ||
+      email.split("@")[0] ||
+      "学员",
     avatarUrl: existing?.avatarUrl || "",
   });
 
@@ -252,6 +339,7 @@ export async function verifyEmailOtpAndLogin(rawEmail: string, rawCode: string) 
   return {
     ok: true as const,
     token,
+    isNewUser: !existing,
     user: {
       id: dbUser.id,
       email: dbUser.email,

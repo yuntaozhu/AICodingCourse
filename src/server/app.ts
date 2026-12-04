@@ -320,9 +320,13 @@ app.post("/api/inquiries", async (req: Request, res: Response) => {
   }
 });
 
-// Email 6-digit OTP authentication (replaces unverified passwordless login-email)
+// Email 6-digit OTP authentication (login & register modes)
+const authOtpModeSchema = z.enum(["login", "register", "auto"]).optional().default("auto");
+
 const emailOtpRequestSchema = z.object({
   email: z.string().trim().email("请填写有效的电子邮箱地址").max(120),
+  mode: authOtpModeSchema,
+  displayName: z.string().trim().max(40).optional(),
 });
 
 app.post("/api/auth/email/request-otp", async (req: Request, res: Response) => {
@@ -332,11 +336,17 @@ app.post("/api/auth/email/request-otp", async (req: Request, res: Response) => {
     return;
   }
   try {
-    const result = await requestEmailOtp(parsed.data.email);
+    const result = await requestEmailOtp(parsed.data.email, {
+      mode: parsed.data.mode,
+      displayName: parsed.data.displayName,
+    });
     if (!result.ok) {
       res.status(result.status).json({
         error: result.error,
-        ...(result.retryAfterSeconds ? { retryAfterSeconds: result.retryAfterSeconds } : {}),
+        ...("code" in result && result.code ? { code: result.code } : {}),
+        ...("retryAfterSeconds" in result && result.retryAfterSeconds
+          ? { retryAfterSeconds: result.retryAfterSeconds }
+          : {}),
       });
       return;
     }
@@ -350,6 +360,8 @@ app.post("/api/auth/email/request-otp", async (req: Request, res: Response) => {
 const emailOtpVerifySchema = z.object({
   email: z.string().trim().email("请填写有效的电子邮箱地址").max(120),
   code: z.string().trim().regex(/^\d{6}$/, "请输入 6 位数字验证码"),
+  mode: authOtpModeSchema,
+  displayName: z.string().trim().max(40).optional(),
 });
 
 app.post("/api/auth/email/verify-otp", async (req: Request, res: Response) => {
@@ -359,9 +371,15 @@ app.post("/api/auth/email/verify-otp", async (req: Request, res: Response) => {
     return;
   }
   try {
-    const result = await verifyEmailOtpAndLogin(parsed.data.email, parsed.data.code);
+    const result = await verifyEmailOtpAndLogin(parsed.data.email, parsed.data.code, {
+      mode: parsed.data.mode,
+      displayName: parsed.data.displayName,
+    });
     if (!result.ok) {
-      res.status(result.status).json({ error: result.error });
+      res.status(result.status).json({
+        error: result.error,
+        ...("code" in result && result.code ? { code: result.code } : {}),
+      });
       return;
     }
     res.json(result);
@@ -371,9 +389,11 @@ app.post("/api/auth/email/verify-otp", async (req: Request, res: Response) => {
   }
 });
 
-// Phone SMS 6-digit OTP authentication (domestic & international E.164)
+// Phone SMS 6-digit OTP authentication (domestic & international E.164; login & register modes)
 const phoneOtpRequestSchema = z.object({
   phone: z.string().trim().min(7, "请填写有效的手机号").max(24),
+  mode: authOtpModeSchema,
+  displayName: z.string().trim().max(40).optional(),
 });
 
 app.post("/api/auth/phone/request-otp", async (req: Request, res: Response) => {
@@ -383,11 +403,17 @@ app.post("/api/auth/phone/request-otp", async (req: Request, res: Response) => {
     return;
   }
   try {
-    const result = await requestPhoneOtp(parsed.data.phone);
+    const result = await requestPhoneOtp(parsed.data.phone, {
+      mode: parsed.data.mode,
+      displayName: parsed.data.displayName,
+    });
     if (!result.ok) {
       res.status(result.status).json({
         error: result.error,
-        ...(result.retryAfterSeconds ? { retryAfterSeconds: result.retryAfterSeconds } : {}),
+        ...("code" in result && result.code ? { code: result.code } : {}),
+        ...("retryAfterSeconds" in result && result.retryAfterSeconds
+          ? { retryAfterSeconds: result.retryAfterSeconds }
+          : {}),
       });
       return;
     }
@@ -401,6 +427,8 @@ app.post("/api/auth/phone/request-otp", async (req: Request, res: Response) => {
 const phoneOtpVerifySchema = z.object({
   phone: z.string().trim().min(7, "请填写有效的手机号").max(24),
   code: z.string().trim().regex(/^\d{6}$/, "请输入 6 位数字验证码"),
+  mode: authOtpModeSchema,
+  displayName: z.string().trim().max(40).optional(),
 });
 
 app.post("/api/auth/phone/verify-otp", async (req: Request, res: Response) => {
@@ -410,9 +438,15 @@ app.post("/api/auth/phone/verify-otp", async (req: Request, res: Response) => {
     return;
   }
   try {
-    const result = await verifyPhoneOtpAndLogin(parsed.data.phone, parsed.data.code);
+    const result = await verifyPhoneOtpAndLogin(parsed.data.phone, parsed.data.code, {
+      mode: parsed.data.mode,
+      displayName: parsed.data.displayName,
+    });
     if (!result.ok) {
-      res.status(result.status).json({ error: result.error });
+      res.status(result.status).json({
+        error: result.error,
+        ...("code" in result && result.code ? { code: result.code } : {}),
+      });
       return;
     }
     res.json(result);

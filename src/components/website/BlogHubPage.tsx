@@ -91,6 +91,18 @@ export default function BlogHubPage({
   });
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get("type");
+      setContentFilter(t === "article" || t === "video" || t === "qa" ? t : "all");
+      setQuery(params.get("q") || "");
+    };
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
+
   const [studioOpen, setStudioOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPostRecord | null>(null);
 

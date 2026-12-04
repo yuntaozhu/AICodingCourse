@@ -5,10 +5,12 @@ import { phoneOtpChallenges } from "../../db/schema.ts";
 import { getOrCreateUser } from "../../db/users.ts";
 import { findUserByPhone } from "../auth.ts";
 import {
+  type AuthOtpMode,
   isOtpCooldownActive,
   OTP_MAX_ATTEMPTS,
   OTP_RESEND_COOLDOWN_SECONDS,
   OTP_TTL_SECONDS,
+  validateAuthAccountIntent,
 } from "./emailOtpService.ts";
 import { getSessionSigningSecret, signToken } from "./tokenService.ts";
 
@@ -98,7 +100,8 @@ function resolveConfiguredSmsWebhookUrl(): URL | null {
 
 async function sendOtpSmsViaProvider(
   phone: string,
-  code: string
+  code: string,
+  mode: AuthOtpMode = "auto"
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const webhookUrl = resolveConfiguredSmsWebhookUrl();
   if (!webhookUrl) {
@@ -127,7 +130,7 @@ async function sendOtpSmsViaProvider(
         code,
         signName,
         ttlMinutes: Math.round(OTP_TTL_SECONDS / 60),
-        message: `【${signName}】您的登录验证码为 ${code}，10 分钟内有效，请勿泄露给他人。`,
+        message: `【${signName}】您的${mode === "register" ? "注册" : "登录"}验证码为 ${code}，10 分钟内有效，请勿泄露给他人。`,
       }),
     });
     if (!resp.ok) {
@@ -142,7 +145,10 @@ async function sendOtpSmsViaProvider(
   }
 }
 
-export async function requestPhoneOtp(rawPhone: string) {
+export async function requestPhoneOtp(
+  rawPhone: string,
+  options?: { mode?: AuthOtpMode; displayName?: string }
+) {
   const phone = normalizePhoneNumber(rawPhone);
   if (!phone) {
     return {
@@ -150,6 +156,17 @@ export async function requestPhoneOtp(rawPhone: string) {
       status: 400,
       error: "请输入有效的 11 位中国大陆手机号或国际号码（如 +8613800138000）。",
     };
+  }
+
+  const existing = await findUserByPhone(phone);
+  const intent = validateAuthAccountIntent({
+    mode: options?.mode,
+    channelLabel: "手机号",
+    existingUserExists: Boolean(existing),
+    displayName: options?.displayName,
+  });
+  if (!intent.ok) {
+    return intent;
   }
 
   const now = new Date();
@@ -197,7 +214,7 @@ export async function requestPhoneOtp(rawPhone: string) {
     .returning();
 
   if (hasSmsProvider) {
-    const sent = await sendOtpSmsViaProvider(phone, code);
+    const sent = await sendOtpSmsViaProvider(phone, code, intent.mode);
     if (!sent.ok) {
       await db
         .update(phoneOtpChallenges)
@@ -230,7 +247,11 @@ export async function requestPhoneOtp(rawPhone: string) {
   };
 }
 
-export async function verifyPhoneOtpAndLogin(rawPhone: string, rawCode: string) {
+export async function verifyPhoneOtpAndLogin(
+  rawPhone: string,
+  rawCode: string,
+  options?: { mode?: AuthOtpMode; displayName?: string }
+) {
   const phone = normalizePhoneNumber(rawPhone);
   if (!phone) {
     return {
@@ -254,7 +275,7 @@ export async function verifyPhoneOtpAndLogin(rawPhone: string, rawCode: string) 
     return {
       ok: false as const,
       status: 400,
-      error: "请先获取手机短信验证码后再登录。",
+      error: "请先获取手机短信验证码后再继续。",
     };
   }
 
@@ -292,6 +313,17 @@ export async function verifyPhoneOtpAndLogin(rawPhone: string, rawCode: string) 
     };
   }
 
+  const existing = await findUserByPhone(phone);
+  const intent = validateAuthAccountIntent({
+    mode: options?.mode,
+    channelLabel: "手机号",
+    existingUserExists: Boolean(existing),
+    displayName: options?.displayName,
+  });
+  if (!intent.ok) {
+    return intent;
+  }
+
   const consumed = await db
     .update(phoneOtpChallenges)
     .set({ consumedAt: now })
@@ -306,13 +338,15 @@ export async function verifyPhoneOtpAndLogin(rawPhone: string, rawCode: string) 
     };
   }
 
-  const existing = await findUserByPhone(phone);
   const phoneUid = `phone-${phone.replace(/^\+/, "")}`;
   const dbUser = await getOrCreateUser({
     uid: existing?.uid || phoneUid,
     email: existing?.email || `${phoneUid}@phone.local`,
     phone,
-    displayName: existing?.displayName || `手机用户 ${phone.slice(-4)}`,
+    displayName:
+      existing?.displayName ||
+      intent.cleanedDisplayName ||
+      `手机用户 ${phone.slice(-4)}`,
     avatarUrl: existing?.avatarUrl || "",
   });
 
@@ -320,6 +354,7 @@ export async function verifyPhoneOtpAndLogin(rawPhone: string, rawCode: string) 
   return {
     ok: true as const,
     token,
+    isNewUser: !existing,
     user: {
       id: dbUser.id,
       email: dbUser.email,

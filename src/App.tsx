@@ -120,6 +120,7 @@ function App() {
   const [workspaceCaseId, setWorkspaceCaseId] = useState<string | undefined>(undefined);
   const [billingOpen, setBillingOpen] = useState(false);
   const [emailLoginOpen, setEmailLoginOpen] = useState(false);
+  const [emailLoginMode, setEmailLoginMode] = useState<"login" | "register">("login");
   const [pendingRevealTarget, setPendingRevealTarget] = useState<{
     h: number;
     v?: number;
@@ -168,7 +169,7 @@ function App() {
     }
     if (appMode === "blog") {
       syncRouteSeoMetadata({
-        title: `公开专栏 Blog · ${AUTHOR_PROFILE_CONFIG.displayName}`,
+        title: `公开专栏 · Coding Everything · ${AUTHOR_PROFILE_CONFIG.displayName}`,
         description: "持续更新 AI Coding 工程实践长文、案例实录视频、读者问答与可收藏知识条目。",
         pathname: "/blog",
       });
@@ -213,7 +214,15 @@ function App() {
 
   useEffect(() => {
     const handleOpenBilling = () => setBillingOpen(true);
-    const handleOpenLogin = () => setEmailLoginOpen(true);
+    const handleOpenLogin = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ mode?: "login" | "register" }>;
+      setEmailLoginMode(customEv.detail?.mode === "register" ? "register" : "login");
+      setEmailLoginOpen(true);
+    };
+    const handleOpenRegister = () => {
+      setEmailLoginMode("register");
+      setEmailLoginOpen(true);
+    };
     const handleOpenVault = () => {
       handleOpenCourseSystem(undefined, "vault");
     };
@@ -231,12 +240,14 @@ function App() {
     };
     window.addEventListener("app:open-billing", handleOpenBilling);
     window.addEventListener("app:open-login", handleOpenLogin);
+    window.addEventListener("app:open-register", handleOpenRegister);
     window.addEventListener("app:open-vault", handleOpenVault);
     window.addEventListener("app:open-blog-post", handleOpenBlogPostEvent);
     window.addEventListener("popstate", handlePopState);
     return () => {
       window.removeEventListener("app:open-billing", handleOpenBilling);
       window.removeEventListener("app:open-login", handleOpenLogin);
+      window.removeEventListener("app:open-register", handleOpenRegister);
       window.removeEventListener("app:open-vault", handleOpenVault);
       window.removeEventListener("app:open-blog-post", handleOpenBlogPostEvent);
       window.removeEventListener("popstate", handlePopState);
@@ -499,6 +510,7 @@ function App() {
 
       <EmailLoginModal
         open={emailLoginOpen}
+        initialMode={emailLoginMode}
         onClose={() => setEmailLoginOpen(false)}
       />
     </main>

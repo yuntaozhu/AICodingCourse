@@ -12,18 +12,23 @@ export async function getOrCreateUser(input: {
   try {
     return await withDbRetry(async () => {
       const normalizedEmail = input.email.trim().toLowerCase();
+      const cleanedDisplayName = input.displayName?.trim();
       const setPayload: {
         email: string;
-        displayName: string;
-        avatarUrl: string;
+        displayName?: string;
+        avatarUrl?: string;
         updatedAt: Date;
         phone?: string | null;
       } = {
         email: normalizedEmail,
-        displayName: input.displayName ?? "",
-        avatarUrl: input.avatarUrl ?? "",
         updatedAt: new Date(),
       };
+      if (cleanedDisplayName) {
+        setPayload.displayName = cleanedDisplayName;
+      }
+      if (input.avatarUrl) {
+        setPayload.avatarUrl = input.avatarUrl;
+      }
       if (input.phone !== undefined) {
         setPayload.phone = input.phone;
       }
@@ -34,7 +39,7 @@ export async function getOrCreateUser(input: {
           uid: input.uid,
           email: normalizedEmail,
           phone: input.phone ?? null,
-          displayName: input.displayName ?? "",
+          displayName: cleanedDisplayName || "",
           avatarUrl: input.avatarUrl ?? "",
         })
         .onConflictDoUpdate({

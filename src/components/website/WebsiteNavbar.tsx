@@ -185,15 +185,27 @@ export default function WebsiteNavbar({
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                disabled={authLoading}
-                onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
-                className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-[13px] font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
-              >
-                <LogIn className="w-3.5 h-3.5 text-sky-700 hidden sm:inline-block" />
-                <span>登录</span>
-              </button>
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent("app:open-login", { detail: { mode: "login" } }))
+                  }
+                  className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-[13px] font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors duration-150 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-sky-700 hidden sm:inline-block" />
+                  <span>登录</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={() => window.dispatchEvent(new CustomEvent("app:open-register"))}
+                  className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs sm:text-[13px] font-medium text-slate-800 transition-colors duration-150 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                >
+                  注册
+                </button>
+              </div>
             )}
 
             <button
