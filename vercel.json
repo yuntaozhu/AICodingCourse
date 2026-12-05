@@ -20,6 +20,17 @@
       "destination": "/api/index"
     },
     {
+      "source": "/blog/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(MicroMessenger|WeChat|Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|TelegramBot|Discordbot|Lark|Feishu|Baiduspider|Googlebot|bingbot|Applebot).*"
+        }
+      ],
+      "destination": "/api/blog/share/:slug"
+    },
+    {
       "source": "/((?!assets/|vite\\.svg).*)",
       "destination": "/index.html"
     }

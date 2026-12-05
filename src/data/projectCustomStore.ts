@@ -17,6 +17,54 @@ export type PracticeGuidanceMode = "async_review" | "milestone_gate" | "live_1on
 
 export type PracticeGuidanceStatus = "pending" | "in_review" | "completed" | "cancelled";
 
+export type CollaborationPreferenceKey = "strict_debug" | "balanced" | "exploratory";
+
+export interface ResolvedCollaborationPreference {
+  key: CollaborationPreferenceKey;
+  label: string;
+  promptHint: string;
+  ruleHintAppend?: string;
+}
+
+export function resolveCollaborationPreference(
+  expectedOutcome?: string,
+  explicit?: CollaborationPreferenceKey
+): ResolvedCollaborationPreference {
+  const raw = (expectedOutcome || "").toLowerCase();
+  const key: CollaborationPreferenceKey = explicit
+    ? explicit
+    : raw.includes("r=0.85") || raw.includes("严谨排错") || raw.includes("步步严格防错")
+    ? "strict_debug"
+    : raw.includes("r=0.25") || raw.includes("启发探索") || raw.includes("拓宽方案思路")
+    ? "exploratory"
+    : "balanced";
+
+  if (key === "strict_debug") {
+    return {
+      key,
+      label: "步步严格防错（先写边界与测试）",
+      promptHint:
+        "学习协作偏好：步步严格防错（对应 E_u r=0.85）。请优先前置 Spec 边界、类型检查与自动化验证门禁。",
+      ruleHintAppend: "4) 每次让 AI 修改后先补充边界校验与自动化测试，未通过检查前不叠加新功能。",
+    };
+  }
+  if (key === "exploratory") {
+    return {
+      key,
+      label: "先帮我拓宽方案思路（多方案对比）",
+      promptHint:
+        "学习协作偏好：拓宽方案思路与多方案对比（对应 E_u r=0.25）。请在推荐理由与 Spec 中指出常见反例与备选架构取舍。",
+      ruleHintAppend: "4) 动手前先用最小原型对比两种技术方案的复杂度与可维护性，再选定主路线。",
+    };
+  }
+  return {
+    key: "balanced",
+    label: "边做边学讲透原理（稳健推进）",
+    promptHint:
+      "学习协作偏好：边做边学讲透原理（对应 E_u r=0.55）。请在推进最小可用原型的同时交代核心设计原因。",
+  };
+}
+
 export interface ProposalRecommendedModule {
   moduleId: string;
   moduleCode: string;
@@ -176,6 +224,7 @@ export function analyzeProjectDeterministic(input: {
   const goal = input.projectGoal.trim();
   const outcome = (input.expectedOutcome || "").trim();
   const combinedText = `${input.title || ""} ${goal} ${outcome}`.trim();
+  const collabPref = resolveCollaborationPreference(outcome);
 
   const isTooShort = goal.length < 18 || VAGUE_ONLY_REGEX.test(goal);
   const moduleMap = new Map<string, CourseModule>(COURSE_MODULES.map((m) => [m.id, m]));
@@ -275,6 +324,23 @@ export function analyzeProjectDeterministic(input: {
     );
   }
 
+  // Collaboration preference tuning for deterministic baseline
+  if (!isTooShort && collabPref.key === "strict_debug") {
+    pushModule(
+      "m5",
+      "core",
+      "按你选择的「步步严格防错」偏好，优先接入 M5 类型检查、单元测试与静态门禁",
+      14
+    );
+  } else if (!isTooShort && collabPref.key === "exploratory") {
+    pushModule(
+      "m11",
+      "recommended",
+      "按你选择的「拓宽方案思路」偏好，先用 M11 双 PRD 与决策表对比不同实现方案",
+      12
+    );
+  }
+
   // Select highest-relevance picks first (retaining M1 + Capstone + highest-hit domain modules),
   // then sort the final selection in curriculum topological order.
   const orderMap = new Map(COURSE_MODULES.map((m, idx) => [m.id, idx]));
@@ -314,8 +380,11 @@ export function analyzeProjectDeterministic(input: {
     `- 最小红线约束：禁止把密钥写进前端或仓库；所有跨用户操作须经过服务端身份与权限检查。`,
   ].join("\n");
 
-  const starterRulesHint =
+  const baseRulesHint =
     "1) 每次让 AI 改代码前先写 5 行 In Scope / Out of Scope 边界；2) 涉及权限与数据库查询必须走服务端参数化接口；3) 改动后先跑类型检查与单测再做下一轮对话。";
+  const starterRulesHint = collabPref.ruleHintAppend
+    ? `${baseRulesHint}\n${collabPref.ruleHintAppend}`
+    : baseRulesHint;
 
   return {
     summary: isTooShort

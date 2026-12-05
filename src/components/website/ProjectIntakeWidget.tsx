@@ -17,6 +17,7 @@ import {
   analyzeProjectDeterministic,
   consumeProjectIntakePrefill,
   savePendingProjectDraft,
+  type CollaborationPreferenceKey,
   type ProjectBackgroundLevel,
   type ProjectKnowledgePackagePayload,
 } from "@/data/projectCustomStore";
@@ -32,20 +33,20 @@ interface ProjectIntakeWidgetProps {
   compact?: boolean;
 }
 
-type EpistemicPreferenceChoice = "strict_debug" | "balanced" | "exploratory";
+type EpistemicPreferenceChoice = CollaborationPreferenceKey;
 
 const EPISTEMIC_PREFERENCE_LABELS: Record<EpistemicPreferenceChoice, { label: string; tag: string }> = {
   strict_debug: {
-    label: "严谨排错优先 (r = 0.85)",
-    tag: "认知偏好 E_u: r=0.85 严谨排错与边界校验优先",
+    label: "步步严格防错（先写边界与测试）",
+    tag: "协作偏好：步步严格防错（E_u r=0.85）",
   },
   balanced: {
-    label: "均衡双边共振 (r = 0.55)",
-    tag: "认知偏好 E_u: r=0.55 均衡推演",
+    label: "边做边学讲透原理（稳健推进）",
+    tag: "协作偏好：边做边学讲透原理（E_u r=0.55）",
   },
   exploratory: {
-    label: "启发探索优先 (r = 0.25)",
-    tag: "认知偏好 E_u: r=0.25 反例启发与广度探索优先",
+    label: "先帮我拓宽方案思路（多方案对比）",
+    tag: "协作偏好：先帮我拓宽方案思路（E_u r=0.25）",
   },
 };
 
@@ -86,7 +87,7 @@ export default function ProjectIntakeWidget({
     const base = expectedOutcome.trim();
     const prefTag = EPISTEMIC_PREFERENCE_LABELS[epistemicPreference].tag;
     if (!base) return prefTag;
-    if (base.includes("认知偏好 E_u")) return base;
+    if (base.includes("协作偏好：") || base.includes("认知偏好 E_u")) return base;
     return `${base}（${prefTag}）`;
   };
 
@@ -261,7 +262,7 @@ export default function ProjectIntakeWidget({
 
           <div className="space-y-1.5">
             <label className="block font-semibold text-slate-800">
-              3. 认识论配置倾向（E_u · 选填）
+              3. 希望 AI 与老师怎么配合（选填）
             </label>
             <select
               value={epistemicPreference}

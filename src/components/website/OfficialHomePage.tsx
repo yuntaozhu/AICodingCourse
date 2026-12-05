@@ -186,7 +186,7 @@ export default function OfficialHomePage({
             <div className="lg:col-span-6 flex flex-col justify-center gap-6">
               <div className="space-y-5">
                 <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
-                  CODING EVERYTHING · 双贝叶斯认知共振（DUAL-BAYESIAN COGNITIVE RESONANCE）
+                  CODING EVERYTHING · 动手验证与人机共学（SPEC + LIVING SANDBOX）
                 </div>
                 <h1 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 tracking-tight leading-[1.18] [text-wrap:balance]">
                   <span className="block">Coding Everything：打破黑盒与思维限制</span>
@@ -665,7 +665,7 @@ export default function OfficialHomePage({
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
-                    <span>一期先开放单轮异步文字点评（不承诺固定回复时长）</span>
+                    <span>免费体验含 2 次异步文字点评额度，正式方案解锁更多配额（不承诺固定回复时长）</span>
                   </li>
                 </ul>
               </div>

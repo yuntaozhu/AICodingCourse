@@ -794,6 +794,54 @@ export function buildJsonFeed(baseUrl: string, posts: BlogPostRecord[]) {
   };
 }
 
+export function buildBlogPostShareHtml(baseUrl: string, rawPost: BlogPostRecord): string {
+  const post = autoEnrichPostSeoAndGeo(rawPost);
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(post.slug)}`;
+  const titleText = `${post.title} · Coding Everything 公开专栏`;
+  const descText = (post.geoDirectAnswer || post.summary || AUTHOR_PROFILE_CONFIG.tagline).slice(0, 260);
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: descText,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    author: {
+      "@type": "Person",
+      name: AUTHOR_PROFILE_CONFIG.displayName,
+    },
+    mainEntityOfPage: canonicalUrl,
+  };
+  const safeJsonLd = JSON.stringify(articleSchema).replace(/</g, "\\u003c");
+
+  return [
+    "<!doctype html>",
+    '<html lang="zh-CN">',
+    "<head>",
+    '  <meta charset="UTF-8" />',
+    '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+    `  <title>${escapeXml(titleText)}</title>`,
+    `  <meta name="description" content="${escapeXml(descText)}" />`,
+    `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />`,
+    '  <meta property="og:type" content="article" />',
+    `  <meta property="og:title" content="${escapeXml(titleText)}" />`,
+    `  <meta property="og:description" content="${escapeXml(descText)}" />`,
+    `  <meta property="og:url" content="${escapeXml(canonicalUrl)}" />`,
+    '  <meta name="twitter:card" content="summary_large_image" />',
+    `  <meta name="twitter:title" content="${escapeXml(titleText)}" />`,
+    `  <meta name="twitter:description" content="${escapeXml(descText)}" />`,
+    `  <script type="application/ld+json">${safeJsonLd}</script>`,
+    "</head>",
+    '<body style="font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.7;">',
+    `  <h1>${escapeXml(post.title)}</h1>`,
+    `  <p>${escapeXml(descText)}</p>`,
+    `  <p><a href="${escapeXml(canonicalUrl)}">阅读专栏全文 · Coding Everything</a></p>`,
+    "</body>",
+    "</html>",
+  ].join("\n");
+}
+
 export async function listCommentsForPost(postSlug: string, includeHidden = false) {
   const conditions = includeHidden
     ? eq(blogComments.postSlug, postSlug)

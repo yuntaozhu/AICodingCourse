@@ -878,7 +878,7 @@ export default function CustomProjectsGuidancePanel({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span className="text-[11px] text-slate-500">
-              防刷限流保护：同一项目同时最多存在 2 条进行中（待查看/审阅中）的请求。
+              配额说明：同一项目同时最多 2 条进行中请求；免费体验账号共含 2 次提交额度。
             </span>
             <button
               type="submit"

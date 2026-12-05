@@ -149,6 +149,7 @@ import {
   parseMarkdownWithFrontmatter,
 } from "../data/blogSeoAndImport.ts";
 import {
+  buildBlogPostShareHtml,
   buildJsonFeed,
   buildLlmsFullTxt,
   buildLlmsTxt,
@@ -3382,6 +3383,27 @@ app.get("/api/blog/feed.json", async (req: Request, res: Response) => {
   }
 });
 
+app.get("/api/blog/share/:slug", async (req: Request, res: Response) => {
+  const slug = String(req.params.slug || "").trim();
+  try {
+    const result = await getMergedBlogPostDetailForViewer({
+      slug,
+      isStaff: false,
+      previewRequested: false,
+    });
+    if (!result.found || result.forbidden || !result.post) {
+      res.status(404).send("未找到已发布的专栏文章。");
+      return;
+    }
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    res.send(buildBlogPostShareHtml(resolveRequestBaseUrl(req), result.post));
+  } catch (err) {
+    console.error("[/api/blog/share/:slug] error:", err);
+    res.status(500).send("生成专栏分享元数据页面失败。");
+  }
+});
+
 // ============================================================
 // Public Blog, CMS Importer, Comments, Instructor KB Candidates & Personal Vault
 // ============================================================
@@ -4358,7 +4380,12 @@ app.post("/api/guidance", requireAuth, async (req: AuthedRequest, res: Response)
     return;
   }
   try {
-    const result = await createAsyncGuidanceRequest(req.authContext!.user.id, parsed.data);
+    const entitlement = await resolveUserEntitlementSnapshot(req.authContext);
+    const result = await createAsyncGuidanceRequest(
+      req.authContext!.user.id,
+      parsed.data,
+      entitlement.accessTier
+    );
     if (!result.ok) {
       res.status(result.status).json({ error: result.error });
       return;

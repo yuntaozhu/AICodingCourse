@@ -1,7 +1,8 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { COURSE_MODULES } from "../../data/courseCurriculum.ts";
 import {
   analyzeProjectDeterministic,
+  resolveCollaborationPreference,
   type PracticeGuidanceMode,
   type ProjectBackgroundLevel,
   type ProjectKnowledgePackagePayload,
@@ -11,6 +12,7 @@ import {
 } from "../../data/projectCustomStore.ts";
 import { db } from "../../db/index.ts";
 import {
+  aiUsageLogs,
   practiceGuidanceRequests,
   projectWorkspaces,
   studentProjectProposals,
@@ -33,6 +35,36 @@ function checkUserRateLimit(userId: number, maxPerMinute = 6): boolean {
   prev.push(now);
   recentAnalyzeHitsByUser.set(userId, prev);
   return true;
+}
+
+async function checkProposalAnalyzeRateLimit(userId: number, maxPerMinute = 6): Promise<boolean> {
+  if (!checkUserRateLimit(userId, maxPerMinute)) {
+    return false;
+  }
+  const windowStart = new Date(Date.now() - 60_000);
+  const [[proposalWindow], [aiLogWindow]] = await Promise.all([
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(studentProjectProposals)
+      .where(
+        and(
+          eq(studentProjectProposals.userId, userId),
+          gte(studentProjectProposals.updatedAt, windowStart)
+        )
+      ),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(aiUsageLogs)
+      .where(
+        and(
+          eq(aiUsageLogs.userId, userId),
+          eq(aiUsageLogs.endpoint, "/api/proposals/analyze"),
+          gte(aiUsageLogs.createdAt, windowStart)
+        )
+      ),
+  ]);
+  const persistentCount = Math.max(proposalWindow?.count ?? 0, aiLogWindow?.count ?? 0);
+  return persistentCount < maxPerMinute;
 }
 
 function escapeEmailHtml(value: string): string {
@@ -135,11 +167,13 @@ async function generateAiOrFallbackPackage(input: {
     "4. 仅输出合法 JSON，不要包含多余解释。",
   ].join("\n");
 
+  const collabPref = resolveCollaborationPreference(input.expectedOutcome);
   const prompt = [
     `学员项目标题：${input.title}`,
     `学员当前背景：${input.backgroundLevel}`,
     `想做的项目描述：${input.projectGoal}`,
     `期望核心产出：${input.expectedOutcome || "未单独填写"}`,
+    collabPref.promptHint,
     "",
     "可选课程模块清单：",
     catalogPromptList,
@@ -289,7 +323,8 @@ export async function createOrUpdateAiDraftProposal(
     sourceArticleSlug?: string;
   }
 ) {
-  if (!checkUserRateLimit(userId, 6)) {
+  const allowed = await checkProposalAnalyzeRateLimit(userId, 6);
+  if (!allowed) {
     return {
       ok: false as const,
       status: 429,
@@ -960,6 +995,38 @@ export async function confirmAndPushProposalByStaff(
 
 // ---------- Phase 1 Async Guidance Requests (Single-turn Q&A with cap) ----------
 
+export function evaluateGuidanceQuotaPolicy(input: {
+  accessTier: string;
+  nonCancelledTotal: number;
+  nonCancelledLast30Days: number;
+}): { allowed: true } | { allowed: false; status: 403 | 429; error: string } {
+  if (
+    input.accessTier === "staff" ||
+    input.accessTier === "cohort_mentored" ||
+    input.accessTier === "enterprise_training"
+  ) {
+    return { allowed: true };
+  }
+  if (input.accessTier === "single_course" || input.accessTier === "self_paced") {
+    if (input.nonCancelledLast30Days >= 12) {
+      return {
+        allowed: false,
+        status: 429,
+        error: "当前自主学习方案每 30 天最多可提交 12 次异步指导请求，请先整理已批复内容后再提交。",
+      };
+    }
+    return { allowed: true };
+  }
+  if (input.nonCancelledTotal >= 2) {
+    return {
+      allowed: false,
+      status: 403,
+      error: "免费体验账号最多可提交 2 次异步文字指导；开通自主学习卡或实战营可获取更高指导配额。",
+    };
+  }
+  return { allowed: true };
+}
+
 export async function createAsyncGuidanceRequest(
   userId: number,
   input: {
@@ -972,7 +1039,8 @@ export async function createAsyncGuidanceRequest(
     blockerQuestion: string;
     learnerAttempt?: string;
     contextSnapshot?: string;
-  }
+  },
+  accessTier = "free"
 ) {
   const mode = input.guidanceMode || "async_review";
   if (mode !== "async_review") {
@@ -1046,6 +1114,42 @@ export async function createAsyncGuidanceRequest(
         error: "仅已完成（一问一答结单）的指导记录可作为新指导请求的延续参考。",
       };
     }
+  }
+
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const [[totalRow], [recentRow]] = await Promise.all([
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(practiceGuidanceRequests)
+      .where(
+        and(
+          eq(practiceGuidanceRequests.userId, userId),
+          ne(practiceGuidanceRequests.status, "cancelled")
+        )
+      ),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(practiceGuidanceRequests)
+      .where(
+        and(
+          eq(practiceGuidanceRequests.userId, userId),
+          ne(practiceGuidanceRequests.status, "cancelled"),
+          gte(practiceGuidanceRequests.createdAt, thirtyDaysAgo)
+        )
+      ),
+  ]);
+
+  const quotaCheck = evaluateGuidanceQuotaPolicy({
+    accessTier,
+    nonCancelledTotal: totalRow?.count ?? 0,
+    nonCancelledLast30Days: recentRow?.count ?? 0,
+  });
+  if (!quotaCheck.allowed) {
+    return {
+      ok: false as const,
+      status: quotaCheck.status,
+      error: quotaCheck.error,
+    };
   }
 
   // Enforce max 2 concurrent active (pending / in_review) guidance requests per project scope

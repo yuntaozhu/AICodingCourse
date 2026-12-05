@@ -199,4 +199,85 @@ test("P0 structural fixes: ?q= sync, guidance loadData deps, escaped non-blockin
   assert.ok(appSrc.includes("公开专栏 · Coding Everything ·"));
 });
 
+test("collaboration preference mapping, DB rate limit, guidance tier quota, and blog OG share HTML", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { analyzeProjectDeterministic, resolveCollaborationPreference } = await import(
+    "../src/data/projectCustomStore.ts"
+  );
+  const { evaluateGuidanceQuotaPolicy } = await import(
+    "../src/server/services/projectCustomService.ts"
+  );
+  const { buildBlogPostShareHtml } = await import("../src/server/services/blogService.ts");
+
+  const strictPref = resolveCollaborationPreference("协作偏好：步步严格防错（E_u r=0.85）");
+  assert.equal(strictPref.key, "strict_debug");
+
+  const strictPkg = analyzeProjectDeterministic({
+    projectGoal: "做一个支持多角色权限审批和自动测试的内部工单后台",
+    backgroundLevel: "beginner",
+    expectedOutcome: "协作偏好：步步严格防错（E_u r=0.85）",
+  });
+  assert.ok(strictPkg.recommendedModules.some((m) => m.moduleId === "m5"));
+  assert.ok(strictPkg.starterRulesHint.includes("4)"));
+
+  assert.equal(
+    evaluateGuidanceQuotaPolicy({ accessTier: "free", nonCancelledTotal: 1, nonCancelledLast30Days: 1 }).allowed,
+    true
+  );
+  const freeBlocked = evaluateGuidanceQuotaPolicy({
+    accessTier: "free",
+    nonCancelledTotal: 2,
+    nonCancelledLast30Days: 2,
+  });
+  assert.equal(freeBlocked.allowed, false);
+  if (!freeBlocked.allowed) assert.equal(freeBlocked.status, 403);
+
+  const selfBlocked = evaluateGuidanceQuotaPolicy({
+    accessTier: "self_paced",
+    nonCancelledTotal: 20,
+    nonCancelledLast30Days: 12,
+  });
+  assert.equal(selfBlocked.allowed, false);
+  if (!selfBlocked.allowed) assert.equal(selfBlocked.status, 429);
+
+  assert.equal(
+    evaluateGuidanceQuotaPolicy({
+      accessTier: "cohort_mentored",
+      nonCancelledTotal: 50,
+      nonCancelledLast30Days: 25,
+    }).allowed,
+    true
+  );
+
+  const shareHtml = buildBlogPostShareHtml("https://example.com", {
+    slug: "test-post",
+    title: 'Test <Title> & "Quote"',
+    summary: "Summary text",
+    contentType: "article",
+    bodyMarkdown: "# Hello",
+    series: "工程实践",
+    tags: ["AI Coding"],
+    status: "published",
+    version: 1,
+    publishedAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+    relatedModuleIds: ["m1"],
+    relatedCaseIds: [],
+  });
+  assert.ok(shareHtml.includes('property="og:title"'));
+  assert.ok(shareHtml.includes("Test &lt;Title&gt; &amp; &quot;Quote&quot;"));
+  assert.ok(shareHtml.includes("application/ld+json"));
+
+  const vercelJson = fs.readFileSync(path.resolve(process.cwd(), "vercel.json"), "utf8");
+  assert.ok(vercelJson.includes("/api/blog/share/:slug"));
+
+  const customServiceSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/server/services/projectCustomService.ts"),
+    "utf8"
+  );
+  assert.ok(customServiceSrc.includes("checkProposalAnalyzeRateLimit"));
+});
+
+
 
