@@ -279,5 +279,94 @@ test("collaboration preference mapping, DB rate limit, guidance tier quota, and 
   assert.ok(customServiceSrc.includes("checkProposalAnalyzeRateLimit"));
 });
 
+test("Phase 2 guidance modes: milestone_gate & live_1on1 access gating, quotas, UI hooks, and 6th published article", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { GUIDANCE_MODE_LABELS } = await import("../src/data/projectCustomStore.ts");
+  const { evaluateGuidanceQuotaPolicy } = await import(
+    "../src/server/services/projectCustomService.ts"
+  );
+  const { getPublishedBlogPosts } = await import("../src/data/blogPosts.ts");
+
+  assert.equal(GUIDANCE_MODE_LABELS.milestone_gate, "关键里程碑审校");
+  assert.equal(GUIDANCE_MODE_LABELS.live_1on1, "1 对 1 连线预约");
+
+  // Milestone gate requires paid tier; caps at 4 for self_paced and 12 for cohort
+  const milestoneFree = evaluateGuidanceQuotaPolicy({
+    accessTier: "free",
+    guidanceMode: "milestone_gate",
+    nonCancelledTotal: 0,
+    nonCancelledLast30Days: 0,
+  });
+  assert.equal(milestoneFree.allowed, false);
+  if (!milestoneFree.allowed) assert.equal(milestoneFree.status, 403);
+
+  assert.equal(
+    evaluateGuidanceQuotaPolicy({
+      accessTier: "self_paced",
+      guidanceMode: "milestone_gate",
+      nonCancelledTotal: 3,
+      nonCancelledLast30Days: 3,
+    }).allowed,
+    true
+  );
+  const milestoneSelfCap = evaluateGuidanceQuotaPolicy({
+    accessTier: "self_paced",
+    guidanceMode: "milestone_gate",
+    nonCancelledTotal: 4,
+    nonCancelledLast30Days: 4,
+  });
+  assert.equal(milestoneSelfCap.allowed, false);
+  if (!milestoneSelfCap.allowed) assert.equal(milestoneSelfCap.status, 429);
+
+  // Live 1-on-1 requires cohort/enterprise/staff and caps at 2 per 30 days
+  const liveSelfDenied = evaluateGuidanceQuotaPolicy({
+    accessTier: "self_paced",
+    guidanceMode: "live_1on1",
+    nonCancelledTotal: 0,
+    nonCancelledLast30Days: 0,
+  });
+  assert.equal(liveSelfDenied.allowed, false);
+  if (!liveSelfDenied.allowed) assert.equal(liveSelfDenied.status, 403);
+
+  assert.equal(
+    evaluateGuidanceQuotaPolicy({
+      accessTier: "cohort_mentored",
+      guidanceMode: "live_1on1",
+      nonCancelledTotal: 1,
+      nonCancelledLast30Days: 1,
+    }).allowed,
+    true
+  );
+  const liveCohortCap = evaluateGuidanceQuotaPolicy({
+    accessTier: "cohort_mentored",
+    guidanceMode: "live_1on1",
+    nonCancelledTotal: 2,
+    nonCancelledLast30Days: 2,
+  });
+  assert.equal(liveCohortCap.allowed, false);
+  if (!liveCohortCap.allowed) assert.equal(liveCohortCap.status, 429);
+
+  const guidancePanelSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/components/course/CustomProjectsGuidancePanel.tsx"),
+    "utf8"
+  );
+  assert.ok(guidancePanelSrc.includes('setGuidanceMode("milestone_gate")'));
+  assert.ok(guidancePanelSrc.includes('setGuidanceMode("live_1on1")'));
+
+  const cockpitSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/components/lms/InstructorCockpit.tsx"),
+    "utf8"
+  );
+  assert.ok(cockpitSrc.includes("GUIDANCE_MODE_LABELS"));
+
+  const published = getPublishedBlogPosts();
+  assert.ok(published.length >= 6);
+  assert.ok(
+    published.some((p) => p.slug === "from-idea-to-instructor-verified-project-workflow")
+  );
+});
+
+
 
 

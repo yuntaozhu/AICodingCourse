@@ -20,6 +20,7 @@ import { useAuth } from "@/context/authContextCore";
 import { createVaultClientId, upsertLocalVaultItem } from "@/data/personalVaultStore";
 import {
   ANALYSIS_SOURCE_LABELS,
+  GUIDANCE_MODE_LABELS,
   GUIDANCE_STATUS_LABELS,
   PROPOSAL_STATUS_LABELS,
   type PracticeGuidanceMode,
@@ -54,6 +55,11 @@ export default function CustomProjectsGuidancePanel({
 }: CustomProjectsGuidancePanelProps) {
   const { session } = useAuth();
   const hasPaidAccess = Boolean(session?.hasPaidAccess);
+  const accessTier = session?.accessTier || "free";
+  const isCohortOrStaff =
+    accessTier === "cohort_mentored" ||
+    accessTier === "enterprise_training" ||
+    accessTier === "staff";
   const unlockedSet = new Set(["m1", ...(session?.unlockedModuleIds ?? [])]);
 
   const [proposals, setProposals] = useState<StudentProjectProposalRecord[]>([]);
@@ -274,14 +280,43 @@ export default function CustomProjectsGuidancePanel({
 
   const handleCreateGuidance = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (guidanceMode !== "async_review") return;
-    setSubmittingGuidance(true);
     setNotice(null);
+
+    if (guidanceMode === "milestone_gate" && !hasPaidAccess) {
+      setNotice({
+        ok: false,
+        text: "「关键里程碑审校」需先开通单课、自主学习卡或实战营。免费体验账号请先使用「异步文字点评」。",
+      });
+      return;
+    }
+    if (guidanceMode === "live_1on1" && !isCohortOrStaff) {
+      setNotice({
+        ok: false,
+        text: "「1 对 1 连线预约」仅向小班实战营或企业内训学员开放。当前账号请先使用异步文字点评或升级实战营。",
+      });
+      return;
+    }
+    if (guidanceMode === "milestone_gate" && contextSnapshot.trim().length < 8) {
+      setNotice({
+        ok: false,
+        text: "申请关键里程碑审校时，请填写验收产物、仓库地址或测试输出摘要（至少 8 字）。",
+      });
+      return;
+    }
+    if (guidanceMode === "live_1on1" && contextSnapshot.trim().length < 8) {
+      setNotice({
+        ok: false,
+        text: "预约 1 对 1 连线时，请填写至少 2 个备选北京时间时段与连线说明（至少 8 字）。",
+      });
+      return;
+    }
+
+    setSubmittingGuidance(true);
     try {
       await createGuidanceRequestApi({
         proposalId: selectedProposalId ? Number(selectedProposalId) : null,
         moduleId: selectedModuleId,
-        guidanceMode: "async_review",
+        guidanceMode,
         parentRequestId,
         title: guidanceTitle.trim(),
         blockerQuestion: blockerQuestion.trim(),
@@ -293,15 +328,18 @@ export default function CustomProjectsGuidancePanel({
       setLearnerAttempt("");
       setContextSnapshot("");
       setParentRequestId(null);
-      setNotice({
-        ok: true,
-        text: "已提交一期异步指导请求（单轮一问一答模式）。不承诺实时 SLA，老师审阅回复后将在此显示通知。",
-      });
+      const okMsg =
+        guidanceMode === "milestone_gate"
+          ? "已提交关键里程碑审校请求。老师核验交付物后将在此返回审校结论与下一步建议。"
+          : guidanceMode === "live_1on1"
+          ? "已提交 1 对 1 连线预约申请。老师确认具体时段与会议链接后会同步更新。"
+          : "已提交异步指导请求（单轮一问一答）。不承诺实时 SLA，老师回复后将在此显示通知。";
+      setNotice({ ok: true, text: okMsg });
       await loadData();
     } catch (err) {
       setNotice({
         ok: false,
-        text: err instanceof Error ? err.message : "提交异步指导请求失败。",
+        text: err instanceof Error ? err.message : "提交指导请求失败。",
       });
     } finally {
       setSubmittingGuidance(false);
@@ -730,17 +768,17 @@ export default function CustomProjectsGuidancePanel({
         )}
       </section>
 
-      {/* SECTION B: Phase 1 Practice Guidance (Async Review) */}
+      {/* SECTION B: Practice Guidance (Async Review / Milestone Gate / Live 1-on-1) */}
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 space-y-5">
         <div className="space-y-1 border-b border-slate-200 pb-4">
           <div className="text-xs font-mono text-emerald-700 font-semibold">
-            2. PRACTICE GUIDANCE · 实操卡点指导模式选择（一期上线异步拆解点评）
+            2. PRACTICE GUIDANCE · 实操指导、里程碑审校与 1 对 1 预约
           </div>
           <h2 className="text-lg font-bold text-slate-900">
-            在实践过程中按需选择老师指导方式
+            按当前阶段选择对应的老师指导方式
           </h2>
           <p className="text-xs text-slate-600">
-            一期面向全部已登录学员开放单轮「异步拆解点评」（每项目同时最多 2 个进行中请求，不承诺固定实时回复时限），后续按容量逐步开放里程碑审校与 1 对 1 连线。
+            同项目最多保留 2 个进行中请求。异步文字点评面向全员开放（免费账号含 2 次试用），里程碑审校面向付费学员，1 对 1 连线按实战营与企业内训容量开放。
           </p>
         </div>
 
@@ -752,43 +790,71 @@ export default function CustomProjectsGuidancePanel({
             className={`text-left p-4 rounded-xl border transition-colors cursor-pointer space-y-1 ${
               guidanceMode === "async_review"
                 ? "border-emerald-300 bg-emerald-50"
-                : "border-slate-200 bg-slate-50"
+                : "border-slate-200 bg-slate-50 hover:border-slate-300"
             }`}
           >
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-emerald-700 font-semibold">模式 A · 一期已开放</span>
+              <span className="text-emerald-700 font-semibold">模式 A · 异步文字点评</span>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
             </div>
-            <div className="text-sm font-bold text-slate-900">异步拆解点评</div>
+            <div className="text-sm font-bold text-slate-900">异步文字点评</div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              单轮一问一答结单模式：提交卡点与你的尝试，老师异步拆解后结单；有新问题可基于回复发起新请求。
+              单轮一问一答结单：提交卡点与你的尝试，老师批复后结单。免费账号共 2 次，付费会员每 30 天 12 次。
             </p>
           </button>
 
-          <div className="text-left p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-80 space-y-1">
+          <button
+            type="button"
+            onClick={() => setGuidanceMode("milestone_gate")}
+            className={`text-left p-4 rounded-xl border transition-colors cursor-pointer space-y-1 ${
+              guidanceMode === "milestone_gate"
+                ? "border-sky-300 bg-sky-50"
+                : "border-slate-200 bg-slate-50 hover:border-slate-300"
+            }`}
+          >
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-slate-500">模式 B · 二期开放预告</span>
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <span className={hasPaidAccess ? "text-sky-700 font-semibold" : "text-slate-500"}>
+                {hasPaidAccess ? "模式 B · 付费学员已解锁" : "模式 B · 需正式课程"}
+              </span>
+              {hasPaidAccess ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-sky-700" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-slate-400" />
+              )}
             </div>
-            <div className="text-sm font-bold text-slate-800">关键里程碑审校</div>
+            <div className="text-sm font-bold text-slate-900">关键里程碑审校</div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              二期将围绕 Spec 定稿与 Eval 上线前门禁开放专项里程碑审签（当前可通过「班级与作业」提交）。
+              提交 Spec 定稿、原型测试日志或仓库地址由老师审签（每 30 天 4 至 12 次），结论不替代实战营正式评分。
             </p>
-          </div>
+          </button>
 
-          <div className="text-left p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-80 space-y-1">
+          <button
+            type="button"
+            onClick={() => setGuidanceMode("live_1on1")}
+            className={`text-left p-4 rounded-xl border transition-colors cursor-pointer space-y-1 ${
+              guidanceMode === "live_1on1"
+                ? "border-violet-300 bg-violet-50"
+                : "border-slate-200 bg-slate-50 hover:border-slate-300"
+            }`}
+          >
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-slate-500">模式 C · 三期实战营定向开放</span>
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <span className={isCohortOrStaff ? "text-violet-700 font-semibold" : "text-slate-500"}>
+                {isCohortOrStaff ? "模式 C · 实战营可预约" : "模式 C · 限实战营/内训"}
+              </span>
+              {isCohortOrStaff ? (
+                <Clock className="w-3.5 h-3.5 text-violet-700" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-slate-400" />
+              )}
             </div>
-            <div className="text-sm font-bold text-slate-800">预约 1 对 1 连线</div>
+            <div className="text-sm font-bold text-slate-900">预约 1 对 1 连线</div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              三期随实战营排期容量定向开放预约时段，避免超额承诺固定实时答疑时限。
+              面向小班实战营与企业内训学员（每 30 天最多 2 次），填写 2 个备选时段与议题后由老师确认档期。
             </p>
-          </div>
+          </button>
         </div>
 
-        {/* Async Guidance Composer */}
+        {/* Guidance Composer */}
         <form
           onSubmit={handleCreateGuidance}
           className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3 text-xs"
@@ -796,7 +862,13 @@ export default function CustomProjectsGuidancePanel({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="font-semibold text-slate-900 flex items-center gap-1.5">
               <MessageSquare className="w-3.5 h-3.5 text-sky-700" />
-              <span>提交一期异步拆解点评请求</span>
+              <span>
+                {guidanceMode === "milestone_gate"
+                  ? "提交关键里程碑审校请求"
+                  : guidanceMode === "live_1on1"
+                  ? "提交 1 对 1 连线预约申请"
+                  : "提交异步文字点评请求"}
+              </span>
             </div>
             {parentRequestId && (
               <span className="text-[11px] text-sky-700 flex items-center gap-2">
@@ -864,21 +936,57 @@ export default function CustomProjectsGuidancePanel({
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-slate-700">你已经尝试过哪些思路或排查？（必填，≥4字）*</label>
+              <label className="block text-slate-700">
+                {guidanceMode === "milestone_gate"
+                  ? "你已完成的自检项（必填，≥4字）*"
+                  : guidanceMode === "live_1on1"
+                  ? "连线前已完成的排查（必填，≥4字）*"
+                  : "你已经尝试过哪些思路或排查？（必填，≥4字）*"}
+              </label>
               <textarea
                 rows={3}
                 required
                 value={learnerAttempt}
                 onChange={(e) => setLearnerAttempt(e.target.value)}
-                placeholder="例如：我已写好 SPEC 的禁止改写清单并跑了 tsc，但静态门禁仍提示角色校验缺失..."
+                placeholder={
+                  guidanceMode === "milestone_gate"
+                    ? "例如：已完成 M1 SPEC、权限边界自检并跑通核心测试..."
+                    : "例如：我已写好 SPEC 的禁止改写清单并跑了 tsc，但静态门禁仍提示角色校验缺失..."
+                }
                 className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900"
               />
             </div>
           </div>
 
+          {(guidanceMode === "milestone_gate" || guidanceMode === "live_1on1") && (
+            <div className="space-y-1">
+              <label className="block text-slate-700 font-medium">
+                {guidanceMode === "milestone_gate"
+                  ? "验收产物、仓库 Commit 或测试输出摘要（至少 8 字）*"
+                  : "期望连线时段（至少 2 个北京时间备选窗口）与会议说明（至少 8 字）*"}
+              </label>
+              <textarea
+                rows={2}
+                required
+                value={contextSnapshot}
+                onChange={(e) => setContextSnapshot(e.target.value)}
+                placeholder={
+                  guidanceMode === "milestone_gate"
+                    ? "例如：里程碑阶段 M3 全栈原型｜仓库 branch main @ 8f2a1c｜npm test 12/12 通过，请重点核验鉴权隔离..."
+                    : "例如：备选窗口 1：周四 20:00-20:30；备选窗口 2：周六 10:30-11:00（北京时间），希望共享屏幕看架构边界..."
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-900"
+              />
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span className="text-[11px] text-slate-500">
-              配额说明：同一项目同时最多 2 条进行中请求；免费体验账号共含 2 次提交额度。
+              {guidanceMode === "milestone_gate"
+                ? "审校结论仅记录当前项目里程碑确认状态，不替代实战营正式结业评分。"
+                : guidanceMode === "live_1on1"
+                ? "限小班实战营与企业内训学员（每 30 天最多预约 2 次）。"
+                : "配额说明：同一项目同时最多 2 条进行中请求；免费体验账号共含 2 次提交额度。"}
             </span>
             <button
               type="submit"
@@ -886,7 +994,15 @@ export default function CustomProjectsGuidancePanel({
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{submittingGuidance ? "提交中..." : "提交异步拆解请求"}</span>
+              <span>
+                {submittingGuidance
+                  ? "提交中..."
+                  : guidanceMode === "milestone_gate"
+                  ? "提交里程碑审校请求"
+                  : guidanceMode === "live_1on1"
+                  ? "提交 1 对 1 预约申请"
+                  : "提交异步指导请求"}
+              </span>
             </button>
           </div>
         </form>
@@ -903,6 +1019,9 @@ export default function CustomProjectsGuidancePanel({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold">
+                        {GUIDANCE_MODE_LABELS[req.guidanceMode] || "异步文字点评"}
+                      </span>
                       <span
                         className={
                           req.status === "completed"
@@ -942,6 +1061,16 @@ export default function CustomProjectsGuidancePanel({
                     <span className="font-mono text-slate-500 block mb-1">我的尝试记录：</span>
                     {req.learnerAttempt}
                   </div>
+                  {req.contextSnapshot && (
+                    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-700 whitespace-pre-wrap">
+                      <span className="font-mono text-slate-500 block mb-1">
+                        {req.guidanceMode === "live_1on1"
+                          ? "期望时段与连线说明："
+                          : "验收产物与上下文摘要："}
+                      </span>
+                      {req.contextSnapshot}
+                    </div>
+                  )}
 
                   {(req.status === "pending" || req.status === "in_review") && (
                     <div className="flex flex-wrap gap-2 pt-1">

@@ -142,6 +142,12 @@ export const GUIDANCE_STATUS_LABELS: Record<PracticeGuidanceStatus, string> = {
   cancelled: "已取消",
 };
 
+export const GUIDANCE_MODE_LABELS: Record<PracticeGuidanceMode, string> = {
+  async_review: "异步文字点评",
+  milestone_gate: "关键里程碑审校",
+  live_1on1: "1 对 1 连线预约",
+};
+
 export const ANALYSIS_SOURCE_LABELS: Record<ProposalAnalysisSource, string> = {
   ai_model: "服务端 AI 结构化分析（草案）",
   rule_fallback: "确定性课程图谱匹配（AI 服务降级兜底）",

@@ -997,17 +997,61 @@ export async function confirmAndPushProposalByStaff(
 
 export function evaluateGuidanceQuotaPolicy(input: {
   accessTier: string;
+  guidanceMode?: PracticeGuidanceMode;
   nonCancelledTotal: number;
   nonCancelledLast30Days: number;
 }): { allowed: true } | { allowed: false; status: 403 | 429; error: string } {
-  if (
+  const mode: PracticeGuidanceMode = input.guidanceMode || "async_review";
+  const isCohortOrStaff =
     input.accessTier === "staff" ||
     input.accessTier === "cohort_mentored" ||
-    input.accessTier === "enterprise_training"
-  ) {
+    input.accessTier === "enterprise_training";
+  const isSelfPaid =
+    input.accessTier === "single_course" || input.accessTier === "self_paced";
+
+  if (mode === "live_1on1") {
+    if (!isCohortOrStaff) {
+      return {
+        allowed: false,
+        status: 403,
+        error:
+          "「1 对 1 连线预约」仅向小班实战营或企业内训学员开放；当前账号请使用异步文字点评，或升级实战营。",
+      };
+    }
+    if (input.nonCancelledLast30Days >= 2) {
+      return {
+        allowed: false,
+        status: 429,
+        error: "每 30 天最多预约 2 次 1 对 1 连线，避免排队拥堵；已有问题可优先使用异步点评。",
+      };
+    }
     return { allowed: true };
   }
-  if (input.accessTier === "single_course" || input.accessTier === "self_paced") {
+
+  if (mode === "milestone_gate") {
+    if (!isCohortOrStaff && !isSelfPaid) {
+      return {
+        allowed: false,
+        status: 403,
+        error:
+          "「关键里程碑审校」需先开通单课、自主学习卡或实战营；免费体验账号请先使用异步文字点评。",
+      };
+    }
+    const maxPer30Days = isCohortOrStaff ? 12 : 4;
+    if (input.nonCancelledLast30Days >= maxPer30Days) {
+      return {
+        allowed: false,
+        status: 429,
+        error: `当前学习方案每 30 天最多提交 ${maxPer30Days} 次关键里程碑审校，请先消化已批复项再提交。`,
+      };
+    }
+    return { allowed: true };
+  }
+
+  if (isCohortOrStaff) {
+    return { allowed: true };
+  }
+  if (isSelfPaid) {
     if (input.nonCancelledLast30Days >= 12) {
       return {
         allowed: false,
@@ -1042,17 +1086,7 @@ export async function createAsyncGuidanceRequest(
   },
   accessTier = "free"
 ) {
-  const mode = input.guidanceMode || "async_review";
-  if (mode !== "async_review") {
-    return {
-      ok: false as const,
-      status: 400,
-      error:
-        mode === "milestone_gate"
-          ? "「关键里程碑审校」将在二期联动正式作业提交流程开放；当前阶段请先使用「异步拆解点评」或在工作区提交门禁证据。"
-          : "「预约 1 对 1 连线」将在三期按实战营/企业内训容量定向开放；当前请先提交「异步拆解点评」。",
-    };
-  }
+  const mode: PracticeGuidanceMode = input.guidanceMode || "async_review";
 
   const blocker = input.blockerQuestion.trim();
   const title = input.title.trim().slice(0, 140);
@@ -1061,6 +1095,23 @@ export async function createAsyncGuidanceRequest(
       ok: false as const,
       status: 400,
       error: "请填写清晰的指导主题（至少 3 字）与具体卡点描述（8–1500 字）。",
+    };
+  }
+
+  const cleanSnapshot = (input.contextSnapshot || "").trim();
+  const cleanAttempt = (input.learnerAttempt || "").trim();
+  if (mode === "milestone_gate" && cleanSnapshot.length < 8 && cleanAttempt.length < 8) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: "申请关键里程碑审校时，请填写验收产物说明或测试输出结果（至少 8 字）。",
+    };
+  }
+  if (mode === "live_1on1" && cleanSnapshot.length < 8) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: "预约 1 对 1 连线时，请填写至少 2 个备选北京时间时段与连线准备说明（至少 8 字）。",
     };
   }
 
@@ -1124,6 +1175,7 @@ export async function createAsyncGuidanceRequest(
       .where(
         and(
           eq(practiceGuidanceRequests.userId, userId),
+          eq(practiceGuidanceRequests.guidanceMode, mode),
           ne(practiceGuidanceRequests.status, "cancelled")
         )
       ),
@@ -1133,6 +1185,7 @@ export async function createAsyncGuidanceRequest(
       .where(
         and(
           eq(practiceGuidanceRequests.userId, userId),
+          eq(practiceGuidanceRequests.guidanceMode, mode),
           ne(practiceGuidanceRequests.status, "cancelled"),
           gte(practiceGuidanceRequests.createdAt, thirtyDaysAgo)
         )
@@ -1141,6 +1194,7 @@ export async function createAsyncGuidanceRequest(
 
   const quotaCheck = evaluateGuidanceQuotaPolicy({
     accessTier,
+    guidanceMode: mode,
     nonCancelledTotal: totalRow?.count ?? 0,
     nonCancelledLast30Days: recentRow?.count ?? 0,
   });
@@ -1189,12 +1243,12 @@ export async function createAsyncGuidanceRequest(
       proposalId: input.proposalId ?? null,
       workspaceId: input.workspaceId ?? null,
       moduleId: resolvedModuleId,
-      guidanceMode: "async_review",
+      guidanceMode: mode,
       parentRequestId: input.parentRequestId ?? null,
       title,
       blockerQuestion: blocker,
-      learnerAttempt: (input.learnerAttempt || "").trim().slice(0, 1500),
-      contextSnapshot: (input.contextSnapshot || "").trim().slice(0, 2000),
+      learnerAttempt: cleanAttempt.slice(0, 1500),
+      contextSnapshot: cleanSnapshot.slice(0, 2000),
       status: "pending",
     })
     .returning();
@@ -1397,11 +1451,23 @@ export async function replyAndCompleteGuidanceByStaff(
     .where(eq(users.id, existing.userId))
     .limit(1);
   if (learner?.email) {
+    const modeTitle =
+      existing.guidanceMode === "milestone_gate"
+        ? "关键里程碑审校"
+        : existing.guidanceMode === "live_1on1"
+        ? "1 对 1 连线预约"
+        : "异步指导";
+    const headingText =
+      existing.guidanceMode === "milestone_gate"
+        ? "老师已完成关键里程碑审校"
+        : existing.guidanceMode === "live_1on1"
+        ? "老师已确认 1 对 1 连线预约反馈"
+        : "老师已完成异步指导文字点评";
     await sendNonBlockingStatusEmail({
       toEmail: learner.email,
-      subject: `【Coding Everything】您的异步指导「${existing.title}」已获老师批复`,
-      heading: "老师已完成异步指导拆解点评",
-      bodyText: `您的指导请求《${existing.title}》已有老师批复并结单。\n\n点评摘要：${reply.slice(0, 320)}\n\n请前往工作台「定制项目与异步指导」查看完整批复，支持一键存回个人知识库或基于此回复发起新请求。`,
+      subject: `【Coding Everything】您的${modeTitle}「${existing.title}」已获老师批复`,
+      heading: headingText,
+      bodyText: `您的${modeTitle}请求《${existing.title}》已有老师批复并结单。\n\n批复摘要：${reply.slice(0, 320)}\n\n请前往工作台「定制项目与实操指导」查看完整批复，支持一键存回个人知识库或基于此回复发起新请求。`,
     });
   }
 

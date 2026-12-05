@@ -26,6 +26,7 @@ import {
   STAGE1_PILOT_RUBRIC,
 } from "@/data/designPatternPilots";
 import {
+  GUIDANCE_MODE_LABELS,
   GUIDANCE_STATUS_LABELS,
   PROPOSAL_STATUS_LABELS,
 } from "@/data/projectCustomStore";
@@ -1839,10 +1840,10 @@ export default function InstructorCockpit({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-4 space-y-2.5">
               <div className="font-semibold text-white">
-                一期异步指导队列 ({staffGuidanceQueue.length})
+                学员指导与预约队列 ({staffGuidanceQueue.length})
               </div>
               <p className="text-[11px] text-slate-400">
-                单轮一问一答结单模式：老师提交回复后自动标记为 completed 并通知学员。
+                支持异步文字点评、里程碑审校与 1 对 1 预约回复；提交后自动标为 completed 并通知学员。
               </p>
               {staffGuidanceQueue.length === 0 ? (
                 <div className="p-5 rounded-xl border border-white/10 bg-[#0b0f19] text-slate-400">
@@ -1866,8 +1867,9 @@ export default function InstructorCockpit({
                           : "border-white/10 bg-[#0b0f19] hover:border-white/25"
                       }`}
                     >
-                      <div className="flex items-center justify-between text-[11px] font-mono">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
                         <span className="text-emerald-300 font-semibold">
+                          {GUIDANCE_MODE_LABELS[req.guidanceMode] || "异步文字点评"} ·{" "}
                           {GUIDANCE_STATUS_LABELS[req.status]}
                         </span>
                         <span className="text-slate-400">{req.moduleId.toUpperCase()}</span>
@@ -1888,7 +1890,8 @@ export default function InstructorCockpit({
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
                     <div>
                       <div className="font-mono text-[11px] text-emerald-300">
-                        GUIDANCE #{selectedGuidance.id} · {selectedGuidance.moduleId.toUpperCase()} ·{" "}
+                        {GUIDANCE_MODE_LABELS[selectedGuidance.guidanceMode] || "异步文字点评"} · #
+                        {selectedGuidance.id} · {selectedGuidance.moduleId.toUpperCase()} ·{" "}
                         {selectedGuidance.learnerName || selectedGuidance.learnerEmail}
                       </div>
                       <h2 className="text-lg font-bold text-white mt-0.5">
@@ -1938,9 +1941,41 @@ export default function InstructorCockpit({
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block font-semibold text-white">
-                      老师单轮异步拆解点评（Markdown）：
-                    </label>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="block font-semibold text-white">
+                        {selectedGuidance.guidanceMode === "milestone_gate"
+                          ? "里程碑审校结论与整改要点（Markdown）："
+                          : selectedGuidance.guidanceMode === "live_1on1"
+                          ? "1 对 1 预约档期确认与会前准备（Markdown）："
+                          : "老师单轮异步文字点评（Markdown）："}
+                      </label>
+                      {selectedGuidance.guidanceMode === "milestone_gate" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGuidanceReplyDraft(
+                              "【审校结论：通过 / 需补测后复审】\n\n1. 已核验达标项：\n2. 遗留风险与边界检查：\n3. 下一阶段建议："
+                            )
+                          }
+                          className="text-[11px] text-sky-300 hover:underline cursor-pointer"
+                        >
+                          填入里程碑审校模板
+                        </button>
+                      )}
+                      {selectedGuidance.guidanceMode === "live_1on1" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGuidanceReplyDraft(
+                              "【已确认连线时间（北京时间）】\n【会议方式 / 链接】\n【连线前请先准备】1. 可运行的最小复现仓库；2. 当前 SPEC 与卡点日志"
+                            )
+                          }
+                          className="text-[11px] text-violet-300 hover:underline cursor-pointer"
+                        >
+                          填入连线预约确认模板
+                        </button>
+                      )}
+                    </div>
                     <textarea
                       rows={6}
                       value={guidanceReplyDraft}
