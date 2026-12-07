@@ -93,11 +93,13 @@ export default function LectureMdReaderStage({
   // Three-column epistemological notes
   const [hypothesisNote, setHypothesisNote] = useState("");
   const [noteStatusMsg, setNoteStatusMsg] = useState<string | null>(null);
+  const [activeChapterFile, setActiveChapterFile] = useState<string>("all");
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setErrorMsg(null);
+    setActiveChapterFile("all");
     fetchModuleLectureMdApi(moduleId, {
       mode: isInstructorView ? "instructor" : "student",
     })
@@ -258,6 +260,10 @@ export default function LectureMdReaderStage({
   }
 
   const ast = data.studentAst;
+  const visibleBlocks =
+    activeChapterFile === "all" || !ast.sourceFiles?.length
+      ? ast.blocks
+      : ast.blocks.filter((blk) => blk.chapterFile === activeChapterFile);
 
   const isConceptUnlocked = (blk: CompiledLectureBlock) => {
     if (reviewBypassGate || isInstructorView || !blk.requiresPriorHookId) return true;
@@ -351,9 +357,49 @@ export default function LectureMdReaderStage({
         </div>
       )}
 
+      {/* Multi-file Chapter Switcher */}
+      {ast.sourceFiles && ast.sourceFiles.length > 1 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span className="font-mono font-semibold text-slate-700">
+              模块化讲义分册目录（共 {ast.sourceFiles.length} 份 MD 课件）
+            </span>
+            <span>可按学习阶段分册精读，或保持全部展开浏览</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveChapterFile("all")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                activeChapterFile === "all"
+                  ? "bg-slate-900 text-white"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              全部分册 ({ast.blocks.length} 个交互节点)
+            </button>
+            {ast.sourceFiles.map((sf) => (
+              <button
+                key={sf.filename}
+                type="button"
+                onClick={() => setActiveChapterFile(sf.filename)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+                  activeChapterFile === sf.filename
+                    ? "bg-sky-700 text-white font-semibold"
+                    : "bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                <span>{sf.title}</span>
+                <span className="font-mono text-[10px] opacity-80">({sf.blockCount})</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Main Lecture Blocks (Layer 1 Spine + Prior Gate + Layer 2 Onion Drawers) */}
       <div className="space-y-5">
-        {ast.blocks.map((blk) => {
+        {visibleBlocks.map((blk) => {
           if (blk.kind === "hook") {
             const committed = data.priorCommitments[blk.blockId];
             const posterior = posteriorMap[blk.blockId];
@@ -462,8 +508,17 @@ export default function LectureMdReaderStage({
                   <Lock className="w-5 h-5 text-slate-400 mx-auto" />
                   <div className="text-sm font-semibold text-slate-800">{blk.title}</div>
                   <p className="text-xs text-slate-600">
-                    请先完成上方先验预测题目提交直觉判断，提交后本节核心机制与实证卡片将自动展开。
+                    请先完成先验预测题目提交直觉判断，提交后本节核心机制与实证卡片将自动展开。
                   </p>
+                  {activeChapterFile !== "all" && ast.sourceFiles?.[0] && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveChapterFile(ast.sourceFiles![0].filename)}
+                      className="px-3.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      前往「{ast.sourceFiles[0].title}」提交预测
+                    </button>
+                  )}
                 </section>
               );
             }

@@ -7,6 +7,7 @@ import { COURSE_MODULES, COURSE_RESOURCES } from "../src/data/courseCurriculum.t
 import { M13_GOV_SIMULATION_DISCLAIMER } from "../src/data/courseWorkspaceStore.ts";
 import { SLIDE_ID_REGISTRY } from "../src/data/lectureTypes.ts";
 import {
+  assembleModuleLectureFolder,
   buildMcpCoursewarePayload,
   buildSocraticCompanionPack,
   compileLectureMarkdown,
@@ -18,55 +19,80 @@ import {
 
 const LECTURES_DIR = path.resolve(process.cwd(), "src/server/data/lectures");
 
-const EXPECTED_LECTURE_FILES: Record<string, string> = {
-  m1: "m01-intent-blueprint.md",
-  m2: "m02-context-noise.md",
-  m3: "m03-indie-product-ship.md",
-  m4: "m04-rules-mcp-guardrails.md",
-  m5: "m05-dod-self-healing.md",
-  m6: "m06-async-pr-bugbot.md",
-  m7: "m07-roi-architect-brain.md",
-  m8: "m08-long-horizon-harness.md",
-  m9: "m09-vibe-fullstack-map.md",
-  m10: "m10-aesthetics-craft.md",
-  m11: "m11-agent-blueprint-hitl.md",
-  m12: "m12-runtime-rag-acl.md",
-  "m13-gov": "m13-gov-trajectory-capstone.md",
-  "m13-eng": "m13-eng-production-capstone.md",
+const EXPECTED_LECTURE_DIRS: Record<string, string> = {
+  m1: "m01-intent-blueprint",
+  m2: "m02-context-noise",
+  m3: "m03-indie-product-ship",
+  m4: "m04-rules-mcp-guardrails",
+  m5: "m05-dod-self-healing",
+  m6: "m06-async-pr-bugbot",
+  m7: "m07-roi-architect-brain",
+  m8: "m08-long-horizon-harness",
+  m9: "m09-vibe-fullstack-map",
+  m10: "m10-aesthetics-craft",
+  m11: "m11-agent-blueprint-hitl",
+  m12: "m12-runtime-rag-acl",
+  "m13-gov": "m13-gov-trajectory-capstone",
+  "m13-eng": "m13-eng-production-capstone",
 };
 
-test("all 14 LectureMD modules exist and pass all 6 v2.2 compliance gates", () => {
-  for (const [moduleId, filename] of Object.entries(EXPECTED_LECTURE_FILES)) {
-    const filePath = path.join(LECTURES_DIR, filename);
-    assert.ok(fs.existsSync(filePath), `Missing LectureMD source file: ${filename}`);
+function loadModuleFolderRaw(dirName: string): { rawMd: string; fileNames: string[] } {
+  const folderPath = path.join(LECTURES_DIR, dirName);
+  assert.ok(
+    fs.existsSync(folderPath) && fs.statSync(folderPath).isDirectory(),
+    `Missing LectureMD folder: ${dirName}`
+  );
+  const fileNames = fs
+    .readdirSync(folderPath)
+    .filter((f) => f.toLowerCase().endsWith(".md"))
+    .sort((a, b) => a.localeCompare(b));
+  assert.ok(
+    fileNames.length >= 10,
+    `${dirName} expected at least 10 markdown subfiles, found ${fileNames.length}`
+  );
+  const rawMd = assembleModuleLectureFolder(
+    fileNames.map((filename) => ({
+      filename,
+      content: fs.readFileSync(path.join(folderPath, filename), "utf8"),
+    }))
+  );
+  return { rawMd, fileNames };
+}
 
-    const rawMd = fs.readFileSync(filePath, "utf8");
+test("all 14 LectureMD module folders exist with >=6 subfiles and pass all 6 v2.2 compliance gates", () => {
+  for (const [moduleId, dirName] of Object.entries(EXPECTED_LECTURE_DIRS)) {
+    const { rawMd, fileNames } = loadModuleFolderRaw(dirName);
     const report = validateLectureModuleCompliance(rawMd, M13_GOV_SIMULATION_DISCLAIMER);
 
     assert.equal(
       report.compiled.lookup.studentAst.moduleId.toLowerCase(),
       moduleId,
-      `${filename} frontmatter moduleId mismatch`
+      `${dirName} frontmatter moduleId mismatch`
     );
     assert.ok(
       report.compiled.lookup.studentAst.bundleHash.length >= 16,
-      `${filename} missing deterministic bundleHash`
+      `${dirName} missing deterministic bundleHash`
+    );
+    assert.equal(
+      report.compiled.lookup.studentAst.sourceFiles?.length,
+      fileNames.length,
+      `${dirName} sourceFiles metadata count mismatch`
     );
 
     for (const gate of report.gates) {
       assert.equal(
         gate.passed,
         true,
-        `${filename} failed ${gate.id} (${gate.label}): ${gate.details.join("; ")}`
+        `${dirName} failed ${gate.id} (${gate.label}): ${gate.details.join("; ")}`
       );
     }
-    assert.equal(report.passed, true, `${filename} failed compliance validation`);
+    assert.equal(report.passed, true, `${dirName} failed compliance validation`);
   }
 });
 
 test("student compilation and exports never leak teacher scripts, answers, distractors, or bboxCropId", () => {
-  for (const [moduleId, filename] of Object.entries(EXPECTED_LECTURE_FILES)) {
-    const rawMd = fs.readFileSync(path.join(LECTURES_DIR, filename), "utf8");
+  for (const [moduleId, dirName] of Object.entries(EXPECTED_LECTURE_DIRS)) {
+    const { rawMd } = loadModuleFolderRaw(dirName);
 
     const paidStudent = compileLectureMarkdown(rawMd, {
       role: "student",
@@ -84,7 +110,7 @@ test("student compilation and exports never leak teacher scripts, answers, distr
       assert.equal(
         serializedStudent.includes(forbidden),
         false,
-        `${filename} student AST leaked forbidden token: ${forbidden}`
+        `${dirName} student AST leaked forbidden token: ${forbidden}`
       );
     }
 
@@ -109,10 +135,7 @@ test("student compilation and exports never leak teacher scripts, answers, distr
 });
 
 test("locked non-trial modules truncate full content to L1 preview for unpaid learners", () => {
-  const m2Raw = fs.readFileSync(
-    path.join(LECTURES_DIR, EXPECTED_LECTURE_FILES.m2),
-    "utf8"
-  );
+  const { rawMd: m2Raw } = loadModuleFolderRaw(EXPECTED_LECTURE_DIRS.m2);
   const lockedCompile = compileLectureMarkdown(m2Raw, {
     role: "student",
     hasPaidAccess: false,
@@ -128,10 +151,7 @@ test("locked non-trial modules truncate full content to L1 preview for unpaid le
 });
 
 test("Parsons causal grader rejects distractors and wrong order while passing canonical sequence", () => {
-  const m1Raw = fs.readFileSync(
-    path.join(LECTURES_DIR, EXPECTED_LECTURE_FILES.m1),
-    "utf8"
-  );
+  const { rawMd: m1Raw } = loadModuleFolderRaw(EXPECTED_LECTURE_DIRS.m1);
   const compiled = compileLectureMarkdown(m1Raw, {
     role: "instructor",
     hasPaidAccess: true,

@@ -11,6 +11,7 @@ import {
   type LectureAnchorMeta,
   type LectureBookRef,
   type LectureFrontmatter,
+  type LectureSourceFileMeta,
   type ParsonsAnswerTopology,
   type SandboxEngineKind,
   type ScrollyVirtualFile,
@@ -255,20 +256,90 @@ export function parseLectureFrontmatter(rawMd: string): {
   return { frontmatter: fm, body };
 }
 
+export interface RawLectureFolderFile {
+  filename: string;
+  content: string;
+}
+
+function extractSubfileHeader(raw: string, fallbackTitle: string): { title: string; body: string } {
+  const normalized = raw.replace(/\r\n/g, "\n");
+  if (normalized.startsWith("---\n")) {
+    const endIdx = normalized.indexOf("\n---\n", 4);
+    if (endIdx > 0) {
+      const yaml = normalized.slice(4, endIdx);
+      const body = normalized.slice(endIdx + 5).trimStart();
+      const titleMatch = yaml.match(/^(?:chapterTitle|title)\s*:\s*(.+)$/m);
+      const parsedTitle = titleMatch ? stripYamlScalar(titleMatch[1].trim()) : fallbackTitle;
+      return { title: parsedTitle || fallbackTitle, body };
+    }
+  }
+  const headingMatch = normalized.match(/^#{1,3}\s+(.+)$/m);
+  return {
+    title: headingMatch ? headingMatch[1].replace(/\{#[^}]+\}/g, "").trim() : fallbackTitle,
+    body: normalized,
+  };
+}
+
+export function assembleModuleLectureFolder(files: RawLectureFolderFile[]): string {
+  const sorted = [...files]
+    .filter((f) => f.filename.toLowerCase().endsWith(".md"))
+    .sort((a, b) => a.filename.localeCompare(b.filename));
+  if (sorted.length === 0) return "";
+
+  const first = sorted[0];
+  const firstNorm = first.content.replace(/\r\n/g, "\n");
+  const endIdx = firstNorm.startsWith("---\n") ? firstNorm.indexOf("\n---\n", 4) : -1;
+
+  const chunks: string[] = [];
+  if (endIdx > 0) {
+    const fmHeader = firstNorm.slice(0, endIdx + 5);
+    const firstBody = firstNorm.slice(endIdx + 5).trimStart();
+    const chTitleMatch = fmHeader.match(/^chapterTitle\s*:\s*(.+)$/m);
+    const firstTitle = chTitleMatch
+      ? stripYamlScalar(chTitleMatch[1].trim())
+      : "00 · 模块导览、先验门控与核心原理";
+    chunks.push(
+      `${fmHeader}\n<!-- lecture-chapter: file="${first.filename}" title="${firstTitle.replace(/"/g, "'")}" -->\n\n${firstBody}`
+    );
+  } else {
+    const sub = extractSubfileHeader(firstNorm, first.filename);
+    chunks.push(
+      `<!-- lecture-chapter: file="${first.filename}" title="${sub.title.replace(/"/g, "'")}" -->\n\n${sub.body}`
+    );
+  }
+
+  for (let i = 1; i < sorted.length; i++) {
+    const f = sorted[i];
+    const sub = extractSubfileHeader(f.content, f.filename);
+    chunks.push(
+      `<!-- lecture-chapter: file="${f.filename}" title="${sub.title.replace(/"/g, "'")}" -->\n\n${sub.body}`
+    );
+  }
+
+  return chunks.join("\n\n");
+}
+
 interface RawDirectiveNode {
   kind: string;
   attrs: Record<string, string>;
   innerBody: string;
   startLine: number;
+  chapterFile?: string;
+  chapterTitle?: string;
 }
 
 function extractTopLevelDirectives(body: string): {
   nodes: RawDirectiveNode[];
   unclosedDirectives: string[];
+  declaredChapters: Array<{ filename: string; title: string }>;
 } {
   const lines = body.split("\n");
   const nodes: RawDirectiveNode[] = [];
   const unclosedDirectives: string[] = [];
+  const declaredChapters: Array<{ filename: string; title: string }> = [];
+  const seenChapters = new Set<string>();
+  let currentChapterFile: string | undefined;
+  let currentChapterTitle: string | undefined;
 
   let i = 0;
   let insideFence = false;
@@ -284,7 +355,24 @@ function extractTopLevelDirectives(body: string): {
       continue;
     }
 
-    const openMatch = line.match(/^:::([a-zA-Z-]+)(?:\{([^}]*)\})?\s*$/);
+    const chMatch = line.match(
+      /^<!--\s*lecture-chapter:\s*file="([^"]+)"\s+title="([^"]*)"\s*-->\s*$/
+    );
+    if (chMatch) {
+      currentChapterFile = chMatch[1];
+      currentChapterTitle = chMatch[2];
+      if (!seenChapters.has(currentChapterFile)) {
+        seenChapters.add(currentChapterFile);
+        declaredChapters.push({
+          filename: currentChapterFile,
+          title: currentChapterTitle,
+        });
+      }
+      i++;
+      continue;
+    }
+
+    const openMatch = line.match(/^:::([a-zA-Z-]+)(?:\{(.*)\})?\s*$/);
     if (openMatch && !line.startsWith("::::")) {
       const kind = openMatch[1];
       const attrs = parseAttributes(openMatch[2] || "");
@@ -317,12 +405,14 @@ function extractTopLevelDirectives(body: string): {
         attrs,
         innerBody: innerLines.join("\n").trim(),
         startLine,
+        chapterFile: currentChapterFile,
+        chapterTitle: currentChapterTitle,
       });
       continue;
     }
     i++;
   }
-  return { nodes, unclosedDirectives };
+  return { nodes, unclosedDirectives, declaredChapters };
 }
 
 function extractNestedDirectives(
@@ -344,7 +434,7 @@ function extractNestedDirectives(
       continue;
     }
     if (!fence) {
-      const re = new RegExp(`^::::${expectedTag}(?:\\{([^}]*)\\})?\\s*$`);
+      const re = new RegExp(`^::::${expectedTag}(?:\\{(.*)\\})?\\s*$`);
       const m = line.match(re);
       if (m) {
         const attrs = parseAttributes(m[1] || "");
@@ -490,7 +580,7 @@ export function compileLectureMarkdown(
   }
 
   const { frontmatter, body } = parseLectureFrontmatter(rawMd);
-  const { nodes, unclosedDirectives } = extractTopLevelDirectives(body);
+  const { nodes, unclosedDirectives, declaredChapters } = extractTopLevelDirectives(body);
   for (const unclosed of unclosedDirectives) {
     grammarErrors.push(`Unclosed directive container: ${unclosed}`);
   }
@@ -549,6 +639,8 @@ export function compileLectureMarkdown(
         slideId,
         resolvedSlideIndex: slideEntry?.slideOffset,
         hookOptions,
+        chapterFile: node.chapterFile,
+        chapterTitle: node.chapterTitle,
       });
       continue;
     }
@@ -640,6 +732,8 @@ export function compileLectureMarkdown(
         requiresPriorHookId,
         slots,
         bookCitations: bookCitations.length > 0 ? bookCitations : undefined,
+        chapterFile: node.chapterFile,
+        chapterTitle: node.chapterTitle,
       });
       continue;
     }
@@ -686,6 +780,8 @@ export function compileLectureMarkdown(
         exportableRuleSlug: node.attrs.exportableRuleSlug,
         scrollyFiles,
         scrollySteps,
+        chapterFile: node.chapterFile,
+        chapterTitle: node.chapterTitle,
       });
       continue;
     }
@@ -725,6 +821,8 @@ export function compileLectureMarkdown(
                   "SELECT id, tenant_id, status FROM kb_chunks WHERE status = 'active';",
               }
             : undefined,
+        chapterFile: node.chapterFile,
+        chapterTitle: node.chapterTitle,
       });
       continue;
     }
@@ -759,6 +857,8 @@ export function compileLectureMarkdown(
           constraint: mcpGuardrail,
           antiPatternPattern: antiPattern,
         },
+        chapterFile: node.chapterFile,
+        chapterTitle: node.chapterTitle,
       });
       continue;
     }
@@ -823,6 +923,8 @@ export function compileLectureMarkdown(
         contentHash: sha256Hex(node.innerBody),
         title: node.attrs.title || "代码与工程动作因果序重排",
         parsonsPromptItems: shuffledItems,
+        chapterFile: node.chapterFile,
+        chapterTitle: node.chapterTitle,
       });
       continue;
     }
@@ -838,6 +940,8 @@ export function compileLectureMarkdown(
         audience: (node.attrs.audience as CompiledLectureBlock["audience"]) || "all",
         slideId,
         resolvedSlideIndex: slideEntry?.slideOffset,
+        chapterFile: node.chapterFile,
+        chapterTitle: node.chapterTitle,
       });
       continue;
     }
@@ -846,6 +950,21 @@ export function compileLectureMarkdown(
   // Enforce authorization boundary: non-M1 unpaid viewers only receive preview blocks up to first concept
   const isLockedPreview = frontmatter.moduleId !== "m1" && !hasPaidAccess;
   const visibleBlocks = isLockedPreview ? studentBlocks.slice(0, 2) : studentBlocks;
+
+  const blockCountsByFile = new Map<string, number>();
+  for (const blk of visibleBlocks) {
+    if (blk.chapterFile) {
+      blockCountsByFile.set(blk.chapterFile, (blockCountsByFile.get(blk.chapterFile) ?? 0) + 1);
+    }
+  }
+  const sourceFiles: LectureSourceFileMeta[] | undefined =
+    declaredChapters.length > 0
+      ? declaredChapters.map((ch) => ({
+          filename: ch.filename,
+          title: ch.title,
+          blockCount: blockCountsByFile.get(ch.filename) ?? 0,
+        }))
+      : undefined;
 
   const bundleHash = sha256Hex(
     JSON.stringify({
@@ -862,6 +981,7 @@ export function compileLectureMarkdown(
     bundleHash,
     lockedSlotIds,
     frontmatter,
+    ...(sourceFiles ? { sourceFiles } : {}),
     blocks: visibleBlocks,
     previewOnly: isLockedPreview,
   };

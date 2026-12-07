@@ -1,0 +1,75 @@
+---
+moduleId: m6
+chapterTitle: "01 · 主线仓库演化与代码对照"
+---
+
+:::scrollycode{id="m6-scrolly-log-pr" slideId="m6-issue-to-pr-diff" exportableRuleSlug="m6-async-pr-sanitization"}
+### 拦截 Log Injection 与盲目合并行为
+
+::::step{id="step-log-inject" file="before.ts" lines="1-5"}
+后台生成的日志函数直接把原始 `req.body.title` 拼入日志行，恶意换行符可伪造多条伪日志误导审计；同时未校验输入上限。
+::::
+
+::::step{id="step-clean-pr" file="after.ts" lines="1-10"}
+单 Issue 修订补齐输入控制符剥离与结构化 JSON 字段转义，并附带对应测试边界。
+::::
+
+```ts twoslash file=before.ts
+export function logTicketEventUnsafe(userId: string, rawTitle: string): string {
+  return `[INFO] user=${userId} created ticket: ${rawTitle}`;
+}
+```
+
+```ts twoslash file=after.ts
+export function sanitizeLogField(raw: string, maxLen = 120): string {
+  return raw.replace(/[\r\n\t\x00-\x1f]/g, " ").trim().slice(0, maxLen);
+}
+
+export function logTicketEventSafe(userId: string, rawTitle: string): string {
+  const safeUser = sanitizeLogField(userId, 64);
+  const safeTitle = sanitizeLogField(rawTitle, 120);
+  return JSON.stringify({ level: "INFO", event: "ticket_created", userId: safeUser, title: safeTitle });
+}
+```
+:::
+
+:::concept{id="m6-concept-arch-mechanics" requiresPriorHookId="m6-hook-large-pr"}
+::::slot{type="narrative"}
+### Headless Agent Swarm 与四角色物理隔离（Decoding AI L5–L6）
+
+后台异步批量处理 Issue 到 PR 时，真正危险的不是代码跑不起来，而是多个 Agent 在大尺寸 Diff 中互相掩护。
+
+| 角色 Persona | 上下文可见范围与工具权限 | 禁止事项 |
+| :--- | :--- | :--- |
+| **Explore（只读调研）** | 全仓代码、日志与依赖关系（**只读工具**） | 严禁写任何文件或改配置 |
+| **Plan（架构规划）** | Explore 摘要 + `AGENTS.md` + 单个小 Issue Spec | 禁止一次拆出超过 1 个 PR 范围的任务 |
+| **Build（隔离执行）** | 独立分支 / Worktree + 冻结测试保护 | 禁止放宽断言、禁止引入无关依赖 |
+| **Code-Reviewer（独立审查）** | **全新会话**，只看 `git diff`、安全规则与测试报告 | 禁止复用 Build 的推理历史，防止盲信 LGTM |
+::::
+
+::::slot{type="fact" ttlDays="90"}
+- *Code Comprehension then Auditing* 建议：先让审查者用 3 句话总结当前 Diff 的行为与信任边界变更，再对照安全规则逐行挑刺，漏报率远低于直接让模型“找 Bug”。
+::::
+:::
+
+:::scrollycode{id="m6-scrolly-log-injection" title="扩展对照：Veracode 高发 Log Injection 漏洞 vs 结构化日志与审批护栏"}
+::::step{id="step-log-inject" file="review-before.ts" lines="1-5"}
+后台 PR 直接拼接用户输入写入安全日志，允许攻击者伪造换行符和虚假审计记录，AI 评审误以为“加了日志就是好代码”。
+::::
+::::step{id="step-safe-log" file="review-after.ts" lines="1-10"}
+强制剥离控制字符并用结构化 JSON 字段输出，同时为后台 PR 增加密钥扫描与小粒度行号上限。
+::::
+```ts twoslash file=review-before.ts
+// ❌ 直接字符串拼接日志，易受 CRLF 日志注入伪造审计记录
+export function auditLoginUnsafe(userInput: string): string {
+  return `[AUDIT] login_attempt user=${userInput} status=OK`;
+}
+```
+```ts twoslash file=review-after.ts
+// ✅ 剥离换行与控制字符，按结构化 JSON 键输出
+export function auditLoginSafe(userInput: string, ok: boolean): string {
+  const sanitizedUser = userInput.replace(/[\r\n\x00-\x1f]/g, '_').slice(0, 64);
+  return JSON.stringify({ event: 'login_attempt', user: sanitizedUser, ok });
+}
+```
+:::

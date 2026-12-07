@@ -121,6 +121,8 @@ export interface CompiledLectureBlock {
   bookCitations?: LectureBookRef[];
   parsonsPromptItems?: StudentParsonsItem[];
   audience?: "all" | "eng" | "pm" | "teens" | "ai-coach";
+  chapterFile?: string;
+  chapterTitle?: string;
 }
 
 export interface CompiledInstructorSnapshot {
@@ -146,6 +148,12 @@ export interface CompiledInstructorSnapshot {
   }>;
 }
 
+export interface LectureSourceFileMeta {
+  filename: string;
+  title: string;
+  blockCount: number;
+}
+
 export interface CompiledLectureStudentAst {
   moduleId: string;
   moduleCode: string;
@@ -153,6 +161,7 @@ export interface CompiledLectureStudentAst {
   bundleHash: string;
   lockedSlotIds: string[];
   frontmatter: LectureFrontmatter;
+  sourceFiles?: LectureSourceFileMeta[];
   blocks: CompiledLectureBlock[];
   previewOnly?: boolean;
 }

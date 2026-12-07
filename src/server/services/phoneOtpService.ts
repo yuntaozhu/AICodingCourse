@@ -165,7 +165,7 @@ export async function requestPhoneOtp(
     existingUserExists: Boolean(existing),
     displayName: options?.displayName,
   });
-  if (!intent.ok) {
+  if (intent.ok === false) {
     return intent;
   }
 
@@ -215,7 +215,7 @@ export async function requestPhoneOtp(
 
   if (hasSmsProvider) {
     const sent = await sendOtpSmsViaProvider(phone, code, intent.mode);
-    if (!sent.ok) {
+    if (sent.ok === false) {
       await db
         .update(phoneOtpChallenges)
         .set({ consumedAt: new Date() })
@@ -320,7 +320,7 @@ export async function verifyPhoneOtpAndLogin(
     existingUserExists: Boolean(existing),
     displayName: options?.displayName,
   });
-  if (!intent.ok) {
+  if (intent.ok === false) {
     return intent;
   }
 

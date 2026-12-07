@@ -78,6 +78,7 @@ import {
   gradePreviewSkillDiagnostic,
   gradeSingleQuizQuestion,
   gradeSkillDiagnosticAndGrant,
+  isFreeTrialModule,
 } from "./services/curriculumService.ts";
 import { getUserEvalRuns, runAndPersistEval } from "./services/evalRunnerService.ts";
 import {
@@ -355,7 +356,7 @@ app.post("/api/auth/email/request-otp", async (req: Request, res: Response) => {
       mode: parsed.data.mode,
       displayName: parsed.data.displayName,
     });
-    if (!result.ok) {
+    if (result.ok === false) {
       res.status(result.status).json({
         error: result.error,
         ...("code" in result && result.code ? { code: result.code } : {}),
@@ -390,7 +391,7 @@ app.post("/api/auth/email/verify-otp", async (req: Request, res: Response) => {
       mode: parsed.data.mode,
       displayName: parsed.data.displayName,
     });
-    if (!result.ok) {
+    if (result.ok === false) {
       res.status(result.status).json({
         error: result.error,
         ...("code" in result && result.code ? { code: result.code } : {}),
@@ -422,7 +423,7 @@ app.post("/api/auth/phone/request-otp", async (req: Request, res: Response) => {
       mode: parsed.data.mode,
       displayName: parsed.data.displayName,
     });
-    if (!result.ok) {
+    if (result.ok === false) {
       res.status(result.status).json({
         error: result.error,
         ...("code" in result && result.code ? { code: result.code } : {}),
@@ -457,7 +458,7 @@ app.post("/api/auth/phone/verify-otp", async (req: Request, res: Response) => {
       mode: parsed.data.mode,
       displayName: parsed.data.displayName,
     });
-    if (!result.ok) {
+    if (result.ok === false) {
       res.status(result.status).json({
         error: result.error,
         ...("code" in result && result.code ? { code: result.code } : {}),

@@ -1198,7 +1198,7 @@ export async function createAsyncGuidanceRequest(
     nonCancelledTotal: totalRow?.count ?? 0,
     nonCancelledLast30Days: recentRow?.count ?? 0,
   });
-  if (!quotaCheck.allowed) {
+  if (quotaCheck.allowed === false) {
     return {
       ok: false as const,
       status: quotaCheck.status,

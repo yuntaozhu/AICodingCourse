@@ -161,7 +161,7 @@ export async function requestEmailOtp(
     existingUserExists: Boolean(existing),
     displayName: options?.displayName,
   });
-  if (!intent.ok) {
+  if (intent.ok === false) {
     return intent;
   }
 
@@ -212,7 +212,7 @@ export async function requestEmailOtp(
 
   if (hasResend) {
     const sent = await sendOtpEmailViaResend(email, code, intent.mode);
-    if (!sent.ok) {
+    if (sent.ok === false) {
       await db
         .update(emailOtpChallenges)
         .set({ consumedAt: new Date() })
@@ -306,7 +306,7 @@ export async function verifyEmailOtpAndLogin(
     existingUserExists: Boolean(existing),
     displayName: options?.displayName,
   });
-  if (!intent.ok) {
+  if (intent.ok === false) {
     return intent;
   }
 

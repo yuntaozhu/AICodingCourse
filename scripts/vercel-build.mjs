@@ -1,7 +1,20 @@
 import { execSync } from "node:child_process";
 import process from "node:process";
+import { build } from "esbuild";
 
 execSync("npx vite build", { stdio: "inherit" });
+
+console.log("[vercel-build] Bundling Express API server for Vercel Functions...");
+await build({
+  entryPoints: ["src/server/app.ts"],
+  outfile: "dist-server/app.mjs",
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node22",
+  packages: "external",
+  sourcemap: true,
+});
 
 const hasVercelPostgres = Boolean(
   process.env.DATABASE_URL_UNPOOLED ||
