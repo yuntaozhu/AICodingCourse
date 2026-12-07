@@ -49,12 +49,14 @@ import {
   fetchInstructorProposalsApi,
   fetchInstructorSharedDiagnosticsApi,
   fetchStaffLearnerStageReportApi,
+  fetchStaffModuleEvidencePatchesApi,
   generateInstructorAiPrereviewApi,
   moderateInstructorBlogCommentApi,
   postBlogCommentApi,
   replyInstructorGuidanceApi,
   reviewKbCandidateApi,
   reviewSubmission,
+  upgradeCohortLecturePinApi,
   upsertBlogPostApi,
   type BlogCommentItem,
   type InstructorCockpitResponse,
@@ -65,6 +67,7 @@ import {
   type StudentProjectProposalRecord,
   type TeacherKbCandidateItem,
 } from "@/lib/apiClient";
+import type { EvidencePatchCardPayload } from "@/data/lectureTypes";
 import BlueprintAuthoringWorkbench from "./BlueprintAuthoringWorkbench";
 import ClassroomTimelineConsole from "./ClassroomTimelineConsole";
 import CognitiveFogCockpitPanel from "./CognitiveFogCockpitPanel";
@@ -76,7 +79,8 @@ type CockpitMode =
   | "grading"
   | "proposals"
   | "guidance"
-  | "content";
+  | "content"
+  | "lecture-patches";
 type QueueTab = "submitted" | "overdue" | "changes_requested" | "approved";
 
 interface InstructorCockpitProps {
@@ -137,6 +141,39 @@ export default function InstructorCockpit({
   const [guidanceBusy, setGuidanceBusy] = useState(false);
   const [guidanceMsg, setGuidanceMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [customCapacity, setCustomCapacity] = useState<StaffCustomCapacitySummary | null>(null);
+
+  // v2.2 Modular LectureMD Evidence Patches & Cohort Pin state
+  const [lecturePatchModuleId, setLecturePatchModuleId] = useState<string>("m1");
+  const [lecturePatchBundleHash, setLecturePatchBundleHash] = useState<string | null>(null);
+  const [lectureComplianceGates, setLectureComplianceGates] = useState<
+    Array<{ id: string; label: string; passed: boolean; details: string[] }>
+  >([]);
+  const [lectureEvidencePatches, setLectureEvidencePatches] = useState<
+    EvidencePatchCardPayload[]
+  >([]);
+  const [lecturePatchLoading, setLecturePatchLoading] = useState(false);
+  const [lecturePinMsg, setLecturePinMsg] = useState<string | null>(null);
+
+  const loadLecturePatchBundle = async (targetModuleId: string) => {
+    setLecturePatchLoading(true);
+    setLecturePinMsg(null);
+    try {
+      const res = await fetchStaffModuleEvidencePatchesApi(targetModuleId);
+      setLecturePatchBundleHash(res.bundleHash);
+      setLectureComplianceGates(res.complianceGates);
+      setLectureEvidencePatches(res.patches);
+    } catch (err) {
+      setLecturePinMsg(err instanceof Error ? err.message : "讲义证据补丁加载失败");
+    } finally {
+      setLecturePatchLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (cockpitMode === "lecture-patches") {
+      void loadLecturePatchBundle(lecturePatchModuleId);
+    }
+  }, [cockpitMode, lecturePatchModuleId]);
 
   const hydrateProposalEditor = (prop: StudentProjectProposalRecord | null) => {
     setSelectedProposal(prop);
@@ -552,6 +589,19 @@ export default function InstructorCockpit({
           <span className="font-mono tabular-nums text-[11px] opacity-85">
             ({blogComments.length + kbCandidates.filter((c) => c.reviewStatus === "pending").length})
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCockpitMode("lecture-patches")}
+          className={`px-3.5 py-2 rounded-xl font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            cockpitMode === "lecture-patches"
+              ? "bg-sky-700 text-white font-semibold shadow-sm"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>讲义证据补丁 &amp; 版本锁定</span>
         </button>
       </div>
 
@@ -2006,6 +2056,220 @@ export default function InstructorCockpit({
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {cockpitMode === "lecture-patches" && (
+        <div className="space-y-5">
+          <div className="p-4 rounded-2xl border border-sky-200 bg-white space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="font-mono text-[11px] text-sky-700 font-semibold">
+                  LECTUREMD v2.2 · EVIDENCE PATCH &amp; BUNDLE HASH LOCK
+                </div>
+                <h3 className="text-sm font-semibold text-slate-900 mt-0.5">
+                  模块化讲义六门禁校验、原书坐标证据补丁与班级版本锁
+                </h3>
+                <p className="text-xs text-slate-600 mt-1">
+                  此处仅教研账号可见原书裁切坐标编号（bboxCropId）与证据差异补丁，不会泄漏给学生终端或 MCP 导出流。
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="选择课程模块"
+                  value={lecturePatchModuleId}
+                  onChange={(e) => setLecturePatchModuleId(e.target.value)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 font-mono"
+                >
+                  {COURSE_MODULES.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.code} · {m.title}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => void loadLecturePatchBundle(lecturePatchModuleId)}
+                  disabled={lecturePatchLoading}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                >
+                  {lecturePatchLoading ? "校验中..." : "重新校验六道门禁"}
+                </button>
+              </div>
+            </div>
+
+            {lecturePatchBundleHash && (
+              <div className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono text-slate-700">
+                  当前 Git 编译 BundleHash：<strong className="text-slate-900">{lecturePatchBundleHash}</strong>
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  共 {lectureComplianceGates.filter((g) => g.passed).length}/{lectureComplianceGates.length} 项门禁通过
+                </span>
+              </div>
+            )}
+
+            {lecturePinMsg && (
+              <div className="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+                {lecturePinMsg}
+              </div>
+            )}
+          </div>
+
+          {/* 6 Compliance Gates */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {lectureComplianceGates.map((gate) => (
+              <div
+                key={gate.id}
+                className={`p-3.5 rounded-2xl border space-y-1.5 ${
+                  gate.passed
+                    ? "bg-emerald-50/70 border-emerald-200"
+                    : "bg-rose-50/80 border-rose-300"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-900">{gate.label}</span>
+                  <span
+                    className={`font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      gate.passed
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-rose-100 text-rose-800"
+                    }`}
+                  >
+                    {gate.passed ? "PASS" : "FAIL"}
+                  </span>
+                </div>
+                {gate.details.length > 0 && (
+                  <ul className="text-[11px] text-slate-700 space-y-0.5 list-disc pl-4">
+                    {gate.details.map((d, i) => (
+                      <li key={i}>{d}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Evidence Patch Cards */}
+          <div className="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-semibold text-slate-900">
+                Co-Thinking 原书证据补丁卡 ({lectureEvidencePatches.length})
+              </h4>
+              <span className="text-[11px] text-slate-500 font-mono">
+                Instructor-Only bboxCropId Provenance
+              </span>
+            </div>
+
+            {lectureEvidencePatches.length === 0 ? (
+              <div className="text-xs text-slate-500 py-4 text-center">
+                当前模块暂无待审证据补丁记录。
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {lectureEvidencePatches.map((patch) => (
+                  <div
+                    key={patch.id}
+                    className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-mono text-[11px] text-slate-700">
+                        slot: <strong>{patch.slotBlockId}</strong> · book:{" "}
+                        <strong>{patch.bookId}</strong> · p.{patch.pageNumbers.join(", ")} ·{" "}
+                        <span className="text-amber-700">bbox: {patch.bboxCropId}</span>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full font-mono text-[10px] bg-white border border-slate-200 text-slate-700">
+                        {patch.status}
+                      </span>
+                    </div>
+                    <div className="text-slate-800">
+                      <span className="font-semibold">当前断言：</span>
+                      {patch.currentFactAssertion}
+                    </div>
+                    <div className="text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
+                      <span className="font-semibold text-slate-700">原书摘录：</span>
+                      {patch.bookExcerpt}
+                    </div>
+                    {patch.suggestedPatchDiff && (
+                      <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto">
+                        {patch.suggestedPatchDiff}
+                      </pre>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Cohort Pin Upgrade Controls */}
+          <div className="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <h4 className="text-sm font-semibold text-slate-900">
+              在读班级 BundleHash 版本锁管理
+            </h4>
+            <p className="text-xs text-slate-600">
+              为保证学期内讲义结构稳定，已绑定版本的班级默认保持原快照；点击升级将把当前模块或全套模块更新至最新 Git 编译 Hash。
+            </p>
+            {(data?.cohorts ?? []).length === 0 ? (
+              <div className="text-xs text-slate-500">当前账号名下暂无班级记录。</div>
+            ) : (
+              <div className="space-y-2">
+                {(data?.cohorts ?? []).map((cohort) => (
+                  <div
+                    key={cohort.id}
+                    className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-semibold text-slate-900">{cohort.title}</span>{" "}
+                      <span className="font-mono text-[11px] text-slate-500">
+                        ({cohort.code} · {cohort.learnerCount} 名学员)
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void upgradeCohortLecturePinApi(cohort.id, lecturePatchModuleId)
+                            .then((res) =>
+                              setLecturePinMsg(
+                                `班级 ${cohort.code} 的 ${lecturePatchModuleId.toUpperCase()} 版本锁已更新为 ${res.pinnedBundleHashMap[lecturePatchModuleId] || "最新 Hash"}。`
+                              )
+                            )
+                            .catch((err) =>
+                              setLecturePinMsg(
+                                err instanceof Error ? err.message : "更新班级版本锁失败"
+                              )
+                            );
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-sky-700 text-white font-semibold text-xs hover:bg-sky-800 cursor-pointer"
+                      >
+                        升级 {lecturePatchModuleId.toUpperCase()} 至最新 Hash
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void upgradeCohortLecturePinApi(cohort.id)
+                            .then((res) =>
+                              setLecturePinMsg(
+                                `班级 ${cohort.code} 的全套讲义 (${Object.keys(res.pinnedBundleHashMap).length} 个模块) 已锁定到当前 Git Hash。`
+                              )
+                            )
+                            .catch((err) =>
+                              setLecturePinMsg(
+                                err instanceof Error ? err.message : "全量升级班级版本锁失败"
+                              )
+                            );
+                        }}
+                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-semibold text-xs hover:bg-slate-100 cursor-pointer"
+                      >
+                        全量升级 14 模块 Hash
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

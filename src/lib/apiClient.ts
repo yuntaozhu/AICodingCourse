@@ -1,5 +1,10 @@
 import type { Stage4PilotMetricsSummary } from "@/data/pilotMetrics";
 import type {
+  CompiledInstructorSnapshot,
+  CompiledLectureStudentAst,
+  EvidencePatchCardPayload,
+} from "@/data/lectureTypes";
+import type {
   EvidenceTraceabilityChain,
   IsolatedRunnerContract,
   ModuleProgressStage,
@@ -2883,4 +2888,125 @@ export function fetchInstructorCognitiveFogApi() {
   return apiFetch<{ ok: true; overview: InstructorCognitiveFogOverview }>(
     "/api/instructor/cognitive-fog"
   );
+}
+
+// ============================================================
+// v2.2 Modular LectureMD APIs
+// ============================================================
+
+export interface LectureMdResponse {
+  ok: true;
+  unlocked: boolean;
+  effectiveRole: "student" | "instructor";
+  studentAst: CompiledLectureStudentAst;
+  instructorSnapshot?: CompiledInstructorSnapshot;
+  priorCommitments: Record<
+    string,
+    { choiceOrHypothesis: string; confidenceScore: number; committedAt: string }
+  >;
+  learnerNote: {
+    hypothesisMarkdown: string;
+    empiricalEvidenceJson: Array<Record<string, unknown>>;
+    updatedAt: string | null;
+  };
+  pinnedBundleHash: string | null;
+  hasNewerGitRevision: boolean;
+}
+
+export function fetchModuleLectureMdApi(
+  moduleId: string,
+  options: { mode?: "student" | "instructor"; cohortId?: number } = {}
+) {
+  const params = new URLSearchParams();
+  if (options.mode) params.set("mode", options.mode);
+  if (options.cohortId) params.set("cohortId", String(options.cohortId));
+  const qs = params.toString();
+  return apiFetch<LectureMdResponse>(
+    `/api/curriculum/modules/${encodeURIComponent(moduleId)}/lecture-md${qs ? `?${qs}` : ""}`
+  );
+}
+
+export function commitLecturePriorApi(
+  moduleId: string,
+  payload: { hookBlockId: string; choiceOrHypothesis: string; confidenceScore?: number }
+) {
+  return apiFetch<{
+    ok: true;
+    hookBlockId: string;
+    choiceOrHypothesis: string;
+    confidenceScore: number;
+    unlocked: boolean;
+    posteriorComparison: {
+      correctOption: string;
+      isExactMatch: boolean;
+      explanationMarkdown: string;
+    } | null;
+  }>(`/api/curriculum/modules/${encodeURIComponent(moduleId)}/prior-commit`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function verifyLectureParsonsApi(
+  moduleId: string,
+  payload: { blockId: string; submittedIds: string[] }
+) {
+  return apiFetch<{
+    ok: true;
+    passed: boolean;
+    scorePct: number;
+    distractorHits: Array<{ id: string; reason: string }>;
+    lineDiagnostics: Array<{ id: string; ok: boolean; message: string }>;
+  }>(`/api/curriculum/modules/${encodeURIComponent(moduleId)}/verify-parsons`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function saveLearnerLectureNoteApi(
+  moduleId: string,
+  payload: { sectionId?: string; hypothesisMarkdown?: string }
+) {
+  return apiFetch<{ ok: true; note: Record<string, unknown> }>(
+    `/api/curriculum/modules/${encodeURIComponent(moduleId)}/lecture-notes`,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function submitLocalIdeTraceApi(
+  moduleId: string,
+  payload: { diffStat: string; testOutput: string; jsonlTrace?: string }
+) {
+  return apiFetch<{
+    ok: true;
+    moduleId: string;
+    traceDigest: string;
+    recordedAt: string;
+  }>(`/api/curriculum/modules/${encodeURIComponent(moduleId)}/verify-local-trace`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchStaffModuleEvidencePatchesApi(moduleId: string) {
+  return apiFetch<{
+    ok: true;
+    moduleId: string;
+    bundleHash: string;
+    complianceGates: Array<{ id: string; label: string; passed: boolean; details: string[] }>;
+    patches: EvidencePatchCardPayload[];
+  }>(`/api/staff/modules/${encodeURIComponent(moduleId)}/evidence-patches`);
+}
+
+export function upgradeCohortLecturePinApi(cohortId: number, moduleId?: string) {
+  return apiFetch<{
+    ok: true;
+    pinnedBundleHashMap: Record<string, string>;
+  }>(`/api/staff/cohorts/${cohortId}/upgrade-lecture-pin`, {
+    method: "POST",
+    body: JSON.stringify(moduleId ? { moduleId } : {}),
+  });
 }

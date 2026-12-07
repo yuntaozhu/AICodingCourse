@@ -92,6 +92,11 @@ export const cohorts = pgTable("cohorts", {
   endDate: text("end_date").notNull(),
   maxSeats: integer("max_seats").notNull().default(30),
   status: text("status").notNull().default("active"), // 'upcoming' | 'active' | 'completed'
+  pinnedCurriculumVersion: text("pinned_curriculum_version").notNull().default("2026.12"),
+  pinnedBundleHashMapJson: jsonb("pinned_bundle_hash_map_json")
+    .$type<Record<string, string>>()
+    .notNull()
+    .default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -977,6 +982,109 @@ export const sandboxMutationPatches = pgTable("sandbox_mutation_patches", {
   maskingAuditPassed: boolean("masking_audit_passed").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// ============================================================
+// v2.2 LectureMD One-Source-Five-Projections & Co-Thinking Tables
+// ============================================================
+
+export const moduleLectureRevisions = pgTable("module_lecture_revisions", {
+  id: serial("id").primaryKey(),
+  moduleId: text("module_id").notNull(),
+  blueprintVersionId: integer("blueprint_version_id"),
+  versionLabel: text("version_label").notNull(),
+  gitCommitSha: text("git_commit_sha").notNull().default("git-head"),
+  bundleHash: text("bundle_hash").notNull().unique(),
+  compiledStudentAstJson: jsonb("compiled_student_ast_json")
+    .$type<Record<string, unknown>>()
+    .notNull(),
+  compiledInstructorSnapshotJson: jsonb("compiled_instructor_snapshot_json")
+    .$type<Record<string, unknown>>()
+    .notNull(),
+  parsonsAnswerTopologyJson: jsonb("parsons_answer_topology_json")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
+  hookAnswerKeyJson: jsonb("hook_answer_key_json")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
+  lockedSlotIdsJson: jsonb("locked_slot_ids_json").$type<string[]>().notNull().default([]),
+  bookCitationsJson: jsonb("book_citations_json")
+    .$type<Array<{ bookId: string; pages: number[] }>>()
+    .notNull()
+    .default([]),
+  status: text("status").notNull().default("published"), // 'published' | 'archived'
+  publishedAt: timestamp("published_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const learnerLecturePriorCommitments = pgTable("learner_lecture_prior_commitments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  moduleId: text("module_id").notNull(),
+  hookBlockId: text("hook_block_id").notNull(),
+  revisionId: integer("revision_id"),
+  priorChoiceOrHypothesis: text("prior_choice_or_hypothesis").notNull(),
+  confidenceScore: integer("confidence_score").notNull().default(3),
+  posteriorReflectionMarkdown: text("posterior_reflection_markdown").notNull().default(""),
+  committedAt: timestamp("committed_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const learnerLectureNotes = pgTable("learner_lecture_notes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  moduleId: text("module_id").notNull(),
+  sectionId: text("section_id").notNull().default("main"),
+  revisionId: integer("revision_id"),
+  authoritativeCitationsJson: jsonb("authoritative_citations_json")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  hypothesisMarkdown: text("hypothesis_markdown").notNull().default(""),
+  empiricalEvidenceJson: jsonb("empirical_evidence_json")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  legacyArchived: boolean("legacy_archived").notNull().default(false),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const bookSourceIndexes = pgTable("book_source_indexes", {
+  id: serial("id").primaryKey(),
+  bookId: text("book_id").notNull().unique(),
+  edition: text("edition").notNull().default("1st"),
+  status: text("status").notNull().default("active"), // 'active' | 'tombstone'
+  supersededByBookId: text("superseded_by_book_id"),
+  targetModulesJson: jsonb("target_modules_json").$type<string[]>().notNull().default([]),
+  provenanceChunksJson: jsonb("provenance_chunks_json")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  treeIndexJson: jsonb("tree_index_json").$type<Record<string, unknown>>().notNull().default({}),
+  indexedAt: timestamp("indexed_at").defaultNow().notNull(),
+});
+
+export const lectureEvidencePatches = pgTable("lecture_evidence_patches", {
+  id: serial("id").primaryKey(),
+  moduleId: text("module_id").notNull(),
+  slotBlockId: text("slot_block_id").notNull(),
+  bookId: text("book_id").notNull(),
+  pageNumbersJson: jsonb("page_numbers_json").$type<number[]>().notNull().default([]),
+  bboxCropId: text("bbox_crop_id").notNull(),
+  currentFactAssertion: text("current_fact_assertion").notNull(),
+  bookExcerpt: text("book_excerpt").notNull(),
+  suggestedPatchDiff: text("suggested_patch_diff").notNull(),
+  status: text("status").notNull().default("pending"), // 'pending' | 'approved' | 'rejected'
+  reviewedByUserId: integer("reviewed_by_user_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 
 
 

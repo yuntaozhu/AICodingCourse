@@ -96,6 +96,7 @@ import AiCoachSanityLab from "@/components/sandboxes/AiCoachSanityLab";
 import BlueprintLearningStage from "./BlueprintLearningStage";
 import DesignPatternPilotStudio from "./DesignPatternPilotStudio";
 import DualBayesianSandboxLab from "./DualBayesianSandboxLab";
+import LectureMdReaderStage from "./LectureMdReaderStage";
 
 interface ModuleLearningPageProps {
   moduleRecord: CourseModuleRecord;
@@ -205,6 +206,9 @@ export default function ModuleLearningPage({
     useState<InstructorPatternPilotScriptPayload | null>(null);
   const [exportingPlan, setExportingPlan] = useState(false);
   const [showCoachLab, setShowCoachLab] = useState(false);
+  const [learningViewTab, setLearningViewTab] = useState<"lecture-md" | "units">(
+    initialUnitId ? "units" : "lecture-md"
+  );
   const aiCoachBranchStep = AI_COACH_COURSE_BRANCH.find((s) => s.moduleId === moduleRecord.id);
 
   useEffect(() => {
@@ -971,6 +975,22 @@ export default function ModuleLearningPage({
 
             <button
               type="button"
+              onClick={() =>
+                setLearningViewTab((prev) => (prev === "lecture-md" ? "units" : "lecture-md"))
+              }
+              title="在模块化详讲讲义 (Markdown 一源五态) 与结构化教学单元之间切换"
+              className={`px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                learningViewTab === "lecture-md"
+                  ? "bg-sky-700 border-sky-700 text-white"
+                  : "bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-800"
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>{learningViewTab === "lecture-md" ? "切回教学单元" : "详讲讲义 (MD)"}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => onSwitchToReveal({ moduleId: moduleRecord.id })}
               title="课前预习、概念图解与课后速查幻灯片（不作完成标准）"
               className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-700 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
@@ -1388,7 +1408,49 @@ export default function ModuleLearningPage({
         </div>
       )}
 
-      {/* Main Split: Left Unit Nav + Right Unit Workspace */}
+      {/* View Mode Switcher: Modular Markdown Lecture vs Structured Units */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLearningViewTab("lecture-md")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+              learningViewTab === "lecture-md"
+                ? "bg-slate-900 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            详讲讲义 (一源五态 · 互动 Diff / Parsons)
+          </button>
+          <button
+            type="button"
+            onClick={() => setLearningViewTab("units")}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+              learningViewTab === "units"
+                ? "bg-slate-900 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            结构单元与作业 ({visibleUnits.length})
+          </button>
+        </div>
+        <span className="text-[11px] text-slate-500">
+          {learningViewTab === "lecture-md"
+            ? "三层渐进讲义：核心主干、按需补习/拓展、源码级对比与可验证练习。"
+            : "按课时节奏推进教学单元、实践清单与模块测评。"}
+        </span>
+      </div>
+
+      {learningViewTab === "lecture-md" ? (
+        <LectureMdReaderStage
+          moduleId={moduleRecord.id}
+          isSignedIn={isSignedIn}
+          isInstructorView={isInstructorAuthorized}
+          onSwitchToReveal={onSwitchToReveal}
+          onOpenBilling={onOpenBilling}
+        />
+      ) : (
+      /* Main Split: Left Unit Nav + Right Unit Workspace */
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Unit Navigation List */}
         <aside
@@ -2562,6 +2624,7 @@ export default function ModuleLearningPage({
           </section>
         )}
       </div>
+      )}
     </div>
   );
 }

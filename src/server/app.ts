@@ -220,6 +220,20 @@ import {
   submitPriorProbeAssessment,
   updateLearnerEpistemicProfile,
 } from "./services/bayesianEngine.ts";
+import {
+  commitLecturePrior,
+  exportLectureArtifactForViewer,
+  getAuthorizedLectureMd,
+  getCoursewareMcpCatalog,
+  ingestBookIndexEntry,
+  listAndSeedEvidencePatches,
+  markBookTombstoneAndScanImpact,
+  recordGithubActionsAttestation,
+  recordLocalIdeTrace,
+  saveLearnerLectureNote,
+  upgradeCohortBundlePin,
+  verifyLectureParsonsSubmission,
+} from "./services/lectureMdService.ts";
 
 interface RawBodyRequest extends Request {
   rawBody?: string;
@@ -4823,3 +4837,364 @@ app.get(
     }
   }
 );
+
+// ============================================================
+// v2.2 LectureMD One-Source-Five-Projections, Read-Only MCP & Co-Thinking APIs
+// ============================================================
+
+app.get(
+  "/api/curriculum/modules/:moduleId/lecture-md",
+  optionalAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const moduleId = String(req.params.moduleId || "").trim().toLowerCase();
+    const mode = req.query.mode === "instructor" ? "instructor" : "student";
+    const cohortId = req.query.cohortId ? Number(req.query.cohortId) : null;
+    try {
+      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      const result = await getAuthorizedLectureMd({
+        moduleId,
+        authContext: req.authContext,
+        hasPaidAccess: access.hasModuleAccess(moduleId),
+        mode,
+        cohortId: Number.isInteger(cohortId) && cohortId! > 0 ? cohortId : null,
+      });
+      if (!result.found) {
+        res.status(404).json({ error: "未找到该模块的详细 MD 讲义。" });
+        return;
+      }
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      console.error("[/api/curriculum/modules/:moduleId/lecture-md GET] error:", err);
+      res.status(500).json({ error: "加载模块化详讲讲义失败。" });
+    }
+  }
+);
+
+const priorCommitSchema = z.object({
+  hookBlockId: z.string().min(2).max(120),
+  choiceOrHypothesis: z.string().min(1).max(1000),
+  confidenceScore: z.number().int().min(1).max(5).optional(),
+});
+
+app.post(
+  "/api/curriculum/modules/:moduleId/prior-commit",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const moduleId = String(req.params.moduleId || "").trim().toLowerCase();
+    const parsed = priorCommitSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "请提交有效的先验预测选项或假设内容。" });
+      return;
+    }
+    try {
+      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      if (!isFreeTrialModule(moduleId) && !access.hasModuleAccess(moduleId)) {
+        res.status(403).json({ error: "请先解锁该模块后再提交先验预测。" });
+        return;
+      }
+      const result = await commitLecturePrior({
+        userId: req.authContext!.user.id,
+        moduleId,
+        ...parsed.data,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/curriculum/modules/:moduleId/prior-commit POST] error:", err);
+      res.status(500).json({ error: "提交先验预测失败。" });
+    }
+  }
+);
+
+const verifyParsonsSchema = z.object({
+  blockId: z.string().min(2).max(120),
+  submittedIds: z.array(z.string().min(1).max(140)).min(1).max(30),
+});
+
+app.post(
+  "/api/curriculum/modules/:moduleId/verify-parsons",
+  optionalAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const moduleId = String(req.params.moduleId || "").trim().toLowerCase();
+    const parsed = verifyParsonsSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "请提交至少 1 项顺序排列步骤。" });
+      return;
+    }
+    try {
+      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      if (!isFreeTrialModule(moduleId) && !access.hasModuleAccess(moduleId)) {
+        res.status(403).json({ error: "请先解锁该模块后再校验重排练习。" });
+        return;
+      }
+      const result = verifyLectureParsonsSubmission({
+        moduleId,
+        ...parsed.data,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/curriculum/modules/:moduleId/verify-parsons POST] error:", err);
+      res.status(500).json({ error: "校验顺序重排练习失败。" });
+    }
+  }
+);
+
+const localTraceSchema = z.object({
+  diffStat: z.string().min(4).max(1200),
+  testOutput: z.string().min(4).max(2000),
+  jsonlTrace: z.string().max(4000).optional(),
+});
+
+app.post(
+  "/api/curriculum/modules/:moduleId/verify-local-trace",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const moduleId = String(req.params.moduleId || "").trim().toLowerCase();
+    const parsed = localTraceSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "请填写 git diff --stat 与测试输出摘要。" });
+      return;
+    }
+    try {
+      const result = await recordLocalIdeTrace({
+        userId: req.authContext!.user.id,
+        moduleId,
+        ...parsed.data,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/curriculum/modules/:moduleId/verify-local-trace POST] error:", err);
+      res.status(500).json({ error: "保存本地验证轨迹失败。" });
+    }
+  }
+);
+
+const githubAttestationSchema = z.object({
+  repoSlug: z.string().min(3).max(160),
+  commitSha: z.string().min(7).max(64),
+  runId: z.string().min(1).max(64),
+  passedGates: z.array(z.string().max(80)).min(1).max(20),
+  bundleHash: z.string().max(128).optional(),
+  userId: z.number().int().positive().optional(),
+});
+
+app.post(
+  "/api/curriculum/modules/m13-eng/github-attestation",
+  optionalAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const oidcSecret = process.env.GITHUB_ATTESTATION_WEBHOOK_SECRET?.trim();
+    const authBearer = req.headers.authorization || "";
+    if (oidcSecret && authBearer !== `Bearer ${oidcSecret}` && !req.authContext?.user.id) {
+      res.status(401).json({ error: "缺少有效 GitHub OIDC 或已登录凭证。" });
+      return;
+    }
+    const parsed = githubAttestationSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "GitHub Actions 执行背书参数不完整。" });
+      return;
+    }
+    try {
+      const result = await recordGithubActionsAttestation({
+        ...parsed.data,
+        userId: req.authContext?.user.id ?? parsed.data.userId ?? null,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/curriculum/modules/m13-eng/github-attestation POST] error:", err);
+      res.status(500).json({ error: "记录 GitHub Actions OIDC 执行背书失败。" });
+    }
+  }
+);
+
+const lectureNotesSchema = z.object({
+  sectionId: z.string().max(80).optional(),
+  hypothesisMarkdown: z.string().max(6000).optional(),
+});
+
+app.put(
+  "/api/curriculum/modules/:moduleId/lecture-notes",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const moduleId = String(req.params.moduleId || "").trim().toLowerCase();
+    const parsed = lectureNotesSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "笔记内容长度超过限制。" });
+      return;
+    }
+    try {
+      const result = await saveLearnerLectureNote({
+        userId: req.authContext!.user.id,
+        moduleId,
+        ...parsed.data,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/curriculum/modules/:moduleId/lecture-notes PUT] error:", err);
+      res.status(500).json({ error: "保存三层讲义笔记失败。" });
+    }
+  }
+);
+
+app.get(
+  "/api/curriculum/modules/:moduleId/lecture-md/export",
+  optionalAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const moduleId = String(req.params.moduleId || "").trim().toLowerCase();
+    const formatRaw = String(req.query.format || "md");
+    const format: "md" | "typst" | "socratic-pack" | "promptfoo" =
+      formatRaw === "typst" || formatRaw === "socratic-pack" || formatRaw === "promptfoo"
+        ? formatRaw
+        : "md";
+    try {
+      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      const isStaff = canViewInstructorMaterials(req.authContext);
+      const result = await exportLectureArtifactForViewer({
+        moduleId,
+        format,
+        userId: req.authContext?.user.id,
+        hasPaidAccess: access.hasModuleAccess(moduleId),
+        isStaff,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.setHeader("Content-Type", result.contentType);
+      res.setHeader("Content-Disposition", `attachment; filename="${result.filename}"`);
+      res.send(result.content);
+    } catch (err) {
+      console.error("[/api/curriculum/modules/:moduleId/lecture-md/export GET] error:", err);
+      res.status(500).json({ error: "导出讲义工程资产失败。" });
+    }
+  }
+);
+
+app.all("/api/mcp/courseware", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  try {
+    const moduleId =
+      typeof req.query.moduleId === "string"
+        ? req.query.moduleId
+        : typeof req.body?.moduleId === "string"
+        ? req.body.moduleId
+        : undefined;
+    if (moduleId) {
+      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      const isStaff = canViewInstructorMaterials(req.authContext);
+      if (!isFreeTrialModule(moduleId) && !access.hasModuleAccess(moduleId) && !isStaff) {
+        res.status(403).json({ error: "当前账号未解锁该模块 MCP 规则契约。" });
+        return;
+      }
+      const payload = getCoursewareMcpCatalog(moduleId);
+      if (!payload) {
+        res.status(404).json({ error: "未找到目标模块 MCP 契约。" });
+        return;
+      }
+      res.json({ ok: true, mode: "read_only_anti_injection", ...payload });
+      return;
+    }
+    res.json({
+      ok: true,
+      mode: "read_only_anti_injection",
+      modules: getCoursewareMcpCatalog(),
+    });
+  } catch (err) {
+    console.error("[/api/mcp/courseware] error:", err);
+    res.status(500).json({ error: "读取只读防注入 MCP 契约失败。" });
+  }
+});
+
+app.post("/api/staff/books/ingest", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅主讲人、助教或管理员可入库书目索引。" });
+    return;
+  }
+  const bookId = String(req.body?.bookId || "").trim();
+  const targetModules = Array.isArray(req.body?.targetModules)
+    ? req.body.targetModules.map((m: unknown) => String(m))
+    : [];
+  if (!bookId) {
+    res.status(400).json({ error: "请提供 bookId。" });
+    return;
+  }
+  const result = await ingestBookIndexEntry({
+    bookId,
+    edition: req.body?.edition ? String(req.body.edition) : undefined,
+    targetModules,
+    chapterSummary: req.body?.chapterSummary ? String(req.body.chapterSummary) : undefined,
+  });
+  res.json(result);
+});
+
+app.get(
+  "/api/staff/modules/:moduleId/evidence-patches",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅教研人员可查看原书证据补丁。" });
+      return;
+    }
+    const moduleId = String(req.params.moduleId || "").trim().toLowerCase();
+    const result = await listAndSeedEvidencePatches(moduleId);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  }
+);
+
+app.post(
+  "/api/staff/books/:bookId/tombstone",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅教研人员可执行书目 Tombstone 标记。" });
+      return;
+    }
+    const bookId = String(req.params.bookId || "").trim();
+    const supersededByBookId = req.body?.supersededByBookId
+      ? String(req.body.supersededByBookId)
+      : undefined;
+    const result = await markBookTombstoneAndScanImpact({ bookId, supersededByBookId });
+    res.json(result);
+  }
+);
+
+app.post(
+  "/api/staff/cohorts/:cohortId/upgrade-lecture-pin",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅教研人员可升级班级讲义锁定版本。" });
+      return;
+    }
+    const cohortId = Number(req.params.cohortId);
+    if (!Number.isInteger(cohortId) || cohortId <= 0) {
+      res.status(400).json({ error: "班级 ID 无效。" });
+      return;
+    }
+    const moduleId = req.body?.moduleId ? String(req.body.moduleId) : undefined;
+    const result = await upgradeCohortBundlePin({ cohortId, moduleId });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  }
+);
+

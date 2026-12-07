@@ -1,4 +1,5 @@
 import PptxGenJS from "pptxgenjs";
+import { SLIDE_ID_REGISTRY } from "../../data/lectureTypes.ts";
 import {
   BLUEPRINT_PHASE_LABELS,
   PEDAGOGICAL_ARCHETYPE_META,
@@ -533,6 +534,20 @@ export async function generateBlueprintPptxBuffer({
     fontSize: 10.5,
     valign: "middle",
   });
+
+  if (includeInstructorNotes) {
+    const moduleAnchors = Object.values(SLIDE_ID_REGISTRY).filter(
+      (a) => a.moduleId === payload.moduleId.toLowerCase()
+    );
+    if (moduleAnchors.length > 0) {
+      citationSlide.addNotes(
+        [
+          `[${payload.moduleId.toUpperCase()} 语义 slideId 映射清单]`,
+          ...moduleAnchors.map((a) => `- ${a.slideId} -> PPT P${a.slideOffset + 1}: ${a.label}`),
+        ].join("\n")
+      );
+    }
+  }
 
   const raw = await pptx.write({ outputType: "nodebuffer" });
   return Buffer.isBuffer(raw) ? raw : Buffer.from(raw as Uint8Array);

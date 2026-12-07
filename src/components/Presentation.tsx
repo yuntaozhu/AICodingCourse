@@ -208,6 +208,39 @@ export default function Presentation({
       setLabMenuOpen(false);
     };
 
+    const syncChannel =
+      typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("ce-presenter-sync")
+        : null;
+
+    if (syncChannel) {
+      syncChannel.onmessage = (ev: MessageEvent) => {
+        const msg = ev.data as
+          | { type?: string; moduleId?: string; slideOffset?: number; slideId?: string }
+          | undefined;
+        if (!msg || msg.type !== "JUMP_SLIDE_ID" || !readyDone) return;
+        const targetId = msg.moduleId?.toLowerCase();
+        const modTarget = targetId
+          ? modulesRef.current.find((item) => item.id.toLowerCase() === targetId)
+          : undefined;
+        if (modTarget) {
+          deck.slide(modTarget.startIndex, msg.slideOffset ?? 0);
+        } else if (typeof msg.slideOffset === "number") {
+          deck.slide(msg.slideOffset, 0);
+        }
+      };
+    }
+
+    const handleBroadcastSlideChange = () => {
+      if (!syncChannel || !readyDone) return;
+      try {
+        const indices = (deck as unknown as { getIndices?: () => { h: number; v: number } }).getIndices?.();
+        syncChannel.postMessage({ type: "SLIDE_CHANGED", indices });
+      } catch {
+        // Ignore broadcast errors
+      }
+    };
+
     window.addEventListener("reveal:jump", handleJumpEvent);
     window.addEventListener("reveal:jump-lab", handleJumpLabEvent);
     window.addEventListener("reveal:jump-module", handleJumpModuleEvent);
@@ -245,6 +278,7 @@ export default function Presentation({
         }
         handleSlideChange();
         deck.on("slidechanged", handleSlideChange);
+        deck.on("slidechanged", handleBroadcastSlideChange);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -261,9 +295,11 @@ export default function Presentation({
       window.removeEventListener("reveal:jump-module", handleJumpModuleEvent);
       window.removeEventListener("course:open-resources", handleOpenResourcesEvent);
       window.removeEventListener("course:open-team-kb", handleOpenResourcesEvent);
+      syncChannel?.close();
       if (readyDone) {
         try {
           deck.off("slidechanged", handleSlideChange);
+          deck.off("slidechanged", handleBroadcastSlideChange);
           deck.destroy();
         } catch {
           // Ignore cleanup errors
