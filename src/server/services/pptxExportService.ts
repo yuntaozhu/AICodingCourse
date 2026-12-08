@@ -1,4 +1,5 @@
-import PptxGenJS from "pptxgenjs";
+import { createRequire } from "node:module";
+import type PptxGenJS from "pptxgenjs";
 import { SLIDE_ID_REGISTRY } from "../../data/lectureTypes.ts";
 import {
   BLUEPRINT_PHASE_LABELS,
@@ -39,10 +40,17 @@ export async function generateBlueprintPptxBuffer({
   auditSummary,
   includeInstructorNotes,
 }: ExportBlueprintPptxParams): Promise<Buffer> {
+  const require = createRequire(import.meta.url);
+  let PptxMod: unknown;
+  try {
+    PptxMod = require("pptxgenjs/dist/pptxgen.cjs.js");
+  } catch {
+    PptxMod = require("pptxgenjs");
+  }
   const PptxCtor =
-    typeof PptxGenJS === "function"
-      ? PptxGenJS
-      : ((PptxGenJS as unknown as { default?: typeof PptxGenJS }).default ?? PptxGenJS);
+    typeof PptxMod === "function"
+      ? (PptxMod as typeof PptxGenJS)
+      : ((PptxMod as { default?: typeof PptxGenJS }).default ?? (PptxMod as typeof PptxGenJS));
   const pptx = new PptxCtor();
   pptx.layout = "LAYOUT_16x9";
   pptx.title = `${payload.moduleId.toUpperCase()} · ${payload.title}`;
