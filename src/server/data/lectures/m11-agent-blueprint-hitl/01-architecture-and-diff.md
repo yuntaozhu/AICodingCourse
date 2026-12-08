@@ -49,6 +49,15 @@ export const ticketTriageBlueprint: AgentBlueprintSpec = {
 
 :::concept{id="m11-concept-arch-mechanics" requiresPriorHookId="m11-hook-over-agentic"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[用户诉求] ──► [Workflow vs Agent 决策树] ──┬─ 固定流程 ──► [Chaining / Routing]
+                                              └─ 动态多步 ──► [Data PRD + Prompt PRD]
+                                                                    │
+                                            [HITL 人工暂停审批 + Art.14 急停开关]
+```
+
 ### 五大确定性 Workflow 模式、协议分界与双文档规格（Data PRD + Prompt PRD）
 
 **零代码产品经理导读**：不需要自己写底层 Python/TS，只要看清下面三张核心边界表就能准确验收研发蓝图：
@@ -64,6 +73,12 @@ export const ticketTriageBlueprint: AgentBlueprintSpec = {
 - **MCP vs A2A 分界（MS Lesson 11）**：MCP 负责单智能体向下取用工具与数据；A2A 负责跨系统智能体之间传递任务契约并收窄各自权限；
 - **Data PRD**：规定哪些数据进库、PII 敏感字段如何脱敏、以及过时文档如何触发 Tombstone 失效；
 - **Prompt PRD**：规定只读工具白名单、最大步数、必带引用格式、低置信度拒答文案与写操作 HITL 审批门。
+
+#### 产品经理必核对的 4 个上线硬门槛（无需读懂源码也能审）
+1. 这套流程能否拆成确定的几步固定分流？能就坚决不上开放自主Agent；
+2. 涉及改库、发消息、花钱的操作，界面和后端是否都做了人工二次确认暂停卡？
+3. 知识资料找不到依据时，模型有没有明确诚实拒答的模板？
+4. 发生误判时，运营人员有没有 1 秒钟切断运行的人工急停按钮？
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -89,6 +104,32 @@ export interface AgentArchitectureChoice {
   dynamicFactsSource: 'rls-rag' | 'compiled-wiki';
   styleAdaptation: 'prompt-rules' | 'sft-lora';
   hitlRequiredForWrite: true;
+}
+```
+:::
+
+:::scrollycode{id="m11-scrolly-hitl-state" title="扩展实战 3：强制挂起高风险写操作的 HITL 状态机守卫"}
+::::step{id="step-direct-exec" file="hitl-before.ts" lines="1-4"}
+大模型决定调用退款或修改权限工具时直接立刻落库，人类没有任何拦截或二次复核机会。
+::::
+::::step{id="step-hitl-pause" file="hitl-after.ts" lines="1-14"}
+写操作强制先停在 awaiting_human 状态并附带人工确认令牌与急停标志 check，确保 Art.14 控制权。
+::::
+```ts twoslash file=hitl-before.ts
+// ❌ 写操作无停顿直接生效
+export async function executeRefundUnsafe(amountCents: number) {
+  return { status: "refunded", amountCents };
+}
+```
+```ts twoslash file=hitl-after.ts
+// ✅ 写操作进入人工挂起预览态，校验审批令牌与急停开关后方可执行
+export type HitlOutcome = { status: "awaiting_human"; previewSummary: string } | { status: "executed" } | { status: "aborted_by_emergency_stop" };
+export function guardWriteTool(opts: { emergencyStopped: boolean; humanApprovalToken?: string; amountCents: number }): HitlOutcome {
+  if (opts.emergencyStopped) return { status: "aborted_by_emergency_stop" };
+  if (!opts.humanApprovalToken) {
+    return { status: "awaiting_human", previewSummary: `拟退款 ${opts.amountCents / 100} 元，请授权人员点击确认` };
+  }
+  return { status: "executed" };
 }
 ```
 :::

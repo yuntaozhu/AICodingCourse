@@ -13,6 +13,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m12-concept-field-workshop" requiresPriorHookId="m12-hook-acl-leak"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **双缺陷定位**：检索 SQL 遗漏了 `status = 'active'` 过滤使已作废的 `doc-acme-v1` 进入上下文；模型回复又自行编出不在结果里的 `[doc-99]`。
+- **修复断言**：数据库端启用含 `status = 'active'` 条件的 `RESTRICTIVE` 策略，输出层增加引用 ID 交集校验不通过即触发兜底拒答。
+
 ### 个人与团队知识库演进清单（从本地 Wiki 到生产运行时）
 
 - **第一阶段（个人与 5 人内团队）**：使用 `raw/ → wiki/ → index.md → log.md` 搭建轻量编译式 LLM Wiki，把阅读与项目踩坑整理成复利笔记；

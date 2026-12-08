@@ -15,6 +15,18 @@ void leakedSecret;
 ```
 :::
 
+:::misconception{id="m9-misc-global-set-leak" slideId="m9-pglite-tx-lab" severity="critical" mcpGuardrail="数据库连接池环境下设置租户会话变量必须包裹在事务内并使用 set_config(..., true) 或 SET LOCAL；禁止客户端直接访问敏感表" antiPattern="禁止在连接池连接上执行无作用域的全局 SET 语句，禁止用前端 fetch no-cors 掩盖服务端跨域配置缺陷"}
+**连接池中的「幽灵租户号」**：Node/Express 应用复用同一批 PostgreSQL 长连接。
+如果在事务外执行全局 `SET app.current_tenant_id = 'acme'`，请求结束连接归还池中，下一位属于 `beta` 租户的请求就会读取或写入 `acme` 的数据。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2345
+declare function bindTenantScoped(mode: { isLocalTransaction: true; tenantId: string }): void;
+// 漏掉事务局部作用域标识，编译期应直接拒绝不安全调用
+bindTenantScoped({ isLocalTransaction: false, tenantId: "acme" });
+```
+:::
+
 :::concept{id="m9-concept-triage-guide" requiresPriorHookId="m9-hook-vanishing-state"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -27,6 +39,11 @@ void leakedSecret;
 **临床分诊三问（出现异常时依次核对）**：
 1. 看一眼 Network 面板状态码和服务端日志，错到底出在哪一层？
 2. 这个技术选型如果半年后只有我一个人维护，半夜出问题能最快定位恢复吗？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么先排查 `Network` 面板再改代码？** 前端报错文字往往高度相似（比如一律表现为页面没反应），不看 HTTP 状态码就动手改只会越改越偏。
+- **为什么数据库写入要包在 `BEGIN ... COMMIT` 中？** 多表更新（扣减配额 + 新增工单）一旦中途报错，只有原子事务能保证自动 `ROLLBACK`，不留下半截脏记录。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

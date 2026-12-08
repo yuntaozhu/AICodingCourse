@@ -55,6 +55,16 @@ export const safeToolRegistry: ToolRegistryEntry[] = [
 
 :::concept{id="m4-concept-arch-mechanics" requiresPriorHookId="m4-hook-rules-clash"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[AGENTS.md 仓库共性] + [globs .mdc 局部规则] ──► [Headless Agent Core]
+                                                       │ (工具请求)
+                                                       ▼
+[外部不可信文本] ─(防注入参考标签)─► [Zod ToolRegistry] ─┬─ read ─► 直接放行
+                                                        └─ write ─► HITL 人工审批门
+```
+
 ### `AGENTS.md` 开放标准与 `.cursor/rules/*.mdc` 四种触发模式
 
 当项目同时存在多位开发者以及 Cursor / Claude Code / Codex 等不同工具时，不要把所有规范都塞进 `alwaysApply: true`：
@@ -67,6 +77,10 @@ export const safeToolRegistry: ToolRegistryEntry[] = [
 | **MCP vs A2A 分界** | `mcp.json` / `ToolRegistry` | **MCP** 负责模型纵向调用外部工具与资源；**A2A** 负责跨 Agent 横向任务委派 |
 
 引入 **Zod 驱动的 Dynamic Tool Registry（源自 GeneArnold M3）**：每个注册工具必须声明 `riskTier: "read" | "write"`、Schema 输入输出校验与 `requireApproval` 开关，彻底告别脆弱的 `if/else` 工具分发。
+
+#### `AGENTS.md` + `ToolRegistry` 如何配合工作？
+- `AGENTS.md` 充当所有编程代理都能读懂的项目宪法，写明测试命令与禁改目录。
+- 代码运行侧用 Zod 定义工具输入输出和 `riskTier`，将“可读”与“可写/发外部请求”在运行时硬件隔离，比口头提醒牢靠得多。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -103,5 +117,33 @@ export const searchTicketTool: ToolEntry<{ query: string }> = {
   requireApproval: false,
   schema: z.object({ query: z.string().trim().min(2).max(120) }),
 };
+```
+:::
+
+:::scrollycode{id="m4-scrolly-mcp-config" title="扩展实战 3：完整 .cursor/mcp.json 明文密钥清理与调度守门"}
+::::step{id="step-bad-mcp-json" file="mcp-before.json" lines="1-8"}
+配置中直接硬编码真实 API Token，且开启未经限制的高危全库读写服务，极易随 Git 提交泄漏。
+::::
+::::step{id="step-safe-mcp-json" file="mcp-after.json" lines="1-11"}
+改为 ${env:...} 动态引用本机环境变量、限制连接只读账号或加装审批网关，兼顾可用性与供应链安全。
+::::
+```json file=mcp-before.json
+{
+  "mcpServers": {
+    "github": { "env": { "GITHUB_TOKEN": "ghp_plainSecret998877" } },
+    "postgres": { "args": ["postgresql://admin:pass123@prod-db:5432/app"] }
+  }
+}
+```
+```json file=mcp-after.json
+{
+  "mcpServers": {
+    "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp"] },
+    "postgres-readonly": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "${env:READONLY_DB_URL}"]
+    }
+  }
+}
 ```
 :::

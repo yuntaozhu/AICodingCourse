@@ -58,6 +58,32 @@ app.post("/api/account/upgrade", async (req, res) => {
 - `:true}' -> HTTP 200 { ok: true }（未登录即篡改他人账户！）`
 - `重放同一回调请求 3 次 -> 账户积分与有效期被重复累加 3 次`
 - `静态审查发现 UI 层直接决定 `isPaid` 布尔真相并在 localStorage 缓存权威状态`
+
+#### 三种改法横向对比（欠设计 vs 过度抽象 vs 恰当边界）
+
+##### 方案对照 · 仅在前端加密码弹窗并检查 `user.role` 后再发请求（欠设计（存在直接漏洞））
+- **概述**：仍由 `/api/account/upgrade` 信任客户端参数，curl 绕过 UI 依然直接攻破。
+```ts
+if (!currentUser.verified) return alert("请先付款"); // 仅前端拦截，服务端仍裸奔
+```
+- **评审反馈**：不可接受：仅在浏览器 UI 层拦挡属于典型的客户端伪鉴权，无法通过服务端安全边界验收。
+
+##### 方案对照 · 引入微服务拆分 + AbstractBillingFactory + 4 层 Repository/DI 容器（过度抽象（无谓工程税））
+- **概述**：为了单一支付回调建了 7 个抽象接口、跨进程 RPC 与通用策略注册表，导致调试调用路径拉长 4 倍。
+```ts
+interface IBillingProviderFactory { createStrategy(): AbstractCheckoutPipeline; }
+// 为单一回调拆出 8 个文件，但仍需手写相同验签检查
+```
+- **评审反馈**：过度设计警示：虽然安全门禁能过，但在当前阶段人为制造大量空接口与跨服务调度，会显著增加 AI 幻觉率与个人/小团队维护成本。
+
+##### 方案对照 · 采用「分层边界 + 轻量 Facade 门面 + 垂直切片」收口（推荐方案）（恰当选型（推荐均衡解））
+- **概述**：前端仅跳转结账并轮询 `/api/auth/me` 只读态；服务端新增单个 `billingGateway` 门面函数统一执行原始 Body 验签、幂等事件锁与事务入账，不建多供应商抽象工厂。
+```ts
+// 1. UI 仅轮询只读会话态，移除 isPaid/userId 传参
+// 2. 服务端门面收口：verifyWebhookSignature -> idempotencyLock(event.id) -> grantEntitlement(accountId)
+```
+- **评审反馈**：判定通过：准确用最小分层与 Facade 隔离了外部回调验签和幂等状态，同时克制地保留单体垂直切片结构。
+
 - **反过度抽象准则**：写明为何只用单一 `billingGateway` 门面模块，而不提前拆分独立微服务或编写 `AbstractPaymentFactory`：
 ```ts
 

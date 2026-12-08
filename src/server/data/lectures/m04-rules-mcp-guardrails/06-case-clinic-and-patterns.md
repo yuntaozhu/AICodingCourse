@@ -10,7 +10,91 @@ chapterTitle: "06 · 实战案例诊所与设计模式"
 #### 试点主题：M4 · Rules / MCP 工具接入与 Adapter / Strategy / Ports 边界
 - **决策核心问题**：如何在接入不同大模型或外部 MCP 工具时，用 Ports + Adapter + Registry 隔离提供方差异与权限范围，同时不为单一工具堆砌插件内核？
 
+##### 端口与适配器边界（Ports & Adapter Pattern）
+- **核心目标**：核心业务仅依赖领域语义 Port 接口，将供应商 SDK、错误码与鉴权细节收敛进 Adapter。
+- **变化轴与问题**：直接把某家模型/搜索 SDK 的专有请求结构散落在业务代码里，会导致换模型或本地测试时大面积改业务层。变化方向在于“供应商协议和密钥会换，核心业务语义稳定”。
+- **最简可用实现**：
+```ts
+// 当全系统只接 1 家稳定模型且短期绝不替换时：1 个包装函数即可
+export async function summarizeDoc(text: string): Promise<string> {
+  return modelSdk.generate({ prompt: text });
+}
+```
+- **模式边界解法**：
+```ts
+// 1. Port（领域需要什么能力，不含供应商字段）
+export interface DocSearchPort {
+  searchPublicDocs(tenantId: string, query: string): Promise<Array<{ id: string; url: string }>>;
+}
+// 2. Adapter（仅在服务端适配器层读取环境变量并转换协议）
+export function createMcpSearchAdapter(tokenEnvKey: string): DocSearchPort {
+  return {
+    async searchPublicDocs(tenantId, query) {
+      const apiKey = process.env[tokenEnvKey];
+      if (!apiKey) throw new Error("Missing server token");
+      return callRemoteSearchNormalized(apiKey, tenantId, query);
+    },
+  };
+}
+```
+- **AI 协作规范**：在 `.cursor/rules` 明确规定：业务服务只允许 import `ports/`，禁止直接引用具体第三方 SDK 与硬编码密钥。
+- **代价与反例警示**：代价：需要多写一层领域数据映射类型（DTO）。
+反例：只有 1 个读取函数却造出 AbstractAdapterFactory + DynamicPluginLoader + ReflectionMapper。
+- **客观验收项**：
+  - 静态审计确认前端与业务目录零硬编码密钥或供应商私有凭证字段
+  - 用离线 Stub 实现 Port 接口运行全套业务测试，不依赖真实外网秘钥
+- **何时坚决不用（防过度抽象）**：一次性个人脚本或全站只有 1 处简单单向调用且已明确不切换供应商时，直接函数封装即可。
 
+##### 策略注册表与权限门禁（Strategy / Policy & Tool Registry）
+- **核心目标**：用显式白名单 Registry 管理 MCP 工具的只读/写入分类与策略判定，拒绝隐式通配权限。
+- **变化轴与问题**：AI 接入新 MCP 工具后常默认全量放行所有 tool calls，或用长串 `if/else` 硬编码供应商权限。变化方向是“工具数量与环境策略按规则独立增减”。
+- **最简可用实现**：
+```ts
+// 只有 2 个固定只读工具时，一个 ReadonlySet 白名单已足矣
+const ALLOWED_TOOLS = new Set(["kb_search", "spec_read"]);
+```
+- **模式边界解法**：
+```ts
+export interface ToolPolicyEntry {
+  name: string;
+  access: "read_only" | "write_gated";
+  requiresApproval: boolean;
+}
+const TOOL_REGISTRY: Record<string, ToolPolicyEntry> = {
+  kb_search: { name: "kb_search", access: "read_only", requiresApproval: false },
+  db_migrate: { name: "db_migrate", access: "write_gated", requiresApproval: true },
+};
+export function assertToolAllowed(toolName: string, humanApproved: boolean) {
+  const entry = TOOL_REGISTRY[toolName];
+  if (!entry) throw new Error(\
+```
+- **AI 协作规范**：在 Rules 中禁止 `eval` / 动态远程拉取未签名 MCP 清单，要求 `mcp.json` 一律只读环境变量占位符 `${VAR}`。
+- **代价与反例警示**：代价：每次新增工具必须在 Registry 登记元数据，否则默认拒绝。
+反例：写一个支持热更新 Lua 脚本的通用策略虚拟机。
+- **客观验收项**：
+  - 传入未登记工具名，确认 `assertToolAllowed` 默认拒绝并抛出明确错误
+  - 对 `write_gated` 工具在 `humanApproved=false` 时断言拦截
+- **何时坚决不用（防过度抽象）**：内部纯展示型单工具脚本且无任何写入副作用与多角色鉴权要求。
+
+##### 分域 Rules 与只读红线隔离（Glob-Scoped Rules & Immutable Redlines）
+- **核心目标**：把全仓红线（密钥/鉴权）与特定目录规范拆分成按 `globs` 按需挂载的小文件，避免单文件千行污染上下文。
+- **变化轴与问题**：把前端样式偏好、数据库规则和密钥禁忌混在同一个 800 行 `.cursorrules` 中，会导致模型注意力稀释并忽略关键安全条款。
+- **最简可用实现**：
+```ts
+// 极简小型项目（< 10 文件）直接用 1 份 <= 40 行的核心 Rules 即可
+```
+- **模式边界解法**：
+```ts
+// rules/00-core-redlines.mdc (alwaysApply: true, 锁定红线)
+// rules/20-mcp-tools.mdc (globs: ["src/server/mcp/**", "mcp.json"], alwaysApply: false)
+// 通过 globs 按修改文件精确触发对应规则，不污染 UI 组件编辑上下文
+```
+- **AI 协作规范**：在工作区配置 `blockedPaths` 锁定 `00-core-redlines.mdc`，确保学员或 AI 补丁无法覆盖安全红线。
+- **代价与反例警示**：代价：需要定期校验 globs 路径是否跟目录改写保持一致。
+反例：为 5 个小文件建立 25 个互相矛盾的 `.mdc` 规则切片。
+- **客观验收项**：
+  - 静态审计验证触碰 `rules/00-core-redlines.mdc` 或硬编码密钥立即返回 422 阻断
+- **何时坚决不用（防过度抽象）**：总文件数不超过 8 个的轻量演示仓库，保持单份简短清晰的 Rules 更易维护。
 ::::
 
 ::::slot{type="fact" ttlDays="120"}

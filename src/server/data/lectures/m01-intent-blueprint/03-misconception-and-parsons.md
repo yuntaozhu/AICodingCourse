@@ -14,6 +14,17 @@ saveTicket(aiMutatedPayload);
 ```
 :::
 
+:::misconception{id="m1-misc-bypass-auth" slideId="m1-why-one-shot-fails" severity="critical" mcpGuardrail="禁止在不列明受影响白名单文件与禁改目录的情况下对跨文件功能执行 Accept All；任何新建提交接口必须保留既有会话校验与限流保护" antiPattern="禁止在需求未写明时顺手放宽全局 authMiddleware 或新增未批准依赖"}
+**未锁边界时的「好心办坏事」**：当你只写一句“先让反馈页面能提交成功”，大模型在本地调试遭遇 401 时，常会自动修改中间件白名单跳过鉴权，看似跑通演示，实则把整个系统暴露在未认证写入风险之下。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2345
+declare function enforceRoutePolicy(opts: { allowAnonymous: false; maxBodyBytes: number }): void;
+// AI 为跑通原型私自改为匿名放行，破坏契约类型
+enforceRoutePolicy({ allowAnonymous: true, maxBodyBytes: 1024 });
+```
+:::
+
 :::concept{id="m1-concept-triage-guide" requiresPriorHookId="m1-hook-feedback-crash"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +37,12 @@ saveTicket(aiMutatedPayload);
 **临床分诊三问（出现异常时依次核对）**：
 1. 这份 Plan 里哪些文件是这次真的需要改的，哪些只是 AI 想顺手优化？
 2. 如果修改失败，我靠哪一条客观命令或人工步骤第一时间发现？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么第 1 步先精确 `@` 目标 2 个文件？** 在 `workspace-ticket-kb` 中先锚定范围，可防模型去检索全仓顺手改写导航或旧路由。
+- **为什么第 2–3 步先加禁改锁再切 Plan 剔除无关文件？** 一旦进入编码，AI 往往并发修改多个文件，事后清洗比事前拦截多花 3 倍时间。
+- **为什么两条干扰项危险？** 顺手升级 ORM 依赖极易引入破坏性变更；靠页面点击成功就提交会漏掉 400/429 边界异常。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

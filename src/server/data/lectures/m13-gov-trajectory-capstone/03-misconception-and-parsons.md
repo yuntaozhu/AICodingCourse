@@ -14,6 +14,16 @@ void invalidSignoff;
 ```
 :::
 
+:::misconception{id="m13-gov-integrity-vs-correctness" slideId="m13-gov-signoff-reverse" severity="critical" mcpGuardrail="严禁将密码学签名日志完整替代业务语义红队评测；任何治理评审报告必须逐字保留模拟评审边界声明并依据红队结果独立裁决 Go/No-Go" antiPattern="禁止拿 3 条正向问答满分掩盖对抗诱导下的越权召回，禁止删改 M13_GOV_SIMULATION_DISCLAIMER 边界声明"}
+**把「不可篡改日志」错当成「内容合规」**：即使开发拿出了全部带 Ed25519 签名的审计追踪，也只说明这些日志事后没人改动过；如果那条日志真实记录的就是“系统第 3 轮顺畅泄露了另一家客户的隐私条款”，它依然是一次必须驳回上线的严重缺陷。
+
+```yaml file=misconception-2.yaml
+# 错误评审记录：混淆签名日志与语义安全评测，且丢失边界声明
+reviewResult: Go
+reason: Ed25519 hash chain verified 100%, skip adversarial red-team.
+```
+:::
+
 :::concept{id="m13-gov-concept-triage-guide" requiresPriorHookId="m13-gov-hook-demo-trap"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +36,11 @@ void invalidSignoff;
 **临床分诊三问（出现异常时依次核对）**：
 1. 每条待整改意见是否都已经明确写清要修 Data PRD、Prompt PRD 还是工程前置过滤？
 2. 导出的报告里是否明确写明本验收属于基于预制轨迹与固定评测集的模拟治理评审？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么先查跨租户越权和过期召回（Data层），再查轨迹 HITL（Agent层）？** 底层检索只要泄密一次就一票否决，先筛底线漏洞能最快定出 No-Go 裁决。
+- **为什么要把缺陷分诊到具体的 Data PRD / Prompt PRD？** 空泛地说“模型不够安全”无法落地；只有指明缺哪一条 RLS 或哪一个 HITL 门，研发才能按条补测回归。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

@@ -23,8 +23,49 @@ Plan Mode 的核心作用就是在写盘前发现越界清单。直接删掉无�
 
 METR 研究之所以显示成熟仓库上使用 AI 耗时反增 19%，正是因为开发者放任模型在非目标文件里制造了隐性破坏。越早把不在此次切片目标内的目录移出写入范围，后续审查和回归验证的成本越低。
 
-### 自我排障演练检查
-- 遇到 AI 修改行为超出预期时，立即检查：① Context 是否混入构建缓存；② DoD 命令是否能客观捕获该缺陷；③ 是否有无关测试断言被改写。
+### 架构故障演练：工单反馈功能的范围失控与边界收口
+- **演练场景**：产品希望在工单页底部加反馈输入框，AI 却私自新建依赖并放开全局路由白名单。
+- **故障代码（未锁定范围导致路由绕过与冗余依赖）**：
+```ts
+export async function feedbackHandler(req: any, res: any) {
+  // 隐患：绕过 auth 中间件且跳过校验直接存库
+  await db.rawInsert('feedback', req.body);
+  res.json({ ok: true });
+}
+```
+- **典型复现轨迹**：
+- `Step 1: 输入模糊指令未切 Plan Mode`
+- `Step 2: AI 在 auth.ts 增加匿名白名单并改写 package.json`
+- `Step 3: 未验证 git diff 直接点 Accept All`
+
+#### 三种改法横向对比（欠设计 vs 过度抽象 vs 恰当边界）
+
+##### 方案对照 · 只补充口头提醒（欠设计（存在直接漏洞））
+- **概述**：在对话加一句“请别改坏登录功能”，没有文件白名单或测试门禁。
+```ts
+// 仅在提示词追加一句说明，无类型与路径检查
+export async function handler(req: any) { return { ok: true, data: req.body }; }
+```
+- **评审反馈**：长上下文下口头叮嘱会被忽略，必须用路径白名单 + 类型/命令检查落盘。
+
+##### 方案对照 · 提前引入企业级消息总线（过度抽象（无谓工程税））
+- **概述**：为单个 20 行反馈接口新建 AbstractFeedbackFactory 与跨微服务 MQ 事件类。
+```ts
+export abstract class AbstractFeedbackProcessor { abstract createFactory(): unknown; }
+```
+- **评审反馈**：典型过度抽象税，初期单接口用纯函数校验 + 注入回调已足够清晰。
+
+##### 方案对照 · 四段式契约 + 白名单校验（恰当选型（推荐均衡解））
+- **概述**：锁定仅修改 2 个文件，入口严格校验正文长度与限流并保留 auth 中间件。
+```ts
+export function validateMsg(s: string) { return s.trim().length >= 10 ? { ok: true } : { ok: false, code: 400 }; }
+```
+- **评审反馈**：恰当均衡：既防住了越权改目录与漏校验，又没有增加多余抽象层。
+
+- **反过度抽象准则**：单个功能切片只在出现多个真实复用方时再抽公共服务，初期优先函数内聚。
+```ts
+export const isValidFeedback = (msg: string) => msg.trim().length >= 10;
+```
 
 ### 本课关键术语速查词典
 

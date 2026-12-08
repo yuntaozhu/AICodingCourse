@@ -14,6 +14,17 @@ void invalidAttestation;
 ```
 :::
 
+:::misconception{id="m13-eng-replay-and-self-attest" slideId="m13-eng-typst-handoff" severity="critical" mcpGuardrail="生产交付必须包含上游 429 降级回退、至少 1 条冻结 OOD 失败轨迹 Replay 用例、成功响应省略 error 键，以及独立 CI Actions OIDC 第三方背书" antiPattern="禁止使用本地私钥自签全绿 JSON 替代独立 CI Runner 执行背书，禁止发生线上偶发越权故障后只口头微调而不固化进 Replay 回归集"}
+**「本地全绿自签」与「线上故障不冻结回放」**：本地测试全绿只代表开发者自己环境能过；如果遇到重复 Webhook、429 限流没有备用模型路由、或者每次修改 Prompt 后没用历史真实故障轨迹做 Replay 回归检验，极易出现修好一个点又把上个月已修复的漏洞放回来。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2322
+interface ProductionGate { attestationSource: "github-actions-oidc"; errorFieldWhenOk: undefined }
+const invalidRelease: ProductionGate = { attestationSource: "local-self-signed", errorFieldWhenOk: null };
+void invalidRelease;
+```
+:::
+
 :::concept{id="m13-eng-concept-triage-guide" requiresPriorHookId="m13-eng-hook-avalanche"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +37,11 @@ void invalidAttestation;
 **临床分诊三问（出现异常时依次核对）**：
 1. 我的仓库里有一条独立命令能一键检验 ACL 零越权、Tombstone 生效、预算熔断和类型检查吗？
 2. 如果明天再加一个新工具或新文档来源，现有的双层 Eval 和 Coding Harness 能在合并前拦住退化吗？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么要先冻结测试与 Replay 故障轨迹，再跑 CI OIDC 背书？** Replay 用例把历史踩过的每一次真实坑都变成永久守卫，确保后续任何模型或规则更新都不退步。
+- **为什么最后一步才生成 `Typst` 交付手册？** 只有全套混沌降级、红队测试与 CI 第三方签名回执全部落定，生成出来的交付手册才是带真实可核验指纹的权威文档。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

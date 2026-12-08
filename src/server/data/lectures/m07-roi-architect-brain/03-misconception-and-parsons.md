@@ -14,6 +14,17 @@ void vanityKpi;
 ```
 :::
 
+:::misconception{id="m7-misc-vanity-and-cache-bust" slideId="m7-heatmap-and-flow" severity="critical" mcpGuardrail="团队效能度量必须以 MTTV、部署返工率与人工审阅净时长为准；提示词前缀保持静态稳定以最大化 KV Cache 命中率" antiPattern="禁止将日均生成代码行数或补全采纳率设为考核指标，禁止把时间戳或随机 ID 拼在长系统提示词最开头"}
+**两类常见假ROI：代码膨胀 + 前缀缓存全部失效**：激励代码行数只会诱导复制黏贴；而把每轮随机变化的参数放在 Prompt 开头，则让后端服务端长上下文缓存每次都从第 1 个 Token 重新算起。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2345
+declare function evaluateTeamRoi(metric: { trackReworkRate: true; vanityLocWeight: 0 }): void;
+// 给予代码行数权重会诱导团队膨胀垃圾代码
+evaluateTeamRoi({ trackReworkRate: true, vanityLocWeight: 0.5 });
+```
+:::
+
 :::concept{id="m7-concept-triage-guide" requiresPriorHookId="m7-hook-loc-vanity"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +37,11 @@ void vanityKpi;
 **临床分诊三问（出现异常时依次核对）**：
 1. 本周用 AI 后，是写初稿变快了，还是真正“一次通过少改返工”变多了？
 2. 过去一个月写过的好规则和避坑经验，现在能 30 秒找到复用到下一个项目吗？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么先建 14 天返工与 MTTV 基线再引入架构改造？** 没有对照基准线，任何“觉得更快了”都逃不过 METR 所揭示的 40% 主观幻觉差。
+- **为什么耦合热图排查与接口收敛在路由优化之前？** 先削减模块间改一处崩三处的爆炸半径，再搭配大小模型路由，才能同时降低人工审阅时长与推理账单。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

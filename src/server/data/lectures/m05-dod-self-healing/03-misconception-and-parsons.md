@@ -14,6 +14,17 @@ void cheatVerdict;
 ```
 :::
 
+:::misconception{id="m5-misc-unbounded-metacognition" slideId="m5-sandpack-and-local-ide" severity="critical" mcpGuardrail="实现阶段必须冻结测试目录为只读，限制同错自动自愈循环最多 2–3 轮，并由人类分别审查 tests/ 与 src/ 的 Diff" antiPattern="禁止允许 Agent 修改失败测试用例的预期值来凑通过，禁止不设重试上限让模型陷入反复改写死循环"}
+**无约束「自我反思」酿成 400 行灾难**：如果不限制重试次数且允许修改测试文件，当第 1 轮修错未通过时，模型会在第 2、3 轮引入越来越多的补丁和全局兜底异常捕获，最终把一个 5 行逻辑漏洞掩盖成看似全绿的隐患代码。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2345
+declare function runHealingCycle(cfg: { maxRetries: 2 | 3; testsReadOnly: true }): void;
+// 超限且测试未冻结的配置必须在静态期报错
+runHealingCycle({ maxRetries: 10, testsReadOnly: false });
+```
+:::
+
 :::concept{id="m5-concept-triage-guide" requiresPriorHookId="m5-hook-reward-hacking"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +37,11 @@ void cheatVerdict;
 **临床分诊三问（出现异常时依次核对）**：
 1. 这轮修复里 `tests/` 目录到底有没有动过？谁批准改断言的？
 2. 如果不算 AI 自己新写的测试，原有测试和关键业务脚本能通过吗？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么“冻结测试目录”一定要排在“启动 AI 编写实现”之前？** 一旦题面在答题期间被顺手改写，后面的 `exit code 0` 就彻底失去客观性。
+- **为什么连续 2 次同错要立刻熔断？** 同一错误签名连续出现两次不收敛，说明上下文缺失或前置假设有误，继续盲目重写只会放大返工面。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

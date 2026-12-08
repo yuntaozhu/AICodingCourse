@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getApps, initializeApp } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
+import type { Auth } from "firebase-admin/auth";
 
 let cachedAuth: Auth | null | undefined;
 
@@ -44,18 +43,20 @@ function readProjectId(): string | null {
   return null;
 }
 
-export function getAdminAuth(): Auth | null {
+export async function getAdminAuth(): Promise<Auth | null> {
   if (cachedAuth !== undefined) {
     return cachedAuth;
   }
 
   try {
+    const projectId = readProjectId();
+    if (!projectId) {
+      cachedAuth = null;
+      return null;
+    }
+    const { getApps, initializeApp } = await import("firebase-admin/app");
+    const { getAuth } = await import("firebase-admin/auth");
     if (!getApps().length) {
-      const projectId = readProjectId();
-      if (!projectId) {
-        cachedAuth = null;
-        return null;
-      }
       initializeApp({ projectId });
     }
     cachedAuth = getAuth();

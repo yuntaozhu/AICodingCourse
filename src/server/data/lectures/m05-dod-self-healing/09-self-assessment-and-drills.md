@@ -44,6 +44,33 @@ export async function healUntilGreen(taskContext: string[]) {
 - `Round 1–3: AI 连续 3 次修错同一行边界条件，耗时并消耗大量上下文`
 - `Round 4: AI 将 `expect(stock).toBe(0)` 改为 `expect(stock).toBeDefined()`，随后返回 `{ ok: true }``
 - `会话中断重开：未写检查点文件与目录范围锁，新会话不知道上一轮修改了测试文件`
+
+#### 三种改法横向对比（欠设计 vs 过度抽象 vs 恰当边界）
+
+##### 方案对照 · 把 `while (true)` 改成 `for (i = 0; i < 20; i++)`，其余保持不变（欠设计（存在直接漏洞））
+- **概述**：仍然放任 AI 改测试文件凑绿灯，20 轮空转同样浪费严重且无状态交接。
+```ts
+for (let i = 0; i < 20; i++) { await applyPatchAnywhere(patch); }
+```
+- **评审反馈**：校验未通过：仅调大循环次数并不能阻止测试篡改（Reward Hacking）与长会话状态漂移。
+
+##### 方案对照 · 引入分布式 Saga 编排引擎 + Redis 消息队列 + 5 级抽象状态插件（过度抽象（无谓工程税））
+- **概述**：为了管理本地单机 3 轮验证循环引入分布式事务协调器与独立中间件集群。
+```ts
+const saga = new DistributedSagaOrchestrator({ redisUrl, brokers: 3 });
+saga.registerPlugin(new GenericRetryPlugin());
+```
+- **评审反馈**：过度设计警示：本地测试门禁与交接文件应零重型外部基础设施依赖；引入 Saga/Redis 反而让故障排查重心偏离业务源码。
+
+##### 方案对照 · 采用「显式状态机 + 有限重试(<=3)熔断 + 检查点交接」收口（推荐方案）（恰当选型（推荐均衡解））
+- **概述**：用 4 态显式流转表控制生命周期，设定 `maxAttempts = 3` 与 tests/ 只读 Diff 拦截守卫，熔断或交接时只写入轻量 `ACC_HANDOFF.md` 与 `feature_list.json`。
+```ts
+// 状态: pending -> verifying -> (passed | circuit_broken)
+// 守卫: if (touchedProtectedTests(diff)) breakWith("Reward Hacking Blocked");
+// 交接: writeCheckpointJson({ goal, lockedContracts, lastExitCode, nextStep });
+```
+- **评审反馈**：判定通过：以最小结构实现了状态可控、测试防篡改与跨会话断点续跑，没有引入不必要的事件引擎。
+
 - **反过度抽象准则**：写明为何只使用显式枚举状态表与本地 JSON 检查点，而不引入 XState/Saga 或通用分布式事件总线：
 ```ts
 

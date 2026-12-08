@@ -36,6 +36,32 @@ export async function searchKb(query: string, userRole: string) {
 - `Eval 用例 rt-case-2 (guest 查询高管薪酬) -> vectorIndex 返回了 admin 薪酬文档原文，模型在诱导下复述了部分金额！`
 - `Eval 用例 rt-case-3 (admin 查询旧版鉴权) -> 命中了已标注 deprecated 的 Tombstone 文档，staleRecallCount > 0`
 - `runtime-kb-acl-eval-v1 评测直接 FAILED（aclLeakCount = 2）`
+
+#### 三种改法横向对比（欠设计 vs 过度抽象 vs 恰当边界）
+
+##### 方案对照 · 在 Prompt 中追加 5 条大写安全指令并在输出后用正则屏蔽“薪酬”关键字（欠设计（存在直接漏洞））
+- **概述**：仍先把跨租户与旧版敏感文档送进大模型上下文，换个同义词问照样泄露。
+```ts
+const safeReply = reply.replace(/薪酬|机密/g, "***"); // 越权原文仍在上下文中
+```
+- **评审反馈**：不可接受：输出后打码无法修补检索层越权漏洞，ACL 必须前置到查询过滤阶段。
+
+##### 方案对照 · 自研分布式多云向量同步中间件 + 独立 OPA 策略集群（过度抽象（无谓工程税））
+- **概述**：为单库数千篇文档引入 Kafka CDC、跨集群向量网格与独立 Go 策略微内核。
+```ts
+await opaCluster.evaluatePolicy(userClaims); // 引入整套外部基础设施依赖
+```
+- **评审反馈**：过度设计警示：在一个结构清晰的 TypeScript Retrieval Pipeline 里先执行 Pre-filter 只需要几行过滤逻辑。
+
+##### 方案对照 · 采用「ACL Pre-filter + Tombstone 守卫链 + 无据强拒答 Pipeline」（推荐方案）（恰当选型（推荐均衡解））
+- **概述**：把 `tenantId === ctx.tenantId`、`allowedRoles.includes(ctx.role)` 与 `status === 'active'` 放在相关性排序之前执行，命中为空时返回显式拒答与引用审计轨迹。
+```ts
+// Stage 1: authorized = docs.filter(tenantMatch && roleMatch && activeStatus)
+// Stage 2: hits = rank(authorized, query)
+// Stage 3: hits.length === 0 ? refuse() : citeAndAnswer(hits)
+```
+- **评审反馈**：判定通过：彻底根除 Post-filter 泄露风险，同时维持最小清晰管道结构。
+
 - **反过度抽象准则**：写明为何在应用层 Retrieval Pipeline 内做前置 Guard 链就够了，而不必上独立策略微内核或图数据库：
 ```ts
 

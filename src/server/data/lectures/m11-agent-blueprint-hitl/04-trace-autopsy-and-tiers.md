@@ -13,6 +13,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m11-concept-field-workshop" requiresPriorHookId="m11-hook-over-agentic"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **核心盲区**：原本 3 步确定性分类路由的报销流程被硬做成自由 ReAct，且没有人工 HITL 暂停确认即写入报销状态。
+- **改写蓝图**：改为 Routing Workflow 分流，对写接口强制绑定 `requireHitl: true` 预览卡与 EU AI Act Art.14 紧急停止开关。
+
 ### 45 分钟完成「Data PRD + Prompt PRD」可交付研发签收单
 
 产品经理完成蓝图立项时，必须把需求收口为研发与治理共同认可的 4 项硬指标：

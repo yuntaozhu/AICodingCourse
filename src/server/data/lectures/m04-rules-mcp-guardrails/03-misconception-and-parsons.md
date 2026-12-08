@@ -14,6 +14,18 @@ void leakedConfigToken;
 ```
 :::
 
+:::misconception{id="m4-misc-prompt-injection-asi01" slideId="m4-four-sandbox-chain" severity="critical" mcpGuardrail="所有来自外部工单、网页或第三方工具返回值的文本一律视为不可信数据，严禁直接串联进系统指令或触发未经审批的写入与删库工具" antiPattern="禁止在 AGENTS.md 或系统规则外再叠加 10 份以上 alwaysApply: true 的互斥规则，禁止将外部输入直接映射为无审批写操作参数"}
+**OWASP `ASI01`（间接注入劫持）+ 全局规则税**：当外部工单正文里藏有一句覆盖指令，而你的后端工具又没有划分只读与需人工确认的高危写操作分级时，Agent 会顺从工单里的文字执行越权删除。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2322
+interface SafeWriteTool { riskTier: "write"; requireApproval: true }
+// 错误：高危写工具关闭了审批门
+const badTool: SafeWriteTool = { riskTier: "write", requireApproval: false };
+void badTool;
+```
+:::
+
 :::concept{id="m4-concept-triage-guide" requiresPriorHookId="m4-hook-rules-clash"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +38,11 @@ void leakedConfigToken;
 **临床分诊三问（出现异常时依次核对）**：
 1. 我写 UI 按钮时，AI 真的需要读取数据库迁徙守则吗？
 2. 如果把这份 `mcp.json` 公开截图发在讲义里，是否会暴露任何真凭证或越权路径？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么先抽出共性进 `AGENTS.md` 再按 `globs` 拆 `.mdc`？** 全局上下文只承载不超过 200 行的项目共性指令，前后端各自规范只在触碰对应目录时才加载。
+- **为什么要先裁剪工具数（≤4）再为写工具加 `requireApproval: true`？** 工具越多模型分心概率越高，精简清单后再落审批锁，才能形成可靠最小权限。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

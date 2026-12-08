@@ -7,7 +7,24 @@ chapterTitle: "06 · 实战案例诊所与设计模式"
 ::::slot{type="narrative"}
 ### 设计模式试点与反过度抽象诊断
 
-- 在需求变化边界未明确前，保持函数内聚与显式入参校验，切勿为假想的未来扩展提前引入三层工厂抽象。
+#### 高对比 Token 体系与三态完备渲染（Accessible Tokens & Complete States）
+- **核心目标**：消除低对比度灰字与缺少空白/加载/出错状态的“仅演示界面”。
+- **变化轴与问题**：大模型偏爱炫目深色渐变和删掉焦点轮廓，并在空数据传入时直接白屏或崩掉。
+- **最简可用实现**：
+```ts
+// 明确标注主字 slate-900、辅字 slate-600，必写 loading/empty/error 分支
+```
+- **模式边界解法**：
+```ts
+export interface ViewState<T> { loading: boolean; error: string | null; items: T[] }
+export const CONTRAST_MIN = 4.5;
+```
+- **AI 协作规范**：生成 React/CSS 前要求从局部白卡截图或固定 Token 表起步，禁止模糊修饰词。
+- **代价与反例警示**：需要显式多写 3 个边界状态展示片段，但消除了强光下看不清和交互卡死抱怨。
+- **客观验收项**：
+  - 普通正文对比度 >= 4.5:1
+  - 全部按钮具备可见 focus-visible 轮廓
+- **何时坚决不用（防过度抽象）**：纯命令行后台脚本或无界面批处理服务无需引入 UI 状态机。
 ::::
 
 ::::slot{type="fact" ttlDays="120"}

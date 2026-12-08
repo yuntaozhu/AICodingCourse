@@ -14,6 +14,18 @@ void riskyPolicy;
 ```
 :::
 
+:::misconception{id="m6-misc-self-review-echo" slideId="m6-self-bias-and-sleeper" severity="critical" mcpGuardrail="后台异步 PR 必须按单 Issue 小粒度拆单，并启用全新隔离的只读 Code-Reviewer 会话分别检查权限边界、CRLF 日志与秘密扫描" antiPattern="禁止用写出该 PR 的同一对话上下文自检并一键合并，禁止夜间挂机批量向 main 分支自动提交未审变更"}
+**同源上下文自写自审的偏见陷阱**：生成代码的那段长会话里早已充满“为什么这样写合理”的推理顺风耳，再让同一个窗口自我审校，往往只会顺着既有逻辑打出 `LGTM`；即使其中混入了未经转义的用户输入日志或隐蔽旁路条件也极难被自查出来。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2322
+interface PrAuditGate { maxChangedLines: number; isolatedReviewerSession: true }
+// 同源会话自审应被拦截
+const invalidGate: PrAuditGate = { maxChangedLines: 3200, isolatedReviewerSession: false };
+void invalidGate;
+```
+:::
+
 :::concept{id="m6-concept-triage-guide" requiresPriorHookId="m6-hook-large-pr"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +38,11 @@ void riskyPolicy;
 **临床分诊三问（出现异常时依次核对）**：
 1. 派给后台的这个任务，如果它理解错了边界，回退成本大不大？有没有客观自检命令？
 2. 针对这条 AI 评审建议，我能用业务场景证明它不会引入新回归吗？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么拆成单个小 Issue（< 300 行）先于启动异步代理？** PR 一旦突破千行，无论人类审查者还是独立 AI 审查者都会疲劳漏报。
+- **为什么密钥扫描和人工甄别误报要紧跟自动初筛之后？** Bugbot 擅长发现显性模式漏洞，但常把防御性加锁误报为冗余，必须由人结合系统不变式拍板。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

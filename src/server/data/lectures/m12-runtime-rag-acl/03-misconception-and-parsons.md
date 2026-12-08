@@ -14,6 +14,17 @@ void insecureFilter;
 ```
 :::
 
+:::misconception{id="m12-misc-citation-hallucination" slideId="m12-citation-reverse" severity="critical" mcpGuardrail="模型输出中的每一个引用编号 [docId] 必须与当轮检索返回集求交集校验；过期 Tombstone 条文与跨租户记忆必须在检索前被 RLS 筛除" antiPattern="禁止只做字符串格式正则检查而不校验引用 ID 是否真实属于本轮上下文，禁止把普通用户的未经证实对话直接写进所有租户共享的长期记忆"}
+**`[doc-99]` 幻觉引用 + 长期记忆投毒（`ASI06`）**：大模型有时会顺手编出一个看似格式完美的引用编号 `[doc-99]` 来增强说服力；同时如果把用户单次输入注入的错误信息未加隔离就写入全局跨会话记忆，后续所有用户都会被污染。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2345
+declare function verifyCitations(citedIds: string[], retrievedSet: Set<string>): asserts citedIds is string[];
+// 漏掉实际返回的检索集合参数，仅校验了格式
+verifyCitations(["doc-99"]);
+```
+:::
+
 :::concept{id="m12-concept-triage-guide" requiresPriorHookId="m12-hook-acl-leak"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +37,11 @@ void insecureFilter;
 **临床分诊三问（出现异常时依次核对）**：
 1. 在请求打入 LLM 之前，无权和已废弃的数据切片有没有在数据源查询环节就被物理排除？
 2. 外部工具异常或模型陷入自我反思循环时，系统会在第几步、花费多少钱时硬性熔断？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么事务内先 `set_config(..., true)` 再查表？** PostgreSQL 的 `RESTRICTIVE` RLS 策略实时读取这个局部配置值决定放行哪些行；未设或顺序错误会导致零返回或越权。
+- **为什么最后必须对 `[docId]` 求交集？** 哪怕数据库没漏，模型仍可能自由发挥编造参考编号，输出出口前的集合比对是阻断幻觉的最后关口。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

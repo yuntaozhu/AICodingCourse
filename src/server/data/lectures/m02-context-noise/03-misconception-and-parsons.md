@@ -13,6 +13,18 @@ void endpointPath;
 ```
 :::
 
+:::misconception{id="m2-misc-env-and-dynamic-route" slideId="m2-ignore-and-slice" severity="critical" mcpGuardrail="禁止将真实 .env、dist/ 构建缓存与大体积测试快照纳入模型检索上下文；接口改名必须同时运行正则检索检查动态拼接路径" antiPattern="禁止用全仓 @codebase 替代最小调用链切片，禁止把含明文密钥的环境文件拷贝为普通文档供模型读取"}
+**纯语义检索在动态路由上的视觉盲区**：当路由通过模板字符串（如 `` `/api/v1/${entity}/submit` ``）拼接时，向量相似度搜索往往召回不到该文件；同时若未配置 `.cursorignore` 屏蔽 `.env`，模型会在摘要或建议中直接复述出敏感密钥片段。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2322
+type IgnoredPathRule = "dist/" | "coverage/" | ".env";
+// 错误配置：把 .env.example 屏蔽却放行了真实 .env
+const wrongIgnoreEntry: IgnoredPathRule = ".env.example";
+void wrongIgnoreEntry;
+```
+:::
+
 :::concept{id="m2-concept-triage-guide" requiresPriorHookId="m2-hook-context-rot"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -25,6 +37,12 @@ void endpointPath;
 **临床分诊三问（出现异常时依次核对）**：
 1. AI 刚才引用的代码行是否来自真实源码，而不是构建目录、副本或旧对话缓存？
 2. 当前会话是否已经连续偏航 3 轮以上，到了必须摘要重启的阈值？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么先配 `.cursorignore` 再检索？** 排除 `dist/` 和日志后，索引与搜索结果不再被编译生成的混淆文件淹没。
+- **为什么必须先看 `index.md` 地图再用 `rg` 精准锚定 3 文件？** 地图给出全貌，正则检索补足动态路由引用，二者配合既省 Token 又不漏调用方。
+- **为什么干扰项有害？** 把 `production.env` 复制成文档等于公开泄露凭据；多轮失败仍堆叠旧报错只会加剧注意力稀释。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

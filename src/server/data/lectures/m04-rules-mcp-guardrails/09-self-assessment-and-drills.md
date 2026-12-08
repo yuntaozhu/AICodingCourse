@@ -47,6 +47,31 @@ export async function executeAgentTool(toolName: string, args: any) {
 - `auditMcpConfigJson 命中高危告警：DATABASE_URL 出现明文凭据而非 ${DATABASE_URL} 环境变量引用`
 - `调用 executeAgentTool('drop_table', { table: 'users' }) 未被工具白名单拦截，直接转发到底层客户端`
 - `换接第二家搜索工具时，5 处业务路由因强绑定 rawMcpClient 专有字段全部报错`
+
+#### 三种改法横向对比（欠设计 vs 过度抽象 vs 恰当边界）
+
+##### 方案对照 · 只在 `.cursorrules` 加一句“请不要调用危险工具”，保留直连代码（欠设计（存在直接漏洞））
+- **概述**：依赖模型自觉，运行期仍无注册表阻断与环境变量校验。
+```ts
+// .cursorrules: "DON'T call drop_table" — 代码仍直接透传 rawMcpClient
+```
+- **评审反馈**：不可接受：把架构规则仅写在 Prompt/Rules 里却不在服务端代码执行校验，等于没有门禁。
+
+##### 方案对照 · 自研动态插件微内核 + XML 策略引擎 + 服务网格调度层（过度抽象（无谓工程税））
+- **概述**：为接入 2 个本地 MCP 工具先搭了一套热加载微内核与自定义 DSL 策略编译器。
+```ts
+const kernel = new DynamicMcpPluginKernel({ hotReload: true, astPolicyDsl: true });
+```
+- **评审反馈**：过度设计警示：白名单 Registry 与轻量 Adapter 只需 30 行 TypeScript，无需造微内核。
+
+##### 方案对照 · 采用「${ENV} 环境变量注入 + 轻量 Tool Registry + Port/Adapter」收口（推荐方案）（恰当选型（推荐均衡解））
+- **概述**：清理 `mcp.json` 明文改用 `${DATABASE_URL}`；用静态 `TOOL_REGISTRY` 默认拒绝未登记与未经 HITL 审批的写工具；定义轻量 `DocSearchPort` 隔离供应商差异。
+```ts
+// mcp.json: "DATABASE_URL": "\${DATABASE_URL}"
+// assertToolAllowed(toolName, humanApproved) -> 仅放行显式注册工具与已审批写操作
+```
+- **评审反馈**：判定通过：成功在代码边界层落实凭证隔离、工具权限白名单与供应商解耦。
+
 - **反过度抽象准则**：说明为何用静态 TypeScript Tool Registry + 单层 Port Adapter 就够了，而不必引入微内核插件框架：
 ```ts
 

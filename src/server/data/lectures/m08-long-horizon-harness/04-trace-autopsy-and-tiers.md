@@ -13,6 +13,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m8-concept-field-workshop" requiresPriorHookId="m8-hook-round15"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **双故障定位**：长程任务第 15 轮因纯 `.md` 待办可自由编辑导致模型删掉未通过项；同时并发写同一目录造成文件冲突丢代码。
+- **Harness 修补**：切换至严格 schema 的 `feature_list.json`、为两条子任务各自建独立 `git worktree`，并规定每轮只允许修改 1 条状态。
+
 ### 跨课程边界备忘（M6 vs M8 vs M12）
 
 为了避免把几类不同任务混淆，请按场景直接对号入座：

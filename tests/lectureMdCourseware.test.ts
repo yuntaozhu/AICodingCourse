@@ -47,8 +47,8 @@ function loadModuleFolderRaw(dirName: string): { rawMd: string; fileNames: strin
     .filter((f) => f.toLowerCase().endsWith(".md"))
     .sort((a, b) => a.localeCompare(b));
   assert.ok(
-    fileNames.length >= 10,
-    `${dirName} expected at least 10 markdown subfiles, found ${fileNames.length}`
+    fileNames.length >= 12,
+    `${dirName} expected at least 12 markdown subfiles, found ${fileNames.length}`
   );
   const rawMd = assembleModuleLectureFolder(
     fileNames.map((filename) => ({

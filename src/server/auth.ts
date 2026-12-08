@@ -65,7 +65,7 @@ export async function resolveAuthFromHeader(
 
   // 2. Secondary auth channel: Firebase Auth ID Token verification
   if (!email) {
-    const adminAuth = getAdminAuth();
+    const adminAuth = await getAdminAuth();
     if (!adminAuth) {
       return null;
     }

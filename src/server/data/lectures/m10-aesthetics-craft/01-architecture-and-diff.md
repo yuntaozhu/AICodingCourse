@@ -66,6 +66,15 @@ export function TicketSummaryCard({ status, count, onRetry }: TicketSummaryProps
 
 :::concept{id="m10-concept-arch-mechanics" requiresPriorHookId="m10-hook-ai-slop"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[单一参考卡片截图] ──► [提取对比度/网格/间距 Token] ──► [锁定 10-ui-craft.mdc]
+                                                                   │
+                                                                   ▼
+[窄屏 <640px + Tab 聚焦] ◄── [补齐 Loading/Empty/Error 三态] ◄── [生成 TSX 组件]
+```
+
 ### 告别「AI Slop 模板味」：清透科研界面的 4 条硬规则
 
 默认状态下大模型最喜欢生成“深色背景 + 紫蓝多点发光渐变 + 浅灰低对比小字 + 去掉 focus 框”的样板页面。这类界面在汇报 Demo 里看着炫目，在日常强光办公环境下却极难长时间阅读。
@@ -76,6 +85,10 @@ export function TicketSummaryCard({ status, count, onRetry }: TicketSummaryProps
 | **文字对比度** | 用 `#71717a` / `#9ca3af` 配深底或灰底 | 主标题 `text-slate-900`，说明文字不低于 `text-slate-600`（≥ 4.5:1） |
 | **数值排版** | 不等宽数字导致刷新或表格纵列错位 | 所有数值、耗时与状态计数统一启用 `font-mono tabular-nums` |
 | **交互完整性** | 只有成功态，缺少空态/加载态，且写 `outline-none` | 强制声明 Loading / Empty / Error 三态及 `focus-visible:ring-2` |
+
+#### `10-ui-craft.mdc` 怎么让大模型不写出紫蓝渐变模板味？
+- 模型之所以默认生成发光紫蓝渐变，是因为训练集中充斥大量营销着陆页模板；如果你只说“高级感”，它只能退回高饱和度暗黑模版。
+- 只有把白底色值、边框灰阶、`tabular-nums` 核对一致和明确禁区写进按 `src/components/**/*.tsx` 触发的 `.mdc` 规则，AI 生成的组件才会天然清透稳定。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -108,6 +121,30 @@ export function MetricRowGood({ label, pct }: { label: string; pct: number | nul
       <span className="font-mono tabular-nums font-semibold">{pct.toFixed(1)}%</span>
     </div>
   );
+}
+```
+:::
+
+:::scrollycode{id="m10-scrolly-three-state-card" title="扩展实战 3：强制实现 Loading / Empty / Error 三态科研列表卡"}
+::::step{id="step-happy-ui" file="panel-before.tsx" lines="1-5"}
+默认数据永远返回非空数组，一旦网络失败或无记录界面直接空白或崩溃，键盘 Tab 焦点也不可见。
+::::
+::::step{id="step-complete-ui" file="panel-after.tsx" lines="1-18"}
+按高对比浅色风格显式覆盖 Loading、Error、Empty 与 Ready 四种分支，并保证操作按钮带 focus-visible:ring-2。
+::::
+```tsx twoslash file=panel-before.tsx
+// ❌ 仅画有数据状态，缺空态、加载态与报错重试入口
+export function AuditPanelBad({ items }: { items: Array<{ id: string }> }) {
+  return <div>{items.map((x) => <span key={x.id}>{x.id}</span>)}</div>;
+}
+```
+```tsx twoslash file=panel-after.tsx
+// ✅ 明确三态与可访问焦点轮廓，对比度符合 WCAG 2.2 AA
+export function AuditPanelGood(props: { loading: boolean; error: string | null; items: Array<{ id: string }>; onRetry: () => void }) {
+  if (props.loading) return <div className="p-4 text-xs text-slate-600">正在读取审计轨迹...</div>;
+  if (props.error) return <button type="button" onClick={props.onRetry} className="p-3 rounded-lg border border-rose-300 text-xs text-rose-800 focus-visible:ring-2">加载失败，点击重试</button>;
+  if (props.items.length === 0) return <div className="p-4 text-xs text-slate-600">当前暂无记录，请先运行一次检验。</div>;
+  return <ul className="space-y-2 text-xs text-slate-900">{props.items.map((x) => <li key={x.id} className="font-mono tabular-nums">{x.id}</li>)}</ul>;
 }
 ```
 :::

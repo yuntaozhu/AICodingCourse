@@ -49,6 +49,15 @@ export async function runWithChaosFallback<T>(
 
 :::concept{id="m13-eng-concept-arch-mechanics" requiresPriorHookId="m13-eng-hook-avalanche"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[M1-M12 全栈与知识引擎] ──► [5类混沌降级 + Failure-Replay] ──► [Promptfoo 红队(error:undefined)]
+                                                                           │
+                                                                           ▼
+[Typst 工程交付手册] ◄── [POST .../github-attestation] ◄── [GitHub Actions OIDC Runner]
+```
+
 ### 五类混沌故障降级演练与 `Promptfoo` MCP 避坑铁律
 
 实验室 Demo 切入真实高并发与弱网生产环境时，真正击垮系统的往往不是主功能逻辑，而是边界异常雪崩。毕业前必须逐项跑通以下 **5 类混沌降级演练**：
@@ -62,6 +71,10 @@ export async function runWithChaosFallback<T>(
 | **5. 单轮推理循环超出步数预算** | 无限自我纠错烧光账单 | 命中 `maxSteps` 硬上限触发熔断并保存当前现场至审计日志 |
 
 **`Promptfoo` (2026-11) 重要工程避坑**：自定义 MCP Provider 在响应成功时**必须省略 `error` 字段（或置为 `undefined`）**，绝对不要返回 `error: null`，否则追踪器会把 `null` 字段误判为 SPAN ERROR！
+
+#### 四选一生产 Capstone 如何做到难度与标准完全等价？
+- 无论是做「多租户业务 Agent」「编译式个人 LLM Wiki」「自建最小 Coding Agent」还是「`Case 07` 壁球教练」，最终答辩都采用同一张 4 项硬验收单：
+  ① **物理隔离边界**；② **Failure-to-Replay + 红队压测**；③ **5 类混沌故障优雅降级**；④ **Actions OIDC 第三方背书 + Typst 手册**。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -95,5 +108,36 @@ export async function callWithModelFallback(
     return { ok: true, text: await fallbackCall(), degraded: true };
   }
 }
+```
+:::
+
+:::scrollycode{id="m13-eng-scrolly-actions-oidc" title="扩展实战 3：GitHub Actions 独立 Runner OIDC 第三方背书工作流"}
+::::step{id="step-local-only" file="workflow-before.yaml" lines="1-5"}
+仅靠本地开发机跑完测试自签名提交，缺乏无状态隔离环境与第三方执行环境背书。
+::::
+::::step{id="step-oidc-attest" file="workflow-after.yaml" lines="1-18"}
+由 GitHub Actions 在干净容器运行全量类型/单测/红队后，申请 id-token 权限换取 OIDC Token 回调本站完成背书。
+::::
+```yaml file=workflow-before.yaml
+# ❌ 缺少独立 Runner 验签背书
+name: ManualCheck
+on: [workflow_dispatch]
+jobs: { check: { runs-on: ubuntu-latest, steps: [{ run: echo "local passed" }] } }
+```
+```yaml file=workflow-after.yaml
+# ✅ 真实 CI 执行 + OIDC 第三方背书回调
+name: Capstone DoD Verification
+on: [push, pull_request]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  dod_attestation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npx tsc --noEmit && npm test
+      - name: Attest via OIDC to Course Platform
+        run: echo "Posting OIDC attestation digest for $GITHUB_SHA"
 ```
 :::

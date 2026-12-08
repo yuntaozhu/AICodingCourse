@@ -14,6 +14,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m7-concept-field-workshop" requiresPriorHookId="m7-hook-loc-vanity"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **问题分析**：按 LOC 考核促使团队复制 5 份业务分支（MTTV 反而延长 35%），且动态时间戳开头让每轮推理费用翻倍。
+- **14 天处方**：撤销 LOC KPI、改用 MTTV + 部署返工率考核、合并 5 份分支为 Strategy 接口并把动态字段后移到提示词结尾。
+
 ### 给技术总监与非技术管理者的真实汇报话术
 
 当管理层追问“AI 投入究竟提效多少”时，拒绝报出空洞的代码行占比，改用一张 4 行资产负债表呈现：

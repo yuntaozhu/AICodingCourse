@@ -49,6 +49,15 @@ export async function submitTicketFeedback(
 
 :::concept{id="m1-concept-arch-mechanics" requiresPriorHookId="m1-hook-feedback-crash"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[业务模糊诉求] ──► [Context 最小切片: <=3 文件] ──► [Guardrails 禁改清单锁]
+                                                           │
+                                                           ▼
+[git diff --stat + tsc 验收] ◄── [Agent 仅改白名单文件] ◄── [Plan 人工删减审阅]
+```
+
 ### 为什么「四段式契约」能阻止 70% 困境返工
 
 在 `workspace-ticket-kb` 新增工单反馈接口时，直接用自然语言让 AI 自由发挥，模型会优先满足“让页面能点”，因此常同时修改前端表单、全局鉴权中间件和数据库配置，埋下最后 30% 难以收尾的隐患。
@@ -63,6 +72,11 @@ export async function submitTicketFeedback(
 #### 何时留在 Tab 补全，何时切到 Plan → Agent
 - 单文件、15 行以内、接口签名已确定的局部补全：停留在 **Tab / Inline Edit**，人眼当场决定是否保留；
 - 跨 2 个及以上文件、涉及状态流转或数据结构调整：先按 `Shift+Tab` 进入 **Plan Mode**，审核通过影响清单后再切执行。
+
+#### 代码演进逐行深解：`after.ts` 为什么必须拆出三道显式拦截？
+1. `if (isRateLimited) return { status: 429 };`：限流拦截必须先于昂贵的数据库插入与业务校验执行，保护下游存储抗刷能力。
+2. `const tenantId = (input.tenantId ?? "").trim();`：永远不要信任客户端传来的非规范空白字符；边界长度与格式先在服务端收口。
+3. `persist` 回调依赖注入：让业务逻辑不耦合具体数据库驱动，后续既可在内存假桩跑单元测试，也可无缝切入 Postgres 事务。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -95,5 +109,33 @@ export async function submitTicketFeedback(
 - 禁止新增未经批准的数据库客户端依赖
 ## 4. DoD (验收退出码)
 - npx tsc --noEmit (exit 0) && git diff --name-only 仅包含 Context 所列 2 个文件
+```
+:::
+
+:::scrollycode{id="m1-scrolly-whitelist-verifier" title="扩展实战 3：用自动化脚本拦截 AI 越权修改无关目录"}
+::::step{id="step-no-check" file="verify-before.ts" lines="1-4"}
+未检验改动路径时，哪怕 AI 顺手改坏 auth.ts 或 package.json，提交阶段也不会发出任何警报。
+::::
+::::step{id="step-whitelist-check" file="verify-after.ts" lines="1-14"}
+将 Plan 批准的文件列表固化为白名单校验函数，一旦 git diff 出现禁改目录直接非零退出阻止合入。
+::::
+```ts twoslash file=verify-before.ts
+// ❌ 仅检查构建是否成功，不管改了哪些不该碰的文件
+export function acceptDiffBlindly(changedFiles: string[]): boolean {
+  return changedFiles.length > 0;
+}
+```
+```ts twoslash file=verify-after.ts
+// ✅ 严格对比本次改动文件是否超出 Plan 批准边界
+export function assertScopeBoundaries(
+  changedFiles: string[],
+  allowedPaths: string[],
+  forbiddenPrefixes: string[]
+): { ok: true } | { ok: false; violations: string[] } {
+  const violations = changedFiles.filter(
+    (f) => forbiddenPrefixes.some((p) => f.startsWith(p)) || !allowedPaths.includes(f)
+  );
+  return violations.length === 0 ? { ok: true } : { ok: false, violations };
+}
 ```
 :::

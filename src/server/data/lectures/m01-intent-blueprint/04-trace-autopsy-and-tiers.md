@@ -15,6 +15,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m1-concept-field-workshop" requiresPriorHookId="m1-hook-feedback-crash"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **越权起点定位**：日志 **Step 2**（写入 `src/server/middleware/auth.ts` 跳过预览鉴权）首次越过工单功能切片边界；**Step 3** 私自写入 `package.json` 进一步扩大变更面。
+- **两条永久防复发规则**：① 在 Plan/Rules 中把 `src/server/middleware/**` 与 `package.json` 设为人工审批禁改清单；② 将 `git diff --name-only` 白名单校写入 PR 必过脚本。
+
 ### Brownfield 第一步意识：老项目别急着“让 AI 整体帮改”
 
 接手已有历史代码仓库时，千万不要一上来下达全局重写指令。沿用 M1 四段式思路：

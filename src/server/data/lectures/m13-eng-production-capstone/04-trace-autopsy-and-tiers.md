@@ -13,6 +13,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m13-eng-concept-field-workshop" requiresPriorHookId="m13-eng-hook-avalanche"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **生产雪崩定位**：`error: null` 触发评测框架误报为失败；上游 429 限流无备用降级引起全请求挂死；同时缺少历史故障回放导致旧越权路径复发。
+- **最终修正路径**：响应成功时剔除 `error` 键、配置模型降级与 0 引用拒答、将典型越权对话冻结写入 Replay 用例并通过 GitHub Actions OIDC 完成验签。
+
 ### 全课程 M1–M13 生产主线交付总览
 
 走到 `M13-Eng`，你的 `workspace-ticket-kb`（或等权自选工程项目）已经完整贯穿全课程体系：

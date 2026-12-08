@@ -14,6 +14,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m6-concept-field-workshop" requiresPriorHookId="m6-hook-large-pr"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **漏洞溯源**：3,200 行夜间大 PR 夹带了未转义用户名直接拼入日志的字符串逻辑（CRLF 注入），且开发者盲目相信 AI 的风格微调建议删掉了防御性悲观锁。
+- **退回指令**：要求拆分为 3 个独立小 PR、日志改用结构化 `JSON.stringify`、补回事务锁并附上并发压测用例。
+
 ### Issue-to-PR 异步派发工单模板
 
 不要把模糊史诗需求丢给后台 Swarm。每个派发给后台 Coding Agent 的 Issue 必须包含：

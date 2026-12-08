@@ -14,6 +14,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m4-concept-field-workshop" requiresPriorHookId="m4-hook-rules-clash"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **双缺陷定位**：`Step 1` 两份规则同设 `alwaysApply: true` 导致行为随机摇摆；`Step 3` `exec_sql` 未开启 `requireApproval: true` 被恶意工单直接诱导执行删表。
+- **修正方案**：前端后端规则按 `globs` 隔离，数据库写/删工具移除自动批准并配置参数化只读查询白名单。
+
 ### 导出「苏格拉底伴学工具包（Socratic Companion Pack）」
 
 将 GeneArnold 原版直接替学员写完代码的 `AI Professor` 改造为**防拟合伴学协议**：通过本模块页面底部的导出按钮下载 `verify_setup.ts` + `socratic-tutor.skill.md` + `trace-logger.ts` 到本地工作区。

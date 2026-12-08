@@ -62,6 +62,15 @@ export function advanceLedgerStep(
 
 :::concept{id="m8-concept-arch-mechanics" requiresPriorHookId="m8-hook-round15"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[Initializer: init.sh + feature_list.json] ──► [独立 git worktree add ../wt-x]
+                                                         │
+                                                         ▼
+[Explore(只读) -> Build -> LSP/Init校验 -> Scratchpad/ACC] ──► [prevRecordHash 链]
+```
+
 ### 从“使用 Harness”到“自建可控 Coding Agent 核心循环”
 
 **前置快速导读（面向未选修 M6 的同学）**：当任务超过 10 轮以上修改时，单一对话窗口必现“注意力腐败”。长程控制依靠五个物理组件协同，而非靠一句“千万别忘记第 1 条要求”：
@@ -71,6 +80,9 @@ export function advanceLedgerStep(
 3. **并行 `Explore` 只读探索 + `git worktree` 写隔离**：两个独立任务各自开出互不干扰的本地 Worktree 目录与分支，避免文件覆写打架；
 4. **ACC 上下文压缩（约 60%–80% 阈值）**：主动生成交接摘要重启窗口；
 5. **OWASP `ASI07/ASI08` 与内部 `prevRecordHash` 日志**：子代理交接必须附带验证输出和前一条哈希指针，连成完整审计账本。
+
+#### 为什么 ACC 上下文压缩门槛常设在 60%–80%？
+- 不要等到 99% 上下文彻底溢出报截断错误才做交接；在 60%–80% 区间提前把当前任务进度、已排除方向与剩余唯一待解决目标写入交接单，能稳保最高判断精度。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -102,6 +114,37 @@ export interface AgentAuditRecord {
 }
 export function buildNextAuditRecord(id: string, cmdHash: string, exitCode: number, prevHash: string | null): AgentAuditRecord {
   return { recordId: id, commandDigestSha256: cmdHash, exitCode, prevRecordHash: prevHash, issuedAtIso: new Date().toISOString() };
+}
+```
+:::
+
+:::scrollycode{id="m8-scrolly-feature-ledger" title="扩展实战 3：单步推进 feature_list.json 状态账本校验器"}
+::::step{id="step-md-todo" file="ledger-before.ts" lines="1-4"}
+允许代理用普通文本替换改写 Markdown 待办，窗口快满时容易把未完成条款整段删掉。
+::::
+::::step{id="step-json-ledger" file="ledger-after.ts" lines="1-15"}
+校验每次提交只允许将 1 条 feature 从 pending 推进为 passing，且必须附带退出码为 0 的客观验证命令记录。
+::::
+```ts twoslash file=ledger-before.ts
+// ❌ 任意修改任务数量或直接覆盖状态文案
+export function markAllDoneUnsafe(items: Array<{ id: string; status: string }>) {
+  return items.map((i) => ({ ...i, status: "passing" }));
+}
+```
+```ts twoslash file=ledger-after.ts
+// ✅ 强校验账本长度不减少、单步仅允许 1 项通过客观门禁后推进
+export interface FeatureItem { id: string; status: "pending" | "passing"; exitCode?: number }
+export function validateLedgerTransition(prev: FeatureItem[], next: FeatureItem[]): boolean {
+  if (prev.length !== next.length) return false;
+  let newlyPassed = 0;
+  for (let i = 0; i < prev.length; i++) {
+    if (prev[i].id !== next[i].id) return false;
+    if (prev[i].status === "pending" && next[i].status === "passing") {
+      if (next[i].exitCode !== 0) return false;
+      newlyPassed++;
+    }
+  }
+  return newlyPassed <= 1;
 }
 ```
 :::

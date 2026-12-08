@@ -14,6 +14,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m9-concept-field-workshop" requiresPriorHookId="m9-hook-vanishing-state"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **跨层故障定界**：`Step 1` 前端触发 CORS 预检失败与 401；AI 在 `Step 2` 错误建议把请求改写为 `no-cors` 并从客户端直传 `userId`，造成响应体不可读与越权。
+- **正确修正路径**：保留后端 Session 校验，将开发代理或服务端 `cors` 白名单指向合规来源，再验证服务端日志 200 OK 返回。
+
 ### 简化 ADR（架构决策记录）模板：Either/Or 选型不再靠猜
 
 当 AI 给出 3 种彼此矛盾的技术方案（例如用 localStorage、Cookie 还是数据库表存工单草稿）时，写一份 8 行简化 ADR：

@@ -14,6 +14,17 @@ void badChoice;
 ```
 :::
 
+:::misconception{id="m11-misc-a2a-vs-mcp-and-ft" slideId="m11-pilot-and-parsons" severity="critical" mcpGuardrail="写操作与跨系统 A2A 委派必须收窄子任务权限并在执行前触发 HITL 人类确认；动态政策优先走 RAG/Wiki 而非微调权重" antiPattern="禁止只提交 Prompt 文案而缺少 Data PRD 敏感分级，禁止把所有业务流程一律替换为自由循环 ReAct Agent"}
+**把微调当百科 + 缺急停 HITL 开关**：模型微调擅长教特定输出风格和领域语法，却不适合记忆每周改动的公司规章；而让没有任何确认按钮的 Agent 直接触发对外发送或财务入账，则是线上事故的直接诱因。
+
+```ts twoslash file=misconception-2.ts
+// @errors: 2322
+interface HitlPolicy { allowAutoRefund: false; hasEmergencyStop: true }
+const illegalPolicy: HitlPolicy = { allowAutoRefund: true, hasEmergencyStop: false };
+void illegalPolicy;
+```
+:::
+
 :::concept{id="m11-concept-triage-guide" requiresPriorHookId="m11-hook-over-agentic"}
 ::::slot{type="narrative"}
 ### 常见翻车模式与分诊规则
@@ -26,6 +37,11 @@ void badChoice;
 **临床分诊三问（出现异常时依次核对）**：
 1. 如果把该任务里的 LLM 推理换成固定决策流，能否覆盖 80% 主流程？
 2. 文档过期作废与跨角色隔离在 Data PRD 中写明由哪几个元数据字段执行了吗？
+
+### 因果重排原理解析（为什么顺序错了就会失败）
+
+- **为什么先判定 Workflow vs Agent 再分配 MCP/A2A 与工具？** 先确定是不是真的需要动态自主环，能省掉 80% 不必要的复杂度与调试代价。
+- **为什么 Data PRD 必须定义在写工具接入之前？** 若先接工具后补隐私分级，敏感客户 PII 早在测试期就已流进外部请求日志。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

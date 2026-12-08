@@ -50,6 +50,16 @@ export async function createPaidTicketSafe(
 
 :::concept{id="m9-concept-arch-mechanics" requiresPriorHookId="m9-hook-vanishing-state"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[Browser UI (React/Zustand)] ──(同源 /api Proxy)──► [API + Auth (Zod + Session)]
+         │                                                       │
+   (严禁存密钥/判权)                                    (BEGIN + set_config LOCAL)
+                                                                 ▼
+                                                   [Postgres DB + Transaction + RLS]
+```
+
 ### 现代 Web 三层边界与报错 5 步白盒定位法
 
 在 `workspace-ticket-kb` 中点击提交工单却在刷新后消失，根因往往是浏览器端状态与数据库持久化脱节。
@@ -66,6 +76,10 @@ export async function createPaidTicketSafe(
 3. 查看 Express 服务端终端完整堆栈与 SQL 错误码；
 4. 核对服务端 `.env` 与前后端同源/代理配置；
 5. 在数据库层面直接验证行记录是否写入并满足隔离条件。
+
+#### 三层边界速查口诀：前端管反馈、API 管身份、数据库管守恒
+- 浏览器 DevTools 里改几行 JS 就能绕过前端表单隐藏或 `disabled` 按钮，因此前端永远只负责交互提示，不具备任何安全裁决权。
+- 服务端 API 负责解码 Cookie/Token 与入参格式；真正的数据唯一性和账本总额守恒，最后必须落在数据库事务与约束上。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -94,6 +108,38 @@ export function safeCorsHeaders(origin: string | undefined): Record<string, stri
     return { 'Vary': 'Origin' };
   }
   return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', 'Vary': 'Origin' };
+}
+```
+:::
+
+:::scrollycode{id="m9-scrolly-tx-helper" title="扩展实战 3：封装通用数据库事务与租户上下文辅助函数"}
+::::step{id="step-raw-pool" file="db-before.ts" lines="1-5"}
+直接用全局 pool.query() 串行执行扣款和插单，既不保证原子回滚又可能因全局 SET 污染连接。
+::::
+::::step{id="step-tx-helper" file="db-after.ts" lines="1-16"}
+统一由 runTenantTx 包裹 BEGIN / set_config LOCAL / COMMIT，任何异常自动执行 ROLLBACK 并释放连接。
+::::
+```ts twoslash file=db-before.ts
+// ❌ 无事务包裹且未绑定局部租户作用域
+export async function transferUnsafe(pool: { query: (s: string, p?: any[]) => Promise<void> }, fromId: number) {
+  await pool.query("UPDATE accounts SET balance = balance - 10 WHERE id = $1", [fromId]);
+  await pool.query("INSERT INTO tickets(account_id) VALUES ($1)", [fromId]);
+}
+```
+```ts twoslash file=db-after.ts
+// ✅ 原子事务包裹 + 局部配置绑定 + 失败强制 ROLLBACK
+export interface DbClient { query: (sql: string, params?: unknown[]) => Promise<unknown>; }
+export async function runTenantTx<T>(client: DbClient, tenantId: string, fn: (tx: DbClient) => Promise<T>): Promise<T> {
+  await client.query("BEGIN");
+  try {
+    await client.query("SELECT set_config('app.current_tenant_id', $1, true)", [tenantId]);
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  }
 }
 ```
 :::

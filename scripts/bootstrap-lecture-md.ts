@@ -26,8 +26,8 @@ function runAudit() {
       .filter((name) => name.toLowerCase().endsWith(".md"))
       .sort((a, b) => a.localeCompare(b));
 
-    if (mdFiles.length < 10) {
-      console.error(`[TOO_FEW_FILES] ${mod.code} (${dirName}) has ${mdFiles.length} files (expected >= 10)`);
+    if (mdFiles.length < 12) {
+      console.error(`[TOO_FEW_FILES] ${mod.code} (${dirName}) has ${mdFiles.length} files (expected >= 12)`);
       failures++;
       continue;
     }

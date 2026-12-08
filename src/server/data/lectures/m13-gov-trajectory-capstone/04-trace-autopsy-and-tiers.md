@@ -13,6 +13,10 @@ chapterTitle: "04 · 故障尸检与分级实战"
 
 :::concept{id="m13-gov-concept-field-workshop" requiresPriorHookId="m13-gov-hook-demo-trap"}
 ::::slot{type="narrative"}
+#### 尸检参考解题示范
+- **决策关键点**：面对“只有 1 条极端用例漏掉但明天就要上线”与“已签名日志免红队”的双重施压，治理负责人必须签发 `No-Go`。
+- **工单转化**：附上 `M13_GOV_SIMULATION_DISCLAIMER` 原文，点名在 Data PRD 补齐 Tombstone 过滤并要求在 `promptfooconfig.yaml` 增加对应回归探针。
+
 ### 治理负责人最终签收必检四条底线
 
 1. 是否保留逐字声明：**本验收基于预制轨迹与固定评测集进行模拟治理评审，不构成对生产运行系统的实测验证。**；

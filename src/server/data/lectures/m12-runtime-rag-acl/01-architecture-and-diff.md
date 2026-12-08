@@ -50,6 +50,16 @@ export async function queryKbSafe(
 
 :::concept{id="m12-concept-arch-mechanics" requiresPriorHookId="m12-hook-acl-leak"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[百篇级个人知识] ──► [编译式 LLM Wiki: raw/ -> wiki/ -> index.md + log.md]
+[万级企业多租户] ──► [BEGIN -> set_config LOCAL -> FORCE RESTRICTIVE RLS]
+                                │
+                                ▼
+[Agentic 充分性判定 (<=4步)] ──► [[docId] 结果集交集校验] ──► [有据可依输出 / 诚实拒答]
+```
+
 ### 两条知识库路线选型：编译式 `LLM Wiki` vs 企业多租户 `RLS 混合 RAG`
 
 并不是所有知识问答都要搭建昂贵的分布式向量检索平台。针对 `workspace-ticket-kb` 的不同演进阶段：
@@ -64,6 +74,10 @@ export async function queryKbSafe(
 1. **Document KB**：企业制度、工单历史与权威 PDF 文档；
 2. **Short-Term Memory (Scratchpad)**：当前会话临时推理草稿，结束即释放或归档；
 3. **Long-Term Memory**：跨会话留存偏好，入库前必须绑定所属 `tenant_id` 并防注入过滤。
+
+#### 为什么同时需要 `LLM Wiki` 与 `RESTRICTIVE RLS` 两条路？
+- 在几十到几百篇高度凝练的知识笔记场景下，Markdown + `index.md` + `[[wikilinks]]` 零运维且能通过写回不断成长；
+- 一旦进入多人协作、多企业客户隔离、高频版本淘汰的生产环境，只有关系数据库事务配合 `FORCE ROW LEVEL SECURITY` 才能给出不可伪造的数据隔离保证。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -88,5 +102,31 @@ export async function queryKbSafe(
 2. **Ingest**：新资料先写摘要页到 `wiki/` 并补齐 `[[wikilinks]]`，同步刷新 `index.md` 单行目录与追加 `log.md`。
 3. **Query 复利**：优先通过 `index.md` 定位页面；高质量综合分析需作为新衍生卡片写回 `wiki/`。
 4. **Lint 巡检**：周期扫描矛盾断言、Tombstone 过期文档与无人引用的孤立页。
+```
+:::
+
+:::scrollycode{id="m12-scrolly-citation-guard" title="扩展实战 3：输出出口校验模型引用的 [docId] 真实存在"}
+::::step{id="step-unverified-cite" file="cite-before.ts" lines="1-4"}
+直接把模型生成的带方括号编号回答发给用户，一旦模型编造 [doc-99]，前端点不开甚至误导财务决策。
+::::
+::::step{id="step-set-intersection" file="cite-after.ts" lines="1-14"}
+提取回复中全部引用 ID，与数据库当轮返回集合逐一求交集，发现伪造引用立刻降级为拒答提示。
+::::
+```ts twoslash file=cite-before.ts
+// ❌ 仅信任模型表面生成的编号格式，未对照检索返回值核验
+export function publishAnswerUnsafe(answerText: string): string {
+  return answerText;
+}
+```
+```ts twoslash file=cite-after.ts
+// ✅ Citation Grounding 交集校验：剔除任何不在当轮授权集内的幻觉引用
+export function verifyCitationGrounding(answerText: string, retrievedIds: Set<string>): { ok: boolean; answer: string; ghostIds: string[] } {
+  const cited = Array.from(answerText.matchAll(/\[(doc-[a-z0-9-]+)\]/gi)).map((m) => m[1]);
+  const ghostIds = cited.filter((id) => !retrievedIds.has(id));
+  if (cited.length === 0 || ghostIds.length > 0) {
+    return { ok: false, answer: "当前授权资料依据不足或引用校验未通过，请转人工复核。", ghostIds };
+  }
+  return { ok: true, answer: answerText, ghostIds: [] };
+}
 ```
 :::

@@ -38,6 +38,15 @@ export const cleanContextPlan: ContextSlicePlan = {
 
 :::concept{id="m2-concept-arch-mechanics" requiresPriorHookId="m2-hook-context-rot"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[400+ 文件仓库] ──► [.cursorignore 过滤产物/.env] ──► [wiki/index.md 1行导览]
+                                                            │
+                                                            ▼
+[3 轮无果 -> Scratchpad 重开] ◄── [仅挂载 3 个核心 @文件] ◄── [rg 精准符号定位]
+```
+
 ### 三文件切片法、项目 `index.md` 与 `Agent Scratchpad`
 
 面对多文件仓库接口修改（例如给 `workspace-ticket-kb` 重命名字段），不要丢给 AI `@codebase`，而是配合以下三件轻工具保持高信噪比：
@@ -45,6 +54,10 @@ export const cleanContextPlan: ContextSlicePlan = {
 1. **`.cursorignore` 物理降噪**：把 `dist/`、`coverage/`、大型静态数据集与构建缓存挡在索引之外；
 2. **项目级 `wiki/index.md` 地图（源自 Decoding AI LLM Wiki）**：用 1 行摘要描述每个模块职责与主入口文件，替代每次全仓扫描；
 3. **外置 `Scratchpad` 状态本（源自 MS AI Agents Lesson 12）**：连续 3 轮未定位原因时，把已排除假设、已修改文件和当前唯一未解报错写入外置草稿，重开纯净对话。
+
+#### 上下文切片工程法则：为什么 3 个 `@` 文件通常是最优解？
+- 任何一个垂直切片修改本质上只串联三个核心文件：**契约类型定义（Schema）**、**服务端路由处理（Handler）** 与 **前端请求客户端（Client）**。
+- 超过 5 个文件的需求通常意味着你把多个互不相关的功能混进了同一次对话；应当先拆出独立任务，避免长窗口诱发模型遗漏早期约束。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -71,5 +84,37 @@ export const cleanContextPlan: ContextSlicePlan = {
 - **已排除分支**：鉴权中间件无需改动（已通过 tsc）
 - **唯一未解错误**：TS2339 on src/web/TicketForm.tsx line 42
 - **下步禁止动作**：禁止检索 dist/ 与 legacy-backup/
+```
+:::
+
+:::scrollycode{id="m2-scrolly-scratchpad-gen" title="扩展实战 3：用自动化交接生成函数导出纯净 Scratchpad"}
+::::step{id="step-dump-all" file="context-before.ts" lines="1-5"}
+直接把整个 800 行历史控制台日志拼接到下一轮提示词，导致新窗口继承了旧干扰假设。
+::::
+::::step{id="step-compact-handoff" file="context-after.ts" lines="1-14"}
+限定 Scratchpad 只保留目标、允许文件、排除支路与唯一报错摘要四个强约束字段，控制交接成本在 300 Token 内。
+::::
+```ts twoslash file=context-before.ts
+// ❌ 完整转储长聊天与全套构建报错
+export function carryOverNoise(fullLogs: string[]): string {
+  return fullLogs.join("\n");
+}
+```
+```ts twoslash file=context-after.ts
+// ✅ 生成低噪音 4 字段交接摘要重启对话
+export interface ScratchpadHandoff {
+  goal: string;
+  lockedFiles: string[];
+  ruledOutHypotheses: string[];
+  singleBlockingError: string;
+}
+export function formatCleanHandoff(h: ScratchpadHandoff): string {
+  return [
+    `Goal: ${h.goal}`,
+    `Files: ${h.lockedFiles.slice(0, 3).join(", ")}`,
+    `Excluded: ${h.ruledOutHypotheses.join("; ")}`,
+    `Error: ${h.singleBlockingError.slice(0, 240)}`,
+  ].join("\n");
+}
 ```
 :::

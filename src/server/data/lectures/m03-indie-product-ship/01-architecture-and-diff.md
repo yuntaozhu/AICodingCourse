@@ -55,6 +55,15 @@ export async function recordWebhookOnce(
 
 :::concept{id="m3-concept-arch-mechanics" requiresPriorHookId="m3-hook-webhook-bypass"}
 ::::slot{type="narrative"}
+### 控制流与信任边界架构图
+
+```text
+[Stripe / 外部回调] ──► [express.raw() 保留 Buffer] ──► [300s 窗口 + timingSafeEqual]
+                                                                   │
+                                                                   ▼
+[前端轮询最新订单状态] ◄── [INSERT 捕获 23505 返回 200] ◄── [服务端校验 ownerUserId(403)]
+```
+
 ### 垂直切片（Vertical Slice）开发节奏与支付幂等契约
 
 独立开发者最容易先花 3 天把 8 个前端界面全部画完，最后发现核心登录与支付回调全靠前端假数据撑着（即典型 70% 烂尾）。
@@ -62,6 +71,11 @@ export async function recordWebhookOnce(
 
 1. **Bootstrapper 阶段（0–1 小时）**：跑通 1 条最小核心切片，只允许存单条完整验证流程路径；
 2. **Iterator 阶段（上线前）**：补全 4 项生产防御——Webhook 原始报文验签、时间窗防重放、数据库 `23505` 幂等锁、错误分类日志。
+
+#### `after.ts` 生产防御四道锁剖析
+1. **原始字节锁**：直接针对网络层 `Buffer` 计算摘要，拒绝任何反序列化后再拼字符串的变通做法。
+2. **长度预检锁**：调用 `crypto.timingSafeEqual(a, b)` 前必须先校验 `a.length === b.length`，否则长度不等时会直接抛出异常导致 500 崩溃。
+3. **数据库唯一约束锁**：利用 `23505` 错误码识别重复回调，仅把未知数据库错误重新抛出触发告警。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
@@ -88,6 +102,41 @@ export function registerWebhookBroken(app: { use: Function; post: Function }, js
 export function registerWebhookSafe(app: { use: Function; post: Function }, rawParser: Function, jsonParser: Function) {
   app.post('/api/webhooks/stripe', rawParser({ type: 'application/json' }), (req: { body: Buffer }) => req.body);
   app.use(jsonParser());
+}
+```
+:::
+
+:::scrollycode{id="m3-scrolly-idor-guard" title="扩展实战 3：封堵有 401 无 403 的 IDOR 水平越权路由"}
+::::step{id="step-idor-bug" file="ticket-route-before.ts" lines="1-5"}
+路由只检查 req.authUser 是否存在（防住 401），查询工单详情却只用了 params.id，导致登录用户可跨号偷看他人单据。
+::::
+::::step{id="step-owner-guard" file="ticket-route-after.ts" lines="1-12"}
+在数据库 WHERE 条件中强制绑定 ownerUserId，并区分管理员角色与普通用户所有权，未命中返回 403/404。
+::::
+```ts twoslash file=ticket-route-before.ts
+// ❌ IDOR 漏洞：只校验是否登录，不校验资源是否属于当前用户
+export async function getTicketUnsafe(
+  authUserId: number | null,
+  ticketId: number,
+  findById: (id: number) => Promise<{ id: number; ownerId: number } | null>
+) {
+  if (!authUserId) return { status: 401 as const };
+  const ticket = await findById(ticketId);
+  return { status: 200 as const, ticket };
+}
+```
+```ts twoslash file=ticket-route-after.ts
+// ✅ 所有权校验防 IDOR：非本人且非管理员一律拦截返回 403
+export async function getTicketSafe(
+  authUser: { id: number; isStaff: boolean } | null,
+  ticketId: number,
+  findOwned: (id: number) => Promise<{ id: number; ownerId: number } | null>
+) {
+  if (!authUser) return { status: 401 as const };
+  const ticket = await findOwned(ticketId);
+  if (!ticket) return { status: 404 as const };
+  if (ticket.ownerId !== authUser.id && !authUser.isStaff) return { status: 403 as const };
+  return { status: 200 as const, ticket };
 }
 ```
 :::
