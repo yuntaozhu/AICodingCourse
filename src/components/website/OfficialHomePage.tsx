@@ -19,17 +19,14 @@ import { AUTHOR_PROFILE_CONFIG, getPublishedBlogPosts } from "@/data/blogPosts";
 import { CASE_STUDY_RECORDS, MATURITY_BADGE_MAP } from "@/data/caseStudies";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
 import { M13_GOV_SIMULATION_DISCLAIMER } from "@/data/courseWorkspaceStore";
-import { MODULE_QUIZZES } from "@/data/moduleQuizzes";
 import {
   EIGHT_CONTROL_LEVERS,
   getAllPublicTrackSyllabi,
 } from "@/lib/contracts/trackSyllabus";
 import {
   fetchCatalog,
-  previewM1QuizApi,
   submitInquiry,
   type CatalogResponse,
-  type PreviewM1QuizResponse,
 } from "@/lib/apiClient";
 import ProjectIntakeWidget from "./ProjectIntakeWidget";
 import WebsiteNavbar, { type WebsitePageRoute } from "./WebsiteNavbar";
@@ -89,14 +86,6 @@ export default function OfficialHomePage({
 }: OfficialHomePageProps) {
   const { session } = useAuth();
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
-  const [demoTab, setDemoTab] = useState<"sandbox" | "quiz">("sandbox");
-  const [activeControlIdx, setActiveControlIdx] = useState(1);
-
-  const [previewAnswers, setPreviewAnswers] = useState<Record<string, number>>({});
-  const [previewGrades, setPreviewGrades] = useState<
-    Record<string, PreviewM1QuizResponse["questionResults"][number]>
-  >({});
-  const [previewQuizError, setPreviewQuizError] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   // B2B / Cohort Lead Inquiry form state (strictly separated from personal project intake)
@@ -123,7 +112,6 @@ export default function OfficialHomePage({
   }, [session?.hasPaidAccess]);
 
   const metrics = getPublicCourseMetrics();
-  const m1SampleQuestions = MODULE_QUIZZES.m1.questions.slice(0, 2);
   const selfPacedProduct = catalog?.products.find((p) => p.productType === "self_paced");
   const cohortProduct = catalog?.products.find((p) => p.productType === "cohort_mentored");
   const activeCohort = catalog?.activeCohorts[0];
@@ -328,137 +316,22 @@ export default function OfficialHomePage({
         </div>
       </section>
 
-      {/* SECTION 2: Human-AI Collaboration Process & How the Curriculum Assists */}
+      {/* SECTION 2: Coding Everything -> AI Coding + Second Brain */}
       <section id="method-demo" className="border-b border-slate-200 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-3xl">
-              <div className="text-xs font-mono font-semibold text-sky-700">
-                DUAL-BAYESIAN COGNITIVE RESONANCE × 人机协同过程
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                在实践项目的深入中，看清「可塑活体沙盒」如何搭起可控人机系统
-              </h2>
-              <p className="text-sm sm:text-[15px] text-slate-600 leading-[1.7]">
-                点击下方不同阶段和案例方向，直接对比“一键代劳为什么会越改越乱”。每一步都有先验试错和反例对比，帮你把判断权留在自己手里。
-              </p>
+          <div className="space-y-2.5 max-w-3xl">
+            <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
+              CODING EVERYTHING · 从驾驭工具，到构建你的第二外脑
             </div>
-
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs shrink-0 self-start">
-              <button
-                type="button"
-                onClick={() => setDemoTab("sandbox")}
-                className={`px-3.5 py-2 rounded-lg font-medium cursor-pointer transition-colors ${
-                  demoTab === "sandbox"
-                    ? "bg-sky-700 text-white font-semibold shadow-sm"
-                    : "text-slate-700 hover:text-slate-950"
-                }`}
-              >
-                人机协同过程演示
-              </button>
-              <button
-                type="button"
-                onClick={() => setDemoTab("quiz")}
-                className={`px-3.5 py-2 rounded-lg font-medium cursor-pointer transition-colors ${
-                  demoTab === "quiz"
-                    ? "bg-sky-700 text-white font-semibold shadow-sm"
-                    : "text-slate-700 hover:text-slate-950"
-                }`}
-              >
-                2 题协同认知自测
-              </button>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+              聊天窗口关掉就归零；通过 AI Coding 驾驭 AI，才能长出属于你的「第二外脑」
+            </h2>
+            <p className="text-sm sm:text-[15px] text-slate-600 leading-[1.75]">
+              首屏的控制台帮你管住当下每一次输出，而更长远的价值在于留住资产——把你的判断标准、行业红线与一手资料编码进结构化系统，大模型每次升级，你的第二外脑都会跟着增值。
+            </p>
           </div>
 
-          {demoTab === "sandbox" ? (
-            <CollabProcessShowcase
-              activeStageIdx={activeControlIdx}
-              onSelectStage={setActiveControlIdx}
-              onEnterWorkspace={onEnterWorkspace}
-            />
-          ) : (
-            <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-                <div className="text-sm font-bold text-slate-900">
-                  M1 控制面即时自测（无需登录，点击选项核对真实原因）
-                </div>
-                {previewQuizError && (
-                  <span className="text-xs text-rose-700 font-medium">{previewQuizError}</span>
-                )}
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {m1SampleQuestions.map((q, qIdx) => {
-                  const picked = previewAnswers[q.id];
-                  const grade = previewGrades[q.id];
-                  const answered = Boolean(grade);
-                  return (
-                    <div
-                      key={q.id}
-                      className="p-5 rounded-xl border border-slate-200 bg-white space-y-3 shadow-sm"
-                    >
-                      <div className="text-[11px] font-mono font-semibold text-sky-700">
-                        Q{qIdx + 1} · {q.topic}
-                      </div>
-                      <h3 className="text-[15px] font-bold text-slate-900 leading-snug">{q.question}</h3>
-                      <div className="space-y-2">
-                        {q.options.map((opt, oIdx) => {
-                          const isSelected = picked === oIdx;
-                          const isRightOpt = answered && grade && oIdx === grade.correctIndex;
-                          return (
-                            <button
-                              key={opt}
-                              type="button"
-                              onClick={() => {
-                                setPreviewAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
-                                setPreviewQuizError(null);
-                                void previewM1QuizApi({ [q.id]: oIdx })
-                                  .then((res) => {
-                                    const hit = res.questionResults.find(
-                                      (r) => r.questionId === q.id
-                                    );
-                                    if (hit) {
-                                      setPreviewGrades((prev) => ({ ...prev, [q.id]: hit }));
-                                    }
-                                  })
-                                  .catch(() => {
-                                    setPreviewQuizError("服务端体验判分暂不可用，请稍后再试。");
-                                  });
-                              }}
-                              className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-[13px] transition-colors cursor-pointer ${
-                                isRightOpt
-                                  ? "border-emerald-300 bg-emerald-50 text-emerald-950 font-medium"
-                                  : isSelected
-                                  ? answered
-                                    ? "border-rose-300 bg-rose-50 text-rose-900"
-                                    : "border-sky-600 bg-sky-50 text-sky-950"
-                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {answered && grade && (
-                        <div className="pt-2.5 border-t border-slate-200 text-[13px] text-slate-700 leading-[1.65]">
-                          <span
-                            className={
-                              grade.isCorrect
-                                ? "text-emerald-700 font-semibold mr-2"
-                                : "text-amber-700 font-semibold mr-2"
-                            }
-                          >
-                            {grade.isCorrect ? "判断准确：" : "再核对思路："}
-                          </span>
-                          {grade.explanation}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <CollabProcessShowcase onEnterWorkspace={onEnterWorkspace} />
         </div>
       </section>
 
