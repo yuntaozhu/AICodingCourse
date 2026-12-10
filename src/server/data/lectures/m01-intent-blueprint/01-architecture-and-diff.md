@@ -70,17 +70,17 @@ export async function submitTicketFeedback(
 | **DoD** | 看起来能运行即可 | `npx tsc --noEmit` 退出码为 0，且 `git diff --stat` 仅含白名单路径 |
 
 #### 何时留在 Tab 补全，何时切到 Plan → Agent
-- 单文件、15 行以内、接口签名已确定的局部补全：停留在 **Tab / Inline Edit**，人眼当场决定是否保留；
+- 单文件、15 行以内、接口签名已确定的局部补全：停留在 **Tab / Inline Edit**，人眼当场决定是否保留。
 - 跨 2 个及以上文件、涉及状态流转或数据结构调整：先按 `Shift+Tab` 进入 **Plan Mode**，审核通过影响清单后再切执行。
 
 #### 代码演进逐行深解：`after.ts` 为什么必须拆出三道显式拦截？
 1. `if (isRateLimited) return { status: 429 };`：限流拦截必须先于昂贵的数据库插入与业务校验执行，保护下游存储抗刷能力。
-2. `const tenantId = (input.tenantId ?? "").trim();`：永远不要信任客户端传来的非规范空白字符；边界长度与格式先在服务端收口。
+2. `const tenantId = (input.tenantId ?? "").trim();`：永远不要信任客户端传来的非规范空白字符。边界长度与格式先在服务端收口。
 3. `persist` 回调依赖注入：让业务逻辑不耦合具体数据库驱动，后续既可在内存假桩跑单元测试，也可无缝切入 Postgres 事务。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
-- **DORA 实证**：AI 工具会放大团队既有的规格制定与校验纪律；缺少边界约束时，生成速度提升会同步拉高部署返工率。
+- **DORA 实证**：AI 工具会放大团队既有的规格制定与校验纪律。缺少边界约束时，生成速度提升会同步拉高部署返工率。
 - **Cursor 规则配套**：可把四段式契约固定为项目模板，减少每次会话口头重复。
 ::::
 :::

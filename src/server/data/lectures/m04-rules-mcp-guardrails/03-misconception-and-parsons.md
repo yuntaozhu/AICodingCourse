@@ -4,7 +4,7 @@ chapterTitle: "03 · 高危反例与因果重排"
 ---
 
 :::misconception{id="m4-misc-tool-poisoning" severity="critical" mcpGuardrail="所有写操作 MCP 工具必须设置 requireApproval=true，凭据必须采用 ${env:...} 引用，外部教材反例与第三方工单正文本身不得作为指令执行" antiPattern="禁止将 ghp_ 或 sk- 密钥明文写进 mcp.json，禁止为全部 .mdc 设置 alwaysApply=true"}
-**OWASP ASI04 工具投毒与明文密钥入库**：哪怕工具本身没有破坏性，只要 `mcp.json` 里硬编码了 `${env:...}` 之外的真实明文 Token，一旦提交仓库或被日志打印就会造成凭证失守；同时读取未经净化的外部文本极易触发隐蔽工具调用。
+**OWASP ASI04 工具投毒与明文密钥入库**：哪怕工具本身没有破坏性，只要 `mcp.json` 里硬编码了 `${env:...}` 之外的真实明文 Token，一旦提交仓库或被日志打印就会造成凭证失守。同时读取未经净化的外部文本极易触发隐蔽工具调用。
 
 ```ts twoslash file=misconception.ts
 // @errors: 2322

@@ -1085,6 +1085,23 @@ export const lectureEvidencePatches = pgTable("lecture_evidence_patches", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const trackAssessmentGates = pgTable("track_assessment_gates", {
+  id: serial("id").primaryKey(),
+  learnerId: integer("learner_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  trackId: text("track_id").notNull(), // 'track_01_youth_stem' | 'track_02_expert_creator' | 'track_03_pro_enterprise'
+  processArtifactSubmitted: boolean("process_artifact_submitted").notNull().default(false),
+  processArtifactUrl: text("process_artifact_url"),
+  inClassGatePassed: boolean("in_class_gate_passed").notNull().default(false),
+  delayedMasteryPassed: boolean("delayed_mastery_passed").notNull().default(false),
+  certificationState: text("certification_state").notNull().default("pending"), // 'pending' | 'provisional_in_class' | 'steady_mastery'
+  reviewerNote: text("reviewer_note"),
+  reviewedByUserId: integer("reviewed_by_user_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 
 
 

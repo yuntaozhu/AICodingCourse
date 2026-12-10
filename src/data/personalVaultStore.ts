@@ -406,7 +406,7 @@ export function buildVaultMarkdownBundle(items: PersonalVaultItem[]): string {
     "",
     "```mermaid",
     "graph LR",
-    ...(mermaidEdges.length > 0 ? mermaidEdges : ['  M1["M1 双贝叶斯活体沙盒"] --> Vault["个人认知资产"]']),
+    ...(mermaidEdges.length > 0 ? mermaidEdges : ['  M1["M1 人机双向校准沙盒"] --> Vault["个人认知资产"]']),
     "```",
     "",
     "## 二、认知盲区与活体沙盒参数复现链接",

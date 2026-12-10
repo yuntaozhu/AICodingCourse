@@ -87,7 +87,7 @@ export function TicketSummaryCard({ status, count, onRetry }: TicketSummaryProps
 | **交互完整性** | 只有成功态，缺少空态/加载态，且写 `outline-none` | 强制声明 Loading / Empty / Error 三态及 `focus-visible:ring-2` |
 
 #### `10-ui-craft.mdc` 怎么让大模型不写出紫蓝渐变模板味？
-- 模型之所以默认生成发光紫蓝渐变，是因为训练集中充斥大量营销着陆页模板；如果你只说“高级感”，它只能退回高饱和度暗黑模版。
+- 模型之所以默认生成发光紫蓝渐变，是因为训练集中充斥大量营销着陆页模板。如果你只说“高级感”，它只能退回高饱和度暗黑模版。
 - 只有把白底色值、边框灰阶、`tabular-nums` 核对一致和明确禁区写进按 `src/components/**/*.tsx` 触发的 `.mdc` 规则，AI 生成的组件才会天然清透稳定。
 ::::
 

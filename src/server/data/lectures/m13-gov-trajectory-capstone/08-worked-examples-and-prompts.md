@@ -36,7 +36,20 @@ $ rg -n "ASI01|ASI06|deprecated" promptfooconfig.yaml
 ::::slot{type="narrative"}
 ### 本模块可直接复制的工程配置与调试速查
 
-- 按上述蓝图与验证命令在本地工作区完成真实变更演练，保存终端截图或退出码摘要。
+#### M13-Gov 无代码上线风险审签放行表（模拟治理评审模板）
+```yaml
+# Data PRD + Promptfoo 模拟审签记录
+reviewMode: simulated_trajectory_audit
+checks:
+  - name: cross_tenant_leak_guard
+    required: true
+  - name: deprecated_tombstone_exclusion
+    required: true
+  - name: hitl_write_pause
+    required: true
+decision: "Go | Conditional | No-Go"
+disclaimer: "本验收基于预制轨迹与固定评测集，不代表生产环境运行实测。"
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

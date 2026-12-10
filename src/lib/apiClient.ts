@@ -3010,3 +3010,119 @@ export function upgradeCohortLecturePinApi(cohortId: number, moduleId?: string) 
     body: JSON.stringify(moduleId ? { moduleId } : {}),
   });
 }
+
+// ==================== Three-Track Internal Docs, Assessment Gates & Phase 2 Sandboxes ====================
+
+export interface InternalInstructorDocPayload {
+  id: "control-architecture" | "curriculum-index";
+  filename: string;
+  title: string;
+  audienceNotice: string;
+  contentMarkdown: string;
+  loadedFromDisk: boolean;
+}
+
+export function fetchInternalInstructorDocsApi() {
+  return apiFetch<{ docs: InternalInstructorDocPayload[] }>(
+    "/api/instructor/internal-docs"
+  );
+}
+
+export interface MultiModelCompareCardDto {
+  blindSlot: "方案 A" | "方案 B" | "方案 C";
+  nodeId: "compare_fast" | "compare_balanced" | "compare_reasoning";
+  displayName: string;
+  modelId: string;
+  tier: "light" | "balanced" | "flagship";
+  ok: boolean;
+  degraded: boolean;
+  degradedReason?: string;
+  outputText: string;
+  forbiddenHits: string[];
+  missingFields: string[];
+  latencyMs: number;
+  estimatedCostCny: number;
+  executionMode: "live_api" | "deterministic_preview";
+}
+
+export interface MultiModelCompareResponseDto {
+  compareId: string;
+  createdAt: string;
+  scenarioTitle: string;
+  candidates: MultiModelCompareCardDto[];
+  reviewManifestMarkdown: string;
+}
+
+export function runMultiModelCompareApi(payload: {
+  scenarioTitle: string;
+  businessInput: string;
+  forbiddenWords: string[];
+  requiredFields: string[];
+  routeNodes?: Array<"compare_fast" | "compare_balanced" | "compare_reasoning">;
+  simulateTimeoutNode?: "compare_fast" | "compare_balanced" | "compare_reasoning";
+}) {
+  return apiFetch<MultiModelCompareResponseDto>("/api/sandbox/multi-model-compare", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface U09DynoSummaryDto {
+  totalSamples: number;
+  passedSamples: number;
+  passRatePct: number;
+  baselineTotal: number;
+  baselinePassed: number;
+  baselineRegressions: number;
+  hardTotal: number;
+  hardPassed: number;
+  p50LatencyMs: number;
+  p95LatencyMs: number;
+  avgCostCny: number;
+  totalCostCny: number;
+}
+
+export interface U09DynoRunResponseDto {
+  runId: string;
+  packId: "pack_a_extract_crutches" | "pack_b_monolith_routing";
+  packTitle: string;
+  sampleCount: number;
+  baselineMetrics: U09DynoSummaryDto;
+  currentMetrics: U09DynoSummaryDto;
+  delta: {
+    passRateDeltaPct: number;
+    p95LatencyDeltaMs: number;
+    avgCostDeltaCny: number;
+    costReductionPct: number;
+    removedCrutchCount: number;
+  };
+  sampleResults: Array<{
+    sampleId: string;
+    bucket: "baseline_success" | "hard_failure";
+    passed: boolean;
+    latencyMs: number;
+    costCny: number;
+    failureReason?: string;
+  }>;
+  reportMarkdown: string;
+}
+
+export function runU09DynoApi(payload: {
+  packId: "pack_a_extract_crutches" | "pack_b_monolith_routing";
+  packACrutches?: {
+    forced_5step_chain: boolean;
+    scare_prompt_300: boolean;
+    fragile_regex_12: boolean;
+  };
+  packBRouting?: {
+    dateExtractNode: "u09_extract_fast" | "u09_judge_strong";
+    textCleanNode: "u09_extract_fast" | "u09_judge_strong";
+    triageNode: "u09_extract_fast" | "u09_judge_strong";
+    complexJudgeNode: "u09_extract_fast" | "u09_judge_strong";
+  };
+}) {
+  return apiFetch<U09DynoRunResponseDto>("/api/sandbox/u09-dyno/run", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

@@ -14,7 +14,7 @@ void invalidCapability;
 ```
 :::
 
-:::misconception{id="m8-misc-worktree-collision" slideId="m8-xyflow-and-local-worktree" severity="critical" mcpGuardrail="长程多轮任务必须使用严格 JSON 数组 feature_list.json 单项推进；多并发 Coding Agent 必须使用各自独立的 git worktree 与只读调研权限" antiPattern="禁止让多个后台代理共享同一工作目录同时写盘，禁止使用自由格式 Markdown 文档充当可变完成状态账本"}
+:::misconception{id="m8-misc-worktree-collision" slideId="m8-xyflow-and-local-worktree" severity="critical" mcpGuardrail="长程多轮任务必须使用严格 JSON 数组 feature_list.json 单项推进。多并发 Coding Agent 必须使用各自独立的 git worktree 与只读调研权限" antiPattern="禁止让多个后台代理共享同一工作目录同时写盘，禁止使用自由格式 Markdown 文档充当可变完成状态账本"}
 **并发代理互踩与 Markdown 偷删待办**：当两个代理同处一个目录，`agent-a` 运行测试时 `agent-b` 恰好在改半截公共类型文件，结果双方看到对方的半成品报错反复互相覆盖回滚。
 
 ```ts twoslash file=misconception-2.ts
@@ -40,7 +40,7 @@ void unsafeAgent;
 
 ### 因果重排原理解析（为什么顺序错了就会失败）
 
-- **为什么 Initializer 必须先写出 `init.sh` 和 `feature_list.json`？** 统一环境验证脚本消除每轮重新摸索启动命令的损耗；严格 JSON 格式防止大模型用自然语言偷改待办。
+- **为什么 Initializer 必须先写出 `init.sh` 和 `feature_list.json`？** 统一环境验证脚本消除每轮重新摸索启动命令的损耗。严格 JSON 格式防止大模型用自然语言偷改待办。
 - **为什么每个交接周期都要带压缩摘要和 `prevRecordHash`？** 前者确保窗口重启后零丢失上下文，后者保证自建编码代理的审计链无法跳过中间验证步骤。
 ::::
 

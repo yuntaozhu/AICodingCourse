@@ -194,6 +194,9 @@ export function parseLectureFrontmatter(rawMd: string): {
       const val = stripYamlScalar(rawVal);
       if (key === "moduleId") fm.moduleId = val;
       else if (key === "moduleCode") fm.moduleCode = val;
+      else if (key === "trackId") fm.trackId = val;
+      else if (key === "displayCode") fm.displayCode = val;
+      else if (key === "internalUnit") fm.internalUnit = val;
       else if (key === "version") fm.version = val;
       else if (key === "ttlDays") fm.ttlDays = Number(val) || 180;
       else if (key === "spineRepo") fm.spineRepo = val;
@@ -526,7 +529,7 @@ function extractLightweightTsDiagnostics(code: string, isExpectErrorBlock: boole
   // Extract concise hover type signatures from exported/typed lines
   const hoverTokens: Array<{ text: string; typeDisplay: string; line: number }> = [];
   lines.forEach((l, idx) => {
-    const fnMatch = l.match(/export\s+(?:async\s+)?function\s+([a-zA-Z0-9_]+)\s*\(([^)]*)\)(?::\s*([^\{]+))?/);
+    const fnMatch = l.match(/export\s+(?:async\s+)?function\s+([a-zA-Z0-9_]+)\s*\(([^)]*)\)(?::\s*([^{]+))?/);
     if (fnMatch) {
       hoverTokens.push({
         text: fnMatch[1],
@@ -1176,7 +1179,12 @@ export function renderStudentMarkdownExport(
     `## 2. 讲义主干精读`,
   ];
 
+  let lastChapterTitle = "";
   for (const b of studentAst.blocks) {
+    if (b.chapterTitle && b.chapterTitle !== lastChapterTitle) {
+      lastChapterTitle = b.chapterTitle;
+      lines.push(``, `---`, ``, `## ${b.chapterTitle}`);
+    }
     lines.push(``, `### ${b.title}`);
     if (b.bodyMarkdown) lines.push("", b.bodyMarkdown);
     if (b.slots) {
@@ -1214,7 +1222,12 @@ export function renderTypstHandbookSource(studentAst: CompiledLectureStudentAst)
     ``,
   ];
 
+  let lastTypstChapter = "";
   for (const b of studentAst.blocks) {
+    if (b.chapterTitle && b.chapterTitle !== lastTypstChapter) {
+      lastTypstChapter = b.chapterTitle;
+      lines.push(`= ${escapeTypstText(b.chapterTitle)}`, ``);
+    }
     lines.push(`== ${escapeTypstText(b.title)}`);
     if (b.bodyMarkdown) {
       lines.push(escapeTypstText(b.bodyMarkdown), "");

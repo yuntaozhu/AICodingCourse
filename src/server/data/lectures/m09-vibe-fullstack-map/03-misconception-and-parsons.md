@@ -3,7 +3,7 @@ moduleId: m9
 chapterTitle: "03 · 高危反例与因果重排"
 ---
 
-:::misconception{id="m9-misc-vite-secret" severity="critical" mcpGuardrail="服务端凭据严禁使用 VITE_ 前缀暴露给前端；多租户查询必须在事务内使用 set_config(..., true)" antiPattern="禁止为了消除 CORS 或 401 报错而注释服务端鉴权，禁止在前端打包变量写入数据库与 API 密钥"}
+:::misconception{id="m9-misc-vite-secret" severity="critical" mcpGuardrail="服务端凭据严禁使用 VITE_ 前缀暴露给前端。多租户查询必须在事务内使用 set_config(..., true)" antiPattern="禁止为了消除 CORS 或 401 报错而注释服务端鉴权，禁止在前端打包变量写入数据库与 API 密钥"}
 **用 `VITE_` 暴露密钥与删鉴权修报错**：很多初学者看到后端报错 `Missing API Key` 后，顺手把密钥改成 `VITE_GEMINI_API_KEY` 并在前端直接 `fetch`，导致整条密钥随着静态 JS 暴露给所有访客。
 
 ```ts twoslash file=misconception.ts
@@ -15,7 +15,7 @@ void leakedSecret;
 ```
 :::
 
-:::misconception{id="m9-misc-global-set-leak" slideId="m9-pglite-tx-lab" severity="critical" mcpGuardrail="数据库连接池环境下设置租户会话变量必须包裹在事务内并使用 set_config(..., true) 或 SET LOCAL；禁止客户端直接访问敏感表" antiPattern="禁止在连接池连接上执行无作用域的全局 SET 语句，禁止用前端 fetch no-cors 掩盖服务端跨域配置缺陷"}
+:::misconception{id="m9-misc-global-set-leak" slideId="m9-pglite-tx-lab" severity="critical" mcpGuardrail="数据库连接池环境下设置租户会话变量必须包裹在事务内并使用 set_config(..., true) 或 SET LOCAL。禁止客户端直接访问敏感表" antiPattern="禁止在连接池连接上执行无作用域的全局 SET 语句，禁止用前端 fetch no-cors 掩盖服务端跨域配置缺陷"}
 **连接池中的「幽灵租户号」**：Node/Express 应用复用同一批 PostgreSQL 长连接。
 如果在事务外执行全局 `SET app.current_tenant_id = 'acme'`，请求结束连接归还池中，下一位属于 `beta` 租户的请求就会读取或写入 `acme` 的数据。
 

@@ -63,13 +63,13 @@ anchors:
 
 :::concept{id="m12-concept-rls-wiki" slideId="m12-acl-prefilter-rls" requiresPriorHookId="m12-hook-acl-leak"}
 ::::slot{type="narrative"}
-本课主线只讲透三件事：第一，**按场景选知识库路线，不把万物都塞进向量库**——百篇级个人或小团队高频复利资产优先做持久化 **LLM Wiki**（`raw/` 只读原材 → `wiki/` 编译笔记 → `index.md` + `log.md`）；万级文档与强多租户隔离的线上服务必须用 **PostgreSQL `RESTRICTIVE` RLS + 混合检索**；第二，**检索前强过滤**与三层记忆隔离（文档库、短期草稿、跨会话记忆一律带 `tenant_id` 与 `status='active'` 硬锁）；第三，**Agentic 充分性核验与 `[docId]` 集合交集校验**，引用编号不在当轮检索集中时立即拒答。
+本课主线只讲透三件事：第一，**按场景选知识库路线，不把万物都塞进向量库**——百篇级个人或小团队高频复利资产优先做持久化 **LLM Wiki**（`raw/` 只读原材 → `wiki/` 编译笔记 → `index.md` + `log.md`）。万级文档与强多租户隔离的线上服务必须用 **PostgreSQL `RESTRICTIVE` RLS + 混合检索**。第二，**检索前强过滤**与三层记忆隔离（文档库、短期草稿、跨会话记忆一律带 `tenant_id` 与 `status='active'` 硬锁）。第三，**Agentic 充分性核验与 `[docId]` 集合交集校验**，引用编号不在当轮检索集中时立即拒答。
 ::::
 
 ::::slot{type="fact" ttlDays="60" bookIds="paper-graph-rag-survey,database-internals,building-apps-ai-agents,hands-on-llms,paper-lets-verify-step-by-step"}
 - **Anthropic《Contextual Retrieval》**：在切片前注入上下文前缀与混合检索，可使检索失败率依次降低：**Contextual Embeddings (-35%) → + Contextual BM25 (-49%) → + Rerank (-67%)**。
-- **PostgreSQL 生产 RLS 铁律**：表必须开启 `ENABLE` 与 `FORCE ROW LEVEL SECURITY` 并配合 **`AS RESTRICTIVE`** 策略；事务内只用 `set_config('app.current_tenant_id', $1, true)`，禁用连接池全局 `SET` 与 `BYPASSRLS`。
-- **原典溯源**：`[database-internals P.112–118]`；`[paper-graph-rag-survey P.4–7]`；`[building-apps-ai-agents P.85–92]`。
+- **PostgreSQL 生产 RLS 铁律**：表必须开启 `ENABLE` 与 `FORCE ROW LEVEL SECURITY` 并配合 **`AS RESTRICTIVE`** 策略。事务内只用 `set_config('app.current_tenant_id', $1, true)`，禁用连接池全局 `SET` 与 `BYPASSRLS`。
+- **原典溯源**：`[database-internals P.112–118]`。`[paper-graph-rag-survey P.4–7]`。`[building-apps-ai-agents P.85–92]`。
 ::::
 
 ::::slot{type="primer" audience="all"}
@@ -85,7 +85,7 @@ anchors:
 ::::slot{type="narrative"}
 ### 模块学习目标与在课程中的承接位置
 
-**课程 DAG 承接定位**：`M12` 是整个系统里最考验数据隐私隔离与检索精度的一课。它上承 `M9`/`M3` 的数据库事务与 `M11` 的 Data PRD 敏感分级，下行直通 `M13-Gov`/`M13-Eng` 毕业红队测试；学会对比编译式 `LLM Wiki` 与多租户 `PGlite` `RESTRICTIVE RLS` 混合 RAG 后，才不会用“一句话提示词”代替数据库权限隔离。
+**课程 DAG 承接定位**：`M12` 是整个系统里最考验数据隐私隔离与检索精度的一课。它上承 `M9`/`M3` 的数据库事务与 `M11` 的 Data PRD 敏感分级，下行直通 `M13-Gov`/`M13-Eng` 毕业红队测试。学会对比编译式 `LLM Wiki` 与多租户 `PGlite` `RESTRICTIVE RLS` 混合 RAG 后，才不会用“一句话提示词”代替数据库权限隔离。
 
 - 掌握本模块的核心工程控制契约与验证手段。
 
@@ -96,8 +96,8 @@ anchors:
 
 | 维度 | 传统手工开发 | AI 辅助工程（受控规范） |
 | :--- | :--- | :--- |
-| **知识库职责定位** | 开发文档给程序员看；线上数据库表给运行应用查询。 | 切忌混淆！工程 KB（Rules/PDF 书单）供 Coding Agent 读代码；运行时 KB（Ingestion/ACL/Citation/Eval）供线上应用动态检索。 |
-| **权限与时效控制** | SQL WHERE tenant_id = ? AND is_active = 1 硬过滤。 | 极易失误做成“先全库向量检索 Top-K，再靠 Prompt 嘱咐不要泄密”；必须坚持检索前强过滤 + Tombstone 淘汰。 |
+| **知识库职责定位** | 开发文档给程序员看。线上数据库表给运行应用查询。 | 切忌混淆！工程 KB（Rules/PDF 书单）供 Coding Agent 读代码。运行时 KB（Ingestion/ACL/Citation/Eval）供线上应用动态检索。 |
+| **权限与时效控制** | SQL WHERE tenant_id = ? AND is_active = 1 硬过滤。 | 极易失误做成“先全库向量检索 Top-K，再靠 Prompt 嘱咐不要泄密”。必须坚持检索前强过滤 + Tombstone 淘汰。 |
 | **循环失控防御** | 有限重连与固定超时抛错。 | Agent 工具循环必须强制配 maxSteps、单工具超时、费用预算熔断与 HITL 挂起中断点。 |
 
 - **瓶颈转移结论**：工程重灾区从“调通大模型聊天 API”转为“堵住 RAG 越权漏出、过期召回、无依据编造与工具循环耗尽配额”。
@@ -117,7 +117,7 @@ anchors:
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- **Anthropic《Contextual Retrieval》**：孤立切片常造成上下文丢失或专有错误码匹配失灵；加入 Contextual Embeddings + BM25 + Rerank 可将检索失败率降低最高 **67%**。
+- **Anthropic《Contextual Retrieval》**：孤立切片常造成上下文丢失或专有错误码匹配失灵。加入 Contextual Embeddings + BM25 + Rerank 可将检索失败率降低最高 **67%**。
 - **OWASP `ASI06`（内存与 RAG 投毒）**：长期跨会话记忆与向量文档必须同样纳入 `tenant_id` 与版本审核隔离，禁止把未校验用户陈述直接归档为全局长期事实。
 ::::
 :::

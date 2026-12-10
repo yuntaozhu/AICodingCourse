@@ -21,7 +21,7 @@ export const ROUTING_POLICY: Record<'simple' | 'complex', 'fast-lite' | 'reasoni
   complex: 'reasoning',
 };
 ```
-- **AI 协作规范**：当同逻辑在全库出现 3 次以上再切 Strategy 边界并附简明 ADR；稳定提示前缀放请求顶部。
+- **AI 协作规范**：当同逻辑在全库出现 3 次以上再切 Strategy 边界并附简明 ADR。稳定提示前缀放请求顶部。
 - **代价与反例警示**：需要额外花 10 分钟评估抽象点并编写 1 份简明 ADR，避免为了假想需求过度设计。
 - **客观验收项**：
   - 相同提示词前缀命中 KV Cache

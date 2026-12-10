@@ -20,6 +20,12 @@ import {
 import { MODULE_QUIZZES } from "@/data/moduleQuizzes";
 import { getModuleTeachingPackage } from "@/data/moduleTeachingPackages";
 import {
+  getAllPublicTrackSyllabi,
+  type ProductTrackId,
+} from "@/lib/contracts/trackSyllabus";
+import MultiModelCompareSandbox from "./MultiModelCompareSandbox";
+import U09BombDisposalDyno from "./U09BombDisposalDyno";
+import {
   COURSE_LABS,
   COURSE_TRACKS,
   LEARNER_PATHS,
@@ -88,6 +94,12 @@ export default function CourseCatalogHome({
   const { session } = useAuth();
   const [selectedPathId, setSelectedPathId] = useState<LearnerPersonaId | "all">("all");
   const [selectedTrackId, setSelectedTrackId] = useState<TrackId | "all">("all");
+  const [activeProductTrackId, setActiveProductTrackId] = useState<ProductTrackId>(
+    "track_03_pro_enterprise"
+  );
+  const productTracks = getAllPublicTrackSyllabi();
+  const activeProductTrack =
+    productTracks.find((t) => t.trackId === activeProductTrackId) || productTracks[0];
   const [exportingHandbook, setExportingHandbook] = useState(false);
   const [handbookNotice, setHandbookNotice] = useState<string | null>(null);
   const [threeStateModules, setThreeStateModules] = useState<ThreeStateModuleProgress[]>([]);
@@ -192,14 +204,14 @@ export default function CourseCatalogHome({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-sky-700">
-            <span>CODING EVERYTHING 项目学院 · 双贝叶斯活体工作台 · v4.1</span>
+            <span>CODING EVERYTHING 项目学院 · 人机双向校准活体工作台 · v4.1</span>
             <span className="text-slate-500">
               当前视角：{workspaceState.viewMode === "instructor" ? "教师备课视图" : "学员学习视图"}
             </span>
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              业务问题 → 系统边界 → 双贝叶斯协同 → 确定性验证 → 活体数字资产
+              业务问题 → 系统边界 → 人机双向校准 → 确定性验证 → 可复用数字资产
             </h1>
             <p className="text-[15px] text-slate-600 leading-[1.7] max-w-3xl">
               将抽象工程知识编译为「可塑的活体认知沙盒」：按 Track 1（控制面基本功）→ Track 2（长程软件 Harness）→ Track 3（Agent 蓝图、运行时 KB 与双轨 Capstone）组织 14 个课程模块，并与 Project Studio、对比式认知测验、只读助教 Tutor 与教师雾图审校联动。
@@ -339,6 +351,84 @@ export default function CourseCatalogHome({
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Three-Track Product Path Switcher + Track-Specific Interactive Tools */}
+      <section className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="text-[11px] font-mono font-semibold text-sky-700">
+              THREE-TRACK WORKSPACE · 按受众裁剪的三条独立产品路径
+            </div>
+            <h2 className="text-lg font-bold text-slate-900">
+              {activeProductTrack.publicDisplayName} · {activeProductTrack.tagline}
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {productTracks.map((t) => (
+              <button
+                key={t.trackId}
+                type="button"
+                onClick={() => setActiveProductTrackId(t.trackId)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                  activeProductTrackId === t.trackId
+                    ? "bg-sky-700 text-white border-sky-700 shadow-sm"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                {t.shortLabel}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          {activeProductTrack.modules.map((mod) => (
+            <div
+              key={mod.displayCode}
+              className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2"
+            >
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono font-semibold text-sky-700">
+                  {mod.displayCode}
+                </div>
+                <div className="text-xs font-bold text-slate-900 leading-snug">{mod.title}</div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">{mod.summary}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenModule(mod.mappedModuleIds[0])}
+                className="text-left text-[11px] font-semibold text-sky-700 hover:underline pt-1 cursor-pointer"
+              >
+                打开对应实操单元 →
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs">
+          <div>
+            <div className="font-mono text-[10px] font-semibold text-emerald-700">唯一过程产出</div>
+            <div className="font-semibold text-slate-900 mt-0.5">
+              {activeProductTrack.assessment.processArtifactTitle}
+            </div>
+          </div>
+          <div>
+            <div className="font-mono text-[10px] font-semibold text-emerald-700">当堂硬门</div>
+            <div className="font-semibold text-slate-900 mt-0.5">
+              {activeProductTrack.assessment.inClassGateTitle}
+            </div>
+          </div>
+          <div>
+            <div className="font-mono text-[10px] font-semibold text-emerald-700">延迟稳态硬门</div>
+            <div className="font-semibold text-slate-900 mt-0.5">
+              {activeProductTrack.assessment.delayedGateTitle}
+            </div>
+          </div>
+        </div>
+
+        {activeProductTrackId === "track_02_expert_creator" && <MultiModelCompareSandbox />}
+        {activeProductTrackId === "track_03_pro_enterprise" && <U09BombDisposalDyno />}
       </section>
 
       {/* Skill Readiness Summary Bar */}

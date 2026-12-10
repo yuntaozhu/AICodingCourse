@@ -15,7 +15,7 @@ void riskyPolicy;
 :::
 
 :::misconception{id="m6-misc-self-review-echo" slideId="m6-self-bias-and-sleeper" severity="critical" mcpGuardrail="后台异步 PR 必须按单 Issue 小粒度拆单，并启用全新隔离的只读 Code-Reviewer 会话分别检查权限边界、CRLF 日志与秘密扫描" antiPattern="禁止用写出该 PR 的同一对话上下文自检并一键合并，禁止夜间挂机批量向 main 分支自动提交未审变更"}
-**同源上下文自写自审的偏见陷阱**：生成代码的那段长会话里早已充满“为什么这样写合理”的推理顺风耳，再让同一个窗口自我审校，往往只会顺着既有逻辑打出 `LGTM`；即使其中混入了未经转义的用户输入日志或隐蔽旁路条件也极难被自查出来。
+**同源上下文自写自审的偏见陷阱**：生成代码的那段长会话里早已充满“为什么这样写合理”的推理顺风耳，再让同一个窗口自我审校，往往只会顺着既有逻辑打出 `LGTM`。即使其中混入了未经转义的用户输入日志或隐蔽旁路条件也极难被自查出来。
 
 ```ts twoslash file=misconception-2.ts
 // @errors: 2322

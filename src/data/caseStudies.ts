@@ -578,6 +578,120 @@ export const CASE_STUDY_RECORDS: CaseStudyRecord[] = [
     ],
     courseBranchSteps: AI_COACH_COURSE_BRANCH,
   },
+  {
+    id: "coding-video",
+    code: "Case 07",
+    title: "Coding_video：可复用 AI 视频工程流水线",
+    subtitle: "五层品牌配置 + 代码直调视频模型 + 确定性引擎合成字幕 + 哈希缓存局部重拍",
+    domain: "enterprise-product",
+    domainLabel: "企业 AI 产品项目",
+    audienceLane: "enterprise",
+    maturityStatus: "implemented",
+    maturityLabel: "已实现（开源真实仓库）",
+    simulationVsRealNote:
+      "真实开源仓库（yuntaozhu/Coding_video），由课程主理人创建并带领学生落地；包含品牌配置、哈希缓存与画质音画门禁。",
+    coursePathLabel: "产品线三 · U01–U09 生产控制面标杆",
+    moduleIds: ["m1", "m4", "m5", "m7", "m11", "m13-eng"],
+    starterTemplateSlug: null,
+    patternTags: ["状态机", "五层契约", "哈希缓存", "画质音画门禁"],
+    publicUrl: "https://github.com/yuntaozhu/Coding_video.git",
+    publicUrlLabel: "查看 Coding_video 开源仓库",
+    consentBoundary: "公开开源项目，可直接用于企业研发与创作者工作坊实战对照。",
+    isPrimaryPillar: true,
+    template: {
+      problem:
+        "做系列 AI 视频时每条片子重新抽卡，品牌配色与文案合规禁词留不住；在节点画布里连几十条线形成蜘蛛网，换个视频模型就全盘重画。",
+      whatWasBuilt:
+        "五层资产配置仓库 + Python 状态机直调视频大模型（仅生成 3–8 秒无字动态画面）+ Remotion/FFmpeg 确定性渲染字幕与图表 + sha256 哈希缓存与音画漂移门禁。",
+      learnerRoleAndContribution:
+        "主理人与学生共同把品牌配色、文案禁词、镜头脚本与审核清单写成稳定配置，做到改一镜不重渲全片。",
+      deliverables: "可继承的品牌配置仓库、局部重拍脚本与绑定成片数字指纹的审片单。",
+      verificationMethod: "画质纯度检查（禁止非确定随机函数）+ 1.5 秒音画漂移上限门禁 + 文案禁词拦截。",
+      currentStageAndLimits:
+        "已在多条真实系列视频中跑通；高算力视频模型生成耗时与成本仍需通过预算熔断与哈希缓存控制。",
+    },
+    workflowSteps: [
+      "把品牌主色、样式与文案合规禁词抽离为五层配置文件",
+      "代码直调视频模型只生成 3–8 秒无字动态画面，禁用巨型节点图",
+      "字幕、标题与数据图表统一交由确定性渲染引擎合成",
+      "按提示词与参数哈希缓存分镜，改一镜不重渲全片",
+      "运行画质纯度与音画漂移门禁，输出带数字指纹的审片单",
+    ],
+  },
+  {
+    id: "quant-control-lab",
+    code: "Case 08",
+    title: "数据分析与量化风控：模型提线索，代码管风控",
+    subtitle: "确定性二阶差分清洗与防未来函数回测核 + 大模型非结构化研报线索提取",
+    domain: "research-modeling",
+    domainLabel: "研究与计算建模",
+    audienceLane: "enterprise",
+    maturityStatus: "demo_simulated",
+    maturityLabel: "演示 / 教学沙盒（严格风控边界）",
+    simulationVsRealNote:
+      "课程教学标准范式与防欺骗校验实验，不构成任何投资建议，也不承诺交易收益。",
+    coursePathLabel: "产品线三 · U02/U05/U06 校验与熔断标杆",
+    moduleIds: ["m5", "m6", "m11", "m12", "m13-eng"],
+    starterTemplateSlug: null,
+    patternTags: ["防未来函数", "野点清洗", "风控熔断", "对抗样本校验"],
+    consentBoundary: "仅用于数据处理与风控边界工程训练，严禁将模型输出直接接入无人值守实盘下单。",
+    isPrimaryPillar: true,
+    template: {
+      problem:
+        "把原始脏数据表直接喂给大模型边看边算，极易编造趋势、漏掉异常野点，或在策略回测中暗藏未来函数与漏算滑点手续费。",
+      whatWasBuilt:
+        "确定性数据清洗脚本（二阶差分野点剔除）+ 防未来函数历史回测核 + 结构化研报因子抽取器 + 仓位与费用硬熔断闸门。",
+      learnerRoleAndContribution:
+        "学习者把“信息提取”与“算术风控”物理分开：大模型只负责读研报吐结构化信号，所有回测、滑点扣减与熔断全由确定性代码守住。",
+      deliverables: "防欺骗校验脚本、双半区回归测试集与风控审批断点配置。",
+      verificationMethod: "独立对抗样本集校验 + 防未来函数断言 + 仓位与费用硬熔断测试。",
+      currentStageAndLimits:
+        "用于教学验证与策略工程规范演练；真实生产交易须由持牌或合规风控体系独立审核。",
+    },
+    workflowSteps: [
+      "确定性脚本先做二阶差分清洗、野点剔除与统计边界检验",
+      "大模型批量读取研报与舆情，仅输出强类型结构化因子信号",
+      "防未来函数回测核独立扣减滑点与手续费并验证指标",
+      "任何高风险决策或仓位变动必须经过硬熔断与人工审批断点",
+    ],
+  },
+  {
+    id: "indigo-mind",
+    code: "Case 09",
+    title: "INDIGO-MIND：高信噪比个人外脑与知识循环原型",
+    subtitle: "本地主权知识内核 + 剥离生活杂讯 + 权限裁剪视图一核多用",
+    domain: "personal-learning",
+    domainLabel: "个人学习与考试诊断",
+    audienceLane: "both",
+    maturityStatus: "demo_simulated",
+    maturityLabel: "架构原型（个人主权知识循环）",
+    simulationVsRealNote:
+      "真实个人外脑三层架构原型，用于课程讲解“高信噪比抽屉记忆、旧规矩废止淘汰与权限裁剪视图”。",
+    coursePathLabel: "产品线二 模块 2 / 产品线三 U03 标杆",
+    moduleIds: ["m2", "m8", "m12"],
+    starterTemplateSlug: null,
+    patternTags: ["高信噪比外脑", "按需挂载", "废止淘汰", "权限裁剪视图"],
+    consentBoundary: "个人主权设备本地运行思路，对外发布与社群视图必须经过显式权限裁剪。",
+    isPrimaryPillar: true,
+    template: {
+      problem:
+        "把日常闲聊、临时草稿与过时规范一股脑塞进对话历史或知识库，导致模型越聊越乱、拿废止旧规则答复新问题。",
+      whatWasBuilt:
+        "三层个人外脑原型：本地主权内核仅保留判断、信念与核心想法；新课题按需挂载，公开作品与收藏定期回流校准，并按权限裁剪输出投研、社群与长篇写作视图。",
+      learnerRoleAndContribution:
+        "学习者把自己的专业资料按“我是谁、服务谁、核心原则、权威依据、当前任务”分层建抽屉，并给过时文件打废止标记。",
+      deliverables: "个人外脑抽屉目录规范、废止标记规则与无出处拒答清单。",
+      verificationMethod: "新旧规则冲突抽检 + 无精确出处强制拒答测试。",
+      currentStageAndLimits:
+        "原型架构与目录方法可直接用于个人日常工作；多智能体定时批处理需按个人设备与预算逐步启用。",
+    },
+    workflowSteps: [
+      "把生活琐事与临时草稿剥离出核心知识内核",
+      "按抽屉结构分层存放核心原则、权威依据与当前任务资料",
+      "旧规范更新时显式标记废止，防止新旧口径混答",
+      "公开文章、视频与优质问答定期回流校准内核，并按权限裁剪对外视图",
+    ],
+  },
 ];
 
 export const MATURITY_BADGE_MAP: Record<

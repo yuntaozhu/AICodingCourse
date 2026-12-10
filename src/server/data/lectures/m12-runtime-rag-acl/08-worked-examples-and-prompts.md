@@ -44,6 +44,17 @@ $ psql -c "BEGIN; SELECT set_config('app.current_tenant_id', 'acme', true); SELE
 | `github` (GitHub MCP) | 读取 Issue 需求、历史 PR 上下文与创建提交分支 | `get_issue, list_pull_requests, get_file_contents` | `create_branch, create_pull_request` |
 | `postgres` (PostgreSQL / Supabase MCP) | 实时探测表结构、索引分布与执行计划（拒绝猜测字段名） | `query_readonly, list_tables, describe_table` | `execute_migration` |
 | `playwright` (Playwright Browser MCP) | 驱动无头浏览器点击交互、截取渲染画面并读取 Console 错误 | `browser_navigate, browser_snapshot, browser_console_messages` | `browser_click, browser_type` |
+
+#### M12 RAG 检索前 RLS + Tombstone 联合过滤模板
+```sql
+-- 检索任何 Top-K 切片前先在数据库层过滤租户权限与过期标记
+SELECT id, title, content, 1 - (embedding <=> $1::vector) AS score
+FROM knowledge_chunks
+WHERE tenant_id = current_setting('app.current_tenant_id', true)
+  AND status <> 'deprecated'
+ORDER BY embedding <=> $1::vector
+LIMIT 5;
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

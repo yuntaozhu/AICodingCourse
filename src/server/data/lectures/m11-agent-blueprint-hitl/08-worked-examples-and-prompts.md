@@ -41,6 +41,16 @@ HITL Gate OK
 | `github` (GitHub MCP) | 读取 Issue 需求、历史 PR 上下文与创建提交分支 | `get_issue, list_pull_requests, get_file_contents` | `create_branch, create_pull_request` |
 | `postgres` (PostgreSQL / Supabase MCP) | 实时探测表结构、索引分布与执行计划（拒绝猜测字段名） | `query_readonly, list_tables, describe_table` | `execute_migration` |
 | `playwright` (Playwright Browser MCP) | 驱动无头浏览器点击交互、截取渲染画面并读取 Console 错误 | `browser_navigate, browser_snapshot, browser_console_messages` | `browser_click, browser_type` |
+
+#### M11 Agent 步数熔断与 HITL 审批状态契约模板
+```ts
+export interface AgentActionGuard {
+  maxSteps: 8;
+  readOnlyTools: ['searchDocs', 'readTicket'];
+  requireHumanApprovalTools: ['updateTicketStatus', 'refundOrder'];
+}
+// 命中高风险写工具时必须返回 pending_approval 预览负载，等待人确认后方可执行
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

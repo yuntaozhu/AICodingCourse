@@ -14,7 +14,7 @@ chapterTitle: "09 · 诊断测验、故障演练与术语词典"
 :::
 
 :::answer{for="m9-hook-self-check" correctOption="B"}
-连接池跨请求复用数据库连接时，全局 `SET` 会污染会话状态；必须使用事务内的局部配置 `set_config('app.current_tenant_id', $1, true)` 或 `SET LOCAL`。
+连接池跨请求复用数据库连接时，全局 `SET` 会污染会话状态。必须使用事务内的局部配置 `set_config('app.current_tenant_id', $1, true)` 或 `SET LOCAL`。
 :::
 
 :::concept{id="m9-concept-quiz-drill" requiresPriorHookId="m9-hook-self-check"}
@@ -77,7 +77,7 @@ interface IBillingProviderFactory { createStrategy(): AbstractCheckoutPipeline; 
 - **评审反馈**：过度设计警示：虽然安全门禁能过，但在当前阶段人为制造大量空接口与跨服务调度，会显著增加 AI 幻觉率与个人/小团队维护成本。
 
 ##### 方案对照 · 采用「分层边界 + 轻量 Facade 门面 + 垂直切片」收口（推荐方案）（恰当选型（推荐均衡解））
-- **概述**：前端仅跳转结账并轮询 `/api/auth/me` 只读态；服务端新增单个 `billingGateway` 门面函数统一执行原始 Body 验签、幂等事件锁与事务入账，不建多供应商抽象工厂。
+- **概述**：前端仅跳转结账并轮询 `/api/auth/me` 只读态。服务端新增单个 `billingGateway` 门面函数统一执行原始 Body 验签、幂等事件锁与事务入账，不建多供应商抽象工厂。
 ```ts
 // 1. UI 仅轮询只读会话态，移除 isPaid/userId 传参
 // 2. 服务端门面收口：verifyWebhookSignature -> idempotencyLock(event.id) -> grantEntitlement(accountId)

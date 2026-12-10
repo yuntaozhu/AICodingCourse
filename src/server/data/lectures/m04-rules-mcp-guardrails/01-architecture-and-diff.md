@@ -74,7 +74,7 @@ export const safeToolRegistry: ToolRegistryEntry[] = [
 | **跨工具仓库 DNA** | `AGENTS.md` | 随仓库版本演进，写明构建测试命令、目录禁区与技术栈约定（< 200 行） |
 | **全局基线 `.mdc`** | `00-project-dna.mdc` | 全仓唯一允许 `alwaysApply: true` 的规则，用 `@example.ts` 指代示例源码 |
 | **按路径触发 `.mdc`** | `10-server-auth.mdc` | 设置 `globs: ["src/server/**"]`，只在改后端代码时注入上下文 |
-| **MCP vs A2A 分界** | `mcp.json` / `ToolRegistry` | **MCP** 负责模型纵向调用外部工具与资源；**A2A** 负责跨 Agent 横向任务委派 |
+| **MCP vs A2A 分界** | `mcp.json` / `ToolRegistry` | **MCP** 负责模型纵向调用外部工具与资源。**A2A** 负责跨 Agent 横向任务委派 |
 
 引入 **Zod 驱动的 Dynamic Tool Registry（源自 GeneArnold M3）**：每个注册工具必须声明 `riskTier: "read" | "write"`、Schema 输入输出校验与 `requireApproval` 开关，彻底告别脆弱的 `if/else` 工具分发。
 
@@ -84,7 +84,7 @@ export const safeToolRegistry: ToolRegistryEntry[] = [
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
-- **MCP 安全配额**：单个工作流暴露的活跃 MCP 工具尽量控制在 **4 个以内**；多于 12 个工具不仅拉高 Token 消耗，还会显著增大误调用风险。
+- **MCP 安全配额**：单个工作流暴露的活跃 MCP 工具尽量控制在 **4 个以内**。多于 12 个工具不仅拉高 Token 消耗，还会显著增大误调用风险。
 ::::
 :::
 

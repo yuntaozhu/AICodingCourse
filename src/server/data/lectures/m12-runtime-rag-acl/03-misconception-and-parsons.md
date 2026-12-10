@@ -14,8 +14,8 @@ void insecureFilter;
 ```
 :::
 
-:::misconception{id="m12-misc-citation-hallucination" slideId="m12-citation-reverse" severity="critical" mcpGuardrail="模型输出中的每一个引用编号 [docId] 必须与当轮检索返回集求交集校验；过期 Tombstone 条文与跨租户记忆必须在检索前被 RLS 筛除" antiPattern="禁止只做字符串格式正则检查而不校验引用 ID 是否真实属于本轮上下文，禁止把普通用户的未经证实对话直接写进所有租户共享的长期记忆"}
-**`[doc-99]` 幻觉引用 + 长期记忆投毒（`ASI06`）**：大模型有时会顺手编出一个看似格式完美的引用编号 `[doc-99]` 来增强说服力；同时如果把用户单次输入注入的错误信息未加隔离就写入全局跨会话记忆，后续所有用户都会被污染。
+:::misconception{id="m12-misc-citation-hallucination" slideId="m12-citation-reverse" severity="critical" mcpGuardrail="模型输出中的每一个引用编号 [docId] 必须与当轮检索返回集求交集校验。过期 Tombstone 条文与跨租户记忆必须在检索前被 RLS 筛除" antiPattern="禁止只做字符串格式正则检查而不校验引用 ID 是否真实属于本轮上下文，禁止把普通用户的未经证实对话直接写进所有租户共享的长期记忆"}
+**`[doc-99]` 幻觉引用 + 长期记忆投毒（`ASI06`）**：大模型有时会顺手编出一个看似格式完美的引用编号 `[doc-99]` 来增强说服力。同时如果把用户单次输入注入的错误信息未加隔离就写入全局跨会话记忆，后续所有用户都会被污染。
 
 ```ts twoslash file=misconception-2.ts
 // @errors: 2345
@@ -40,7 +40,7 @@ verifyCitations(["doc-99"]);
 
 ### 因果重排原理解析（为什么顺序错了就会失败）
 
-- **为什么事务内先 `set_config(..., true)` 再查表？** PostgreSQL 的 `RESTRICTIVE` RLS 策略实时读取这个局部配置值决定放行哪些行；未设或顺序错误会导致零返回或越权。
+- **为什么事务内先 `set_config(..., true)` 再查表？** PostgreSQL 的 `RESTRICTIVE` RLS 策略实时读取这个局部配置值决定放行哪些行。未设或顺序错误会导致零返回或越权。
 - **为什么最后必须对 `[docId]` 求交集？** 哪怕数据库没漏，模型仍可能自由发挥编造参考编号，输出出口前的集合比对是阻断幻觉的最后关口。
 ::::
 

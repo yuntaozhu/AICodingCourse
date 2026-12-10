@@ -29,7 +29,7 @@ export async function POST(req: Request, user: AuthUser) {
 // 2. API 入口 (src/server/routes/**): Zod 校验 + requireAuth + 调用服务层
 // 3. 领域与存储 (src/server/services/**): 封装唯一可信账本与幂等锁
 ```
-- **AI 协作规范**：在 Spec/Rules 中锁定目录职责：禁止 `src/components/**` 访问密钥或直接决定付费态；要求 AI 先输出接口输入输出契约再动路由和 UI。
+- **AI 协作规范**：在 Spec/Rules 中锁定目录职责：禁止 `src/components/**` 访问密钥或直接决定付费态。要求 AI 先输出接口输入输出契约再动路由和 UI。
 - **代价与反例警示**：代价：跨文件跳转略增，需要同步维护输入/输出类型契约。
 反例：为仅 2 个字段的简单表单拆出 Controller -> Presenter -> Service -> RepositoryImpl -> DAO 五层转发。
 - **客观验收项**：
@@ -59,7 +59,7 @@ export const billingGateway = {
   },
 };
 ```
-- **AI 协作规范**：在 Rules 中要求外部 API Key 只允许在 `src/server/services/*Gateway.ts` 读取；告诉 AI“不要引入依赖注入框架，直接导出纯函数或轻量对象门面”。
+- **AI 协作规范**：在 Rules 中要求外部 API Key 只允许在 `src/server/services/*Gateway.ts` 读取。告诉 AI“不要引入依赖注入框架，直接导出纯函数或轻量对象门面”。
 - **代价与反例警示**：代价：多一层薄包装，需避免把门面写成“什么都塞进去的上帝对象”。
 反例：只有一个底层实现却提前写 `IBillingAdapter` + `BillingAdapterFactory` + `DIContainer`。
 - **客观验收项**：
@@ -106,7 +106,7 @@ export const billingGateway = {
 - **实际问题起点**：长篇小说设定动辄数十万字，AI 直接续写会不断改崩早期人物设定，且一次性改代码容易覆盖原有草稿。
 - **系统构建产物**：把“基础保存 → 三层大纲 → 人物记忆库 → 续写引擎”拆成独立模块逐块锁死，并将“作者正式设定”与“AI 草稿建议”强隔离。
 - **客观核验方式**：自动化测试套件全通过 + 创作者手动验证章节回滚与数据不丢失。
-- **当前边界与诚实限制**：已实现个人创作者真实项目归档；适用于展示非技术学习者如何驾驭 AI 工程化开发。
+- **当前边界与诚实限制**：已实现个人创作者真实项目归档。适用于展示非技术学习者如何驾驭 AI 工程化开发。
 
 #### 跨场景迁移要点
 - 无论面向团队内部工具还是对外商业产品，都须坚持“先划边界、再做最小切片、用客观命令验真”。

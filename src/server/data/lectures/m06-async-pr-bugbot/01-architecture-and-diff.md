@@ -7,7 +7,7 @@ chapterTitle: "01 · 主线仓库演化与代码对照"
 ### 拦截 Log Injection 与盲目合并行为
 
 ::::step{id="step-log-inject" file="before.ts" lines="1-5"}
-后台生成的日志函数直接把原始 `req.body.title` 拼入日志行，恶意换行符可伪造多条伪日志误导审计；同时未校验输入上限。
+后台生成的日志函数直接把原始 `req.body.title` 拼入日志行，恶意换行符可伪造多条伪日志误导审计。同时未校验输入上限。
 ::::
 
 ::::step{id="step-clean-pr" file="after.ts" lines="1-10"}

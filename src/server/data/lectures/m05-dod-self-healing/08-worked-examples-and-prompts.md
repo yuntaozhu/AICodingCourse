@@ -52,6 +52,15 @@ PASS tests/ticketContract.test.ts (6 passed)
 # Definition of Done (DoD)
 - Before declaring completion, run \
 ```
+
+#### M5 DoD 零妥协回归检查与防改软检测脚本
+```bash
+# Step 1: 先检查 AI 是否擅自放松或跳过既有测试用例
+git diff tests/
+# Step 2: 若发现 it.skip / describe.skip 立即退回修改
+# Step 3: 在干净环境复跑完整类型与测试门禁
+npx tsc --noEmit && npm test
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

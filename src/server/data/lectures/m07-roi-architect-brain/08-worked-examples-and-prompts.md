@@ -36,7 +36,18 @@ $ git log --since="14 days ago" --name-only --pretty=format:"" | sort | uniq -c 
 ::::slot{type="narrative"}
 ### 本模块可直接复制的工程配置与调试速查
 
-- 按上述蓝图与验证命令在本地工作区完成真实变更演练，保存终端截图或退出码摘要。
+#### M7 双层模型路由决策与 KV 前缀缓存排版模板
+| 任务分类 | 推荐模型层级 | 上下文排版要求 |
+| :--- | :--- | :--- |
+| 规则初筛 / 表单字段抽取 / 固定分类 | 轻量快速模型（80% 请求） | 固定 System Prompt 与 Schema 置顶 |
+| 跨文件架构变更审查 / 复杂 Trace 归因 | 高推理能力模型（20% 请求） | 仅传入精选 3 文件索引与失败轨迹 |
+
+```text
+[前缀冻结区 - 可跨千次请求复用 KV Cache]
+1. 全局安全规范 + 固定 JSON Schema 定义 + 术语表
+[动态尾缀区 - 严禁提前至前缀]
+2. 当前时间戳 / 会话 requestId / 本次用户提问与 Diff
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

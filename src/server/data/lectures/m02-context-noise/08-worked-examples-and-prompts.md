@@ -55,6 +55,25 @@ coverage/
 # Definition of Done (DoD)
 - Before declaring completion, run \
 ```
+
+#### M2 标准 `.cursorignore` 基线与 `Scratchpad` 交接模板
+```text
+# .cursorignore 必拦清单
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+*.log
+tmp-frames/
+```
+```markdown
+# Scratchpad.md (连续 3 轮卡壳即开新会话)
+- 目标：将 userId 统一迁移为 authorId
+- 已改完并通过校验：src/db/schema.ts, src/server/routes/tickets.ts
+- 当前唯一未解错误：src/web/TicketForm.tsx:42 TS2339
+- 下轮禁扫路径：dist/, coverage/
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

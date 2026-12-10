@@ -17,10 +17,13 @@ import CollabProcessShowcase from "@/components/website/CollabProcessShowcase";
 import { useAuth } from "@/context/authContextCore";
 import { AUTHOR_PROFILE_CONFIG, getPublishedBlogPosts } from "@/data/blogPosts";
 import { CASE_STUDY_RECORDS, MATURITY_BADGE_MAP } from "@/data/caseStudies";
-import { COURSE_TRACKS } from "@/data/courseCurriculum";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
 import { M13_GOV_SIMULATION_DISCLAIMER } from "@/data/courseWorkspaceStore";
 import { MODULE_QUIZZES } from "@/data/moduleQuizzes";
+import {
+  EIGHT_CONTROL_LEVERS,
+  getAllPublicTrackSyllabi,
+} from "@/lib/contracts/trackSyllabus";
 import {
   fetchCatalog,
   previewM1QuizApi,
@@ -48,8 +51,8 @@ interface OfficialHomePageProps {
 
 const CORE_HOME_FAQS = [
   {
-    q: "非技术背景或零基础也能用 Coding 驾驭 AI 吗？",
-    a: "可以。本课程的「Coding Everything」强调的是用规格边界（Spec）、数据权限意识与确定性验证思维去控制 AI，而不是死记复杂语法。你可以沿 Track 1 → M9 → M11 → M13-Gov 无代码治理线完成产品原型与交付验收。",
+    q: "非技术背景或零基础也能用 Coding Everything 驾驭 AI 吗？",
+    a: "可以。学 Coding 不是为了转行当程序员，而是把业务红线、只读定稿区、出处硬锁和人工审批断点固化成 AI 越不过去的护栏。非技术背景可直接选择「非技术专家与创作者线」，全程零代码上手。",
   },
   {
     q: "提交想做的项目后，系统分析和老师确认有什么区别？",
@@ -127,10 +130,14 @@ export default function OfficialHomePage({
   const hasPaidAccess = Boolean(session?.hasPaidAccess || catalog?.hasPaidAccess);
 
   const featuredCases = useMemo(() => {
-    const ids = new Set(["keymaster", "ai-squash-coach", "geo"]);
-    const picked = CASE_STUDY_RECORDS.filter((c) => ids.has(c.id));
-    return picked.length >= 3 ? picked.slice(0, 3) : CASE_STUDY_RECORDS.slice(0, 3);
+    const order = ["himcm", "coding-video", "quant-control-lab", "indigo-mind"];
+    const picked = order
+      .map((id) => CASE_STUDY_RECORDS.find((c) => c.id === id))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+    return picked.length >= 4 ? picked : CASE_STUDY_RECORDS.slice(0, 4);
   }, []);
+
+  const productTracks = useMemo(() => getAllPublicTrackSyllabi(), []);
 
   const latestPosts = useMemo(() => getPublishedBlogPosts().slice(0, 2), []);
 
@@ -186,20 +193,18 @@ export default function OfficialHomePage({
             <div className="lg:col-span-6 flex flex-col justify-center gap-6">
               <div className="space-y-5">
                 <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
-                  CODING EVERYTHING · 动手验证与人机共学（SPEC + LIVING SANDBOX）
+                  CODING EVERYTHING · 用 AI CODING 从底层驾驭 AI
                 </div>
                 <h1 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 tracking-tight leading-[1.18] [text-wrap:balance]">
-                  <span className="block">Coding Everything：打破黑盒与思维限制</span>
+                  <span className="block">Coding Everything：用 AI Coding</span>
                   <span className="block text-sky-700 mt-1">
-                    用 AI Coding 构建可塑的活体认知沙盒
+                    从底层驾驭 AI，守住判断主权
                   </span>
                 </h1>
                 <p className="text-[15.5px] sm:text-base text-slate-700 leading-[1.75] max-w-xl">
-                  AI 已经能快速生成 PPT、课件和论文草稿。但用生成模型继续印刷静态文件，或者图省事让 AI 一键代劳，只会积累{" "}
-                  <strong className="text-slate-950 font-semibold">“认知债务”</strong>
-                  ，让人越用越失去判断力。{" "}
-                  <strong className="text-slate-950 font-semibold">Coding Everything</strong>{" "}
-                  用 AI Coding 把抽象知识做成可以动手试错的活体认知沙盒。你来设定边界、亲自采样验证，AI 只在出现偏差时给出反例提醒，帮你守住思考和把关的主动权。
+                  学 Coding 不是为了转行当程序员，而是用轻量的规则与代码搭出属于自己的{" "}
+                  <strong className="text-slate-950 font-semibold">AI 控制台</strong>
+                  ——把输出契约、校验脚本、个人外脑和人工审批断点握在手里。不管大模型怎么换代，你的业务边界与验真标准始终可靠，不再被表层提示词技巧绑架，也不会因一键代劳攒下思维欠账。
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -244,7 +249,7 @@ export default function OfficialHomePage({
                 <div className="relative flex-1 min-h-[220px] sm:min-h-[260px] w-full overflow-hidden bg-slate-100">
                   <img
                     src={heroImg}
-                    alt="Coding Everything 打破黑盒与双贝叶斯人机协同示意图"
+                    alt="Coding Everything：用 AI Coding 从底层驾驭 AI 八项控制台示意图"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
@@ -255,35 +260,26 @@ export default function OfficialHomePage({
                 </div>
                 <div className="p-5 space-y-3 border-t border-slate-200 bg-white">
                   <div className="text-[11px] font-mono font-semibold text-sky-700">
-                    DUAL-BAYESIAN RESONANCE · 拿回人机协同主导权的四个步骤
+                    SINGLE-CALL 3 + CONTINUOUS 5 · 八项轻量控制台（只锁边界，不锁思考路径）
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-                      <div className="font-mono text-[11px] text-slate-500">01 打破黑盒</div>
-                      <div className="font-semibold text-slate-900 mt-0.5 leading-snug">
-                        编译为可操纵活体认知沙盒
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    {EIGHT_CONTROL_LEVERS.map((lever) => (
+                      <div
+                        key={lever.code}
+                        className={`rounded-lg border p-2 ${
+                          lever.group === "single"
+                            ? "border-sky-200 bg-sky-50/60"
+                            : "border-slate-200 bg-slate-50"
+                        }`}
+                      >
+                        <div className="font-mono text-[10px] text-slate-500">
+                          {lever.index} · {lever.target}
+                        </div>
+                        <div className="font-semibold text-slate-900 mt-0.5 leading-snug">
+                          {lever.title}
+                        </div>
                       </div>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-                      <div className="font-mono text-[11px] text-slate-500">02 拒绝拐杖</div>
-                      <div className="font-semibold text-slate-900 mt-0.5 leading-snug">
-                        人先设先验与合意困难防债务
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-                      <div className="font-mono text-[11px] text-slate-500">03 静默校准</div>
-                      <div className="font-semibold text-slate-900 mt-0.5 leading-snug">
-                        仅在盲区触发间歇对比反例
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5">
-                      <div className="font-mono text-[11px] text-emerald-700 font-semibold">
-                        04 整理留存
-                      </div>
-                      <div className="font-semibold text-emerald-950 mt-0.5 leading-snug">
-                        可带走的 Living Markdown 库
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -302,12 +298,12 @@ export default function OfficialHomePage({
               </div>
             </div>
             <div>
-              <dt className="text-[11px] font-mono text-slate-500">防认知债务内核</dt>
+              <dt className="text-[11px] font-mono text-slate-500">防思维欠账节律</dt>
               <dd className="text-lg font-bold font-mono text-slate-900 mt-0.5 whitespace-nowrap">
-                BKT × 双边 ToM 散度
+                先猜后验 × 踩坑才纠偏
               </dd>
               <div className="text-xs text-slate-600 mt-0.5">
-                摆脱黑盒封装与平滑套话拟合陷阱
+                3–7 天后撤去提示独立过关，告别虚假掌握
               </div>
             </div>
             <div>
@@ -568,18 +564,36 @@ export default function OfficialHomePage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {COURSE_TRACKS.map((track, idx) => (
+            {productTracks.map((track, idx) => (
               <div
-                key={track.id}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-2"
+                key={track.trackId}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between gap-3"
               >
-                <div className="text-[11px] font-mono font-semibold text-sky-700">
-                  TRACK 0{idx + 1} · {track.moduleIds.length} 个模块
+                <div className="space-y-2">
+                  <div className="text-[11px] font-mono font-semibold text-sky-700">
+                    产品线 0{idx + 1} · {track.modules.length} 个核心模块
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900">{track.publicDisplayName}</h3>
+                  <p className="text-xs font-medium text-sky-800">{track.tagline}</p>
+                  <p className="text-[13px] text-slate-600 leading-[1.65]">{track.audienceSummary}</p>
                 </div>
-                <h3 className="text-base font-bold text-slate-900">{track.title}</h3>
-                <p className="text-[13px] text-slate-600 leading-[1.65]">{track.subtitle}</p>
-                <div className="pt-2 text-[11px] font-mono text-slate-500">
-                  涵盖：{track.moduleIds.map((m) => m.toUpperCase()).join(" · ")}
+                <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-500 truncate">
+                    产出：{track.assessment.processArtifactTitle}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (track.trackId === "track_01_youth_stem") {
+                        onNavigatePage("teens");
+                      } else {
+                        onNavigatePage("teams");
+                      }
+                    }}
+                    className="text-sky-700 font-semibold hover:underline shrink-0 cursor-pointer"
+                  >
+                    查看路线 →
+                  </button>
                 </div>
               </div>
             ))}
@@ -597,7 +611,7 @@ export default function OfficialHomePage({
                 <ul className="space-y-1.5 text-[13px] text-slate-700 pt-1 leading-[1.55]">
                   <li className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
-                    <span>完整 M1 十个单元与双贝叶斯活体沙盒</span>
+                    <span>完整 M1 十个单元与人机双向校准沙盒</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
@@ -933,7 +947,7 @@ export default function OfficialHomePage({
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-slate-900 font-semibold">
-              Coding Everything 项目学院 · 双贝叶斯认知共振 × 通过 AI Coding 驾驭 AI
+              Coding Everything：用 AI Coding 从底层驾驭 AI
             </div>
             <div>{M13_GOV_SIMULATION_DISCLAIMER}</div>
           </div>

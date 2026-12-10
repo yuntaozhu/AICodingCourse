@@ -3,7 +3,7 @@ moduleId: m5
 chapterTitle: "03 · 高危反例与因果重排"
 ---
 
-:::misconception{id="m5-misc-skip-test" severity="critical" mcpGuardrail="修补业务 Bug 时严禁修改、删除或 skip 既有测试断言；连续自愈失败 2 次必须停止并缩小改动范围" antiPattern="禁止用 expect(true).toBe(true)、test.skip 或过度 mock 业务核心逻辑来换取退出码 0"}
+:::misconception{id="m5-misc-skip-test" severity="critical" mcpGuardrail="修补业务 Bug 时严禁修改、删除或 skip 既有测试断言。连续自愈失败 2 次必须停止并缩小改动范围" antiPattern="禁止用 expect(true).toBe(true)、test.skip 或过度 mock 业务核心逻辑来换取退出码 0"}
 **放任无限制自我反思（Unbounded Metacognition）**：如果没有冻结测试目录和 2 轮失败熔断线，让 Agent 一直循环跑测试并改代码，它有很高概率通过修改测试用例或关闭校验函数让编译和单测“看似通过”。
 
 ```ts twoslash file=misconception.ts

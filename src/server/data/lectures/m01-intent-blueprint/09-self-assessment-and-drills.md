@@ -72,7 +72,7 @@ export const isValidFeedback = (msg: string) => msg.trim().length >= 10;
 | 核心术语 | 所属领域 | 通俗定义 | 课程出现位置 |
 | :--- | :--- | :--- | :--- |
 | **TypeScript** | 前端与渲染 | 带静态类型安检的 JavaScript 超集，在编译期提前拦截错值，显著提升 AI 生成准确率。 | .ts / .tsx 与 tsconfig.json |
-| **Vibe Coding** | AI 研发范式 | 2025 年由 Andrej Karpathy 提出：用自然语言向 AI 描述目标来生成软件；需配合架构认知与安全审计方能进生产。 | Cursor Plan/Agent · AI Studio 原型研发 |
+| **Vibe Coding** | AI 研发范式 | 2025 年由 Andrej Karpathy 提出：用自然语言向 AI 描述目标来生成软件。需配合架构认知与安全审计方能进生产。 | Cursor Plan/Agent · AI Studio 原型研发 |
 | **API** | 后端与接口 | Application Programming Interface，两个程序之间按约定格式点菜与交付的通信接口。 | 前端 fetch('/api/orders') 与后端路由 |
 | **Backend** | 后端与接口 | 运行在数据中心服务器上的隐藏逻辑层，负责鉴权、支付、风控与访问数据库。 | server.ts / app/api/*/route.ts |
 | **Bundler** | 数据与构建 | 把数百个 TS/JSX/CSS 模块打包压缩为少数浏览器可执行文件的构建工具（如 Vite、Webpack）。 | vite.config.ts / npm run build |

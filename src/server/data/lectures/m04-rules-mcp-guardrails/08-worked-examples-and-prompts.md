@@ -62,6 +62,16 @@ $ node -e "const c=JSON.parse(require('fs').readFileSync('.cursor/mcp.json','utf
 | `github` (GitHub MCP) | 读取 Issue 需求、历史 PR 上下文与创建提交分支 | `get_issue, list_pull_requests, get_file_contents` | `create_branch, create_pull_request` |
 | `postgres` (PostgreSQL / Supabase MCP) | 实时探测表结构、索引分布与执行计划（拒绝猜测字段名） | `query_readonly, list_tables, describe_table` | `execute_migration` |
 | `playwright` (Playwright Browser MCP) | 驱动无头浏览器点击交互、截取渲染画面并读取 Console 错误 | `browser_navigate, browser_snapshot, browser_console_messages` | `browser_click, browser_type` |
+
+#### M4 提交前防线巡检命令清单
+```bash
+# 1. 检查工作区未包含真实密钥或未忽略环境文件
+git status --short | findstr /R "\.env$"
+# 2. 检查本次变更是否越过测试与鉴权禁改目录
+git diff --name-only
+# 3. 确认规则文件前缀头与 globs 路径无拼写失效
+type .cursor\rules\00-safety-baseline.mdc
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

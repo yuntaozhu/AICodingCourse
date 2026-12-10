@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, ExternalLink, ShieldCheck, Send } from "lucid
 import { useAuth } from "@/context/authContextCore";
 import { M13_GOV_SIMULATION_DISCLAIMER } from "@/data/courseWorkspaceStore";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
+import { serializePublicTrackSyllabus } from "@/lib/contracts/trackSyllabus";
 import { submitInquiry } from "@/lib/apiClient";
 import WebsiteNavbar, { type WebsitePageRoute } from "./WebsiteNavbar";
 
@@ -237,6 +238,7 @@ export default function TeensLandingPage({
   const { session } = useAuth();
   const metrics = getPublicCourseMetrics();
   const hasPaidAccess = Boolean(session?.hasPaidAccess);
+  const youthTrack = serializePublicTrackSyllabus("track_01_youth_stem");
 
   const [inqName, setInqName] = useState("");
   const [inqContact, setInqContact] = useState("");
@@ -295,17 +297,77 @@ export default function TeensLandingPage({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 lg:py-18 space-y-8">
           <div className="space-y-4 max-w-3xl">
             <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
-              Coding Everything 项目学院 · 造物台青少年项目营（面向初一至高三同学与家长）
+              Coding Everything · 产品线一 · 青少年数理探究线（初高中学生与数模科创探索者）
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] [text-wrap:balance]">
-              从带 AI 做工具，到学会
-              <span className="text-sky-700">驾驭 Agent 系统与知识复利</span>
+              先自己猜个底，再拿代码当镜子
+              <span className="text-sky-700">检验 AI 物理与数学幻觉</span>
             </h1>
             <p className="text-[15px] sm:text-base text-slate-700 leading-[1.75] max-w-2xl">
-              做软件、搭智能体和冲刺数模科研，不再需要“数学满分 + 先敲几千行代码”。「造物台」培养初中与高中生成为
-              <strong className="text-slate-950 font-semibold">“少年项目总导演 + 智能体安全裁判”</strong>
-              ——按统一 Starter Kit 写清边界（SPEC.md / .cursorrules）、攒下双线 WIKI 知识库，再亲自运行验真并留下可交接的作品。
+              不教枯燥的商业软件开发，也不教一键抄答案。本线通过完整自洽的
+              <strong className="text-slate-950 font-semibold">「AI 学科驾驭四件套」（导学 + 模块 1–4）</strong>
+              ，让学生先纸笔预估临界值，再用轻量校验脚本与对照实验抓出 AI 错解、沉淀个人错题图谱，做到借 AI 拆透原理、离开 AI 一样会做。
             </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            {youthTrack.modules.map((mod) => (
+              <div
+                key={mod.displayCode}
+                className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between gap-2"
+              >
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-mono font-semibold text-sky-700">
+                    {mod.displayCode}
+                  </div>
+                  <div className="text-sm font-bold text-slate-900 leading-snug">{mod.title}</div>
+                  <p className="text-xs text-slate-600 leading-relaxed">{mod.summary}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace(mod.mappedModuleIds[0])}
+                  className="text-left text-[11px] font-semibold text-sky-700 hover:underline pt-1 cursor-pointer"
+                >
+                  进入对应练习 →
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <div className="font-mono text-[11px] font-semibold text-emerald-700">
+                唯一过程产出
+              </div>
+              <div className="font-bold text-slate-900 mt-0.5">
+                {youthTrack.assessment.processArtifactTitle}
+              </div>
+              <p className="text-slate-700 mt-1 leading-relaxed">
+                {youthTrack.assessment.processArtifactSummary}
+              </p>
+            </div>
+            <div>
+              <div className="font-mono text-[11px] font-semibold text-emerald-700">
+                当堂硬门
+              </div>
+              <div className="font-bold text-slate-900 mt-0.5">
+                {youthTrack.assessment.inClassGateTitle}
+              </div>
+              <p className="text-slate-700 mt-1 leading-relaxed">
+                {youthTrack.assessment.inClassGateSummary}
+              </p>
+            </div>
+            <div>
+              <div className="font-mono text-[11px] font-semibold text-emerald-700">
+                延迟稳态硬门
+              </div>
+              <div className="font-bold text-slate-900 mt-0.5">
+                {youthTrack.assessment.delayedGateTitle}
+              </div>
+              <p className="text-slate-700 mt-1 leading-relaxed">
+                {youthTrack.assessment.delayedGateSummary}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

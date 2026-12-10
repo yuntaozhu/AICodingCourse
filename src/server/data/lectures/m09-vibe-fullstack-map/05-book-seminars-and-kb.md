@@ -19,12 +19,12 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 
 #### 《The Vibe Coder's Handbook: Understanding Every Tool Your AI Just Used (March 2026 Edition)》（`the-vibe-coders-handbook-2026`）
 - **作者 / 来源**：Nasser AlNasser & Harsimran · vibecodershandbook.pages.dev · 分类：AI Architecture
-- **核心论点**：用通俗“餐厅三层模型 / 整车装配 / 孤岛架构”系统讲透现代 JS/TS 全栈 14 项核心工具分工（Either/Or 互斥选型 vs Work Together 协同组合）；揭露 45% AI 生成代码含安全漏洞的警钟，并附 8 类高频报错解码器、项目目录解剖与 32 词速查词典。
+- **核心论点**：用通俗“餐厅三层模型 / 整车装配 / 孤岛架构”系统讲透现代 JS/TS 全栈 14 项核心工具分工（Either/Or 互斥选型 vs Work Together 协同组合）。揭露 45% AI 生成代码含安全漏洞的警钟，并附 8 类高频报错解码器、项目目录解剖与 32 词速查词典。
 - **在本课落地应用**：直接支撑新增课程模块 Module 9（全栈工具图谱与白盒化实战）及 Lab 07 交互式 14 岗装配与报错解码沙盘，帮助非科班出身的独立开发者与产品经理彻底读懂 Cursor 生成的每一层代码。
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- 以上书目条目与站内书库目录保持索引同步；若后续标记某参考资料过期，系统仅针对 `fact` 事实槽呈送证据补丁卡，不改写讲义主叙事。
+- 以上书目条目与站内书库目录保持索引同步。若后续标记某参考资料过期，系统仅针对 `fact` 事实槽呈送证据补丁卡，不改写讲义主叙事。
 ::::
 :::
 
@@ -70,7 +70,7 @@ export async function handleBillingWebhook(rawBody: Buffer, sig: string) {
 ```
 
 #### M9 / M3 设计模式试点：分层边界、Facade 门面与垂直切片防过度抽象卡（`kb-m9-m3-pattern-boundaries` · 工程规范库 / adr）
-- **核心摘要**：用分层边界隔离 UI 与服务端权威状态，用轻量 Facade 门面收口外部 SDK 验签与幂等锁，并按垂直切片小步验收；拒绝为单实现场景提前堆砌 AbstractFactory 或拆分微服务。
+- **核心摘要**：用分层边界隔离 UI 与服务端权威状态，用轻量 Facade 门面收口外部 SDK 验签与幂等锁，并按垂直切片小步验收。拒绝为单实现场景提前堆砌 AbstractFactory 或拆分微服务。
 - **何时启用**：AI 第一版把数据库/鉴权写入 React 组件，或第三方回调散落在多个路由中时。
 - **防踩雷提示**：不要在 Prompt 里只写“用设计模式”，也不要为单支付通道建 5 层空转发与 DI 容器。
 

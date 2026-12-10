@@ -59,14 +59,14 @@ Markdown 待办只是非结构化文本，长程上下文逼近上限时，模�
 
 :::concept{id="m8-concept-harness" slideId="m8-five-harness-pillars" requiresPriorHookId="m8-hook-round15"}
 ::::slot{type="narrative"}
-长任务不靠“单会话从头聊到尾”，而靠外部 **Harness（控制脚手架）** 托住五件事：第一，首次启动由初始化代理生成 `init.sh`，固定拉起与验证环境；第二，用不可删减条目的 `feature_list.json` 管理进度，每轮只把当前一项从 `pending` 推进到 `passing`；第三，用 `git worktree` 为不同任务提供物理隔离分支，只读探索（Explore）禁止写盘；第四，到达上下文阈值自动压缩并把未决阻塞点写入外置 `Scratchpad`；第五，为每次工具执行串联哈希链审计日志，确保步骤不可事后涂改。
+长任务不靠“单会话从头聊到尾”，而靠外部 **Harness（控制脚手架）** 托住五件事：第一，首次启动由初始化代理生成 `init.sh`，固定拉起与验证环境。第二，用不可删减条目的 `feature_list.json` 管理进度，每轮只把当前一项从 `pending` 推进到 `passing`。第三，用 `git worktree` 为不同任务提供物理隔离分支，只读探索（Explore）禁止写盘。第四，到达上下文阈值自动压缩并把未决阻塞点写入外置 `Scratchpad`。第五，为每次工具执行串联哈希链审计日志，确保步骤不可事后涂改。
 ::::
 
 ::::slot{type="fact" ttlDays="90" bookIds="paper-opendev-terminal-agents,building-apps-ai-agents,ai-agents-in-action"}
-- **Anthropic 长程 Harness 规范**：用 `init.sh` 消除每次新会话摸索启动命令的损耗；严格 JSON 数组 `feature_list.json` 限制每次只推进单一功能项并跑端到端验证。
+- **Anthropic 长程 Harness 规范**：用 `init.sh` 消除每次新会话摸索启动命令的损耗。严格 JSON 数组 `feature_list.json` 限制每次只推进单一功能项并跑端到端验证。
 - **Headless Coding Agent 架构（源自 Decoding AI）**：将核心引擎剥离界面，分离 `Explore`（并发只读）、`Plan`、`Build` 与 `Code-Reviewer` 角色，并在写盘前经工具沙盒与 LSP 校验。
 - **OWASP `ASI07/ASI08` 与过程审计链（MS Lesson 18）**：Agent 内部审计日志采用 `Canonical JSON + Ed25519 + prevRecordHash` 串联步骤顺序，记录真实执行过程。
-- **原典溯源**：`[paper-opendev-terminal-agents P.9–16]` 的五阶自适应压缩（ACC）实测；`[building-apps-ai-agents P.120–134]` 对状态机与隔离边界的建模。
+- **原典溯源**：`[paper-opendev-terminal-agents P.9–16]` 的五阶自适应压缩（ACC）实测。`[building-apps-ai-agents P.120–134]` 对状态机与隔离边界的建模。
 ::::
 
 ::::slot{type="primer" audience="all"}
@@ -74,7 +74,7 @@ Markdown 待办只是非结构化文本，长程上下文逼近上限时，模�
 ::::
 
 ::::slot{type="extension" audience="eng"}
-**Agent 内部不可篡改审计链教学契约**：在自建 Agent 服务端里，为每次关键工具调用计算当前载荷哈希并指向上一条记录的 `prevRecordHash`，再用部署密钥签名。注意这解决的是运行日志不可事后涂改的问题；学员日常作业仍仅通过轻量 `verify-local-trace` 提交 `git diff` 留痕。
+**Agent 内部不可篡改审计链教学契约**：在自建 Agent 服务端里，为每次关键工具调用计算当前载荷哈希并指向上一条记录的 `prevRecordHash`，再用部署密钥签名。注意这解决的是运行日志不可事后涂改的问题。学员日常作业仍仅通过轻量 `verify-local-trace` 提交 `git diff` 留痕。
 ::::
 :::
 
@@ -114,7 +114,7 @@ Markdown 待办只是非结构化文本，长程上下文逼近上限时，模�
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- **Anthropic《Effective Harnesses for Long-Running Agents》**：指出大模型容易把 Markdown 任务清单视为可随手改写的散文从而提前宣告完成；必须由 Initializer 生成 `init.sh` 与严格的 JSON 数组账本 `feature_list.json`。
+- **Anthropic《Effective Harnesses for Long-Running Agents》**：指出大模型容易把 Markdown 任务清单视为可随手改写的散文从而提前宣告完成。必须由 Initializer 生成 `init.sh` 与严格的 JSON 数组账本 `feature_list.json`。
 - **MS AI Agents Lesson 18（`AgentAuditChainRecord`）**：结合 Canonical JSON + Ed25519 签名 + `prevRecordHash` 哈希链，可让自建长程 Agent 内部运行日志具备防篡改顺序保证。
 ::::
 :::

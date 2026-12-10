@@ -44,7 +44,7 @@ anchors:
 
 :::hook{id="m9-hook-vanishing-state" slideId="m9-vanishing-state-hook" kind="prediction"}
 ### 先猜后看：只活在浏览器内存里的工单系统
-在把 **企业知识与工单协同工作台** 跑起来时，页面新建工单顺畅、列表也立刻多出一行；但按 `F5` 刷新页面后记录全空，同时开发者工具里出现 `401` 与 `CORS` 红字。如果让 AI 修这个问题，它给出方案：“把后端鉴权校验先注释掉，并在前端 `localStorage` 里存一份副本应付刷新”。
+在把 **企业知识与工单协同工作台** 跑起来时，页面新建工单顺畅、列表也立刻多出一行。但按 `F5` 刷新页面后记录全空，同时开发者工具里出现 `401` 与 `CORS` 红字。如果让 AI 修这个问题，它给出方案：“把后端鉴权校验先注释掉，并在前端 `localStorage` 里存一份副本应付刷新”。
 
 按照这套方案修改后，最先暴露的系统级隐患是什么？
 - A. 前端页面加载变慢
@@ -53,24 +53,24 @@ anchors:
 :::
 
 :::answer{for="m9-hook-vanishing-state" correctOption="B"}
-`localStorage` 只是单台设备浏览器的本地缓存，不能当作多用户持久化底座；直接注释服务端鉴权更是把管理接口暴露给任意请求。遇到 `401` 和 `CORS` 时，应当沿 UI、API 与数据库三层定位断层，而不是拆掉门锁。
+`localStorage` 只是单台设备浏览器的本地缓存，不能当作多用户持久化底座。直接注释服务端鉴权更是把管理接口暴露给任意请求。遇到 `401` 和 `CORS` 时，应当沿 UI、API 与数据库三层定位断层，而不是拆掉门锁。
 :::
 
 :::concept{id="m9-concept-three-tiers" slideId="m9-three-tier-boundary" requiresPriorHookId="m9-hook-vanishing-state"}
 ::::slot{type="narrative"}
-不管外层换多少框架，现代 Web 应用永远只有三层职责：**浏览器展示层（UI）**负责交互与表单状态；**服务端信任层（API + Auth）**负责身份校验、入参检查与密钥调用；**持久化层（DB + Transaction）**负责多用户写入一致性与隔离。
+不管外层换多少框架，现代 Web 应用永远只有三层职责：**浏览器展示层（UI）**负责交互与表单状态。**服务端信任层（API + Auth）**负责身份校验、入参检查与密钥调用。**持久化层（DB + Transaction）**负责多用户写入一致性与隔离。
 
-遇到报错不要直接把整段红字复制给 AI 盲猜，而是先判层：`Network` 返回 `4xx` 归属客户端传参或鉴权头；`5xx` 查服务端日志与连接池；数据刷新丢失则查建表迁移是否已真正推到远端数据库。
+遇到报错不要直接把整段红字复制给 AI 盲猜，而是先判层：`Network` 返回 `4xx` 归属客户端传参或鉴权头。`5xx` 查服务端日志与连接池。数据刷新丢失则查建表迁移是否已真正推到远端数据库。
 ::::
 
 ::::slot{type="fact" ttlDays="90" bookIds="the-vibe-coders-handbook-2026,database-internals,building-genai-fastapi"}
-- **Either/Or 与协同选型**：例如关系型持久化在 `Drizzle` 与 `Prisma` 间二选一，而 `React + Zod + Express/FastAPI + Postgres` 则是协同流水线；混用两套 ORM 会造成连接池与事务割裂。
+- **Either/Or 与协同选型**：例如关系型持久化在 `Drizzle` 与 `Prisma` 间二选一，而 `React + Zod + Express/FastAPI + Postgres` 则是协同流水线。混用两套 ORM 会造成连接池与事务割裂。
 - **数据库连接池防串租户铁律**：在复用连接池环境下设置会话上下文变量，必须放在事务内使用局部命令 `SELECT set_config('app.current_tenant_id', $1, true)`，严禁使用连接级全局 `SET`。
-- **原典溯源**：`[the-vibe-coders-handbook-2026 P.12–28]` 的餐厅三层类比与高频报错速查；`[database-internals P.164–172]` 对 ACID 原子回滚的讲解。
+- **原典溯源**：`[the-vibe-coders-handbook-2026 P.12–28]` 的餐厅三层类比与高频报错速查。`[database-internals P.164–172]` 对 ACID 原子回滚的讲解。
 ::::
 
 ::::slot{type="primer" audience="all"}
-**AI 开发环境与网络基础（对应 `rohitg00 Phase 00` 与 `verify_setup`）**：以 `VITE_` 开头的环境变量会被打包进浏览器公开 JS，绝对不能放数据库密码或模型私钥；真正敏感凭据只留在服务端 `.env` 中。开课前先跑 `verify_setup.ts` 自检 Node 版本、环境变量隔离和类型配置，能省掉九成环境卡点。
+**AI 开发环境与网络基础（对应 `rohitg00 Phase 00` 与 `verify_setup`）**：以 `VITE_` 开头的环境变量会被打包进浏览器公开 JS，绝对不能放数据库密码或模型私钥。真正敏感凭据只留在服务端 `.env` 中。开课前先跑 `verify_setup.ts` 自检 Node 版本、环境变量隔离和类型配置，能省掉九成环境卡点。
 ::::
 
 ::::slot{type="extension" audience="eng"}

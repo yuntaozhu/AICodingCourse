@@ -9,12 +9,12 @@ chapterTitle: "09 · 诊断测验、故障演练与术语词典"
 
 - A. 用自然语言提示模型“请你务必公平公正判断再退款”，不设代码拦截
 - B. 先通过微调大模型权重让它学会本公司的财务审批标准
-- C. 将查询订单与生成退款草案拆为只读/编排步骤；实际资金写入与超额修改强制挂起生成审批预览卡，经授权人点击确认后再带幂等键写入
+- C. 将查询订单与生成退款草案拆为只读/编排步骤。实际资金写入与超额修改强制挂起生成审批预览卡，经授权人点击确认后再带幂等键写入
 - D. 为了提升响应速度删掉所有引用依据要求，只输出金额数字
 :::
 
 :::answer{for="m11-hook-self-check" correctOption="C"}
-高影响写操作绝不能靠提示词约束或微调保证安全；必须通过工程态工具隔离、HITL 暂停确认门禁与随时可中止运行的急停开关来兜底。
+高影响写操作绝不能靠提示词约束或微调保证安全。必须通过工程态工具隔离、HITL 暂停确认门禁与随时可中止运行的急停开关来兜底。
 :::
 
 :::concept{id="m11-concept-quiz-drill" requiresPriorHookId="m11-hook-self-check"}
@@ -63,7 +63,7 @@ await swarm.runDebate([PlannerAgent, CriticAgent, RefundAuditorAgent], { rounds:
 - **评审反馈**：过度设计警示：工单定级与退款草稿只需单层 Routing + HITL，不必上多 Agent 群聊。
 
 ##### 方案对照 · 采用「单层 Routing + max_steps<=3 熔断 + 退款草稿 HITL 门禁」（推荐方案）（恰当选型（推荐均衡解））
-- **概述**：把 `issue_refund` 从自动工具清单剥离，仅允许 Agent 检索政策并生成结构化退款审批单；所有推理循环硬限制 `max_steps = 3`。
+- **概述**：把 `issue_refund` 从自动工具清单剥离，仅允许 Agent 检索政策并生成结构化退款审批单。所有推理循环硬限制 `max_steps = 3`。
 ```ts
 // 1. 仅注册只读工具; 写操作只产出 WriteToolContract(humanApprovalGate: true)
 // 2. max_steps <= 3 硬熔断 -> 超限返回 circuit_broken + 已采集依据

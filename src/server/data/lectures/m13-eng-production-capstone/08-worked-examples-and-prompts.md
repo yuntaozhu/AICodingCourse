@@ -46,6 +46,18 @@ $ git push origin feat/capstone-release
 | `github` (GitHub MCP) | 读取 Issue 需求、历史 PR 上下文与创建提交分支 | `get_issue, list_pull_requests, get_file_contents` | `create_branch, create_pull_request` |
 | `postgres` (PostgreSQL / Supabase MCP) | 实时探测表结构、索引分布与执行计划（拒绝猜测字段名） | `query_readonly, list_tables, describe_table` | `execute_migration` |
 | `playwright` (Playwright Browser MCP) | 驱动无头浏览器点击交互、截取渲染画面并读取 Console 错误 | `browser_navigate, browser_snapshot, browser_console_messages` | `browser_click, browser_type` |
+
+#### M13-Eng 双层 Eval 基线核查与 OIDC 证据链 YAML 片段
+```yaml
+# .github/workflows/ai-capstone-gate.yml
+permissions:
+  id-token: write
+  contents: read
+steps:
+  - run: npx tsc --noEmit
+  - run: npm run eval:retrieval -- --min-recall 0.90
+  - run: npm run eval:trajectory -- --runs 3 --require-pass-all
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

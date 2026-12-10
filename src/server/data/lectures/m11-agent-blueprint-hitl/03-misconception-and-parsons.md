@@ -3,8 +3,8 @@ moduleId: m11
 chapterTitle: "03 · 高危反例与因果重排"
 ---
 
-:::misconception{id="m11-misc-finetune-facts" severity="high" mcpGuardrail="涉及时效性知识必须优先采用检索增强而非微调；所有资金与状态变更类写操作必须列入 hitlRequiredTools 并设置急停开关" antiPattern="禁止用 SFT 微调向模型塞入高频变更的企业制度，禁止将金额或写库操作置于无人工审批的自由循环中"}
-**只写 Prompt 不写 Data PRD 与盲目微调**：试图用微调把每日更新的报销制度塞进权重，上线两周后制度微调就会全部过期且难以追溯；而把 A2A 跨代理委派和本地 MCP 工具混在一起，会让权限一路放大失控。
+:::misconception{id="m11-misc-finetune-facts" severity="high" mcpGuardrail="涉及时效性知识必须优先采用检索增强而非微调。所有资金与状态变更类写操作必须列入 hitlRequiredTools 并设置急停开关" antiPattern="禁止用 SFT 微调向模型塞入高频变更的企业制度，禁止将金额或写库操作置于无人工审批的自由循环中"}
+**只写 Prompt 不写 Data PRD 与盲目微调**：试图用微调把每日更新的报销制度塞进权重，上线两周后制度微调就会全部过期且难以追溯。而把 A2A 跨代理委派和本地 MCP 工具混在一起，会让权限一路放大失控。
 
 ```ts twoslash file=misconception.ts
 // @errors: 2322
@@ -14,8 +14,8 @@ void badChoice;
 ```
 :::
 
-:::misconception{id="m11-misc-a2a-vs-mcp-and-ft" slideId="m11-pilot-and-parsons" severity="critical" mcpGuardrail="写操作与跨系统 A2A 委派必须收窄子任务权限并在执行前触发 HITL 人类确认；动态政策优先走 RAG/Wiki 而非微调权重" antiPattern="禁止只提交 Prompt 文案而缺少 Data PRD 敏感分级，禁止把所有业务流程一律替换为自由循环 ReAct Agent"}
-**把微调当百科 + 缺急停 HITL 开关**：模型微调擅长教特定输出风格和领域语法，却不适合记忆每周改动的公司规章；而让没有任何确认按钮的 Agent 直接触发对外发送或财务入账，则是线上事故的直接诱因。
+:::misconception{id="m11-misc-a2a-vs-mcp-and-ft" slideId="m11-pilot-and-parsons" severity="critical" mcpGuardrail="写操作与跨系统 A2A 委派必须收窄子任务权限并在执行前触发 HITL 人类确认。动态政策优先走 RAG/Wiki 而非微调权重" antiPattern="禁止只提交 Prompt 文案而缺少 Data PRD 敏感分级，禁止把所有业务流程一律替换为自由循环 ReAct Agent"}
+**把微调当百科 + 缺急停 HITL 开关**：模型微调擅长教特定输出风格和领域语法，却不适合记忆每周改动的公司规章。而让没有任何确认按钮的 Agent 直接触发对外发送或财务入账，则是线上事故的直接诱因。
 
 ```ts twoslash file=misconception-2.ts
 // @errors: 2322

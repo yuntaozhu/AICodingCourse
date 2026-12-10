@@ -4,6 +4,7 @@ import { useAuth } from "@/context/authContextCore";
 import { M13_GOV_SIMULATION_DISCLAIMER } from "@/data/courseWorkspaceStore";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
 import { GEO_EVIDENCE_LAB_DISCLAIMER } from "@/data/projectTemplatesPublic";
+import { serializePublicTrackSyllabus } from "@/lib/contracts/trackSyllabus";
 import { submitInquiry } from "@/lib/apiClient";
 import WebsiteNavbar, { type WebsitePageRoute } from "./WebsiteNavbar";
 
@@ -81,6 +82,10 @@ export default function TeamsLandingPage({
   const { session } = useAuth();
   const metrics = getPublicCourseMetrics();
   const hasPaidAccess = Boolean(session?.hasPaidAccess);
+  const [activeTrackTab, setActiveTrackTab] = useState<"track_02" | "track_03">("track_03");
+  const expertTrack = serializePublicTrackSyllabus("track_02_expert_creator");
+  const proTrack = serializePublicTrackSyllabus("track_03_pro_enterprise");
+  const currentTrack = activeTrackTab === "track_02" ? expertTrack : proTrack;
 
   const [inqName, setInqName] = useState("");
   const [inqContact, setInqContact] = useState("");
@@ -137,17 +142,109 @@ export default function TeamsLandingPage({
       {/* Hero Section */}
       <section className="border-b border-slate-200 bg-[#F8FAFC] cyber-grid">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 lg:py-18 space-y-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTrackTab("track_02")}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                activeTrackTab === "track_02"
+                  ? "bg-violet-700 text-white border-violet-700 shadow-sm"
+                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              产品线二 · 非技术专家与创作者专场（全程零代码）
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTrackTab("track_03")}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                activeTrackTab === "track_03"
+                  ? "bg-sky-700 text-white border-sky-700 shadow-sm"
+                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              产品线三 · 高阶创造者与企业研发专场（U01–U09 拆弹实战）
+            </button>
+          </div>
+
           <div className="space-y-4 max-w-3xl">
             <div className="text-xs font-mono font-semibold text-violet-700 tracking-wide">
-              CODING EVERYTHING 项目学院 · 数字创变者真实业务项目营 · 团队内训与高校试点
+              {activeTrackTab === "track_02"
+                ? "CODING EVERYTHING · 非技术专家与创作者线 · 全程零代码四项低摩擦动作"
+                : "CODING EVERYTHING · 高阶创造者与企业研发线 · 生产级控制面与换代拆弹实战"}
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] [text-wrap:balance]">
-              从真实业务问题到可维护数字资产：
-              <span className="text-sky-700">统一 Starter Kit 与确定性验证门禁</span>
+              {activeTrackTab === "track_02" ? (
+                <>
+                  全程零代码、无需编程：
+                  <span className="text-violet-700">把行业红线立成 AI 越不过去的护栏</span>
+                </>
+              ) : (
+                <>
+                  15 分钟跳过低龄玩具，直入生产底座：
+                  <span className="text-sky-700">八项控制台、三层隔离与换代拆弹</span>
+                </>
+              )}
             </h1>
             <p className="text-[15px] sm:text-base text-slate-700 leading-[1.75] max-w-2xl">
-              首推「企业授权真实业务问题 → 学员基于标准 Starter Kit 搭建原型 → 静态/Eval 双门禁与导师评审 → 交接归档」试点流程；同时支持研发团队统一 .mdc 规则契约、最小特权 MCP 与运行时 ACL 隔离基线。
+              {activeTrackTab === "track_02"
+                ? "面向非技术产品经理、业务骨干、运营合规、人文社科研究者与长篇作者。用只读定稿/建议物理隔离、高信噪比个人外脑、人工审批断点与一键多模型并排盲测，把专业判断权和拍板权牢牢握回手里。"
+                : "面向视频与数字内容工坊、数据分析与量化研究者、独立开发者及企业研发团队。用轻量代码搭建全量八项控制台、实施底盘/拐杖/路由三层物理隔离，并在历史遗留拆弹包 A/B 上现场验证模型换代减法红利。"}
             </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            {currentTrack.modules.map((mod) => (
+              <div
+                key={mod.displayCode}
+                className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between gap-2"
+              >
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-mono font-semibold text-sky-700">
+                    {mod.displayCode}
+                  </div>
+                  <div className="text-sm font-bold text-slate-900 leading-snug">{mod.title}</div>
+                  <p className="text-xs text-slate-600 leading-relaxed">{mod.summary}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace(mod.mappedModuleIds[0])}
+                  className="text-left text-[11px] font-semibold text-sky-700 hover:underline pt-1 cursor-pointer"
+                >
+                  进入工作台实操 →
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs shadow-sm">
+            <div>
+              <div className="font-mono text-[11px] font-semibold text-sky-700">唯一过程产出</div>
+              <div className="font-bold text-slate-900 mt-0.5">
+                {currentTrack.assessment.processArtifactTitle}
+              </div>
+              <p className="text-slate-600 mt-1 leading-relaxed">
+                {currentTrack.assessment.processArtifactSummary}
+              </p>
+            </div>
+            <div>
+              <div className="font-mono text-[11px] font-semibold text-sky-700">当堂硬门</div>
+              <div className="font-bold text-slate-900 mt-0.5">
+                {currentTrack.assessment.inClassGateTitle}
+              </div>
+              <p className="text-slate-600 mt-1 leading-relaxed">
+                {currentTrack.assessment.inClassGateSummary}
+              </p>
+            </div>
+            <div>
+              <div className="font-mono text-[11px] font-semibold text-sky-700">延迟稳态硬门</div>
+              <div className="font-bold text-slate-900 mt-0.5">
+                {currentTrack.assessment.delayedGateTitle}
+              </div>
+              <p className="text-slate-600 mt-1 leading-relaxed">
+                {currentTrack.assessment.delayedGateSummary}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

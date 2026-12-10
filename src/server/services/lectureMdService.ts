@@ -133,7 +133,7 @@ export async function getAuthorizedLectureMd(input: {
     }
   }
 
-  let priorCommitments: Record<
+  const priorCommitments: Record<
     string,
     { choiceOrHypothesis: string; confidenceScore: number; committedAt: string }
   > = {};

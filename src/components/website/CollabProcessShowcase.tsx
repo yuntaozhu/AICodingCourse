@@ -504,7 +504,7 @@ export default function CollabProcessShowcase({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-violet-700">
               <BrainCircuit className="w-4 h-4" />
-              <span>双贝叶斯微体验 · 先验直觉预估 × IAIF 对比式反例预览</span>
+              <span>人机双向校准微体验 · 先猜后验 × 踩坑反例预览</span>
             </div>
             <span
               className={`font-mono text-xs tabular-nums px-2.5 py-0.5 rounded-md border ${
@@ -571,8 +571,8 @@ export default function CollabProcessShowcase({
             >
               <div className="font-mono text-[11px] font-semibold mb-1">
                 {selectedPrior.isResonant
-                  ? "IAIF 引擎状态：AMBIENT_SILENT（静默护航）"
-                  : "IAIF 引擎触发：CONTRASTIVE_PROBE（高信心盲区校准）"}
+                  ? "反例护栏状态：静默护航（当前边界稳固）"
+                  : "反例护栏触发：踩坑瞬间纠偏（高信心盲区校准）"}
               </div>
               {selectedPrior.counterexample}
             </div>
@@ -584,7 +584,7 @@ export default function CollabProcessShowcase({
           <div className="flex items-center gap-2 text-slate-600">
             <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
             <span>
-              具体工具实操（含 Cursor 提示词与 M1 双贝叶斯活体沙盒）均已放在课程工作台内部，按你的节奏逐步解锁。
+              具体工具实操（含 Cursor 提示词与 M1 人机双向校准沙盒）均已放在课程工作台内部，按你的节奏逐步解锁。
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3">

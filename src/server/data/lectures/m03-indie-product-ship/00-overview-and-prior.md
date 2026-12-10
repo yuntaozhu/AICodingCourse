@@ -53,7 +53,7 @@ anchors:
 :::
 
 :::answer{for="m3-hook-webhook-bypass" correctOption="B"}
-服务端接口对公网暴露，不能靠隐藏前端按钮防伪造。没有 `rawBody` 原始字节验签和恒定时间比对（`timingSafeEqual`）就会被伪造请求击穿；没有数据库唯一主键约束（捕获错误码 `23505`），并发重试就会多次发货。
+服务端接口对公网暴露，不能靠隐藏前端按钮防伪造。没有 `rawBody` 原始字节验签和恒定时间比对（`timingSafeEqual`）就会被伪造请求击穿。没有数据库唯一主键约束（捕获错误码 `23505`），并发重试就会多次发货。
 :::
 
 :::concept{id="m3-concept-vertical-slice" slideId="m3-vertical-slice" requiresPriorHookId="m3-hook-webhook-bypass"}
@@ -65,8 +65,8 @@ anchors:
 
 ::::slot{type="fact" ttlDays="90" bookIds="beyond-vibe-coding,building-genai-fastapi,database-internals"}
 - **Veracode GenAI 安全报告（2025–2026）**：AI 代码语法正确率超过 95%，但仍有 **38%–45%** 的生成任务包含可检测安全漏洞，权限边界与日志注入高发。
-- **Webhook 生产规范**：验签中间件必须在 `express.json()` 之前保留原始 `Buffer`（`rawBody`），校验 300 秒时间戳防重放后用 `crypto.timingSafeEqual` 比对等长字节；幂等性靠插入事件表主键捕获 Postgres **`23505`** 唯一冲突实现原子锁。
-- **原典溯源**：`[beyond-vibe-coding P.72–78]` 对原型向生产迁移风险的论述；`[database-internals P.110–118]` 对并发事务与唯一约束原子性的原理阐释。
+- **Webhook 生产规范**：验签中间件必须在 `express.json()` 之前保留原始 `Buffer`（`rawBody`），校验 300 秒时间戳防重放后用 `crypto.timingSafeEqual` 比对等长字节。幂等性靠插入事件表主键捕获 Postgres **`23505`** 唯一冲突实现原子锁。
+- **原典溯源**：`[beyond-vibe-coding P.72–78]` 对原型向生产迁移风险的论述。`[database-internals P.110–118]` 对并发事务与唯一约束原子性的原理阐释。
 ::::
 
 ::::slot{type="primer" audience="all"}

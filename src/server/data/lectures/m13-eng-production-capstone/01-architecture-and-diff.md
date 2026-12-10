@@ -74,7 +74,7 @@ export async function runWithChaosFallback<T>(
 
 #### 四选一生产 Capstone 如何做到难度与标准完全等价？
 - 无论是做「多租户业务 Agent」「编译式个人 LLM Wiki」「自建最小 Coding Agent」还是「`Case 07` 壁球教练」，最终答辩都采用同一张 4 项硬验收单：
-  ① **物理隔离边界**；② **Failure-to-Replay + 红队压测**；③ **5 类混沌故障优雅降级**；④ **Actions OIDC 第三方背书 + Typst 手册**。
+  ① **物理隔离边界**。② **Failure-to-Replay + 红队压测**。③ **5 类混沌故障优雅降级**。④ **Actions OIDC 第三方背书 + Typst 手册**。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

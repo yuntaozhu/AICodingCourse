@@ -72,6 +72,9 @@ export interface LectureBookRef {
 export interface LectureFrontmatter {
   moduleId: string;
   moduleCode: string;
+  trackId?: string;
+  displayCode?: string;
+  internalUnit?: string;
   version: string;
   ttlDays: number;
   spineRepo: string;

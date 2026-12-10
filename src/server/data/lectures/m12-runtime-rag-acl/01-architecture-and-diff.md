@@ -71,12 +71,12 @@ export async function queryKbSafe(
 | **知识演进** | Ingest 编入 → Query 高质量结论回写 → 周期 `Lint` 排错 | 定时切片 + `Tombstone` 标记下线旧版（`status='deprecated'`） |
 
 #### 三层记忆架构划分（源自 MS AI Agents Lesson 13）
-1. **Document KB**：企业制度、工单历史与权威 PDF 文档；
-2. **Short-Term Memory (Scratchpad)**：当前会话临时推理草稿，结束即释放或归档；
+1. **Document KB**：企业制度、工单历史与权威 PDF 文档。
+2. **Short-Term Memory (Scratchpad)**：当前会话临时推理草稿，结束即释放或归档。
 3. **Long-Term Memory**：跨会话留存偏好，入库前必须绑定所属 `tenant_id` 并防注入过滤。
 
 #### 为什么同时需要 `LLM Wiki` 与 `RESTRICTIVE RLS` 两条路？
-- 在几十到几百篇高度凝练的知识笔记场景下，Markdown + `index.md` + `[[wikilinks]]` 零运维且能通过写回不断成长；
+- 在几十到几百篇高度凝练的知识笔记场景下，Markdown + `index.md` + `[[wikilinks]]` 零运维且能通过写回不断成长。
 - 一旦进入多人协作、多企业客户隔离、高频版本淘汰的生产环境，只有关系数据库事务配合 `FORCE ROW LEVEL SECURITY` 才能给出不可伪造的数据隔离保证。
 ::::
 

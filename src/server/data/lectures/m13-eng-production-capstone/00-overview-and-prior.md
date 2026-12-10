@@ -69,10 +69,10 @@ anchors:
 ::::
 
 ::::slot{type="fact" ttlDays="60" bookIds="ai-engineering-chip-huyen,sonarsource-7-habits-ai-coding,database-internals,building-genai-fastapi,paper-opendev-terminal-agents"}
-- **5 类混沌故障注入与降级清单**：1）上游模型返回 `429` 时自动触发路由降级到备用模型或规则兜底；2）工具调用超 2500ms 触发超时中止并保留现场；3）Tombstone 清空全部召回时诚实拒答；4）上下文接近 80% 预算自动压缩交接；5）单轮循环超步数上限立即熔断。
+- **5 类混沌故障注入与降级清单**：1）上游模型返回 `429` 时自动触发路由降级到备用模型或规则兜底。2）工具调用超 2500ms 触发超时中止并保留现场。3）Tombstone 清空全部召回时诚实拒答。4）上下文接近 80% 预算自动压缩交接。5）单轮循环超步数上限立即熔断。
 - **Failure-to-Replay 回归规范（源自 Decoding AI L8）**：凡线上抓到的任何异常运行轨迹，必须冻结输入和工具返回写入自动化回归套件，确保同一 Bug 永不二次上线。
 - **Promptfoo MCP 避坑规范**：追踪 MCP 调用成功时，响应载荷不得包含 `error: null`（须直接省略 `error` 键），否则评测器会将 Span 误判为报错。
-- **原典溯源**：`[ai-engineering-chip-huyen P.260–285]`；`[sonarsource-7-habits-ai-coding P.38–48]`；`[paper-opendev-terminal-agents P.17–22]`。
+- **原典溯源**：`[ai-engineering-chip-huyen P.260–285]`。`[sonarsource-7-habits-ai-coding P.38–48]`。`[paper-opendev-terminal-agents P.17–22]`。
 ::::
 
 ::::slot{type="primer" audience="all"}
@@ -80,7 +80,7 @@ anchors:
 ::::
 
 ::::slot{type="extension" audience="eng"}
-**系统内部审计链 vs 外部 OIDC 背书**：系统内部保留 `Canonical JSON + Ed25519 + prevRecordHash` 审计日志以满足 EU AI Act 6 个月留痕要求；毕业验收则由 GitHub Actions `.github/workflows/dod-check.yml` 实跑并请求 `/api/curriculum/modules/m13-eng/github-attestation` 签收。
+**系统内部审计链 vs 外部 OIDC 背书**：系统内部保留 `Canonical JSON + Ed25519 + prevRecordHash` 审计日志以满足 EU AI Act 6 个月留痕要求。毕业验收则由 GitHub Actions `.github/workflows/dod-check.yml` 实跑并请求 `/api/curriculum/modules/m13-eng/github-attestation` 签收。
 ::::
 :::
 
@@ -120,7 +120,7 @@ anchors:
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- **Failure-to-Replay（Decoding AI L7–L8）**：生产级系统上线后绝不能靠印象调修；线上每暴露 1 个真实故障轨迹，必须冻结其输入与工具调用序列纳入 Replay 回归套件。
+- **Failure-to-Replay（Decoding AI L7–L8）**：生产级系统上线后绝不能靠印象调修。线上每暴露 1 个真实故障轨迹，必须冻结其输入与工具调用序列纳入 Replay 回归套件。
 - **第三方背书解耦（v2.2 架构重点）**：本地自签名 JSON 只证明开发者身份，M13-Eng 毕业硬验收由 `.github/workflows/dod-check.yml` 在独立 Actions Runner 上实跑全门禁后通过 OIDC 回传背书。
 ::::
 :::

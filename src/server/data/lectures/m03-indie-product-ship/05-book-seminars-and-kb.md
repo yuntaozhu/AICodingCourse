@@ -9,7 +9,7 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 
 #### 《Beyond Vibe Coding: From Coder to AI-Era Developer》（`beyond-vibe-coding`）
 - **作者 / 来源**：Addy Osmani · O'Reilly · 分类：AI Engineering
-- **核心论点**：提出著名的「70% 困境」与「退两步循环」：AI 能秒速完成前 70% 样板工程，但后 30%（边界、安全、并发、集成）在无理解下盲修会陷入越修越坏；揭示「知识悖论」与 Bootstrapper vs Iterator 双模式，主张以 Context Engineering (CHOP) 与总编（Editor-in-Chief）思维驾驭 AI。
+- **核心论点**：提出著名的「70% 困境」与「退两步循环」：AI 能秒速完成前 70% 样板工程，但后 30%（边界、安全、并发、集成）在无理解下盲修会陷入越修越坏。揭示「知识悖论」与 Bootstrapper vs Iterator 双模式，主张以 Context Engineering (CHOP) 与总编（Editor-in-Chief）思维驾驭 AI。
 - **在本课落地应用**：作为 M1 P10 核心理论升级与 M7 架构演进准则：明确原型验证期 (Bootstrapper) 与生产演进期 (Iterator) 边界，用 Plan + .mdc + DoD 跨越最后 30% 深水区。
 
 #### 《AI and Machine Learning for Coders》（`ai-ml-for-coders`）
@@ -39,7 +39,7 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- 以上书目条目与站内书库目录保持索引同步；若后续标记某参考资料过期，系统仅针对 `fact` 事实槽呈送证据补丁卡，不改写讲义主叙事。
+- 以上书目条目与站内书库目录保持索引同步。若后续标记某参考资料过期，系统仅针对 `fact` 事实槽呈送证据补丁卡，不改写讲义主叙事。
 ::::
 :::
 
@@ -101,7 +101,7 @@ export async function handleBillingWebhook(rawBody: Buffer, sig: string) {
 ```
 
 #### M9 / M3 设计模式试点：分层边界、Facade 门面与垂直切片防过度抽象卡（`kb-m9-m3-pattern-boundaries` · 工程规范库 / adr）
-- **核心摘要**：用分层边界隔离 UI 与服务端权威状态，用轻量 Facade 门面收口外部 SDK 验签与幂等锁，并按垂直切片小步验收；拒绝为单实现场景提前堆砌 AbstractFactory 或拆分微服务。
+- **核心摘要**：用分层边界隔离 UI 与服务端权威状态，用轻量 Facade 门面收口外部 SDK 验签与幂等锁，并按垂直切片小步验收。拒绝为单实现场景提前堆砌 AbstractFactory 或拆分微服务。
 - **何时启用**：AI 第一版把数据库/鉴权写入 React 组件，或第三方回调散落在多个路由中时。
 - **防踩雷提示**：不要在 Prompt 里只写“用设计模式”，也不要为单支付通道建 5 层空转发与 DI 容器。
 

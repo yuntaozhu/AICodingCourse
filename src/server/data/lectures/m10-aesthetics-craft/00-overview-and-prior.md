@@ -57,15 +57,15 @@ anchors:
 
 :::concept{id="m10-concept-craft" slideId="m10-signal-to-noise" requiresPriorHookId="m10-hook-ai-slop"}
 ::::slot{type="narrative"}
-好的工程界面不是往卡片里加更多徽章、阴影和渐变，而是提高信息密度与扫描效率。提示词里写“做得高端大气现代风”，模型只会掏出满屏发光卡片；有效做法是直接给出**浅色基准 Token**、**局部结构参照**和明确的 **Don'ts 禁用清单**。
+好的工程界面不是往卡片里加更多徽章、阴影和渐变，而是提高信息密度与扫描效率。提示词里写“做得高端大气现代风”，模型只会掏出满屏发光卡片。有效做法是直接给出**浅色基准 Token**、**局部结构参照**和明确的 **Don'ts 禁用清单**。
 
 每个业务视图必须完整覆盖加载态（Loading）、空态（Empty，明确写清还没有什么与下一步能点哪里）、错误态（Error，保留重试动作）以及数值等宽排布（`tabular-nums`）。
 ::::
 
 ::::slot{type="fact" ttlDays="90" bookIds="the-vibe-coders-handbook-2026,beyond-vibe-coding,storytelling-with-data"}
-- **WCAG 2.2 AA 硬阈值**：常规正文与背景对比度 **≥ 4.5:1**（SC 1.4.3）；大号标题及控件边框与图标对比度 **≥ 3:1**（SC 1.4.11）；键盘导航必须保留高对比可见焦点环（SC 2.4.11），禁止裸用 `outline-none`。
+- **WCAG 2.2 AA 硬阈值**：常规正文与背景对比度 **≥ 4.5:1**（SC 1.4.3）。大号标题及控件边框与图标对比度 **≥ 3:1**（SC 1.4.11）。键盘导航必须保留高对比可见焦点环（SC 2.4.11），禁止裸用 `outline-none`。
 - **数据墨水比（Data-Ink Ratio）**：删除不承载区分意义的渐变底色和冗余边框，用规整网格和字号层级建立视觉焦点。
-- **原典溯源**：`[storytelling-with-data P.36–48]` 对克制用色与去杂波的论证；`[the-vibe-coders-handbook-2026 P.44–53]` 对前端组件体系分工的梳理。
+- **原典溯源**：`[storytelling-with-data P.36–48]` 对克制用色与去杂波的论证。`[the-vibe-coders-handbook-2026 P.44–53]` 对前端组件体系分工的梳理。
 ::::
 
 ::::slot{type="primer" audience="all"}
@@ -113,7 +113,7 @@ anchors:
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- **WCAG 2.2 AA 强制可读性指标**：普通文本对比度至少 **4.5:1**，大号字与交互控件边框至少 **3:1**；SC 2.4.11 规定键盘聚焦轮廓不能被页面其他悬浮元素遮挡。
+- **WCAG 2.2 AA 强制可读性指标**：普通文本对比度至少 **4.5:1**，大号字与交互控件边框至少 **3:1**。SC 2.4.11 规定键盘聚焦轮廓不能被页面其他悬浮元素遮挡。
 - **Data-Ink Ratio（源自 *Storytelling with Data*）**：每一像素装饰边框和背景色都应服务于信息层级区分，删除无法提升理解速度的发光渐变。
 ::::
 :::

@@ -16,6 +16,7 @@ import {
   prices,
   products,
   redeemCodes,
+  trackAssessmentGates,
   unitProgress,
   userRoles,
   users,
@@ -235,6 +236,21 @@ import {
   upgradeCohortBundlePin,
   verifyLectureParsonsSubmission,
 } from "./services/lectureMdService.ts";
+
+import {
+  getAllPublicTrackSyllabi,
+  resolveCertificationState,
+  TrackIdSchema,
+} from "../lib/contracts/trackSyllabus.ts";
+import { loadInternalInstructorDocs } from "./services/internalDocsService.ts";
+import {
+  MultiModelCompareRequestSchema,
+  runMultiModelCompareSandbox,
+} from "./services/multiModelSandboxService.ts";
+import {
+  runU09BombDisposalDyno,
+  U09DynoRunRequestSchema,
+} from "./services/u09DynoService.ts";
 
 interface RawBodyRequest extends Request {
   rawBody?: string;
@@ -5195,6 +5211,213 @@ app.post(
       res.status(result.status).json({ error: result.error });
       return;
     }
+    res.json(result);
+  }
+);
+
+// ==================== Three-Track Syllabi, Internal Instructor Docs & Assessment Gates ====================
+
+app.get("/api/tracks/public", (_req: Request, res: Response) => {
+  res.json({
+    tracks: getAllPublicTrackSyllabi(),
+  });
+});
+
+app.get(
+  "/api/instructor/internal-docs",
+  requireAuth,
+  (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅内部讲师与管理员可查阅控制面架构手册与母库索引。" });
+      return;
+    }
+    res.json({
+      docs: loadInternalInstructorDocs(),
+    });
+  }
+);
+
+app.get(
+  "/api/assessment-gates/me",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const userId = req.authContext!.user.id;
+    const rows = await db
+      .select()
+      .from(trackAssessmentGates)
+      .where(eq(trackAssessmentGates.learnerId, userId))
+      .orderBy(desc(trackAssessmentGates.updatedAt));
+    res.json({ gates: rows });
+  }
+);
+
+app.post(
+  "/api/assessment-gates/submit",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = z
+      .object({
+        trackId: TrackIdSchema,
+        processArtifactUrl: z.string().url("请填写有效的产出链接地址。"),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "参数格式有误。" });
+      return;
+    }
+    const userId = req.authContext!.user.id;
+    const existing = await db
+      .select()
+      .from(trackAssessmentGates)
+      .where(
+        and(
+          eq(trackAssessmentGates.learnerId, userId),
+          eq(trackAssessmentGates.trackId, parsed.data.trackId)
+        )
+      )
+      .limit(1);
+
+    if (existing.length > 0) {
+      const current = existing[0];
+      const nextState = resolveCertificationState({
+        processArtifactSubmitted: true,
+        inClassGatePassed: current.inClassGatePassed,
+        delayedMasteryPassed: current.delayedMasteryPassed,
+      });
+      const [updated] = await db
+        .update(trackAssessmentGates)
+        .set({
+          processArtifactSubmitted: true,
+          processArtifactUrl: parsed.data.processArtifactUrl,
+          certificationState: nextState,
+          updatedAt: new Date(),
+        })
+        .where(eq(trackAssessmentGates.id, current.id))
+        .returning();
+      res.json({ gate: updated });
+      return;
+    }
+
+    const [created] = await db
+      .insert(trackAssessmentGates)
+      .values({
+        learnerId: userId,
+        trackId: parsed.data.trackId,
+        processArtifactSubmitted: true,
+        processArtifactUrl: parsed.data.processArtifactUrl,
+        inClassGatePassed: false,
+        delayedMasteryPassed: false,
+        certificationState: "pending",
+      })
+      .returning();
+    res.json({ gate: created });
+  }
+);
+
+app.post(
+  "/api/instructor/assessment-gates/:learnerId/review",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅讲师与管理员可核验结业硬门。" });
+      return;
+    }
+    const learnerId = Number(req.params.learnerId);
+    if (!Number.isInteger(learnerId) || learnerId <= 0) {
+      res.status(400).json({ error: "学员 ID 无效。" });
+      return;
+    }
+    const parsed = z
+      .object({
+        trackId: TrackIdSchema,
+        inClassGatePassed: z.boolean(),
+        delayedMasteryPassed: z.boolean(),
+        reviewerNote: z.string().max(1000).optional(),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "核验参数无效。" });
+      return;
+    }
+
+    const existing = await db
+      .select()
+      .from(trackAssessmentGates)
+      .where(
+        and(
+          eq(trackAssessmentGates.learnerId, learnerId),
+          eq(trackAssessmentGates.trackId, parsed.data.trackId)
+        )
+      )
+      .limit(1);
+
+    const processArtifactSubmitted = existing[0]?.processArtifactSubmitted ?? false;
+    const certificationState = resolveCertificationState({
+      processArtifactSubmitted,
+      inClassGatePassed: parsed.data.inClassGatePassed,
+      delayedMasteryPassed: parsed.data.delayedMasteryPassed,
+    });
+
+    if (existing.length > 0) {
+      const [updated] = await db
+        .update(trackAssessmentGates)
+        .set({
+          inClassGatePassed: parsed.data.inClassGatePassed,
+          delayedMasteryPassed: parsed.data.delayedMasteryPassed,
+          certificationState,
+          reviewerNote: parsed.data.reviewerNote ?? existing[0].reviewerNote,
+          reviewedByUserId: req.authContext!.user.id,
+          updatedAt: new Date(),
+        })
+        .where(eq(trackAssessmentGates.id, existing[0].id))
+        .returning();
+      res.json({ gate: updated });
+      return;
+    }
+
+    const [created] = await db
+      .insert(trackAssessmentGates)
+      .values({
+        learnerId,
+        trackId: parsed.data.trackId,
+        processArtifactSubmitted: false,
+        inClassGatePassed: parsed.data.inClassGatePassed,
+        delayedMasteryPassed: parsed.data.delayedMasteryPassed,
+        certificationState,
+        reviewerNote: parsed.data.reviewerNote,
+        reviewedByUserId: req.authContext!.user.id,
+      })
+      .returning();
+    res.json({ gate: created });
+  }
+);
+
+// ==================== Phase 2 Interactive Sandboxes (Track 02 & Track 03) ====================
+
+app.post(
+  "/api/sandbox/multi-model-compare",
+  optionalAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const parsed = MultiModelCompareRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "对比输入参数有误。" });
+      return;
+    }
+    const result = await runMultiModelCompareSandbox(parsed.data);
+    res.json(result);
+  }
+);
+
+app.post(
+  "/api/sandbox/u09-dyno/run",
+  optionalAuth,
+  (req: AuthedRequest, res: Response) => {
+    const parsed = U09DynoRunRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "测功机运行参数有误。" });
+      return;
+    }
+    const result = runU09BombDisposalDyno(parsed.data);
     res.json(result);
   }
 );

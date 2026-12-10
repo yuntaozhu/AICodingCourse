@@ -99,7 +99,7 @@ export default function CognitiveFogCockpitPanel({
     const ce = misconception.minimalCounterexample;
     const cePrompt = ce
       ? `【课堂反事实研讨 · 破局迷思】${misconception.title}（全班累计触发 ${misconception.count} 次）。请对比反例参数：Spec=${ce.specBoundaryStrictness}、锚点=${ce.priorEvidenceAnchoring}、认知阻尼=${ce.counterexampleFriction}、委派比=${ce.aiAutonomyDelegation}%，指出为什么看似稳妥却仍会触发漂移？`
-      : `【课堂反事实研讨 · 破局迷思】${misconception.title}（全班累计触发 ${misconception.count} 次）。请结合双贝叶斯先验与 M1 最小反例沙盒陈述判断依据。`;
+      : `【课堂反事实研讨 · 破局迷思】${misconception.title}（全班累计触发 ${misconception.count} 次）。请结合人机双向校准先验与 M1 最小反例沙盒陈述判断依据。`;
 
     try {
       await updateStaffClassroomSessionApi({
@@ -127,7 +127,7 @@ export default function CognitiveFogCockpitPanel({
   if (loading && !overview) {
     return (
       <div className="p-8 rounded-2xl border border-slate-200 bg-white text-center text-sm text-slate-500">
-        正在聚合全班双贝叶斯认知迷雾与先验散度数据...
+        正在聚合全班人机双向校准认知迷雾与先验散度数据...
       </div>
     );
   }
@@ -316,7 +316,7 @@ export default function CognitiveFogCockpitPanel({
           <div>
             <div className="font-mono text-xs text-violet-700 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>INDIVIDUAL BAYESIAN TRAJECTORIES · 学员双贝叶斯轨迹明细</span>
+              <span>INDIVIDUAL BAYESIAN TRAJECTORIES · 学员人机双向校准轨迹明细</span>
             </div>
             <h3 className="text-base font-bold text-slate-900 mt-0.5">
               个体认知债务、先验散度与采样修复率诊断表
@@ -327,7 +327,7 @@ export default function CognitiveFogCockpitPanel({
 
         {sortedRows.length === 0 ? (
           <div className="p-8 text-center text-xs text-slate-500">
-            暂无学员的 M1 双贝叶斯交互记录。
+            暂无学员的 M1 人机双向校准交互记录。
           </div>
         ) : (
           <div className="overflow-x-auto">

@@ -3,7 +3,7 @@ moduleId: m7
 chapterTitle: "03 · 高危反例与因果重排"
 ---
 
-:::misconception{id="m7-misc-loc-kpi" severity="high" mcpGuardrail="禁用代码行数与补全采纳率作为工程绩效指标；新增多处相似 AI 逻辑前必须抽象单一接口并配置任务级模型路由" antiPattern="禁止复制粘贴相同业务逻辑到多个文件，禁止全部简单文本处理无脑绑定最贵推理模型"}
+:::misconception{id="m7-misc-loc-kpi" severity="high" mcpGuardrail="禁用代码行数与补全采纳率作为工程绩效指标。新增多处相似 AI 逻辑前必须抽象单一接口并配置任务级模型路由" antiPattern="禁止复制粘贴相同业务逻辑到多个文件，禁止全部简单文本处理无脑绑定最贵推理模型"}
 **虚荣指标驱动的拷贝膨胀**：AI 每次复制粘贴 80 行代码只需要 2 秒，如果绩效鼓励代码量，团队会迅速失去整理与删减冗余代码的动力。
 
 ```ts twoslash file=misconception.ts
@@ -14,8 +14,8 @@ void vanityKpi;
 ```
 :::
 
-:::misconception{id="m7-misc-vanity-and-cache-bust" slideId="m7-heatmap-and-flow" severity="critical" mcpGuardrail="团队效能度量必须以 MTTV、部署返工率与人工审阅净时长为准；提示词前缀保持静态稳定以最大化 KV Cache 命中率" antiPattern="禁止将日均生成代码行数或补全采纳率设为考核指标，禁止把时间戳或随机 ID 拼在长系统提示词最开头"}
-**两类常见假ROI：代码膨胀 + 前缀缓存全部失效**：激励代码行数只会诱导复制黏贴；而把每轮随机变化的参数放在 Prompt 开头，则让后端服务端长上下文缓存每次都从第 1 个 Token 重新算起。
+:::misconception{id="m7-misc-vanity-and-cache-bust" slideId="m7-heatmap-and-flow" severity="critical" mcpGuardrail="团队效能度量必须以 MTTV、部署返工率与人工审阅净时长为准。提示词前缀保持静态稳定以最大化 KV Cache 命中率" antiPattern="禁止将日均生成代码行数或补全采纳率设为考核指标，禁止把时间戳或随机 ID 拼在长系统提示词最开头"}
+**两类常见假ROI：代码膨胀 + 前缀缓存全部失效**：激励代码行数只会诱导复制黏贴。而把每轮随机变化的参数放在 Prompt 开头，则让后端服务端长上下文缓存每次都从第 1 个 Token 重新算起。
 
 ```ts twoslash file=misconception-2.ts
 // @errors: 2345

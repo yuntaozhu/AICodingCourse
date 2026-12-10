@@ -14,21 +14,21 @@ chapterTitle: "04 · 故障尸检与分级实战"
 :::concept{id="m13-eng-concept-field-workshop" requiresPriorHookId="m13-eng-hook-avalanche"}
 ::::slot{type="narrative"}
 #### 尸检参考解题示范
-- **生产雪崩定位**：`error: null` 触发评测框架误报为失败；上游 429 限流无备用降级引起全请求挂死；同时缺少历史故障回放导致旧越权路径复发。
+- **生产雪崩定位**：`error: null` 触发评测框架误报为失败。上游 429 限流无备用降级引起全请求挂死。同时缺少历史故障回放导致旧越权路径复发。
 - **最终修正路径**：响应成功时剔除 `error` 键、配置模型降级与 0 引用拒答、将典型越权对话冻结写入 Replay 用例并通过 GitHub Actions OIDC 完成验签。
 
 ### 全课程 M1–M13 生产主线交付总览
 
 走到 `M13-Eng`，你的 `workspace-ticket-kb`（或等权自选工程项目）已经完整贯穿全课程体系：
-- **规划与边界（M1/M2/M4）**：四段式蓝图 + `AGENTS.md` + `globs` `.mdc` + Zod `ToolRegistry`；
-- **全栈与幂等（M9/M3/M10）**：`SET LOCAL` 事务 + `rawBody` + `23505` + WCAG 2.2 AA 三态界面；
-- **自愈与长程（M5/M6/M7/M8）**：冻结测试 + LSP + `Code-Reviewer` 隔离 + `init.sh` / `feature_list.json` / `prevRecordHash`；
+- **规划与边界（M1/M2/M4）**：四段式蓝图 + `AGENTS.md` + `globs` `.mdc` + Zod `ToolRegistry`。
+- **全栈与幂等（M9/M3/M10）**：`SET LOCAL` 事务 + `rawBody` + `23505` + WCAG 2.2 AA 三态界面。
+- **自愈与长程（M5/M6/M7/M8）**：冻结测试 + LSP + `Code-Reviewer` 隔离 + `init.sh` / `feature_list.json` / `prevRecordHash`。
 - **知识与交付（M11/M12/M13）**：Workflow/HITL + RLS RAG/LLM Wiki + 5 类混沌降级 + Failure-Replay + OIDC + `Typst` 手册。
 
 ### JSONL 故障分析标准四步法
 1. **查输入边界**：模型在触发危险操作前，读取了哪些未经筛选或未脱敏的上下文/外部文本？
 2. **抓首跳越权点**：定位轨迹中第一次突破目录白名单、跳过校验或修改测试文件的准确步骤编号。
-3. **定防复发断言**：只修改口头提醒无效；写出一条代码级断言（Schema/RLS/只读权限/熔断）使同款故障无法再次运行。
+3. **定防复发断言**：只修改口头提醒无效。写出一条代码级断言（Schema/RLS/只读权限/熔断）使同款故障无法再次运行。
 4. **加回归测试**：把这组异常输入固化为长期自动化测试用例。
 
 ### 课堂变体与分层练习路径
@@ -38,7 +38,7 @@ chapterTitle: "04 · 故障尸检与分级实战"
 - **结对/团队协作**：双人分工：一人主攻运行时 KB 索引与双层 Eval 套件，一人主攻 Agent 状态机、HITL 门禁与仓库 Coding Harness 装配，通过 PR 互审合并。
 - **随机变题策略**：Capstone 选题可选：校园会议协同系统 / 哲学文献精准溯源检索 / 企业内部合规助手。
 - **离线降级方案**：在本地环境运行完整 TypeScript 检索与控制流测试集，提交命令行退出码 0 证据。
-- **不可外包关键卡点**：严禁删改 Eval 测试用例凑通过（Anti-Reward-Hacking）；所有外部凭证与数据库隔离必须在服务端强制执行
+- **不可外包关键卡点**：严禁删改 Eval 测试用例凑通过（Anti-Reward-Hacking）。所有外部凭证与数据库隔离必须在服务端强制执行
 
 ### 三档课后实战作业方案
 

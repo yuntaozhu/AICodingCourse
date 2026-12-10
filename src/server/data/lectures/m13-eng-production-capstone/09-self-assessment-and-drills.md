@@ -58,7 +58,7 @@ export abstract class AbstractSourceProviderFactory<TConfig> {
 - **评审反馈**：过度设计警示：用微前端包装不会让不合格的验证证据自动变成合格。
 
 ##### 方案对照 · 采用「删减单实现工厂 + ADR 模式取舍 + 可追溯证据链声明」（推荐方案）（恰当选型（推荐均衡解））
-- **概述**：移除冗余 `AbstractSourceProviderFactory` 收敛为清晰单层模块；在 Handoff 明确标注「静态检查 / 模拟 Eval / 人工批准」边界，关联 Eval Run ID 并列出 3 条已知限制。
+- **概述**：移除冗余 `AbstractSourceProviderFactory` 收敛为清晰单层模块。在 Handoff 明确标注「静态检查 / 模拟 Eval / 人工批准」边界，关联 Eval Run ID 并列出 3 条已知限制。
 ```ts
 // 1. 删除冗余工厂类，保留单模块 SourceRegistry
 // 2. ADR 写明：拒绝多供应商工厂的理由 + Eval #ID + 边界免责 + 已知限制

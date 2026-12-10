@@ -4,7 +4,7 @@ chapterTitle: "03 · 高危反例与因果重排"
 ---
 
 :::misconception{id="m13-eng-misc-self-attest" severity="critical" mcpGuardrail="M13-Eng 毕业验收必须依赖独立 GitHub Actions OIDC 执行背书，MCP 成功响应不得返回 error: null，且线上故障必须冻结进 Failure-to-Replay 回归集" antiPattern="禁止用本地自签 JSON 充当环境执行证明，禁止忽略 429 与空召回混沌降级测试"}
-**自签回执代替第三方运行背书，及忽略混沌降级**：仅靠本地手跑并通过自签私钥认证无法向外界证明仓库在干净容器中也能编译通过；而忽视 Tombstone 清空全部召回时的拒答测试，上线后就会直接编造不存在条款。
+**自签回执代替第三方运行背书，及忽略混沌降级**：仅靠本地手跑并通过自签私钥认证无法向外界证明仓库在干净容器中也能编译通过。而忽视 Tombstone 清空全部召回时的拒答测试，上线后就会直接编造不存在条款。
 
 ```ts twoslash file=misconception.ts
 // @errors: 2322
@@ -15,7 +15,7 @@ void invalidAttestation;
 :::
 
 :::misconception{id="m13-eng-replay-and-self-attest" slideId="m13-eng-typst-handoff" severity="critical" mcpGuardrail="生产交付必须包含上游 429 降级回退、至少 1 条冻结 OOD 失败轨迹 Replay 用例、成功响应省略 error 键，以及独立 CI Actions OIDC 第三方背书" antiPattern="禁止使用本地私钥自签全绿 JSON 替代独立 CI Runner 执行背书，禁止发生线上偶发越权故障后只口头微调而不固化进 Replay 回归集"}
-**「本地全绿自签」与「线上故障不冻结回放」**：本地测试全绿只代表开发者自己环境能过；如果遇到重复 Webhook、429 限流没有备用模型路由、或者每次修改 Prompt 后没用历史真实故障轨迹做 Replay 回归检验，极易出现修好一个点又把上个月已修复的漏洞放回来。
+**「本地全绿自签」与「线上故障不冻结回放」**：本地测试全绿只代表开发者自己环境能过。如果遇到重复 Webhook、429 限流没有备用模型路由、或者每次修改 Prompt 后没用历史真实故障轨迹做 Replay 回归检验，极易出现修好一个点又把上个月已修复的漏洞放回来。
 
 ```ts twoslash file=misconception-2.ts
 // @errors: 2322

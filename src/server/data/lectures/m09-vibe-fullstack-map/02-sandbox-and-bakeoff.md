@@ -58,9 +58,9 @@ CREATE TABLE IF NOT EXISTS ticket_audit (
 完成后使用 `arch-decision-sim` (Lab 11) 对比“前端状态暂存 vs 后端数据库事务”的适用场景。
 
 #### 渐进式三阶段实验任务
-- **Stage A（基准观测）**：保持默认宽松参数运行一次，记录失控特征、报错提示或耗时变化。
-- **Stage B（施加边界约束）**：逐项打开类型校验、路径隔离、权限前置过滤或熔断开关，对比结果差异并保存 `SnapshotHash`。
-- **Stage C（极值与破坏测试）**：刻意输入违约负载（空串、恶意注入、重复事件或高噪音上下文），确认防线仍能稳定拦截并安全回退。
+- **Stage A（基准观测）**：不包裹事务执行双表更新并在中途抛错，观察账户扣款与订单不一致。
+- **Stage B（施加边界约束）**：包裹 `BEGIN / set_config(..., true) / COMMIT`，确认异常后自动 `ROLLBACK` 守恒。
+- **Stage C（极值与破坏测试）**：用无 Cookie 与错误 Origin 发起请求，对照 5 步白盒解码准确归因分层。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

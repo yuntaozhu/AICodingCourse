@@ -422,7 +422,7 @@ export default function CaseLibraryPage({
                 完整课程模块清单与 Starter Kit 目录契约
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                M1 全单元与双贝叶斯活体沙盘向所有访客免费开放；点击任意模块可直接进入工作台查看学习路线，或在首页输入你的项目获取老师确认的定制模块组合。
+                M1 全单元与人机双向校准活体沙盘向所有访客免费开放；点击任意模块可直接进入工作台查看学习路线，或在首页输入你的项目获取老师确认的定制模块组合。
               </p>
             </div>
 

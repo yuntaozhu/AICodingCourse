@@ -3,7 +3,7 @@ moduleId: m2
 chapterTitle: "03 · 高危反例与因果重排"
 ---
 
-:::misconception{id="m2-misc-env-index" severity="critical" mcpGuardrail="必须将 .env、私钥目录与 dist/ 构建产物加入 .cursorignore；调试超 3 轮未收敛时必须生成交接摘要并重置会话" antiPattern="禁止把真实 .env 密钥暴露进索引或 @codebase，禁止在已污染的长会话里连续追问超过 5 轮"}
+:::misconception{id="m2-misc-env-index" severity="critical" mcpGuardrail="必须将 .env、私钥目录与 dist/ 构建产物加入 .cursorignore。调试超 3 轮未收敛时必须生成交接摘要并重置会话" antiPattern="禁止把真实 .env 密钥暴露进索引或 @codebase，禁止在已污染的长会话里连续追问超过 5 轮"}
 **把真实 `.env` 放进全仓索引并漏改动态引用**：未屏蔽 `.env` 不仅会导致凭据外泄风险，而且把全部文件塞进窗口后，模型最容易漏掉跨文件动态拼接的接口路径。
 
 ```ts twoslash file=misconception.ts
@@ -13,7 +13,7 @@ void endpointPath;
 ```
 :::
 
-:::misconception{id="m2-misc-env-and-dynamic-route" slideId="m2-ignore-and-slice" severity="critical" mcpGuardrail="禁止将真实 .env、dist/ 构建缓存与大体积测试快照纳入模型检索上下文；接口改名必须同时运行正则检索检查动态拼接路径" antiPattern="禁止用全仓 @codebase 替代最小调用链切片，禁止把含明文密钥的环境文件拷贝为普通文档供模型读取"}
+:::misconception{id="m2-misc-env-and-dynamic-route" slideId="m2-ignore-and-slice" severity="critical" mcpGuardrail="禁止将真实 .env、dist/ 构建缓存与大体积测试快照纳入模型检索上下文。接口改名必须同时运行正则检索检查动态拼接路径" antiPattern="禁止用全仓 @codebase 替代最小调用链切片，禁止把含明文密钥的环境文件拷贝为普通文档供模型读取"}
 **纯语义检索在动态路由上的视觉盲区**：当路由通过模板字符串（如 `` `/api/v1/${entity}/submit` ``）拼接时，向量相似度搜索往往召回不到该文件；同时若未配置 `.cursorignore` 屏蔽 `.env`，模型会在摘要或建议中直接复述出敏感密钥片段。
 
 ```ts twoslash file=misconception-2.ts
@@ -42,7 +42,7 @@ void wrongIgnoreEntry;
 
 - **为什么先配 `.cursorignore` 再检索？** 排除 `dist/` 和日志后，索引与搜索结果不再被编译生成的混淆文件淹没。
 - **为什么必须先看 `index.md` 地图再用 `rg` 精准锚定 3 文件？** 地图给出全貌，正则检索补足动态路由引用，二者配合既省 Token 又不漏调用方。
-- **为什么干扰项有害？** 把 `production.env` 复制成文档等于公开泄露凭据；多轮失败仍堆叠旧报错只会加剧注意力稀释。
+- **为什么干扰项有害？** 把 `production.env` 复制成文档等于公开泄露凭据。多轮失败仍堆叠旧报错只会加剧注意力稀释。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

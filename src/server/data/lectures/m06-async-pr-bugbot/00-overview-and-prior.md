@@ -53,28 +53,28 @@ anchors:
 :::
 
 :::answer{for="m6-hook-large-pr" correctOption="B"}
-生成代码的 AI 与审查代码的 AI 如果共享同一段推理历史，就会沿用相同假设并给出“自我认可”；同时一次性提交 3,200 行大 PR 会让人类评审彻底疲劳，漏洞直接流向主干。
+生成代码的 AI 与审查代码的 AI 如果共享同一段推理历史，就会沿用相同假设并给出“自我认可”。同时一次性提交 3,200 行大 PR 会让人类评审彻底疲劳，漏洞直接流向主干。
 :::
 
 :::concept{id="m6-concept-reviewer" slideId="m6-self-bias-and-sleeper" requiresPriorHookId="m6-hook-large-pr"}
 ::::slot{type="narrative"}
-用异步 Agent 提升交付速度，前提是把**任务派发粒度**和**审查独立性**同时抓紧。单个后台 PR 必须严格绑定单一 Issue、明确限定可触达目录并自带验证测试；超出范围的大改必须拆分成串行小 PR。
+用异步 Agent 提升交付速度，前提是把**任务派发粒度**和**审查独立性**同时抓紧。单个后台 PR 必须严格绑定单一 Issue、明确限定可触达目录并自带验证测试。超出范围的大改必须拆分成串行小 PR。
 
 更重要的是，代码生成者（Build）与审查者（Code-Reviewer）**必须物理隔离上下文**：由全新的只读会话先总结变更意图，再逐条对照安全清单与测试 Diff 核对。遇到 Bugbot 的自动评论不能一键全盘接受，要人工甄别真实越权漏洞与风格噪声。
 ::::
 
 ::::slot{type="fact" ttlDays="90" bookIds="sonarsource-7-habits-ai-coding,paper-llm-as-a-judge,paper-sleeper-agents"}
 - **DORA 报告（约 5,000 人样本）**：AI 提高了单次变更量，却经常引起吞吐量与稳定性背离，必须监控 **Deployment Rework Rate（部署返工率）**。
-- **LLM-as-a-Judge 偏差**：评审模型存在位置偏差、冗长偏好与**自我确认偏好**；`[paper-code-comprehension-auditing]` 证实先总结代码语义再审计，能大幅提升漏洞检出率。
+- **LLM-as-a-Judge 偏差**：评审模型存在位置偏差、冗长偏好与**自我确认偏好**。`[paper-code-comprehension-auditing]` 证实先总结代码语义再审计，能大幅提升漏洞检出率。
 - **原典溯源**：`[paper-sleeper-agents P.1–6]` 证明仅靠表面礼貌对话无法排除条件触发隐患，必须依靠独立静态扫描与强制门禁。
 ::::
 
 ::::slot{type="primer" audience="all"}
-**异步 Headless Swarm 与只读分诊**：在多分支异步工作流中，先派只读探索员画清修改范围，再交由执行分支改代码，最后由独立只读审查分支看 Diff；任何自动 PR 都禁止跳过人工批准直推 `main` 分支。
+**异步 Headless Swarm 与只读分诊**：在多分支异步工作流中，先派只读探索员画清修改范围，再交由执行分支改代码，最后由独立只读审查分支看 Diff。任何自动 PR 都禁止跳过人工批准直推 `main` 分支。
 ::::
 
 ::::slot{type="extension" audience="eng"}
-**泄露密钥的三道防线**：1）提交前本地预检查拦截硬编码凭据；2）CI 流水线秘密扫描阻断合并；3）一旦误提交立即执行密钥作废与轮换，不能只靠追加一次删除提交覆盖历史。
+**泄露密钥的三道防线**：1）提交前本地预检查拦截硬编码凭据。2）CI 流水线秘密扫描阻断合并。3）一旦误提交立即执行密钥作废与轮换，不能只靠追加一次删除提交覆盖历史。
 ::::
 :::
 
@@ -114,7 +114,7 @@ anchors:
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- **DORA 研究（~5,000 人样本）**：代码生成量激增会直接推高 **Deployment Rework Rate（部署返工率）**；AI 对工程性能的影响表现为先降后升的 J 曲线。
+- **DORA 研究（~5,000 人样本）**：代码生成量激增会直接推高 **Deployment Rework Rate（部署返工率）**。AI 对工程性能的影响表现为先降后升的 J 曲线。
 - **LLM-as-a-Judge 自偏见与 Sleeper Agents 论文**：同上下文自写自审极易放过自己留下的逻辑后门与越权分支，必须隔离生成器与审查者会话上下文。
 ::::
 :::

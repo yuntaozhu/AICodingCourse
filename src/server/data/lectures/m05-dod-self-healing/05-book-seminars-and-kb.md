@@ -9,7 +9,7 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 
 #### 《Beyond Vibe Coding: From Coder to AI-Era Developer》（`beyond-vibe-coding`）
 - **作者 / 来源**：Addy Osmani · O'Reilly · 分类：AI Engineering
-- **核心论点**：提出著名的「70% 困境」与「退两步循环」：AI 能秒速完成前 70% 样板工程，但后 30%（边界、安全、并发、集成）在无理解下盲修会陷入越修越坏；揭示「知识悖论」与 Bootstrapper vs Iterator 双模式，主张以 Context Engineering (CHOP) 与总编（Editor-in-Chief）思维驾驭 AI。
+- **核心论点**：提出著名的「70% 困境」与「退两步循环」：AI 能秒速完成前 70% 样板工程，但后 30%（边界、安全、并发、集成）在无理解下盲修会陷入越修越坏。揭示「知识悖论」与 Bootstrapper vs Iterator 双模式，主张以 Context Engineering (CHOP) 与总编（Editor-in-Chief）思维驾驭 AI。
 - **在本课落地应用**：作为 M1 P10 核心理论升级与 M7 架构演进准则：明确原型验证期 (Bootstrapper) 与生产演进期 (Iterator) 边界，用 Plan + .mdc + DoD 跨越最后 30% 深水区。
 
 #### 《AI Engineering: Building Applications with Foundation Models (Chip Huyen)》（`ai-engineering-chip-huyen`）
@@ -39,7 +39,7 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- 以上书目条目与站内书库目录保持索引同步；若后续标记某参考资料过期，系统仅针对 `fact` 事实槽呈送证据补丁卡，不改写讲义主叙事。
+- 以上书目条目与站内书库目录保持索引同步。若后续标记某参考资料过期，系统仅针对 `fact` 事实槽呈送证据补丁卡，不改写讲义主叙事。
 ::::
 :::
 
@@ -95,7 +95,7 @@ type HealingState = "pending" | "verifying" | "circuit_broken" | "passed";
 #### Case 07 工程归档：Data Sanity Check 与 SQLite 显式标量契约（`kb-m5-data-sanity-check` · 工程规范库 / checklist）
 - **核心摘要**：在向 AI 汇总模块输送分析表之前，先跑确定性 Data Sanity Check（FPS、有效点数、帧间隔连续性、typeof(col) != 'blob' 与物理极限上界 <= 9.0 m/s），彻底杜绝 NumPy float64 隐式存成 <BLOB> 和坐标跨人跳变欺骗大模型。
 - **何时启用**：遇到数据库看起来有表有行但统计结果荒谬、或视觉追踪目标出现交叉互换（ID Switch）时。
-- **防踩雷提示**：不要因为 Markdown 表格里印出了漂亮小数就以为流水线准确；必须用 CLI 脚本对库表类型与物理量纲做硬断言。
+- **防踩雷提示**：不要因为 Markdown 表格里印出了漂亮小数就以为流水线准确。必须用 CLI 脚本对库表类型与物理量纲做硬断言。
 
 ```markdown
 def assert_sqlite_scalar_and_physics(conn, max_speed_mps=9.0):

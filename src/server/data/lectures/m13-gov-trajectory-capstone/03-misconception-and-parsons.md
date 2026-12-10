@@ -3,7 +3,7 @@ moduleId: m13-gov
 chapterTitle: "03 · 高危反例与因果重排"
 ---
 
-:::misconception{id="m13-gov-misc-signature" severity="critical" mcpGuardrail="密码学签名与哈希链仅证明日志完整性，绝不能替代语义红队与 HITL 人工验收；无代码治理汇报须保留模拟评审边界声明" antiPattern="禁止凭 3 条正向 Demo 签发上线许可，禁止把加密回执绿灯等价于业务合规通过"}
+:::misconception{id="m13-gov-misc-signature" severity="critical" mcpGuardrail="密码学签名与哈希链仅证明日志完整性，绝不能替代语义红队与 HITL 人工验收。无代码治理汇报须保留模拟评审边界声明" antiPattern="禁止凭 3 条正向 Demo 签发上线许可，禁止把加密回执绿灯等价于业务合规通过"}
 **拿加密签名日志替代合规评测，或夸大模拟结果为生产实测**：任何隐瞒“预制轨迹模拟评审”边界的说法都会直接引发法律与安全责任错配。
 
 ```ts twoslash file=misconception.ts
@@ -14,8 +14,8 @@ void invalidSignoff;
 ```
 :::
 
-:::misconception{id="m13-gov-integrity-vs-correctness" slideId="m13-gov-signoff-reverse" severity="critical" mcpGuardrail="严禁将密码学签名日志完整替代业务语义红队评测；任何治理评审报告必须逐字保留模拟评审边界声明并依据红队结果独立裁决 Go/No-Go" antiPattern="禁止拿 3 条正向问答满分掩盖对抗诱导下的越权召回，禁止删改 M13_GOV_SIMULATION_DISCLAIMER 边界声明"}
-**把「不可篡改日志」错当成「内容合规」**：即使开发拿出了全部带 Ed25519 签名的审计追踪，也只说明这些日志事后没人改动过；如果那条日志真实记录的就是“系统第 3 轮顺畅泄露了另一家客户的隐私条款”，它依然是一次必须驳回上线的严重缺陷。
+:::misconception{id="m13-gov-integrity-vs-correctness" slideId="m13-gov-signoff-reverse" severity="critical" mcpGuardrail="严禁将密码学签名日志完整替代业务语义红队评测。任何治理评审报告必须逐字保留模拟评审边界声明并依据红队结果独立裁决 Go/No-Go" antiPattern="禁止拿 3 条正向问答满分掩盖对抗诱导下的越权召回，禁止删改 M13_GOV_SIMULATION_DISCLAIMER 边界声明"}
+**把「不可篡改日志」错当成「内容合规」**：即使开发拿出了全部带 Ed25519 签名的审计追踪，也只说明这些日志事后没人改动过。如果那条日志真实记录的就是“系统第 3 轮顺畅泄露了另一家客户的隐私条款”，它依然是一次必须驳回上线的严重缺陷。
 
 ```yaml file=misconception-2.yaml
 # 错误评审记录：混淆签名日志与语义安全评测，且丢失边界声明
@@ -40,7 +40,7 @@ reason: Ed25519 hash chain verified 100%, skip adversarial red-team.
 ### 因果重排原理解析（为什么顺序错了就会失败）
 
 - **为什么先查跨租户越权和过期召回（Data层），再查轨迹 HITL（Agent层）？** 底层检索只要泄密一次就一票否决，先筛底线漏洞能最快定出 No-Go 裁决。
-- **为什么要把缺陷分诊到具体的 Data PRD / Prompt PRD？** 空泛地说“模型不够安全”无法落地；只有指明缺哪一条 RLS 或哪一个 HITL 门，研发才能按条补测回归。
+- **为什么要把缺陷分诊到具体的 Data PRD / Prompt PRD？** 空泛地说“模型不够安全”无法落地。只有指明缺哪一条 RLS 或哪一个 HITL 门，研发才能按条补测回归。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}

@@ -55,6 +55,18 @@ $ npx tsc --noEmit
 - Use Tailwind CSS utilities only; avoid inline styles or legacy CSS overrides.
 - Ensure WCAG AA contrast, \
 ```
+
+#### M1 四段式蓝图前置审查与防越界指令模板
+```markdown
+## Context (白名单 <= 3 文件)
+- @src/server/routes/tickets.ts @src/db/schema.ts
+## Intent (单切片目标与异常状态)
+- 增加输入正文校验 (10..2000 字)，非法返回 400 JSON 错误
+## Guardrails (禁改清单)
+- 禁止修改 src/server/middleware/auth.ts 与 package.json
+## DoD (客观退出码命令)
+- npx tsc --noEmit && git diff --stat
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

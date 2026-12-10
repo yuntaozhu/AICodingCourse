@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --port=3000 --host=0.0.0.0",
     "lint": "eslint .",
+    "check:copy": "node scripts/check-copy.mjs",
     "test": "tsx --test tests/*.test.ts",
     "db:push:vercel": "drizzle-kit push --config=src/db/drizzle.vercel.config.ts",
     "vercel-build": "node scripts/vercel-build.mjs"

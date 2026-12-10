@@ -60,13 +60,13 @@ anchors:
 ::::slot{type="narrative"}
 上下文窗口不是免费硬盘，而是稀缺的**注意力预算**。在修改跨模块代码前，如果放任检索把编译产物、覆盖率报告和几百行无关报错灌进窗口，关键约束就会被淹没。
 
-本课建立三个工程动作：第一，用 `.cursorignore` 物理屏蔽编译产物与真实密钥文件；第二，用全库一份的 `index.md` 充当第一跳导航索引，避免每次全仓搜索；第三，一旦调试超过 3 轮仍未收敛，把当前状态写进外置 **Scratchpad 草稿本**并新开干净会话。
+本课建立三个工程动作：第一，用 `.cursorignore` 物理屏蔽编译产物与真实密钥文件。第二，用全库一份的 `index.md` 充当第一跳导航索引，避免每次全仓搜索。第三，一旦调试超过 3 轮仍未收敛，把当前状态写进外置 **Scratchpad 草稿本**并新开干净会话。
 ::::
 
 ::::slot{type="fact" ttlDays="180" bookIds="paper-opendev-terminal-agents,paper-graph-rag-survey,hands-on-llms"}
-- **Anthropic 上下文工程原则**：核心是在有限注意力预算中持续策展高信号 Token 集合，而不是一次性堆砌资料；工具返回占终端 Agent 上下文的 70%–80%。
+- **Anthropic 上下文工程原则**：核心是在有限注意力预算中持续策展高信号 Token 集合，而不是一次性堆砌资料。工具返回占终端 Agent 上下文的 70%–80%。
 - **Self-Attention 代价**：上下文长度达到 $n$ 时，注意力权重表呈 $O(n^2)$ 增长，无效内容越多，首 Token 延迟（TTFT）与注意分散越明显。
-- **原典溯源**：`[paper-opendev-terminal-agents P.5–8]` 的自适应压缩与衰减实验；`[paper-graph-rag-survey P.2–5]` 对调用依赖图优于无结构文本切片的论证；`[hands-on-llms P.44–51]` 的注意力图解。
+- **原典溯源**：`[paper-opendev-terminal-agents P.5–8]` 的自适应压缩与衰减实验。`[paper-graph-rag-survey P.2–5]` 对调用依赖图优于无结构文本切片的论证。`[hands-on-llms P.44–51]` 的注意力图解。
 ::::
 
 ::::slot{type="primer" audience="all"}
@@ -82,7 +82,7 @@ anchors:
 ::::slot{type="narrative"}
 ### 模块学习目标与在课程中的承接位置
 
-**课程 DAG 承接定位**：承接 `M1` 划定切片的思路，`M2` 解决多文件工程中最隐蔽的上下文噪音问题。掌握 `.cursorignore`、3 文件最小调用链与外置 `Scratchpad` 后，才能为 `M4` 的规则分层和 `M8` 的长程交接奠定干净的输入基础。
+**课程 DAG 承接定位**：承接 `M1` 划定切片的思路，`M2` 解决多文件工程中最隐蔽的上下文噪音问题。掌握 `.cursorignore`、3 文件最小调用链与外置 `Scratchpad` 后，才能为 `M4` 规则分层及 `M8` 长程交接备好干净输入。
 
 - 掌握本模块的核心工程控制契约与验证手段。
 

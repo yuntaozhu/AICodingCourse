@@ -45,6 +45,20 @@ $ cd ../wt-ticket-audit && bash ./init.sh && cat feature_list.json | grep -c '"p
 | `github` (GitHub MCP) | 读取 Issue 需求、历史 PR 上下文与创建提交分支 | `get_issue, list_pull_requests, get_file_contents` | `create_branch, create_pull_request` |
 | `postgres` (PostgreSQL / Supabase MCP) | 实时探测表结构、索引分布与执行计划（拒绝猜测字段名） | `query_readonly, list_tables, describe_table` | `execute_migration` |
 | `playwright` (Playwright Browser MCP) | 驱动无头浏览器点击交互、截取渲染画面并读取 Console 错误 | `browser_navigate, browser_snapshot, browser_console_messages` | `browser_click, browser_type` |
+
+#### M8 双 `git worktree` 并行隔离启动与清理命令
+```bash
+# 1. 在同级新建两套物理隔离目录，互不覆盖工作区
+git worktree add ../wt-feature-a -b feat/a
+git worktree add ../wt-feature-b -b feat/b
+
+# 2. 各目录独立执行初始化与自检（先跑 baseline 再动手）
+cd ../wt-feature-a && bash init.sh
+
+# 3. 合并检验通过后清理临时工作树
+git worktree remove ../wt-feature-a
+git worktree remove ../wt-feature-b
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

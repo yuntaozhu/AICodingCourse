@@ -55,19 +55,19 @@ anchors:
 :::
 
 :::answer{for="m11-hook-over-agentic" correctOption="B"}
-自主性是用更高的延迟、费用与不可预测性换来的。能用代码固定编排的流程绝对不要交给自由 ReAct 循环；要注入时效性业务制度也应当选 RAG/上下文工程而不是花三周做微调。
+自主性是用更高的延迟、费用与不可预测性换来的。能用代码固定编排的流程绝对不要交给自由 ReAct 循环。要注入时效性业务制度也应当选 RAG/上下文工程而不是花三周做微调。
 :::
 
 :::concept{id="m11-concept-blueprint" slideId="m11-workflow-vs-agent" requiresPriorHookId="m11-hook-over-agentic"}
 ::::slot{type="narrative"}
-好的 Agent 产品在写第一行提示词前，先把三张表定下来：**第一张表是 Workflow vs Agent 决策树**——凡是步骤固定可枚举的流程，优先用 Prompt Chaining、Routing、Parallelization、Orchestrator-Workers 或 Evaluator-Optimizer 这五种可控编排；**第二张表是 Data PRD**——把每份数据源的敏感分级、租户过滤键和废止周期写清楚；**第三张表是 Prompt PRD 与 HITL 审批表**——给所有只读工具和写入工具划边界，高风险写操作必须挂人工确认与急停开关。
+好的 Agent 产品在写第一行提示词前，先把三张表定下来：**第一张表是 Workflow vs Agent 决策树**——凡是步骤固定可枚举的流程，优先用 Prompt Chaining、Routing、Parallelization、Orchestrator-Workers 或 Evaluator-Optimizer 这五种可控编排。**第二张表是 Data PRD**——把每份数据源的敏感分级、租户过滤键和废止周期写清楚。**第三张表是 Prompt PRD 与 HITL 审批表**——给所有只读工具和写入工具划边界，高风险写操作必须挂人工确认与急停开关。
 ::::
 
 ::::slot{type="fact" ttlDays="90" bookIds="building-apps-ai-agents,ai-agents-in-action,ai-engineering-chip-huyen,generative-ai-design-patterns"}
-- **Anthropic《Building Effective Agents》**：区分代码编排的 5 种确定性 Workflow 与模型驱动自主 Agent；遵循最小自主权限（OWASP `ASI02`）原则。
+- **Anthropic《Building Effective Agents》**：区分代码编排的 5 种确定性 Workflow 与模型驱动自主 Agent。遵循最小自主权限（OWASP `ASI02`）原则。
 - **模型定制选型阶梯（源自 `rohitg00 Phase 10/11`）**：Prompt / 上下文工程 → RAG 注入时效事实 → Structured Outputs 约束输出格式 → SFT / LoRA（仅用于教特定格式与风格，不用于背动态知识） → DPO 偏好调优。
 - **EU AI Act Article 14 & OWASP `ASI09`**：高风险人工监督必须防止“自动化偏见（盲信全绿建议）”，并配备一键中断与安全兜底通道。
-- **原典溯源**：`[building-apps-ai-agents P.28–46]` 对 Supervisor-Worker 与路由模式的对比；`[ai-engineering-chip-huyen P.188–205]` 对微调与 RAG 成本的衡量。
+- **原典溯源**：`[building-apps-ai-agents P.28–46]` 对 Supervisor-Worker 与路由模式的对比。`[ai-engineering-chip-huyen P.188–205]` 对微调与 RAG 成本的衡量。
 ::::
 
 ::::slot{type="primer" audience="pm"}
@@ -115,7 +115,7 @@ anchors:
 ::::
 
 ::::slot{type="fact" ttlDays="120"}
-- **Anthropic《Building Effective Agents》**：自主性是延迟、Token 成本与失控风险的权衡；能用确定性 Workflow 编排完成的任务，不要贸然改为自由循环 Agent。
+- **Anthropic《Building Effective Agents》**：自主性是延迟、Token 成本与失控风险的权衡。能用确定性 Workflow 编排完成的任务，不要贸然改为自由循环 Agent。
 - **模型定制选型阶梯（`rohitg00 Phase 10/11`）**：提示词与上下文规划 → RAG 注入动态知识 → Structured Outputs 约束格式 → SFT/LoRA 教风格语法 → DPO 偏好调优。
 ::::
 :::

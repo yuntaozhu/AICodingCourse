@@ -127,9 +127,11 @@ test("student compilation and exports never leak teacher scripts, answers, distr
 
     const studentMd = renderStudentMarkdownExport(paidStudent.lookup.studentAst);
     assert.ok(studentMd.includes(paidStudent.lookup.studentAst.moduleCode));
+    assert.ok(studentMd.includes("## 06 · 实战案例诊所与设计模式"));
 
     const typst = renderTypstHandbookSource(paidStudent.lookup.studentAst);
     assert.ok(typst.includes(paidStudent.lookup.studentAst.moduleCode));
+    assert.ok(typst.includes("= 06 · 实战案例诊所与设计模式"));
     assert.equal(typst.includes("bboxCropId"), false);
   }
 });

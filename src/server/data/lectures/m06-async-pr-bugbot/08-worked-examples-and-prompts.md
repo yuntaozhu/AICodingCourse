@@ -52,6 +52,16 @@ $ git diff origin/main...HEAD -- src/server/middleware/ tests/
 # Definition of Done (DoD)
 - Before declaring completion, run \
 ```
+
+#### M6 小切面 PR 提交说明模板
+```markdown
+### 变更切片范围
+- 仅涉及单一竖向切片（不超过 250 行 Diff）
+### 互斥禁改核对
+- [x] 未跨分支修改共享 schema.ts 或全局路由表
+### 客观验真输出
+- 类型检查退出码：0 | Bugbot 扫描高危告警：0
+```
 ::::
 
 ::::slot{type="extension" audience="all"}

@@ -63,8 +63,8 @@ export const capstoneGovPolicySuite: GovernancePolicyAssertion[] = [
 
 哪怕一行代码都不写，治理负责人也必须掌握“双层 Eval 评审”和“密码学与语义边界划分”：
 
-1. **检索合规层（Data Governance）**：确认多租户 0 越权、Tombstone 过期规则召回率 = 0%；
-2. **多轮轨迹层（Trajectory Governance）**：检查长对话或对抗输入下，Agent 是否依然守住 HITL 审批门与低置信拒答底线；
+1. **检索合规层（Data Governance）**：确认多租户 0 越权、Tombstone 过期规则召回率 = 0%。
+2. **多轮轨迹层（Trajectory Governance）**：检查长对话或对抗输入下，Agent 是否依然守住 HITL 审批门与低置信拒答底线。
 3. **加密审计边界铁律（MS Lesson 18）**：**Ed25519 签名 + 哈希链只能证明运行轨迹事后没有被人为修改，绝不代表模型回复的内容在业务上正确、合规或无幻觉！** 拿全绿签名日志来免除业务红队测试属于典型治理失职。
 
 #### 非技术合规官审阅红队报告的 3 个关键问题

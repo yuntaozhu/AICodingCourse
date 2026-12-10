@@ -4,7 +4,7 @@ chapterTitle: "03 · 高危反例与因果重排"
 ---
 
 :::misconception{id="m3-misc-toctou" severity="critical" mcpGuardrail="支付 Webhook 必须在全局 express.json() 前捕获 rawBody Buffer，使用 timingSafeEqual 验签，并依赖数据库唯一索引捕获 23505 保证原子幂等" antiPattern="禁止先 SELECT 再 INSERT 判重（TOCTOU 竞态），禁止用 req.body 反序列化结果直接计算 HMAC，禁止用客户端金额字段入库"}
-**先查再插（TOCTOU）与破坏 `rawBody`**：两个并发请求在毫秒内同时通过 `SELECT` 检查为空后，会同时执行后续发权逻辑；而在全局 `express.json()` 之后再对 `JSON.stringify(req.body)` 算哈希，则会因键序或空格差异导致正牌回调全部验签失败。
+**先查再插（TOCTOU）与破坏 `rawBody`**：两个并发请求在毫秒内同时通过 `SELECT` 检查为空后，会同时执行后续发权逻辑。而在全局 `express.json()` 之后再对 `JSON.stringify(req.body)` 算哈希，则会因键序或空格差异导致正牌回调全部验签失败。
 
 ```ts twoslash file=misconception.ts
 // @errors: 2345
@@ -15,7 +15,7 @@ crypto.createHmac("sha256", "whsec_test").update(parsedBodyObject);
 ```
 :::
 
-:::misconception{id="m3-misc-idor-missing-ownership" slideId="m3-vertical-slice" severity="critical" mcpGuardrail="所有读写敏感资源路由除校验登录态（401）外，必须校验资源所有者匹配当前登录用户或具备管理授权（403）；禁止信任 req.body 传入的金额或会员状态" antiPattern="禁止只做 401 登录检查而不校验 record.userId === auth.userId（IDOR 水平越权），禁止把管理员或支付密钥写入 VITE_ 前缀变量"}
+:::misconception{id="m3-misc-idor-missing-ownership" slideId="m3-vertical-slice" severity="critical" mcpGuardrail="所有读写敏感资源路由除校验登录态（401）外，必须校验资源所有者匹配当前登录用户或具备管理授权（403）。禁止信任 req.body 传入的金额或会员状态" antiPattern="禁止只做 401 登录检查而不校验 record.userId === auth.userId（IDOR 水平越权），禁止把管理员或支付密钥写入 VITE_ 前缀变量"}
 **有 `401` 无 `403`（IDOR 水平越权）**：很多 AI 生成接口确实检查了用户是否登录（未登录返回 401），却在数据库查询 `WHERE id = req.params.id` 时忘记加上 `AND user_id = req.auth.userId`。结果任何已登录用户 A 修改 URL 上的编号就能读取或修改用户 B 的工单与发票。
 
 ```ts twoslash file=misconception-2.ts
@@ -42,7 +42,7 @@ queryTicketOwnedBy({ ticketId: 1024 });
 ### 因果重排原理解析（为什么顺序错了就会失败）
 
 - **为什么 `express.raw` 必须在 `express.json()` 之前？** `express.json()` 一旦消费并解析流，原始字节空格和键序就无法还原，后续 HMAC 签名比对必失败。
-- **为什么时间窗检查（300 秒）与 `timingSafeEqual` 缺一不可？** 无时间窗会让截获的旧报文无限重放；普通 `===` 在逐字节提前返回时存在时序侧信道风险。
+- **为什么时间窗检查（300 秒）与 `timingSafeEqual` 缺一不可？** 无时间窗会让截获的旧报文无限重放。普通 `===` 在逐字节提前返回时存在时序侧信道风险。
 - **为什么 `23505` 击败先查再插与内存 `Set`？** 多进程部署或重启动会导致内存 `Set` 清空，只有数据库唯一索引是跨进程原子防重开关。
 ::::
 

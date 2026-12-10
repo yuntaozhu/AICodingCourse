@@ -67,8 +67,8 @@ AI 能在一分钟内写出前 70% 的原型代码，但往往在最后 30% 陷�
 
 ::::slot{type="fact" ttlDays="180" bookIds="beyond-vibe-coding,ai-engineering-chip-huyen,paper-lets-verify-step-by-step"}
 - **METR 2025 RCT**：16 位平均 5 年经验的资深开发者在 246 个真实任务中，允许 AI 后实际耗时 **+19%**，主观体感 **+20%–24%**。
-- **DORA 放大器效应**：约 5,000 人研究样本显示，AI 会放大团队既有的工程纪律；若缺少静态门禁与边界约束，部署返工率明显上升。
-- **原典溯源**：`[beyond-vibe-coding P.14–15]` 对“70% 困境”与退两步循环的案例分析；`[paper-lets-verify-step-by-step P.2–3]` 对过程监督优于结果监督的证明。
+- **DORA 放大器效应**：约 5,000 人研究样本显示，AI 会放大团队既有的工程纪律。若缺少静态门禁与边界约束，部署返工率明显上升。
+- **原典溯源**：`[beyond-vibe-coding P.14–15]` 对“70% 困境”与退两步循环的案例分析。`[paper-lets-verify-step-by-step P.2–3]` 对过程监督优于结果监督的证明。
 ::::
 
 ::::slot{type="primer" audience="all"}
@@ -117,6 +117,6 @@ AI 能在一分钟内写出前 70% 的原型代码，但往往在最后 30% 陷�
 
 ::::slot{type="fact" ttlDays="120"}
 - **主线仓库演进锚点**：`M1` 对应 `workspace-ticket-kb` V1 起步阶段。未写入 `Guardrails` 禁改目录时，Cursor Agent 平均会在 3 次连续编辑内触碰非目标鉴权或依赖文件。
-- **基础原理速查**：`rohitg00 Phase 05/10` 说明大语言模型通过 BPE 子词切分与自回归概率采样生成代码，并不天然持有业务不变量；约束必须由人类写成可检查契约。
+- **基础原理速查**：`rohitg00 Phase 05/10` 说明大语言模型通过 BPE 子词切分与自回归概率采样生成代码，并不天然持有业务不变量。约束必须由人类写成可检查契约。
 ::::
 :::

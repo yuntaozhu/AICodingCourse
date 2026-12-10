@@ -387,7 +387,7 @@ export default function DualBayesianSandboxLab({
   const verdictBadge =
     simOutput.stabilityVerdict === "healthy_resonance"
       ? {
-          text: "健康双贝叶斯共振",
+          text: "健康人机双向校准",
           classes: "bg-emerald-50 text-emerald-800 border-emerald-200",
         }
       : simOutput.stabilityVerdict === "fit_trap_drift"
@@ -411,7 +411,7 @@ export default function DualBayesianSandboxLab({
               <span>活体认知课件 {courseware.versionLabel}</span>
             </span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono text-slate-500">双贝叶斯认知共振引擎</span>
+            <span className="font-mono text-slate-500">人机双向校准引擎</span>
             <span aria-hidden="true">·</span>
             <span
               className={`px-2 py-0.5 rounded-md border text-[11px] font-medium ${verdictBadge.classes}`}
@@ -810,7 +810,7 @@ export default function DualBayesianSandboxLab({
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-slate-800 inline-flex items-center gap-1.5">
                       <Compass className="w-4 h-4 text-sky-600" />
-                      <span>IAIF 间歇式主动推断引擎状态</span>
+                      <span>反例护栏状态（平时静默、踩坑纠偏）</span>
                     </span>
                     <span className="font-mono text-slate-500">
                       {learnerState
@@ -881,7 +881,7 @@ export default function DualBayesianSandboxLab({
                           const snapshotMd = `## M1 活体认知沙盒参数快照\n- Spec 边界清晰度: ${params.specBoundaryStrictness}%\n- 先验实证锚定: ${params.priorEvidenceAnchoring}%\n- 反例与自检阻尼: ${params.counterexampleFriction}%\n- AI 委派自主度: ${params.aiAutonomyDelegation}%\n- 系统可验证稳态率: ${simOutput.systemReliabilityPct}%\n- 幻觉风险: ${simOutput.hallucinationFitTrapPct}%\n- 想法所有权: ${simOutput.humanOwnershipScore}%\n- 参数直达链接: /app?module=m1&spec=${params.specBoundaryStrictness}&anchor=${params.priorEvidenceAnchoring}&friction=${params.counterexampleFriction}&delegation=${params.aiAutonomyDelegation}`;
                           onSaveSnapshotToVault(
                             snapshotMd,
-                            `M1 双贝叶斯实验快照 (${verdictBadge.text})`
+                            `M1 人机双向校准实验快照 (${verdictBadge.text})`
                           );
                         }}
                         className="text-sky-700 hover:underline font-medium cursor-pointer"
@@ -904,7 +904,7 @@ export default function DualBayesianSandboxLab({
 
             {recentPatches.length > 0 && (
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-                <div className="font-semibold text-slate-800">最近已保存的 IAIF 对比介入轨迹：</div>
+                <div className="font-semibold text-slate-800">最近已保存的反例护栏纠偏轨迹：</div>
                 {recentPatches.slice(0, 2).map((p) => (
                   <div key={p.id} className="flex items-center justify-between gap-2">
                     <span>{p.patchPayloadJson.misconceptionTitle || p.triggerReason}</span>

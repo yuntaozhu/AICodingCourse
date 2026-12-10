@@ -60,12 +60,12 @@ anchors:
 ::::slot{type="narrative"}
 “界面点着没报错”不是完成标准。真实的 **完成定义（DoD）** 是一组机器可重复执行的退出码：`tsc --noEmit` 零类型错误、静态扫描零高危告警、单元测试全通过且没有削弱断言。
 
-针对代码自愈，必须同时装上两道刹车：第一，**冻结测试目录**，实现功能阶段禁止修改已有断言（测试修改与源码修改必须拆成独立提交分别审查）；第二，**两到三次失败即熔断停手**，接入 LSP 编译诊断做局部修补，若两轮仍未收敛立刻人工回滚并缩小改动半径。
+针对代码自愈，必须同时装上两道刹车：第一，**冻结测试目录**，实现功能阶段禁止修改已有断言（测试修改与源码修改必须拆成独立提交分别审查）。第二，**两到三次失败即熔断停手**，接入 LSP 编译诊断做局部修补，若两轮仍未收敛立刻人工回滚并缩小改动半径。
 ::::
 
 ::::slot{type="fact" ttlDays="90" bookIds="sonarsource-7-habits-ai-coding,iasalut-ai-code-good-practice,paper-lets-verify-step-by-step"}
-- **SonarSource 七习惯要点**：开发者对 `git blame` 的每一行代码负全责；清除 AI 顺手留下的无用死代码（Stray Code）；控制圈复杂度；强制 SAST 静态扫描与边界测试。
-- **EvilGenie / Reward Hacking 防线**：实现阶段将 `tests/` 设为只读或通过规则禁止修改测试文件；PR 审阅时单独核对测试文件 Diff 是否删减了断言。
+- **SonarSource 七习惯要点**：开发者对 `git blame` 的每一行代码负全责。清除 AI 顺手留下的无用死代码（Stray Code）。控制圈复杂度。强制 SAST 静态扫描与边界测试。
+- **EvilGenie / Reward Hacking 防线**：实现阶段将 `tests/` 设为只读或通过规则禁止修改测试文件。PR 审阅时单独核对测试文件 Diff 是否删减了断言。
 - **原典溯源**：`[sonarsource-7-habits-ai-coding P.10–24]` 与 `[iasalut-ai-code-good-practice P.18–29]` 对五层测试金字塔及圈复杂度阈值的规范。
 ::::
 
@@ -74,7 +74,7 @@ anchors:
 ::::
 
 ::::slot{type="extension" audience="ai-coach"}
-**平行案例分支（`Case 07` 物理边界检验）**：数值型算法（如速度、球场单应性标定）即使用 `tsc` 编译通过，也可能产生物理荒谬解；必须先写 Data Sanity Check（如球速上限、坐标非负与重投影误差阈值）拦截静默幻觉。
+**平行案例分支（`Case 07` 物理边界检验）**：数值型算法（如速度、球场单应性标定）即使用 `tsc` 编译通过，也可能产生物理荒谬解。必须先写 Data Sanity Check（如球速上限、坐标非负与重投影误差阈值）拦截静默幻觉。
 ::::
 :::
 

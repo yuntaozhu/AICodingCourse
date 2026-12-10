@@ -413,7 +413,7 @@ export function applyDualLayerMasking(input: {
 export const M1_LIVING_COURSEWARE_PUBLIC: LivingCoursewareUnitPublic = {
   conceptId: "m1-dual-bayesian-control",
   moduleId: "m1",
-  title: "M1 活体认知课件：双贝叶斯人机协同与边界控制场",
+  title: "M1 活体认知课件：人机双向校准与边界控制场",
   versionLabel: "v4.1",
   pckDag: {
     prerequisites: ["问题抽象与常识边界", "基本人机分工意识"],
@@ -507,7 +507,7 @@ export const M1_LIVING_COURSEWARE_PUBLIC: LivingCoursewareUnitPublic = {
     id: "m1-comp-gate",
     title: "去提示理解门控（防止一键采纳引发认知债务）",
     scenarioPrompt:
-      "脱离界面辅助曲线，请做出独立判断：人类在双贝叶斯人机协同中最不可让渡的主导职责是什么？",
+      "脱离界面辅助曲线，请做出独立判断：人类在人机双向校准中最不可让渡的主导职责是什么？",
     options: [
       "手动逐字拼写并背诵所有底层代码语法",
       "放弃边界定义，让 AI 同时扮演规则制定者与裁判员",

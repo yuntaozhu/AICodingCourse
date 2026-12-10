@@ -14,7 +14,7 @@ chapterTitle: "09 · 诊断测验、故障演练与术语词典"
 :::
 
 :::answer{for="m4-hook-self-check" correctOption="B"}
-外部文本里夹带的越权指令极易诱导 Coding Agent 执行意外动作；在序列化出口处隔离封装防注入标签，同时保护学生阅读端零原始 HTML 注入风险。
+外部文本里夹带的越权指令极易诱导 Coding Agent 执行意外动作。在序列化出口处隔离封装防注入标签，同时保护学生阅读端零原始 HTML 注入风险。
 :::
 
 :::concept{id="m4-concept-quiz-drill" requiresPriorHookId="m4-hook-self-check"}
@@ -65,7 +65,7 @@ const kernel = new DynamicMcpPluginKernel({ hotReload: true, astPolicyDsl: true 
 - **评审反馈**：过度设计警示：白名单 Registry 与轻量 Adapter 只需 30 行 TypeScript，无需造微内核。
 
 ##### 方案对照 · 采用「${ENV} 环境变量注入 + 轻量 Tool Registry + Port/Adapter」收口（推荐方案）（恰当选型（推荐均衡解））
-- **概述**：清理 `mcp.json` 明文改用 `${DATABASE_URL}`；用静态 `TOOL_REGISTRY` 默认拒绝未登记与未经 HITL 审批的写工具；定义轻量 `DocSearchPort` 隔离供应商差异。
+- **概述**：清理 `mcp.json` 明文改用 `${DATABASE_URL}`。用静态 `TOOL_REGISTRY` 默认拒绝未登记与未经 HITL 审批的写工具。定义轻量 `DocSearchPort` 隔离供应商差异。
 ```ts
 // mcp.json: "DATABASE_URL": "\${DATABASE_URL}"
 // assertToolAllowed(toolName, humanApproved) -> 仅放行显式注册工具与已审批写操作

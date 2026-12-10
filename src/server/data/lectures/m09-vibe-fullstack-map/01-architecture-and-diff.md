@@ -71,15 +71,15 @@ export async function createPaidTicketSafe(
 | **DB + 事务层** | 主外键约束、唯一索引幂等、`SET LOCAL` 事务隔离 | 禁止在连接池上执行无作用域的全局 `SET` |
 
 #### 报错 5 步白盒解码顺序
-1. 打开 DevTools `Network` 查看真实 HTTP 状态码（`401`、`403`、`404`、`500`）或预检阻塞（CORS）；
-2. 比对请求头 Cookie/Authorization 是否随请求发出；
-3. 查看 Express 服务端终端完整堆栈与 SQL 错误码；
-4. 核对服务端 `.env` 与前后端同源/代理配置；
+1. 打开 DevTools `Network` 查看真实 HTTP 状态码（`401`、`403`、`404`、`500`）或预检阻塞（CORS）。
+2. 比对请求头 Cookie/Authorization 是否随请求发出。
+3. 查看 Express 服务端终端完整堆栈与 SQL 错误码。
+4. 核对服务端 `.env` 与前后端同源/代理配置。
 5. 在数据库层面直接验证行记录是否写入并满足隔离条件。
 
 #### 三层边界速查口诀：前端管反馈、API 管身份、数据库管守恒
 - 浏览器 DevTools 里改几行 JS 就能绕过前端表单隐藏或 `disabled` 按钮，因此前端永远只负责交互提示，不具备任何安全裁决权。
-- 服务端 API 负责解码 Cookie/Token 与入参格式；真正的数据唯一性和账本总额守恒，最后必须落在数据库事务与约束上。
+- 服务端 API 负责解码 Cookie/Token 与入参格式。真正的数据唯一性和账本总额守恒，最后必须落在数据库事务与约束上。
 ::::
 
 ::::slot{type="fact" ttlDays="90"}
