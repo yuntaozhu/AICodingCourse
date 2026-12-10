@@ -46,6 +46,61 @@ interface OfficialHomePageProps {
   onOpenAdminConsole: () => void;
 }
 
+const PHILOSOPHY_PILLARS = [
+  {
+    index: "01",
+    theme: "存在与媒介",
+    title: "代码不是写软件的手艺，而是人机交互的深层语言",
+    lead: "软件工程七十年的目标，一直是让普通人也能编程——靠模块封装、文字规范和自动报错，把门槛降到普通人学几个月就能上手。正因为高度标准化，AI Coding 才得以全面跑通，而那些“学几个月就能干的常规写代码”，也自然成了最先被 AI 取代的活。",
+    highlight:
+      "反过来，过去用来管住初级程序员的工程办法（划清边界、定好接口、自动测试、权限隔离），如今成了人类驾驭大模型的最好工具。学 Coding 不是跟 AI 比写代码速度，而是用代码深度完成人机交互，用代码深度控制 AI 的执行，用代码理解 AI 的执行过程。",
+    bullets: [],
+  },
+  {
+    index: "02",
+    theme: "边界与秩序",
+    title: "放弃微操黑盒内部，在四个交接面上立住人机秩序",
+    lead: "靠对话框反复叮嘱太模糊，靠手把手教 AI 每一步怎么想又会随模型升级而作废。真正高效的人机交互，是用轻量代码把人与 AI 的四个交接面固定下来：",
+    highlight: "",
+    bullets: [
+      {
+        label: "① 意图与权限交接面",
+        text: "用结构化输入、上下文裁剪、文件权限与费用上限，向 AI 精确传达“做什么、不能碰什么”，代替口头交代。",
+      },
+      {
+        label: "② 反馈与验真交接面",
+        text: "用独立校验脚本和对照测试自动检验输出真假，出错就把精准报错回传给 AI 修正，不再靠人肉眼逐字挑错。",
+      },
+      {
+        label: "③ 决策与审批交接面",
+        text: "探索试错可以高速自动跑，一旦触及付款、发消息、改正式文件等不可逆操作，自动暂停并给出清晰改动清单，由人审阅拍板。",
+      },
+      {
+        label: "④ 追踪与理解交接面",
+        text: "每次运行的输入、模型版本、中间状态与原始结果全部留痕，出了问题直接顺着记录复盘、定位与回滚。",
+      },
+    ],
+  },
+  {
+    index: "03",
+    theme: "透明与主权",
+    title: "拒绝黑盒套黑盒，借 AI Coding 直面大模型与真相",
+    lead: "不能把核心工作交给像 WorkBuddy 这类层层封装的第三方黑盒工具——外面套的壳越多、黑盒越厚，一旦结果出错，你根本看不清问题发生在哪一步，只能盲猜碰运气，久而久之彻底丧失独立判断力、攒下“思维欠账”。",
+    highlight:
+      "如今有了 AI Coding，写轻量代码直接与大模型交互已经变得容易上手。跳过多余的第三方外壳，人直连大模型看清执行全过程，同时守住三条底线：动手前先自己做判断、用代码和反例戳穿看似流畅的错漏、能亲手把出错的规则改对。",
+    bullets: [],
+  },
+  {
+    index: "04",
+    theme: "时间与复利",
+    title: "工具会随时代褪色，唯独编码后的认知资产穿越周期",
+    lead: "提示词套路和软件点法半年就换代，真正能跨周期复用的只有三样：独立于模型的个人外脑与规则库、专治 AI 错漏的验真测试集，以及模型变强时敢删旧约束、直接用代码更新人机交互方式的能力。",
+    highlight:
+      "同一套方法按人群分为三条独立路线（青少年数理探究 / 非技术专家零代码 / 高阶创作者与企业研发），不混着学；结业只看两件事：当堂离开 AI 讲清原理与边界，以及几天后撤掉所有提示依然能独立过关。",
+    bullets: [],
+  },
+] as const;
+
 const CORE_HOME_FAQS = [
   {
     q: "非技术背景或零基础也能用 Coding Everything 驾驭 AI 吗？",
@@ -335,23 +390,77 @@ export default function OfficialHomePage({
         </div>
       </section>
 
-      {/* SECTION 3: Student Project Intake + 3 Representative Real Cases */}
-      <section id="custom-project" className="border-b border-slate-200 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-10">
-          <ProjectIntakeWidget
-            onOpenCustomWorkspace={onEnterProjects}
-            onEnterWorkspace={onEnterWorkspace}
-          />
+      {/* SECTION 3: Course Philosophy (4 Pillars) + 4 Real-World Benchmarks */}
+      <section id="philosophy-cases" className="border-b border-slate-200 bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-14">
+          {/* Upper: Philosophy Manifesto + 4 Pillars */}
+          <div className="space-y-8">
+            <div className="space-y-3 max-w-3xl">
+              <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
+                CODING EVERYTHING PHILOSOPHY · 以代码重塑人机交互主权
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+                黑盒拿走了你依然真懂，黑盒放进来你依然管得住
+              </h2>
+              <p className="text-sm sm:text-[15px] text-slate-600 leading-[1.75]">
+                AI 越能干，人越不需要去做照着模板写常规代码的中间零件。Coding Everything 的本质，是用轻量代码建立人与大模型的深度交互——精确传达人的意图，牢牢控住 AI 的执行，并亲眼看清每一步是怎么发生的。
+              </p>
+            </div>
 
-          <div className="space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {PHILOSOPHY_PILLARS.map((pillar) => (
+                <article
+                  key={pillar.index}
+                  className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                      <span className="font-bold text-sky-700">
+                        PILLAR {pillar.index} · {pillar.theme}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 leading-snug">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-[13.5px] sm:text-sm text-slate-600 leading-[1.75]">
+                      {pillar.lead}
+                    </p>
+
+                    {pillar.bullets.length > 0 && (
+                      <ul className="space-y-2 pt-1">
+                        {pillar.bullets.map((b) => (
+                          <li
+                            key={b.label}
+                            className="rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-[13px] text-slate-700 leading-[1.65]"
+                          >
+                            <span className="font-semibold text-slate-900">{b.label}：</span>
+                            {b.text}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {pillar.highlight && (
+                      <div className="rounded-xl border border-sky-200/80 bg-sky-50/50 p-3.5 text-xs sm:text-[13px] text-slate-800 leading-[1.7] font-medium">
+                        {pillar.highlight}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Lower: 4 Real-World Benchmarks */}
+          <div className="space-y-5 pt-4 border-t border-slate-200">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <div className="text-xs font-mono font-semibold text-emerald-700">
-                  REAL VERIFIED CASES · 代表性真实项目样本
+                <div className="text-xs font-mono font-semibold text-emerald-700 tracking-wide">
+                  REAL-WORLD BENCHMARKS · 四大真实领域标杆
                 </div>
-                <h2 className="mt-1 text-2xl font-bold text-slate-900">
-                  看看真实实践项目如何在人机协同中持续做深
-                </h2>
+                <h3 className="mt-1 text-2xl font-bold text-slate-900">
+                  同一套控制与验真哲学，如何在不同领域跑通
+                </h3>
               </div>
               <button
                 type="button"
@@ -363,7 +472,7 @@ export default function OfficialHomePage({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {featuredCases.map((cs) => {
                 const maturity = MATURITY_BADGE_MAP[cs.maturityStatus];
                 const lightMaturityColor =
@@ -375,14 +484,14 @@ export default function OfficialHomePage({
                 return (
                   <article
                     key={cs.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between gap-4"
+                    className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between text-[11px] font-mono">
                         <span className="text-sky-700 font-semibold">{cs.code}</span>
                         <span className={`${lightMaturityColor} font-medium`}>{maturity.label}</span>
                       </div>
-                      <h3 className="text-base font-bold text-slate-900 leading-snug">{cs.title}</h3>
+                      <h4 className="text-base font-bold text-slate-900 leading-snug">{cs.title}</h4>
                       <p className="text-[13px] text-slate-600 leading-[1.65] line-clamp-3">
                         {cs.template.problem}
                       </p>
@@ -606,7 +715,17 @@ export default function OfficialHomePage({
         </div>
       </section>
 
-      {/* SECTION 5: Instructor Bio + 4 FAQs + Separate B2B Lead Form + Quiet Footer */}
+      {/* SECTION 5: Student Project Intake (moved after philosophy, benchmarks & tracks) */}
+      <section id="custom-project" className="border-b border-slate-200 bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+          <ProjectIntakeWidget
+            onOpenCustomWorkspace={onEnterProjects}
+            onEnterWorkspace={onEnterWorkspace}
+          />
+        </div>
+      </section>
+
+      {/* SECTION 6: Instructor Bio + 4 FAQs + Separate B2B Lead Form + Quiet Footer */}
       <section id="inquiry" className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-12">
         {/* Author Credibility & Latest Writing */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
