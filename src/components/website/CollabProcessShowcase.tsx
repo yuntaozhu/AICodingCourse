@@ -70,29 +70,29 @@ export default function CollabProcessShowcase({
   onEnterWorkspace,
 }: CollabProcessShowcaseProps) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* 1. Dual-column direct comparison */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Left: Surface chat / manual clicking */}
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-6 sm:p-7 space-y-5">
-          <div className="space-y-1 border-b border-rose-200/70 pb-4">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-4 sm:p-5 space-y-3">
+          <div className="space-y-0.5 border-b border-rose-200/70 pb-2.5">
             <div className="text-[11px] font-mono font-semibold text-rose-700 tracking-wide">
               SURFACE USAGE · 容易随换代贬值的用法
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">
               把 AI 当一次性聊天工具 / 表面点按钮
             </h3>
           </div>
 
-          <ul className="space-y-4">
+          <ul className="space-y-2.5">
             {CHAT_ONLY_ITEMS.map((item) => (
-              <li key={item.title} className="flex items-start gap-3">
-                <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <div className="text-sm sm:text-[15px] font-bold text-slate-900">
+              <li key={item.title} className="flex items-start gap-2.5">
+                <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="text-[13.5px] font-bold text-slate-900 leading-snug">
                     {item.title}
                   </div>
-                  <p className="text-xs sm:text-[13.5px] text-slate-600 leading-[1.7]">
+                  <p className="text-xs text-slate-600 leading-[1.55]">
                     {item.detail}
                   </p>
                 </div>
@@ -102,25 +102,25 @@ export default function CollabProcessShowcase({
         </div>
 
         {/* Right: Coding Everything -> AI Coding + Second Brain */}
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-6 sm:p-7 space-y-5 shadow-sm">
-          <div className="space-y-1 border-b border-sky-200/80 pb-4">
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 sm:p-5 space-y-3 shadow-sm">
+          <div className="space-y-0.5 border-b border-sky-200/80 pb-2.5">
             <div className="text-[11px] font-mono font-semibold text-sky-700 tracking-wide">
               CODING EVERYTHING · 跨模型周期增值的底层资产
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">
               通过 AI Coding 驾驭 AI，构建第二外脑
             </h3>
           </div>
 
-          <ul className="space-y-4">
+          <ul className="space-y-2.5">
             {AI_CODING_BRAIN_ITEMS.map((item) => (
-              <li key={item.title} className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <div className="text-sm sm:text-[15px] font-bold text-slate-900">
+              <li key={item.title} className="flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="text-[13.5px] font-bold text-slate-900 leading-snug">
                     {item.title}
                   </div>
-                  <p className="text-xs sm:text-[13.5px] text-slate-700 leading-[1.7]">
+                  <p className="text-xs text-slate-700 leading-[1.55]">
                     {item.detail}
                   </p>
                 </div>
@@ -131,11 +131,11 @@ export default function CollabProcessShowcase({
       </div>
 
       {/* 2. Three-step evolution of a Second Brain */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {SECOND_BRAIN_STEPS.map((card) => (
           <article
             key={card.step}
-            className="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-2.5"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5"
           >
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
               <span className="font-bold text-sky-700">STEP {card.step}</span>
@@ -143,32 +143,32 @@ export default function CollabProcessShowcase({
                 {card.tag}
               </span>
             </div>
-            <h3 className="text-base font-bold text-slate-900 leading-snug">{card.title}</h3>
-            <p className="text-[13px] text-slate-600 leading-[1.7]">{card.detail}</p>
+            <h3 className="text-sm font-bold text-slate-900 leading-snug">{card.title}</h3>
+            <p className="text-xs text-slate-600 leading-[1.55]">{card.detail}</p>
           </article>
         ))}
       </div>
 
       {/* 3. Concise closing takeaway + dual CTA */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-900 text-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3 max-w-3xl">
-          <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-          <p className="text-sm sm:text-[15px] font-medium text-slate-100 leading-relaxed">
+      <div className="rounded-xl border border-slate-200 bg-slate-900 text-white px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 max-w-3xl">
+          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <p className="text-xs sm:text-[13.5px] font-medium text-slate-100 leading-snug">
             模型每半年都在洗牌；唯有你亲手编码下来的规则、验真标准与第二外脑，永远属于你自己。
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => onEnterWorkspace("m1")}
-            className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <span>免费体验第 1 课</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
           <a
             href="#custom-project"
-            className="px-4 py-2.5 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             <Compass className="w-3.5 h-3.5" />
             <span>定制你的实践路线</span>

@@ -2,15 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  Check,
   CheckCircle2,
   ChevronDown,
   Compass,
   FolderGit2,
   Layers,
   Send,
-  ShieldCheck,
-  Users,
 } from "lucide-react";
 import heroImg from "@/assets/images/hero_blueprint_plane_1796288961934.jpg";
 import CollabProcessShowcase from "@/components/website/CollabProcessShowcase";
@@ -19,10 +16,7 @@ import { AUTHOR_PROFILE_CONFIG, getPublishedBlogPosts } from "@/data/blogPosts";
 import { CASE_STUDY_RECORDS, MATURITY_BADGE_MAP } from "@/data/caseStudies";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
 import { M13_GOV_SIMULATION_DISCLAIMER } from "@/data/courseWorkspaceStore";
-import {
-  EIGHT_CONTROL_LEVERS,
-  getAllPublicTrackSyllabi,
-} from "@/lib/contracts/trackSyllabus";
+import { EIGHT_CONTROL_LEVERS } from "@/lib/contracts/trackSyllabus";
 import {
   fetchCatalog,
   submitInquiry,
@@ -101,6 +95,42 @@ const PHILOSOPHY_PILLARS = [
   },
 ] as const;
 
+const PERSONA_JOURNEYS = [
+  {
+    id: "teens",
+    badge: "画像 01 · 青少年数理探究",
+    who: "中学生与家长",
+    pain: "拍照问 AI 看着全懂，一上考场或换道新题就卡壳，更怕孩子被顺滑的错误推导带偏。",
+    method:
+      "先纸笔猜临界值，再用轻量校验脚本亲手抓出 AI 的物理与数学错解，把错题整理成跨学期外脑。",
+    proof: "合上电脑 60 秒讲透原理并手算临界值，几天后撤掉所有提示依然能独立做对新题。",
+    ctaLabel: "查看青少年路线 (/teens)",
+    targetPage: "teens" as const,
+  },
+  {
+    id: "expert",
+    badge: "画像 02 · 零代码边界与外脑",
+    who: "非技术专家、业务骨干与创作者",
+    pain: "最懂业务规则与内容质感，却总被 AI 偷改定稿、编造出处，又没精力去学复杂软件开发。",
+    method:
+      "全程零代码，把定稿区与 AI 建议区物理隔开，建好高信噪比抽屉外脑，在对外发送前加一道人工确认闸门。",
+    proof: "脱离 AI 60 秒说清红线，用人眼揪出隐藏越权，一周后拿新素材独立配好审批断点。",
+    ctaLabel: "查看零代码专场 (/teams)",
+    targetPage: "teams" as const,
+  },
+  {
+    id: "pro",
+    badge: "画像 03 · 生产控制面与换代拆弹",
+    who: "内容工坊、数据分析与研发团队",
+    pain: "做视频或写策略每次重新抽卡、画节点图画成蜘蛛网，模型一换代旧提示词反而拖慢速度、成本飙升。",
+    method:
+      "跳过入门玩具，用轻量代码直调大模型、搭底盘/拐杖/路由三层隔离，并在历史拆弹包上用 30 条测功机实测减法红利。",
+    proof: "手推重试与费用熔断阈值，接入未见真实数据或切换底层模型，核心指标零退化通过。",
+    ctaLabel: "查看研发与创作者专场 (/teams)",
+    targetPage: "teams" as const,
+  },
+] as const;
+
 const CORE_HOME_FAQS = [
   {
     q: "非技术背景或零基础也能用 Coding Everything 驾驭 AI 吗？",
@@ -119,12 +149,6 @@ const CORE_HOME_FAQS = [
     a: "可以。订阅到期后，只是不再更新未付费的课程模块。只要账号还在，你在「我的知识库」里存下的笔记、原文快照和 Markdown/JSON 导出都可以继续打开，也能随时全部带走。",
   },
 ];
-
-function formatCents(cents: number): string {
-  return `¥${(cents / 100).toLocaleString("zh-CN", {
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  })}`;
-}
 
 export default function OfficialHomePage({
   onNavigatePage,
@@ -167,9 +191,6 @@ export default function OfficialHomePage({
   }, [session?.hasPaidAccess]);
 
   const metrics = getPublicCourseMetrics();
-  const selfPacedProduct = catalog?.products.find((p) => p.productType === "self_paced");
-  const cohortProduct = catalog?.products.find((p) => p.productType === "cohort_mentored");
-  const activeCohort = catalog?.activeCohorts[0];
   const hasPaidAccess = Boolean(session?.hasPaidAccess || catalog?.hasPaidAccess);
 
   const featuredCases = useMemo(() => {
@@ -179,8 +200,6 @@ export default function OfficialHomePage({
       .filter((c): c is NonNullable<typeof c> => Boolean(c));
     return picked.length >= 4 ? picked : CASE_STUDY_RECORDS.slice(0, 4);
   }, []);
-
-  const productTracks = useMemo(() => getAllPublicTrackSyllabi(), []);
 
   const latestPosts = useMemo(() => getPublishedBlogPosts().slice(0, 2), []);
 
@@ -371,17 +390,17 @@ export default function OfficialHomePage({
         </div>
       </section>
 
-      {/* SECTION 2: Coding Everything -> AI Coding + Second Brain */}
+      {/* SECTION 2: Coding Everything -> AI Coding + Second Brain (One-screen compact layout) */}
       <section id="method-demo" className="border-b border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
-          <div className="space-y-2.5 max-w-3xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-5">
+          <div className="space-y-1.5">
             <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
               CODING EVERYTHING · 从驾驭工具，到构建你的第二外脑
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+            <h2 className="text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-slate-900 tracking-tight leading-snug">
               聊天窗口关掉就归零；通过 AI Coding 驾驭 AI，才能长出属于你的「第二外脑」
             </h2>
-            <p className="text-sm sm:text-[15px] text-slate-600 leading-[1.75]">
+            <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] max-w-4xl">
               首屏的控制台帮你管住当下每一次输出，而更长远的价值在于留住资产——把你的判断标准、行业红线与一手资料编码进结构化系统，大模型每次升级，你的第二外脑都会跟着增值。
             </p>
           </div>
@@ -390,326 +409,279 @@ export default function OfficialHomePage({
         </div>
       </section>
 
-      {/* SECTION 3: Course Philosophy (4 Pillars) + 4 Real-World Benchmarks */}
+      {/* SECTION 3: Course Philosophy (4 Pillars in one compact screen) */}
       <section id="philosophy-cases" className="border-b border-slate-200 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-14">
-          {/* Upper: Philosophy Manifesto + 4 Pillars */}
-          <div className="space-y-8">
-            <div className="space-y-3 max-w-3xl">
-              <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
-                CODING EVERYTHING PHILOSOPHY · 以代码重塑人机交互主权
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
-                黑盒拿走了你依然真懂，黑盒放进来你依然管得住
-              </h2>
-              <p className="text-sm sm:text-[15px] text-slate-600 leading-[1.75]">
-                AI 越能干，人越不需要去做照着模板写常规代码的中间零件。Coding Everything 的本质，是用轻量代码建立人与大模型的深度交互——精确传达人的意图，牢牢控住 AI 的执行，并亲眼看清每一步是怎么发生的。
-              </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-5">
+          <div className="space-y-1.5">
+            <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
+              CODING EVERYTHING PHILOSOPHY · 以代码重塑人机交互主权
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {PHILOSOPHY_PILLARS.map((pillar) => (
-                <article
-                  key={pillar.index}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                      <span className="font-bold text-sky-700">
-                        PILLAR {pillar.index} · {pillar.theme}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-[13.5px] sm:text-sm text-slate-600 leading-[1.75]">
-                      {pillar.lead}
-                    </p>
-
-                    {pillar.bullets.length > 0 && (
-                      <ul className="space-y-2 pt-1">
-                        {pillar.bullets.map((b) => (
-                          <li
-                            key={b.label}
-                            className="rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-[13px] text-slate-700 leading-[1.65]"
-                          >
-                            <span className="font-semibold text-slate-900">{b.label}：</span>
-                            {b.text}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {pillar.highlight && (
-                      <div className="rounded-xl border border-sky-200/80 bg-sky-50/50 p-3.5 text-xs sm:text-[13px] text-slate-800 leading-[1.7] font-medium">
-                        {pillar.highlight}
-                      </div>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+            <h2 className="text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-slate-900 tracking-tight leading-snug">
+              黑盒拿走了你依然真懂，黑盒放进来你依然管得住
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] max-w-4xl">
+              AI 越能干，人越不需要去做照着模板写常规代码的中间零件。Coding Everything 的本质，是用轻量代码建立人与大模型的深度交互——精确传达人的意图，牢牢控住 AI 的执行，并亲眼看清每一步是怎么发生的。
+            </p>
           </div>
 
-          {/* Lower: 4 Real-World Benchmarks */}
-          <div className="space-y-5 pt-4 border-t border-slate-200">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div>
-                <div className="text-xs font-mono font-semibold text-emerald-700 tracking-wide">
-                  REAL-WORLD BENCHMARKS · 四大真实领域标杆
-                </div>
-                <h3 className="mt-1 text-2xl font-bold text-slate-900">
-                  同一套控制与验真哲学，如何在不同领域跑通
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigatePage("cases")}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer self-start sm:self-auto"
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {PHILOSOPHY_PILLARS.map((pillar) => (
+              <article
+                key={pillar.index}
+                className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5"
               >
-                <span>查看全部 {metrics.moduleCount} 个课程模块、Starter Kit 目录与案例库 (/cases)</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
+                <div className="space-y-2">
+                  <div className="text-[11px] font-mono font-bold text-sky-700">
+                    PILLAR {pillar.index} · {pillar.theme}
+                  </div>
+                  <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] text-slate-600 leading-[1.6]">
+                    {pillar.lead}
+                  </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {featuredCases.map((cs) => {
-                const maturity = MATURITY_BADGE_MAP[cs.maturityStatus];
-                const lightMaturityColor =
-                  cs.maturityStatus === "implemented"
-                    ? "text-emerald-700"
-                    : cs.maturityStatus === "demo_simulated"
-                    ? "text-amber-700"
-                    : "text-slate-600";
-                return (
-                  <article
-                    key={cs.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-sky-700 font-semibold">{cs.code}</span>
-                        <span className={`${lightMaturityColor} font-medium`}>{maturity.label}</span>
-                      </div>
-                      <h4 className="text-base font-bold text-slate-900 leading-snug">{cs.title}</h4>
-                      <p className="text-[13px] text-slate-600 leading-[1.65] line-clamp-3">
-                        {cs.template.problem}
-                      </p>
-                      <div className="text-xs text-emerald-800 leading-[1.6] bg-emerald-50/70 border border-emerald-200 rounded-lg p-2.5">
-                        <span className="font-mono text-emerald-700 font-semibold">验证方式：</span>
-                        {cs.template.verificationMethod}
-                      </div>
-                    </div>
+                  {pillar.bullets.length > 0 && (
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                      {pillar.bullets.map((b) => (
+                        <li
+                          key={b.label}
+                          className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-2 text-[11.5px] text-slate-700 leading-[1.5]"
+                        >
+                          <div className="font-semibold text-slate-900 mb-0.5">{b.label}</div>
+                          <div>{b.text}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
-                    <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
-                      <span className="font-mono text-[11px] text-slate-500">
-                        {cs.coursePathLabel}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onEnterCaseStudio ? onEnterCaseStudio(cs.id) : onNavigatePage("cases")
-                        }
-                        className="text-sky-700 font-semibold hover:underline cursor-pointer"
-                      >
-                        查看项目细节 →
-                      </button>
+                  {pillar.highlight && (
+                    <div className="rounded-lg border border-sky-200/80 bg-sky-50/50 px-3 py-2 text-xs text-slate-800 leading-[1.6] font-medium">
+                      {pillar.highlight}
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 4: Curriculum Tracks Summary + 4 Honest Service Tiers */}
-      <section id="pricing" className="border-b border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-3xl">
-              <div className="text-xs font-mono font-semibold text-sky-700">
-                CURRICULUM &amp; MENTORSHIP TIERS · 三轨体系与坦诚服务方案
+      {/* SECTION 3B: 4 Real-World Benchmarks (Dedicated compact screen) */}
+      <section className="border-b border-slate-200 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-xs font-mono font-semibold text-emerald-700 tracking-wide">
+                REAL-WORLD BENCHMARKS · 四大真实领域标杆
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                {metrics.trackCount} 条主线 · {metrics.moduleCount} 个模块，按需从 M1 试学到项目带教
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                同一套控制与验真哲学，如何在不同领域跑通
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigatePage("cases")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-sky-400 hover:bg-white cursor-pointer self-start"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer self-start sm:self-auto"
             >
-              <Layers className="h-3.5 w-3.5 text-sky-700" />
-              <span>展开查看 {metrics.moduleCount} 模块完整大纲与目录契约</span>
+              <span>查看全部 {metrics.moduleCount} 个课程模块、Starter Kit 目录与案例库 (/cases)</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {productTracks.map((track, idx) => (
-              <div
-                key={track.trackId}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between gap-3"
-              >
-                <div className="space-y-2">
-                  <div className="text-[11px] font-mono font-semibold text-sky-700">
-                    产品线 0{idx + 1} · {track.modules.length} 个核心模块
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {featuredCases.map((cs) => {
+              const maturity = MATURITY_BADGE_MAP[cs.maturityStatus];
+              const lightMaturityColor =
+                cs.maturityStatus === "implemented"
+                  ? "text-emerald-700"
+                  : cs.maturityStatus === "demo_simulated"
+                  ? "text-amber-700"
+                  : "text-slate-600";
+              return (
+                <article
+                  key={cs.id}
+                  className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-mono">
+                      <span className="text-sky-700 font-semibold">{cs.code}</span>
+                      <span className={`${lightMaturityColor} font-medium`}>{maturity.label}</span>
+                    </div>
+                    <h3 className="text-[15px] font-bold text-slate-900 leading-snug">{cs.title}</h3>
+                    <p className="text-xs text-slate-600 leading-[1.6] line-clamp-2">
+                      {cs.template.problem}
+                    </p>
+                    <div className="text-xs text-emerald-800 leading-[1.55] bg-emerald-50/80 border border-emerald-200 rounded-lg px-3 py-2">
+                      <span className="font-mono text-emerald-700 font-semibold">验证方式：</span>
+                      {cs.template.verificationMethod}
+                    </div>
                   </div>
-                  <h3 className="text-base font-bold text-slate-900">{track.publicDisplayName}</h3>
-                  <p className="text-xs font-medium text-sky-800">{track.tagline}</p>
-                  <p className="text-[13px] text-slate-600 leading-[1.65]">{track.audienceSummary}</p>
+
+                  <div className="pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {cs.coursePathLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onEnterCaseStudio ? onEnterCaseStudio(cs.id) : onNavigatePage("cases")
+                      }
+                      className="text-sky-700 font-semibold hover:underline cursor-pointer"
+                    >
+                      查看项目细节 →
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: From Philosophy to Your Own Path (One-screen story-driven routing) */}
+      <section id="pricing" className="border-b border-slate-200 bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+            <div className="space-y-1.5 max-w-3xl">
+              <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
+                YOUR JOURNEY BEGINS · 从理念认同，到你的专属起点
+              </div>
+              <h2 className="text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-slate-900 tracking-tight leading-snug">
+                同一套「人机交互主权」，不同的人有不同的起步方式
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-[1.6]">
+                不必所有人都去背一样的编程语法，也不该让中学生去陪跑企业运维。看看下面三类人，哪一种最像此刻的你。
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigatePage("cases")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:border-sky-400 cursor-pointer self-start shrink-0"
+            >
+              <Layers className="h-3.5 w-3.5 text-sky-700" />
+              <span>查看全部 {metrics.moduleCount} 模块与案例索引</span>
+            </button>
+          </div>
+
+          {/* 3 Persona Transformation Story Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {PERSONA_JOURNEYS.map((item) => (
+              <article
+                key={item.id}
+                className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3.5"
+              >
+                <div className="space-y-2.5">
+                  <div className="space-y-0.5">
+                    <div className="text-[11px] font-mono font-semibold text-sky-700">
+                      {item.badge}
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900">{item.who}</h3>
+                  </div>
+
+                  <div className="space-y-2 text-xs leading-[1.6]">
+                    <div className="rounded-lg bg-rose-50/60 border border-rose-200/70 px-3 py-2 text-slate-700">
+                      <span className="font-semibold text-rose-800">此刻的困扰：</span>
+                      {item.pain}
+                    </div>
+                    <div className="rounded-lg bg-sky-50/60 border border-sky-200/70 px-3 py-2 text-slate-700">
+                      <span className="font-semibold text-sky-900">在这里怎么学：</span>
+                      {item.method}
+                    </div>
+                    <div className="rounded-lg bg-emerald-50/60 border border-emerald-200/70 px-3 py-2 text-slate-700">
+                      <span className="font-semibold text-emerald-900">真学会的标准：</span>
+                      {item.proof}
+                    </div>
+                  </div>
                 </div>
-                <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-500 truncate">
-                    产出：{track.assessment.processArtifactTitle}
-                  </span>
+
+                <div className="pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs">
                   <button
                     type="button"
-                    onClick={() => {
-                      if (track.trackId === "track_01_youth_stem") {
-                        onNavigatePage("teens");
-                      } else {
-                        onNavigatePage("teams");
-                      }
-                    }}
-                    className="text-sky-700 font-semibold hover:underline shrink-0 cursor-pointer"
+                    onClick={() => onNavigatePage(item.targetPage)}
+                    className="text-sky-700 font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
-                    查看路线 →
+                    <span>{item.ctaLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEnterWorkspace("m1")}
+                    className="text-slate-600 hover:text-slate-900 font-medium cursor-pointer"
+                  >
+                    进工作台 →
                   </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-            {/* Tier 1: Free M1 */}
-            <div className="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/50 flex flex-col justify-between gap-5">
-              <div className="space-y-2.5">
+          {/* 3-Step Pressure-Free Next Action Strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
                 <div className="text-[11px] font-mono font-semibold text-emerald-700">
-                  TIER 01 · 零门槛体验
+                  STEP 01 · 免费试学
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">M1 完整样板与活体沙盒</h3>
-                <div className="text-2xl font-bold font-mono text-slate-900">免费开放</div>
-                <ul className="space-y-1.5 text-[13px] text-slate-700 pt-1 leading-[1.55]">
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
-                    <span>完整 M1 十个单元与人机双向校准沙盒</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
-                    <span>项目输入预览与本地个人知识库</span>
-                  </li>
-                </ul>
+                <div className="text-sm font-bold text-slate-900">先亲手试一课</div>
+                <p className="text-xs text-slate-600 leading-[1.55]">
+                  无需登录即可体验第 1 课完整单元与交互实验场，确认理念契合再深入。
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => onEnterWorkspace("m1")}
-                className="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-semibold text-xs hover:bg-emerald-800 cursor-pointer shadow-sm"
+                className="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer transition-colors"
               >
-                立即免费体验 M1
+                立即免费体验第 1 课
               </button>
             </div>
 
-            {/* Tier 2: Self-paced */}
-            <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between gap-5">
-              <div className="space-y-2.5">
+            <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
                 <div className="text-[11px] font-mono font-semibold text-sky-700">
-                  TIER 02 · 自主畅学
+                  STEP 02 · 个人定制
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  {selfPacedProduct?.title || "自主学习畅学卡"}
-                </h3>
-                <div className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
-                  {selfPacedProduct?.prices?.[0]
-                    ? `${formatCents(selfPacedProduct.prices[0].amountCents)} 起`
-                    : "¥299 起"}
-                </div>
-                <ul className="space-y-1.5 text-[13px] text-slate-700 pt-1 leading-[1.55]">
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-sky-700 shrink-0 mt-1" />
-                    <span>解锁全部 {metrics.moduleCount} 模块与 {metrics.labCount} 沙盘</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-sky-700 shrink-0 mt-1" />
-                    <span>30/90/365 天可选，到期仍可导出知识库</span>
-                  </li>
-                </ul>
+                <div className="text-sm font-bold text-slate-900">带着自己的项目进来</div>
+                <p className="text-xs text-slate-600 leading-[1.55]">
+                  已有想做的视频、研究或业务课题？在下一屏提交，老师帮你审校路线并提供异步点评。
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={onOpenBilling}
-                className="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 cursor-pointer shadow-sm"
+              <a
+                href="#custom-project"
+                className="w-full py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold text-center transition-colors"
               >
-                {hasPaidAccess ? "查看权益 / 续期" : "查看会员价格与兑换码"}
-              </button>
+                去下一屏提交我的项目 ↓
+              </a>
             </div>
 
-            {/* Tier 3: Project-driven + Phase 1 Async Mentorship */}
-            <div className="p-5 rounded-2xl border border-sky-200 bg-sky-50/60 flex flex-col justify-between gap-5">
-              <div className="space-y-2.5">
-                <div className="text-[11px] font-mono font-semibold text-sky-700">
-                  TIER 03 · 项目驱动 × 老师异步带教
-                </div>
-                <h3 className="text-lg font-bold text-slate-900">项目定制与一期异步指导</h3>
-                <div className="text-lg font-bold font-mono text-emerald-700">
-                  含于定制流程（单轮结单）
-                </div>
-                <ul className="space-y-1.5 text-[13px] text-slate-700 pt-1 leading-[1.55]">
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
-                    <span>老师审校确认你的项目路径后推送工作区</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" />
-                    <span>免费体验含 2 次异步文字点评额度，正式方案解锁更多配额（不承诺固定回复时长）</span>
-                  </li>
-                </ul>
-              </div>
-              <button
-                type="button"
-                onClick={() => (onEnterProjects ? onEnterProjects() : onEnterWorkspace("m1"))}
-                className="w-full py-2.5 rounded-xl bg-sky-700 text-white font-semibold text-xs hover:bg-sky-800 cursor-pointer shadow-sm"
-              >
-                进入我的定制工作区
-              </button>
-            </div>
-
-            {/* Tier 4: Mentored Cohort */}
-            <div className="p-5 rounded-2xl border border-violet-200 bg-violet-50/50 flex flex-col justify-between gap-5">
-              <div className="space-y-2.5">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
                 <div className="text-[11px] font-mono font-semibold text-violet-700">
-                  TIER 04 · 小班实战营（含二/三期扩展）
+                  STEP 03 · 实战营与组织合作
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  {cohortProduct?.title || "小班实战营与人工验收"}
-                </h3>
-                <div className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
-                  {cohortProduct?.prices?.[0]
-                    ? formatCents(cohortProduct.prices[0].amountCents)
-                    : "¥2,499"}
+                <div className="text-sm font-bold text-slate-900">
+                  小班验收、自主权益或团队内训
                 </div>
-                <ul className="space-y-1.5 text-[13px] text-slate-700 pt-1 leading-[1.55]">
-                  <li className="flex items-start gap-2">
-                    <Users className="w-3.5 h-3.5 text-violet-700 shrink-0 mt-1" />
-                    <span>
-                      {activeCohort
-                        ? `${activeCohort.title} (${activeCohort.code})`
-                        : "4~6 周周期 · 里程碑审校与结课三锁认证"}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <ShieldCheck className="w-3.5 h-3.5 text-violet-700 shrink-0 mt-1" />
-                    <span>认知迷雾洞察 × 延迟稳态内化认证</span>
-                  </li>
-                </ul>
+                <p className="text-xs text-slate-600 leading-[1.55]">
+                  需要集中突破与双硬门人工验收，或安排企业内训与校园试点，可随时查看权益或登记排期。
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={onOpenBilling}
-                className="w-full py-2.5 rounded-xl bg-violet-700 text-white font-semibold text-xs hover:bg-violet-800 cursor-pointer shadow-sm"
-              >
-                激活入班码 / 查看班期
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onOpenBilling}
+                  className="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  {hasPaidAccess ? "查看权益 / 续期" : "查看权益与班期"}
+                </button>
+                <a
+                  href="#inquiry"
+                  className="flex-1 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold text-center transition-colors"
+                >
+                  团队与校园咨询 ↓
+                </a>
+              </div>
             </div>
           </div>
         </div>
