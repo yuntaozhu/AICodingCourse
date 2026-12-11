@@ -6,6 +6,8 @@ import Presentation, { type LabJumpItem, type ModuleNavItem } from "@/components
 import BlogHubPage from "@/components/website/BlogHubPage";
 import BlogPostDetailPage from "@/components/website/BlogPostDetailPage";
 import CaseLibraryPage from "@/components/website/CaseLibraryPage";
+import CourseDetailPage from "@/components/website/CourseDetailPage";
+import CoursesCatalogPage from "@/components/website/CoursesCatalogPage";
 import OfficialHomePage from "@/components/website/OfficialHomePage";
 import TeensLandingPage from "@/components/website/TeensLandingPage";
 import TeamsLandingPage from "@/components/website/TeamsLandingPage";
@@ -49,6 +51,7 @@ import GovEvalSlide from "@/components/slides/Module13Gov/GovEvalSlide";
 import { useAuth } from "@/context/authContextCore";
 import { AI_BOOKS_KNOWLEDGE_BASE } from "@/data/aiBooksKnowledgeBase";
 import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "@/data/blogPosts";
+import { getCourseBySlug } from "@/data/coursesCatalogData";
 import { consumePendingVaultClip } from "@/data/personalVaultStore";
 import {
   consumePendingProjectDraft,
@@ -60,6 +63,8 @@ import { syncRouteSeoMetadata } from "@/lib/seoMeta";
 
 type AppViewMode =
   | "website"
+  | "courses"
+  | "course-detail"
   | "blog"
   | "blog-detail"
   | "cases"
@@ -72,6 +77,8 @@ function detectInitialRoute(): {
   mode: AppViewMode;
   blogSlug?: string;
   blogPreview?: boolean;
+  courseSlug?: string;
+  organContext?: { organ?: string; course?: string; mode?: string };
 } {
   if (typeof window === "undefined") return { mode: "website" };
   if (window.location.hash.startsWith("#/")) {
@@ -79,7 +86,22 @@ function detectInitialRoute(): {
   }
   const path = window.location.pathname;
   if (path.startsWith("/app")) {
-    return { mode: "workspace" };
+    const params = new URLSearchParams(window.location.search);
+    const organ = params.get("organ") || undefined;
+    const course = params.get("course") || undefined;
+    const mode = params.get("mode") || undefined;
+    return {
+      mode: "workspace",
+      organContext: organ || course || mode ? { organ, course, mode } : undefined,
+    };
+  }
+  if (path.startsWith("/courses/")) {
+    const slug = decodeURIComponent(path.slice("/courses/".length).replace(/\/+$/, ""));
+    if (slug) return { mode: "course-detail", courseSlug: slug };
+    return { mode: "courses" };
+  }
+  if (path === "/courses" || path === "/courses/") {
+    return { mode: "courses" };
   }
   if (path.startsWith("/blog/")) {
     const slug = decodeURIComponent(path.slice("/blog/".length).replace(/\/+$/, ""));
@@ -106,6 +128,7 @@ function App() {
   const { session } = useAuth();
   const initialRoute = detectInitialRoute();
   const [appMode, setAppMode] = useState<AppViewMode>(initialRoute.mode);
+  const [activeCourseSlug, setActiveCourseSlug] = useState<string>(initialRoute.courseSlug || "");
   const [activeBlogSlug, setActiveBlogSlug] = useState<string>(initialRoute.blogSlug || "");
   const [activeBlogPreview, setActiveBlogPreview] = useState<boolean>(
     Boolean(initialRoute.blogPreview)
@@ -118,6 +141,9 @@ function App() {
   const [workspaceSubView, setWorkspaceSubView] = useState<CourseSubView | undefined>(undefined);
   const [workspaceTemplateSlug, setWorkspaceTemplateSlug] = useState<string | undefined>(undefined);
   const [workspaceCaseId, setWorkspaceCaseId] = useState<string | undefined>(undefined);
+  const [workspaceOrganContext, setWorkspaceOrganContext] = useState<
+    { organ?: string; course?: string; mode?: string } | undefined
+  >(initialRoute.organContext);
   const [billingOpen, setBillingOpen] = useState(false);
   const [emailLoginOpen, setEmailLoginOpen] = useState(false);
   const [emailLoginMode, setEmailLoginMode] = useState<"login" | "register">("login");
@@ -175,29 +201,80 @@ function App() {
       });
       return;
     }
+    if (appMode === "course-detail") {
+      const course = getCourseBySlug(activeCourseSlug);
+      if (course) {
+        syncRouteSeoMetadata({
+          title: `${course.title} · Coding Everything 课程体系`,
+          description: course.intro,
+          pathname,
+          course: {
+            title: course.title,
+            subtitle: course.tagline,
+            oneLiner: course.intro,
+            slug: course.slug,
+            durationOrScope: course.cadence,
+          },
+        });
+        return;
+      }
+    }
+    if (appMode === "courses") {
+      syncRouteSeoMetadata({
+        title: `课程体系 · 第二外脑六大器官与 16 门专题课 · ${AUTHOR_PROFILE_CONFIG.displayName}`,
+        description:
+          "按第二外脑六大器官组织的 16 门 Coding Everything 实战课：核心、左脑、五官、躯干、双手与意志。",
+        pathname: "/courses",
+      });
+      return;
+    }
     syncRouteSeoMetadata({
       title: "Coding Everything · AI 学习工作台 · 把阅读与实操记成可带走的个人知识资产",
       description: AUTHOR_PROFILE_CONFIG.tagline,
       pathname,
     });
-  }, [appMode, activeBlogPostForSeo]);
+  }, [appMode, activeBlogPostForSeo, activeCourseSlug]);
 
   const handleOpenCourseSystem = (
     moduleId?: string,
     subView?: CourseSubView,
-    options?: { templateSlug?: string; caseId?: string }
+    options?: { templateSlug?: string; caseId?: string; queryParams?: string }
   ) => {
     setWorkspaceModuleId(moduleId);
     setWorkspaceSubView(subView);
     setWorkspaceTemplateSlug(options?.templateSlug);
     setWorkspaceCaseId(options?.caseId);
+    if (options?.queryParams) {
+      const params = new URLSearchParams(options.queryParams);
+      setWorkspaceOrganContext({
+        organ: params.get("organ") || undefined,
+        course: params.get("course") || undefined,
+        mode: params.get("mode") || undefined,
+      });
+    } else {
+      setWorkspaceOrganContext(undefined);
+    }
     if (typeof window !== "undefined") {
-      if (window.location.hash.startsWith("#/") || window.location.pathname !== "/app") {
-        window.history.pushState(null, "", "/app");
+      const targetUrl = options?.queryParams ? `/app?${options.queryParams}` : "/app";
+      if (
+        window.location.hash.startsWith("#/") ||
+        `${window.location.pathname}${window.location.search}` !== targetUrl
+      ) {
+        window.history.pushState(null, "", targetUrl);
       }
       window.scrollTo({ top: 0 });
     }
     setAppMode("workspace");
+  };
+
+  const handleOpenCourseDetail = (slug: string) => {
+    setActiveCourseSlug(slug);
+    const targetPath = `/courses/${encodeURIComponent(slug)}`;
+    if (typeof window !== "undefined") {
+      window.history.pushState(null, "", targetPath);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    setAppMode("course-detail");
   };
 
   const handleOpenBlogPost = (slug: string, preview = false) => {
@@ -236,6 +313,8 @@ function App() {
       const next = detectInitialRoute();
       setAppMode(next.mode);
       if (next.blogSlug) setActiveBlogSlug(next.blogSlug);
+      if (next.courseSlug) setActiveCourseSlug(next.courseSlug);
+      setWorkspaceOrganContext(next.organContext);
       setActiveBlogPreview(Boolean(next.blogPreview));
     };
     window.addEventListener("app:open-billing", handleOpenBilling);
@@ -340,7 +419,9 @@ function App() {
 
   const handleNavigateWebsitePage = (page: WebsitePageRoute) => {
     const targetPath =
-      page === "blog"
+      page === "courses"
+        ? "/courses"
+        : page === "blog"
         ? "/blog"
         : page === "cases"
         ? "/cases"
@@ -394,6 +475,61 @@ function App() {
           onEnterDiagnosis={() => handleOpenCourseSystem(undefined, "diagnosis")}
           onEnterSlides={(moduleId) => handleSwitchToReveal({ moduleId })}
           onOpenBilling={() => setBillingOpen(true)}
+          onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
+          onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
+          onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
+        />
+      )}
+
+      {appMode === "courses" && (
+        <CoursesCatalogPage
+          onNavigatePage={handleNavigateWebsitePage}
+          onOpenCourseDetail={handleOpenCourseDetail}
+          onEnterWorkspace={(moduleId, queryParams) =>
+            handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog", { queryParams })
+          }
+          onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onEnterProjects={(templateSlug) =>
+            handleOpenCourseSystem(undefined, "projects", { templateSlug })
+          }
+          onOpenBilling={() => setBillingOpen(true)}
+          onOpenInquiry={() => {
+            handleNavigateWebsitePage("home");
+            if (typeof window !== "undefined") {
+              window.setTimeout(() => {
+                document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth" });
+              }, 90);
+            }
+          }}
+          onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
+          onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
+          onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
+        />
+      )}
+
+      {appMode === "course-detail" && (
+        <CourseDetailPage
+          key={activeCourseSlug}
+          courseSlug={activeCourseSlug}
+          onNavigatePage={handleNavigateWebsitePage}
+          onOpenCourseDetail={handleOpenCourseDetail}
+          onEnterWorkspace={(moduleId, queryParams) =>
+            handleOpenCourseSystem(moduleId, moduleId ? "module" : "catalog", { queryParams })
+          }
+          onEnterPersonalVault={() => handleOpenCourseSystem(undefined, "vault")}
+          onEnterProjects={(templateSlug) =>
+            handleOpenCourseSystem(undefined, "projects", { templateSlug })
+          }
+          onEnterCaseStudio={(caseId) => handleOpenCourseSystem(undefined, "cases", { caseId })}
+          onOpenBilling={() => setBillingOpen(true)}
+          onOpenInquiry={() => {
+            handleNavigateWebsitePage("home");
+            if (typeof window !== "undefined") {
+              window.setTimeout(() => {
+                document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth" });
+              }, 90);
+            }
+          }}
           onOpenCohortPanel={() => handleOpenCourseSystem(undefined, "cohort")}
           onOpenInstructorCockpit={() => handleOpenCourseSystem(undefined, "instructor")}
           onOpenAdminConsole={() => handleOpenCourseSystem(undefined, "admin")}
@@ -484,6 +620,7 @@ function App() {
           initialSubView={workspaceSubView}
           initialTemplateSlug={workspaceTemplateSlug}
           initialCaseId={workspaceCaseId}
+          initialOrganContext={workspaceOrganContext}
           onGoOfficialHome={handleGoOfficialHome}
           onOpenBilling={() => setBillingOpen(true)}
           onSwitchToReveal={handleSwitchToReveal}

@@ -3,7 +3,7 @@ import { ArrowRight, CreditCard, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import { fetchCustomAlertsSummaryApi } from "@/lib/apiClient";
 
-export type WebsitePageRoute = "home" | "blog" | "cases" | "teens" | "teams";
+export type WebsitePageRoute = "home" | "courses" | "blog" | "cases" | "teens" | "teams";
 
 interface WebsiteNavbarProps {
   currentPage?: WebsitePageRoute;
@@ -88,6 +88,12 @@ export default function WebsiteNavbar({
       label: "首页",
       active: resolvedPage === "home",
       onClick: () => onNavigatePage("home"),
+    },
+    {
+      key: "courses",
+      label: "课程体系",
+      active: resolvedPage === "courses",
+      onClick: () => onNavigatePage("courses"),
     },
     {
       key: "blog",

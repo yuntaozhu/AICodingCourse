@@ -10,6 +10,13 @@ import { runMultiModelCompareSandbox } from "../src/server/services/multiModelSa
 import { runU09BombDisposalDyno } from "../src/server/services/u09DynoService.ts";
 import { runWithCircuitBreaker } from "../src/server/services/chassis/circuitBreaker.ts";
 import { getRouteProfile } from "../src/server/config/routing.config.ts";
+import {
+  CATALOG_COURSES,
+  SECOND_BRAIN_CATEGORIES,
+  getCourseBySlug,
+} from "../src/data/coursesCatalogData.ts";
+import { COURSE_LABS, COURSE_MODULES } from "../src/data/courseCurriculum.ts";
+import { CASE_STUDY_RECORDS } from "../src/data/caseStudies.ts";
 
 test("Track 01 & Track 02 public serialization strips internalMotherUnits and hides U06-U09", () => {
   const youth = serializePublicTrackSyllabus("track_01_youth_stem");
@@ -154,4 +161,62 @@ test("Track 03 U09 Dyno Pack B proves bidirectional routing cuts cost with zero 
   });
   assert.ok(badRouting.currentMetrics.passRatePct < 100);
   assert.ok(badRouting.currentMetrics.baselineRegressions > 0);
+});
+
+test("Courses catalog covers 6 Second Brain organs, 16 unique courses, and 100% referential integrity", () => {
+  assert.equal(SECOND_BRAIN_CATEGORIES.length, 6);
+  assert.equal(CATALOG_COURSES.length, 16);
+
+  const slugs = new Set(CATALOG_COURSES.map((c) => c.slug));
+  assert.equal(slugs.size, 16);
+
+  const orders = new Set(CATALOG_COURSES.map((c) => c.order));
+  assert.equal(orders.size, 16);
+
+  const validCategoryIds = new Set(SECOND_BRAIN_CATEGORIES.map((c) => c.id));
+  const validModuleIds = new Set(COURSE_MODULES.map((m) => m.id));
+  const validLabIds = new Set(COURSE_LABS.map((l) => l.id));
+  const validCaseIds = new Set(CASE_STUDY_RECORDS.map((c) => c.id));
+
+  for (const course of CATALOG_COURSES) {
+    assert.equal(validCategoryIds.has(course.categoryId), true, `Invalid category on ${course.slug}`);
+    assert.ok(
+      course.modules.length >= 4 && course.modules.length <= 6,
+      `${course.slug} module count must be 4..6`
+    );
+    assert.ok(course.deliverableSummary.trim().length > 0, `${course.slug} missing deliverableSummary`);
+
+    const courseModuleIds: string[] = [];
+    for (const mod of course.modules) {
+      assert.ok(mod.failureToCatch.trim().length > 0, `${course.slug}/${mod.code} missing failureToCatch`);
+      assert.ok(mod.deliverable.trim().length > 0, `${course.slug}/${mod.code} missing deliverable`);
+      assert.ok(mod.acceptance.trim().length > 0, `${course.slug}/${mod.code} missing acceptance`);
+
+      for (const modId of mod.platformModuleIds) {
+        assert.equal(validModuleIds.has(modId), true, `Broken moduleId ${modId} on ${course.slug}`);
+        courseModuleIds.push(modId);
+      }
+      for (const labId of mod.platformLabIds) {
+        assert.equal(validLabIds.has(labId), true, `Broken labId ${labId} on ${course.slug}`);
+      }
+      for (const caseId of mod.caseIds) {
+        assert.equal(validCaseIds.has(caseId), true, `Broken caseId ${caseId} on ${course.slug}`);
+      }
+    }
+    for (const nextSlug of course.nextCourseSlugs) {
+      assert.equal(slugs.has(nextSlug), true, `Broken nextCourseSlug ${nextSlug} on ${course.slug}`);
+    }
+
+    if (course.maturity === "live") {
+      assert.ok(
+        courseModuleIds.length > 0,
+        `Live course ${course.slug} must link at least one platformModuleId`
+      );
+    }
+
+    assert.equal(getCourseBySlug(course.slug)?.slug, course.slug);
+  }
+
+  const quantCourse = getCourseBySlug("alphaos-quant-architect");
+  assert.equal(quantCourse?.maturity, "planned");
 });

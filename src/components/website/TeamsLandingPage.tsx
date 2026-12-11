@@ -529,6 +529,18 @@ export default function TeamsLandingPage({
           <div className="flex flex-wrap items-center gap-5 font-mono">
             <button
               type="button"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  window.history.pushState(null, "", "/courses?audience=pro-team");
+                }
+                onNavigatePage("courses");
+              }}
+              className="hover:text-sky-700 cursor-pointer"
+            >
+              团队与高阶课程 (/courses)
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigatePage("home")}
               className="hover:text-sky-700 cursor-pointer"
             >

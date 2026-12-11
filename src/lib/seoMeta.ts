@@ -47,6 +47,13 @@ export function syncRouteSeoMetadata(options: {
   description: string;
   pathname: string;
   blogPost?: BlogPostRecord;
+  course?: {
+    title: string;
+    subtitle: string;
+    oneLiner: string;
+    slug: string;
+    durationOrScope: string;
+  };
 }): void {
   if (typeof document === "undefined") return;
 
@@ -186,6 +193,31 @@ export function syncRouteSeoMetadata(options: {
     upsertJsonLd("seo-jsonld-primary", {
       "@context": "https://schema.org",
       "@graph": graph,
+    });
+  } else if (options.course) {
+    upsertJsonLd("seo-jsonld-primary", {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Course",
+          "@id": `${canonicalUrl}#course`,
+          name: options.course.title,
+          description: options.course.oneLiner,
+          provider: {
+            "@type": "Person",
+            name: AUTHOR_PROFILE_CONFIG.displayName,
+            jobTitle: AUTHOR_PROFILE_CONFIG.roleTitle,
+          },
+          inLanguage: "zh-CN",
+          url: canonicalUrl,
+        },
+        {
+          "@type": "WebSite",
+          name: `${AUTHOR_PROFILE_CONFIG.displayName} · 个人教学品牌与 AI 学习工作台`,
+          url: origin || canonicalUrl,
+          inLanguage: "zh-CN",
+        },
+      ],
     });
   } else {
     upsertJsonLd("seo-jsonld-primary", {

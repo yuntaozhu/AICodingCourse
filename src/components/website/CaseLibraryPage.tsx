@@ -424,6 +424,14 @@ export default function CaseLibraryPage({
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 M1 全单元与人机双向校准活体沙盘向所有访客免费开放；点击任意模块可直接进入工作台查看学习路线，或在首页输入你的项目获取老师确认的定制模块组合。
               </p>
+              <button
+                type="button"
+                onClick={() => onNavigatePage("courses")}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer pt-1"
+              >
+                <span>按第二外脑 6 大器官查看 16 门专题课程与模块大纲 (/courses)</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
 
             <div className="flex flex-wrap gap-2">

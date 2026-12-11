@@ -101,6 +101,7 @@ import LectureMdReaderStage from "./LectureMdReaderStage";
 interface ModuleLearningPageProps {
   moduleRecord: CourseModuleRecord;
   initialUnitId?: string;
+  organContext?: { organ?: string; course?: string; mode?: string };
   workspaceState: CourseWorkspaceState;
   completedLabIds: string[];
   latestQuizSummary?: WorkspaceQuizScoreSummary;
@@ -168,6 +169,7 @@ function saveQuizAnswers(
 export default function ModuleLearningPage({
   moduleRecord,
   initialUnitId,
+  organContext,
   workspaceState,
   completedLabIds,
   latestQuizSummary,
@@ -845,6 +847,18 @@ export default function ModuleLearningPage({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 text-slate-900">
       {/* Top Breadcrumb + Module Overview */}
       <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+        {organContext && (organContext.organ || organContext.course) && (
+          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              当前学习上下文：
+              {organContext.organ ? `【${organContext.organ}】器官专题` : "专题课程"}
+              {organContext.course ? ` · ${organContext.course}` : ""}
+              {organContext.mode === "nocode"
+                ? " · 零代码规范轨（优先聚焦边界清单与人工审批）"
+                : " · 代码实操轨"}
+            </span>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button

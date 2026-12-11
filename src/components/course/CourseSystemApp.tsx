@@ -87,6 +87,7 @@ interface CourseSystemAppProps {
   initialSubView?: CourseSubView;
   initialTemplateSlug?: string;
   initialCaseId?: string;
+  initialOrganContext?: { organ?: string; course?: string; mode?: string };
   onGoOfficialHome?: () => void;
   onOpenBilling?: () => void;
   onSwitchToReveal: (target: { moduleId?: string; labId?: string; slideOffset?: number }) => void;
@@ -97,6 +98,7 @@ export default function CourseSystemApp({
   initialSubView,
   initialTemplateSlug,
   initialCaseId,
+  initialOrganContext,
   onGoOfficialHome,
   onOpenBilling,
   onSwitchToReveal,
@@ -1242,6 +1244,7 @@ export default function CourseSystemApp({
             key={`${activeModuleRecord.id}-${moduleNavSeq}`}
             moduleRecord={activeModuleRecord}
             initialUnitId={activeUnitId}
+            organContext={initialOrganContext}
             workspaceState={workspaceState}
             completedLabIds={completedLabIds}
             latestQuizSummary={latestQuizByModule[activeModuleRecord.id]}

@@ -481,10 +481,10 @@ export default function OfficialHomePage({
             </div>
             <button
               type="button"
-              onClick={() => onNavigatePage("cases")}
+              onClick={() => onNavigatePage("courses")}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer self-start sm:self-auto"
             >
-              <span>查看全部 {metrics.moduleCount} 个课程模块、Starter Kit 目录与案例库 (/cases)</span>
+              <span>查看全部 6 大器官 · 16 门专题课程与 {metrics.moduleCount} 模块大纲 (/courses)</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -918,11 +918,19 @@ export default function OfficialHomePage({
           <div className="flex flex-wrap items-center gap-5 font-mono">
             <button
               type="button"
+              onClick={() => onNavigatePage("courses")}
+              className="hover:text-sky-700 cursor-pointer inline-flex items-center gap-1"
+            >
+              <FolderGit2 className="w-3.5 h-3.5" />
+              <span>课程体系 (/courses)</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigatePage("cases")}
               className="hover:text-sky-700 cursor-pointer inline-flex items-center gap-1"
             >
               <FolderGit2 className="w-3.5 h-3.5" />
-              <span>案例与课程 (/cases)</span>
+              <span>真实案例库 (/cases)</span>
             </button>
             <button
               type="button"
