@@ -290,7 +290,7 @@ export default function OfficialHomePage({
                     onClick={() => onNavigatePage("courses")}
                     className="text-slate-700 hover:text-sky-700 underline underline-offset-4 cursor-pointer whitespace-nowrap font-medium"
                   >
-                    查看 6 大器官课程体系 →
+                    查看 6 大功能区课程体系 →
                   </button>
                   <button
                     type="button"
@@ -504,7 +504,7 @@ export default function OfficialHomePage({
               onClick={() => onNavigatePage("courses")}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer self-start sm:self-auto"
             >
-              <span>查看全部 6 大器官 · 16 门专题课程与 {metrics.moduleCount} 模块大纲 (/courses)</span>
+              <span>查看全部 6 大功能区 · 16 门专题课程与 {metrics.moduleCount} 模块大纲 (/courses)</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

@@ -221,9 +221,9 @@ function App() {
     }
     if (appMode === "courses") {
       syncRouteSeoMetadata({
-        title: `课程体系 · 第二外脑六大器官与 16 门专题课 · ${AUTHOR_PROFILE_CONFIG.displayName}`,
+        title: `课程体系 · 第二外脑六大功能区与 16 门专题课 · ${AUTHOR_PROFILE_CONFIG.displayName}`,
         description:
-          "按第二外脑六大器官组织的 16 门 Coding Everything 实战课：核心、左脑、五官、躯干、双手与意志。",
+          "用 Coding Everything 重塑第二外脑：覆盖核心、左脑、五官、躯干、双手与意志六大功能区的 16 门实战课。",
         pathname: "/courses",
       });
       return;

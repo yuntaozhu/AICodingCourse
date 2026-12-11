@@ -429,7 +429,7 @@ export default function CaseLibraryPage({
                 onClick={() => onNavigatePage("courses")}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer pt-1"
               >
-                <span>按第二外脑 6 大器官查看 16 门专题课程与模块大纲 (/courses)</span>
+                <span>按第二外脑 6 大功能区查看 16 门专题课程与模块大纲 (/courses)</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

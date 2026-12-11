@@ -120,7 +120,7 @@ export default function CourseDetailPage({
             未找到对应的课程页面
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            课程路径可能已调整，请返回课程总览查看全部 6 大器官与 16 门专题课。
+            课程路径可能已调整，请返回课程总览查看全部 6 大功能区与 16 门专题课。
           </p>
           <button
             type="button"
@@ -758,7 +758,7 @@ export default function CourseDetailPage({
                         {hasPaidAccess ? "已开通全库畅学卡" : "全库畅学卡包含本课"}
                       </div>
                       <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                        订阅全库畅学卡即可解锁站内 6 大器官专题与 20 个交互沙盘。
+                        订阅全库畅学卡即可解锁站内 6 大功能区专题与 20 个交互沙盘。
                       </p>
                     </div>
                     {!hasPaidAccess ? (

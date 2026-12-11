@@ -851,7 +851,7 @@ export default function ModuleLearningPage({
           <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
             <span>
               当前学习上下文：
-              {organContext.organ ? `【${organContext.organ}】器官专题` : "专题课程"}
+              {organContext.organ ? `【${organContext.organ}】功能区专题` : "专题课程"}
               {organContext.course ? ` · ${organContext.course}` : ""}
               {organContext.mode === "nocode"
                 ? " · 零代码规范轨（优先聚焦边界清单与人工审批）"

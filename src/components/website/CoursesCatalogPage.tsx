@@ -28,6 +28,7 @@ import {
   type CourseMaturity,
   type SecondBrainCategoryId,
 } from "@/data/coursesCatalogData";
+import SecondBrainHoneycomb from "./SecondBrainHoneycomb";
 import WebsiteNavbar, { type WebsitePageRoute } from "./WebsiteNavbar";
 
 interface CoursesCatalogPageProps {
@@ -322,19 +323,19 @@ export default function CoursesCatalogPage({
         onOpenAdminConsole={onOpenAdminConsole}
       />
 
-      {/* Hero + 6-Organ Second Brain Topology */}
+      {/* Hero + Honeycomb Second Brain Topology */}
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 font-mono text-xs font-medium text-sky-700">
-                <span>SECOND BRAIN CURRICULUM · 6 ORGANS × 16 COURSES</span>
+                <span>CODING EVERYTHING × 6 FUNCTIONAL ZONES × 16 COURSES</span>
               </div>
               <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                用第二外脑六大器官，系统学习 Coding Everything
+                用 Coding Everything，重塑你的第二外脑
               </h1>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
-                所有课程均由你在本地部署 AI Coding 工具与知识库亲自完成，站内提供完整大纲、故障验真标准、交互沙盘与持续更新的前沿研究知识包。
+                Coding Everything 是方法与控制底座，第二外脑是你亲手搭起来的六个功能区。所有课程均由你在本地部署 AI Coding 工具完成，站内提供大纲、验真标准与持续更新的前沿研究知识包。
               </p>
             </div>
 
@@ -343,7 +344,7 @@ export default function CoursesCatalogPage({
                 <div className="font-mono text-2xl font-bold tabular-nums text-slate-900">
                   6
                 </div>
-                <div className="mt-0.5 text-xs text-slate-500">外脑器官分类</div>
+                <div className="mt-0.5 text-xs text-slate-500">外脑功能区</div>
               </div>
               <div>
                 <div className="font-mono text-2xl font-bold tabular-nums text-slate-900">
@@ -360,45 +361,11 @@ export default function CoursesCatalogPage({
             </div>
           </div>
 
-          {/* 6-Organ Topology Grid */}
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SECOND_BRAIN_CATEGORIES.map((cat) => {
-              const style = ACCENT_STYLES[cat.accent];
-              const count = CATALOG_COURSES.filter(
-                (c) => c.categoryId === cat.id,
-              ).length;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => scrollToOrgan(cat.id)}
-                  className={`group flex flex-col items-start rounded-xl border border-slate-200 bg-white p-5 text-left transition-colors ${style.cardHover}`}
-                >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${style.badge}`}
-                    >
-                      {cat.code} · {cat.name}
-                    </span>
-                    <span className="font-mono text-xs tabular-nums text-slate-500">
-                      {count} 门课
-                    </span>
-                  </div>
-                  <div className="mt-2.5 text-sm font-semibold text-slate-900">
-                    {cat.organRole}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    {cat.coreQuestion}
-                  </p>
-                  {cat.theoryAnchor ? (
-                    <div className="mt-2.5 font-mono text-[11px] text-slate-500">
-                      {cat.theoryAnchor}
-                    </div>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+          {/* Interactive CSS + SVG Honeycomb Brain */}
+          <SecondBrainHoneycomb
+            onSelectCategoryScroll={scrollToOrgan}
+            onOpenCourseDetail={onOpenCourseDetail}
+          />
         </div>
       </section>
 
@@ -408,7 +375,7 @@ export default function CoursesCatalogPage({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
               <Filter className="h-3.5 w-3.5" />
-              <span>器官分类</span>
+              <span>外脑功能区</span>
             </span>
             <button
               type="button"
@@ -613,7 +580,7 @@ export default function CoursesCatalogPage({
                 解锁方式与教学支持范围
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                全库畅学卡覆盖站内 6 大器官专题课、14 个工程模块与 20 个沙盘。第 16 课《AlphaOS × QuantGen》含站外平台与硬件盒子交付，作为独立实战营单独报名。
+                全库畅学卡覆盖站内 6 大功能区专题课、14 个工程模块与 20 个沙盘。第 16 课《AlphaOS × QuantGen》含站外平台与硬件盒子交付，作为独立实战营单独报名。
               </p>
             </div>
           </div>
