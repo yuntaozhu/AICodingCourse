@@ -10,7 +10,15 @@ import {
   Send,
 } from "lucide-react";
 import heroImg from "@/assets/images/hero_blueprint_plane_1796288961934.jpg";
+import blackboxGatesImg from "@/assets/images/blackbox_gates_blueprint.jpg";
 import CollabProcessShowcase from "@/components/website/CollabProcessShowcase";
+import {
+  CompoundingCurveSvg,
+  DirectVsWrapperSvg,
+  FourGatesFlowSvg,
+  PersonaStepStripSvg,
+  PillarTriangleSvg,
+} from "@/components/website/HomeVisualDiagrams";
 import { useAuth } from "@/context/authContextCore";
 import { AUTHOR_PROFILE_CONFIG, getPublishedBlogPosts } from "@/data/blogPosts";
 import { CASE_STUDY_RECORDS, MATURITY_BADGE_MAP } from "@/data/caseStudies";
@@ -44,53 +52,42 @@ const PHILOSOPHY_PILLARS = [
   {
     index: "01",
     theme: "存在与媒介",
+    diagram: "triangle" as const,
     title: "代码不是写软件的手艺，而是人机交互的深层语言",
-    lead: "软件工程七十年的目标，一直是让普通人也能编程——靠模块封装、文字规范和自动报错，把门槛降到普通人学几个月就能上手。正因为高度标准化，AI Coding 才得以全面跑通，而那些“学几个月就能干的常规写代码”，也自然成了最先被 AI 取代的活。",
-    highlight:
-      "反过来，过去用来管住初级程序员的工程办法（划清边界、定好接口、自动测试、权限隔离），如今成了人类驾驭大模型的最好工具。学 Coding 不是跟 AI 比写代码速度，而是用代码深度完成人机交互，用代码深度控制 AI 的执行，用代码理解 AI 的执行过程。",
+    lead: "软件工程七十年降低了编程门槛，也让常规写代码最先被 AI 取代；而划清边界、定好接口、自动测试和权限隔离，恰恰成了管住大模型的最好工具。",
+    highlight: "用代码深层传达意图、控住执行、看清过程，而不是跟 AI 比手速。",
     bullets: [],
   },
   {
     index: "02",
     theme: "边界与秩序",
-    title: "放弃微操黑盒内部，在四个交接面上立住人机秩序",
-    lead: "靠对话框反复叮嘱太模糊，靠手把手教 AI 每一步怎么想又会随模型升级而作废。真正高效的人机交互，是用轻量代码把人与 AI 的四个交接面固定下来：",
+    diagram: "gates" as const,
+    title: "放弃微操黑盒内部，在四个交接面上立住秩序",
+    lead: "拆步话术会随模型升级作废，用轻量代码把外部四道交接面固定下来：",
     highlight: "",
     bullets: [
-      {
-        label: "① 意图与权限交接面",
-        text: "用结构化输入、上下文裁剪、文件权限与费用上限，向 AI 精确传达“做什么、不能碰什么”，代替口头交代。",
-      },
-      {
-        label: "② 反馈与验真交接面",
-        text: "用独立校验脚本和对照测试自动检验输出真假，出错就把精准报错回传给 AI 修正，不再靠人肉眼逐字挑错。",
-      },
-      {
-        label: "③ 决策与审批交接面",
-        text: "探索试错可以高速自动跑，一旦触及付款、发消息、改正式文件等不可逆操作，自动暂停并给出清晰改动清单，由人审阅拍板。",
-      },
-      {
-        label: "④ 追踪与理解交接面",
-        text: "每次运行的输入、模型版本、中间状态与原始结果全部留痕，出了问题直接顺着记录复盘、定位与回滚。",
-      },
+      { label: "① 意图与权限", text: "结构化输入、文件权限与费用上限，代替口头叮嘱。" },
+      { label: "② 反馈与验真", text: "独立脚本自动查错并回传精准报错，不靠肉眼逐字挑。" },
+      { label: "③ 决策与审批", text: "付款、发送与改定稿前强制挂起，给人看清单拍板。" },
+      { label: "④ 追踪与理解", text: "输入、版本与中间结果全留痕，出事直接定位回滚。" },
     ],
   },
   {
     index: "03",
     theme: "透明与主权",
-    title: "拒绝黑盒套黑盒，借 AI Coding 直面大模型与真相",
-    lead: "不能把核心工作交给像 WorkBuddy 这类层层封装的第三方黑盒工具——外面套的壳越多、黑盒越厚，一旦结果出错，你根本看不清问题发生在哪一步，只能盲猜碰运气，久而久之彻底丧失独立判断力、攒下“思维欠账”。",
-    highlight:
-      "如今有了 AI Coding，写轻量代码直接与大模型交互已经变得容易上手。跳过多余的第三方外壳，人直连大模型看清执行全过程，同时守住三条底线：动手前先自己做判断、用代码和反例戳穿看似流畅的错漏、能亲手把出错的规则改对。",
+    diagram: "direct" as const,
+    title: "拒绝黑盒套黑盒，借 AI Coding 直面大模型",
+    lead: "层层封装的第三方工具（如 WorkBuddy）会掩盖出错位置，让人盲猜并攒下“思维欠账”。用 AI Coding 写轻量代码直连模型，全过程清晰可控。",
+    highlight: "守住三条底线：动手前先自己猜、用反例戳穿流畅错漏、能亲手改对规则。",
     bullets: [],
   },
   {
     index: "04",
     theme: "时间与复利",
-    title: "工具会随时代褪色，唯独编码后的认知资产穿越周期",
-    lead: "提示词套路和软件点法半年就换代，真正能跨周期复用的只有三样：独立于模型的个人外脑与规则库、专治 AI 错漏的验真测试集，以及模型变强时敢删旧约束、直接用代码更新人机交互方式的能力。",
-    highlight:
-      "同一套方法按人群分为三条独立路线（青少年数理探究 / 非技术专家零代码 / 高阶创作者与企业研发），不混着学；结业只看两件事：当堂离开 AI 讲清原理与边界，以及几天后撤掉所有提示依然能独立过关。",
+    diagram: "curve" as const,
+    title: "工具会褪色，唯有编码后的认知资产穿越周期",
+    lead: "提示词套路半年换代，真正留得下的只有个人外脑、验真测试集，以及模型变强时敢删旧限制的减法能力。",
+    highlight: "按青少年、零代码专家、研发三条线分流；结业看脱 AI 讲清原理与延迟复测过关。",
     bullets: [],
   },
 ] as const;
@@ -98,34 +95,34 @@ const PHILOSOPHY_PILLARS = [
 const PERSONA_JOURNEYS = [
   {
     id: "teens",
+    accent: "sky" as const,
     badge: "画像 01 · 青少年数理探究",
     who: "中学生与家长",
-    pain: "拍照问 AI 看着全懂，一上考场或换道新题就卡壳，更怕孩子被顺滑的错误推导带偏。",
-    method:
-      "先纸笔猜临界值，再用轻量校验脚本亲手抓出 AI 的物理与数学错解，把错题整理成跨学期外脑。",
-    proof: "合上电脑 60 秒讲透原理并手算临界值，几天后撤掉所有提示依然能独立做对新题。",
+    pain: "问 AI 看着全懂，一上考场或换新题就卡壳。",
+    method: "先纸笔猜临界值，再用轻量脚本亲手抓出 AI 错解。",
+    proof: "合上电脑 60 秒讲透原理并手算，冷却后独立做对新题。",
     ctaLabel: "查看青少年路线 (/teens)",
     targetPage: "teens" as const,
   },
   {
     id: "expert",
+    accent: "emerald" as const,
     badge: "画像 02 · 零代码边界与外脑",
     who: "非技术专家、业务骨干与创作者",
-    pain: "最懂业务规则与内容质感，却总被 AI 偷改定稿、编造出处，又没精力去学复杂软件开发。",
-    method:
-      "全程零代码，把定稿区与 AI 建议区物理隔开，建好高信噪比抽屉外脑，在对外发送前加一道人工确认闸门。",
-    proof: "脱离 AI 60 秒说清红线，用人眼揪出隐藏越权，一周后拿新素材独立配好审批断点。",
+    pain: "懂业务质感，却总被 AI 偷改定稿或编造出处。",
+    method: "全程零代码，定稿物理只读 + 抽屉外脑 + 发送前确认。",
+    proof: "脱离 AI 说清红线，揪出隐藏越权并配好审批断点。",
     ctaLabel: "查看零代码专场 (/teams)",
     targetPage: "teams" as const,
   },
   {
     id: "pro",
+    accent: "indigo" as const,
     badge: "画像 03 · 生产控制面与换代拆弹",
     who: "内容工坊、数据分析与研发团队",
-    pain: "做视频或写策略每次重新抽卡、画节点图画成蜘蛛网，模型一换代旧提示词反而拖慢速度、成本飙升。",
-    method:
-      "跳过入门玩具，用轻量代码直调大模型、搭底盘/拐杖/路由三层隔离，并在历史拆弹包上用 30 条测功机实测减法红利。",
-    proof: "手推重试与费用熔断阈值，接入未见真实数据或切换底层模型，核心指标零退化通过。",
+    pain: "节点图画成蜘蛛网，模型一换代旧提示词反拖后腿。",
+    method: "轻量代码直调模型，搭三层隔离并用 30 条测功机做减法。",
+    proof: "手推重试与熔断阈值，切换模型或新数据零退化通过。",
     ctaLabel: "查看研发与创作者专场 (/teams)",
     targetPage: "teams" as const,
   },
@@ -134,19 +131,19 @@ const PERSONA_JOURNEYS = [
 const CORE_HOME_FAQS = [
   {
     q: "非技术背景或零基础也能用 Coding Everything 驾驭 AI 吗？",
-    a: "可以。学 Coding 不是为了转行当程序员，而是把业务红线、只读定稿区、出处硬锁和人工审批断点固化成 AI 越不过去的护栏。非技术背景可直接选择「非技术专家与创作者线」，全程零代码上手。",
+    a: "可以。学 Coding 不是转行写软件，而是把业务红线、只读定稿区和审批断点固化成护栏。非技术背景可直接走「非技术专家与创作者线」，全程零代码上手。",
   },
   {
     q: "提交想做的项目后，系统分析和老师确认有什么区别？",
-    a: "未登录时只在浏览器本地预览，不写入数据库。登录后生成的 AI 草案也只对你本人可见，不算正式路线，也不会提前解锁付费模块。只有你在工作台确认送审，并由老师核定路径、补好注意要点和起始规格后，方案才会进入你的实操区。",
+    a: "未登录仅在本地预览；登录后生成的 AI 草案也只对你自己可见。只有你在工作台送审并经老师核定路径与起始规格后，方案才会进入实操区。",
   },
   {
-    q: "老师会覆盖我原来的工作区代码或个人笔记吗？一期支持哪些指导？",
-    a: "不会覆盖。老师推送的知识包只在第一次立项时写入初始规格。后续如果老师更新版本（例如 v2），工作区只会提示差异，由你决定是否对照参考。目前一期先开放单轮异步文字点评，每个项目同时最多保留 2 个待处理请求，不承诺固定回复时长。关键阶段审校和 1 对 1 连线会按老师时间分期开放。",
+    q: "老师会覆盖我原来的代码或笔记吗？一期支持哪些指导？",
+    a: "不会覆盖。老师知识包仅在立项时写入初始规格，后续更新只提示差异。一期开放单轮异步文字点评（每个项目最多保留 2 个待处理请求），按老师时间排期审校。",
   },
   {
     q: "付费会员到期后，我的知识库和项目草案还能带走吗？",
-    a: "可以。订阅到期后，只是不再更新未付费的课程模块。只要账号还在，你在「我的知识库」里存下的笔记、原文快照和 Markdown/JSON 导出都可以继续打开，也能随时全部带走。",
+    a: "可以。到期后仅停止未付费模块的更新，你在「我的知识库」里存下的笔记、原文快照和 Markdown/JSON 导出均可随时查看并全部带走。",
   },
 ];
 
@@ -263,10 +260,10 @@ export default function OfficialHomePage({
                     从底层驾驭 AI，守住判断主权
                   </span>
                 </h1>
-                <p className="text-[15.5px] sm:text-base text-slate-700 leading-[1.75] max-w-xl">
-                  学 Coding 不是为了转行当程序员，而是用轻量的规则与代码搭出属于自己的{" "}
+                <p className="text-[15.5px] sm:text-base text-slate-700 leading-[1.7] max-w-xl">
+                  学 Coding 不是为了转行写软件，而是用轻量代码搭出你的{" "}
                   <strong className="text-slate-950 font-semibold">AI 控制台</strong>
-                  ——把输出契约、校验脚本、个人外脑和人工审批断点握在手里。不管大模型怎么换代，你的业务边界与验真标准始终可靠，不再被表层提示词技巧绑架，也不会因一键代劳攒下思维欠账。
+                  ——锁住输出契约、校验脚本与个人外脑。模型怎么换代，你的边界与验真标准始终稳固。
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -290,17 +287,24 @@ export default function OfficialHomePage({
                 <div className="flex flex-wrap items-center gap-5 pt-1 text-xs">
                   <button
                     type="button"
-                    onClick={() => onNavigatePage("blog")}
+                    onClick={() => onNavigatePage("courses")}
                     className="text-slate-700 hover:text-sky-700 underline underline-offset-4 cursor-pointer whitespace-nowrap font-medium"
                   >
-                    阅读公开专栏与实录 →
+                    查看 6 大器官课程体系 →
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigatePage("cases")}
                     className="text-slate-700 hover:text-sky-700 underline underline-offset-4 cursor-pointer whitespace-nowrap font-medium"
                   >
-                    浏览全部 {metrics.moduleCount} 门课与真实案例 →
+                    真实案例库 →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage("blog")}
+                    className="text-slate-700 hover:text-sky-700 underline underline-offset-4 cursor-pointer whitespace-nowrap font-medium"
+                  >
+                    公开专栏 →
                   </button>
                 </div>
               </div>
@@ -356,7 +360,7 @@ export default function OfficialHomePage({
                 {metrics.moduleCount} 门实战系统课
               </dd>
               <div className="text-xs text-slate-600 mt-0.5">
-                {metrics.unitCount} 个实操单元，配套 {metrics.quizQuestionCount} 题核验
+                {metrics.unitCount} 单元 × {metrics.quizQuestionCount} 题核验
               </div>
             </div>
             <div>
@@ -365,7 +369,7 @@ export default function OfficialHomePage({
                 先猜后验 × 踩坑才纠偏
               </dd>
               <div className="text-xs text-slate-600 mt-0.5">
-                3–7 天后撤去提示独立过关，告别虚假掌握
+                冷却几天后撤提示独立过关
               </div>
             </div>
             <div>
@@ -374,16 +378,16 @@ export default function OfficialHomePage({
                 可持续协同的知识库
               </dd>
               <div className="text-xs text-slate-600 mt-0.5">
-                人机共享事实底座，含 Mermaid 与快照链接
+                本地仓库留痕，模型换代直接继承
               </div>
             </div>
             <div>
               <dt className="text-[11px] font-mono text-slate-500">深入陪伴</dt>
               <dd className="text-lg font-bold font-mono text-violet-700 mt-0.5 whitespace-nowrap">
-                真实项目 × 认知迷雾洞察
+                真实项目 × 老师审校
               </dd>
               <div className="text-xs text-slate-600 mt-0.5">
-                不只做一次 Demo，而是陪伴向深处完成
+                先系统初筛，再人工确认路线
               </div>
             </div>
           </dl>
@@ -400,8 +404,8 @@ export default function OfficialHomePage({
             <h2 className="text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-slate-900 tracking-tight leading-snug">
               聊天窗口关掉就归零；通过 AI Coding 驾驭 AI，才能长出属于你的「第二外脑」
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] max-w-4xl">
-              首屏的控制台帮你管住当下每一次输出，而更长远的价值在于留住资产——把你的判断标准、行业红线与一手资料编码进结构化系统，大模型每次升级，你的第二外脑都会跟着增值。
+            <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] max-w-3xl">
+              首屏控制台管住当下输出；把判断标准与一手资料编进第二外脑，模型每次升级，资产跟着增值。
             </p>
           </div>
 
@@ -409,54 +413,70 @@ export default function OfficialHomePage({
         </div>
       </section>
 
-      {/* SECTION 3: Course Philosophy (4 Pillars in one compact screen) */}
+      {/* SECTION 3: Course Philosophy (4 Pillars + Engineering Blueprint & SVGs) */}
       <section id="philosophy-cases" className="border-b border-slate-200 bg-[#F8FAFC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-5">
-          <div className="space-y-1.5">
-            <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
-              CODING EVERYTHING PHILOSOPHY · 以代码重塑人机交互主权
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-7 space-y-1.5">
+              <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
+                CODING EVERYTHING PHILOSOPHY · 以代码重塑人机交互主权
+              </div>
+              <h2 className="text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-slate-900 tracking-tight leading-snug">
+                黑盒拿走了你依然真懂，黑盒放进来你依然管得住
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-[1.6]">
+                用轻量代码精确传达意图、控住 AI 执行、看清每一步过程，不再当照模板填表的中间零件。
+              </p>
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-slate-900 tracking-tight leading-snug">
-              黑盒拿走了你依然真懂，黑盒放进来你依然管得住
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] max-w-4xl">
-              AI 越能干，人越不需要去做照着模板写常规代码的中间零件。Coding Everything 的本质，是用轻量代码建立人与大模型的深度交互——精确传达人的意图，牢牢控住 AI 的执行，并亲眼看清每一步是怎么发生的。
-            </p>
+            <div className="lg:col-span-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <img
+                src={blackboxGatesImg}
+                alt="黑盒外部四道人机交接闸门示意图"
+                className="w-full h-32 sm:h-36 object-cover"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {PHILOSOPHY_PILLARS.map((pillar) => (
               <article
                 key={pillar.index}
-                className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-2.5"
+                className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3"
               >
-                <div className="space-y-2">
-                  <div className="text-[11px] font-mono font-bold text-sky-700">
-                    PILLAR {pillar.index} · {pillar.theme}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono font-bold text-sky-700">
+                      PILLAR {pillar.index} · {pillar.theme}
+                    </span>
                   </div>
                   <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-slate-600 leading-[1.6]">
+
+                  {pillar.diagram === "triangle" && <PillarTriangleSvg />}
+                  {pillar.diagram === "gates" && <FourGatesFlowSvg />}
+                  {pillar.diagram === "direct" && <DirectVsWrapperSvg />}
+                  {pillar.diagram === "curve" && <CompoundingCurveSvg />}
+
+                  <p className="text-xs text-slate-600 leading-[1.6]">
                     {pillar.lead}
                   </p>
 
                   {pillar.bullets.length > 0 && (
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                    <ul className="divide-y divide-slate-100 border-t border-slate-100 text-xs">
                       {pillar.bullets.map((b) => (
-                        <li
-                          key={b.label}
-                          className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-2 text-[11.5px] text-slate-700 leading-[1.5]"
-                        >
-                          <div className="font-semibold text-slate-900 mb-0.5">{b.label}</div>
-                          <div>{b.text}</div>
+                        <li key={b.label} className="py-1.5 flex items-baseline gap-2">
+                          <span className="font-semibold text-slate-900 shrink-0">
+                            {b.label}：
+                          </span>
+                          <span className="text-slate-600">{b.text}</span>
                         </li>
                       ))}
                     </ul>
                   )}
 
                   {pillar.highlight && (
-                    <div className="rounded-lg border border-sky-200/80 bg-sky-50/50 px-3 py-2 text-xs text-slate-800 leading-[1.6] font-medium">
+                    <div className="rounded-lg bg-sky-50/60 px-3 py-2 text-xs text-slate-800 leading-[1.55] font-medium">
                       {pillar.highlight}
                     </div>
                   )}
@@ -579,20 +599,22 @@ export default function OfficialHomePage({
                     <h3 className="text-base font-bold text-slate-900">{item.who}</h3>
                   </div>
 
-                  <div className="space-y-2 text-xs leading-[1.6]">
-                    <div className="rounded-lg bg-rose-50/60 border border-rose-200/70 px-3 py-2 text-slate-700">
-                      <span className="font-semibold text-rose-800">此刻的困扰：</span>
-                      {item.pain}
-                    </div>
-                    <div className="rounded-lg bg-sky-50/60 border border-sky-200/70 px-3 py-2 text-slate-700">
-                      <span className="font-semibold text-sky-900">在这里怎么学：</span>
-                      {item.method}
-                    </div>
-                    <div className="rounded-lg bg-emerald-50/60 border border-emerald-200/70 px-3 py-2 text-slate-700">
-                      <span className="font-semibold text-emerald-900">真学会的标准：</span>
-                      {item.proof}
-                    </div>
-                  </div>
+                  <PersonaStepStripSvg accent={item.accent} />
+
+                  <ul className="divide-y divide-slate-100 border-t border-slate-100 text-xs leading-[1.55]">
+                    <li className="py-2">
+                      <span className="font-semibold text-rose-800">卡点：</span>
+                      <span className="text-slate-700">{item.pain}</span>
+                    </li>
+                    <li className="py-2">
+                      <span className="font-semibold text-sky-900">做法：</span>
+                      <span className="text-slate-700">{item.method}</span>
+                    </li>
+                    <li className="py-2">
+                      <span className="font-semibold text-emerald-900">验收：</span>
+                      <span className="text-slate-700">{item.proof}</span>
+                    </li>
+                  </ul>
                 </div>
 
                 <div className="pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-xs">

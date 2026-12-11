@@ -1,4 +1,6 @@
 import { ArrowRight, CheckCircle2, Compass, ShieldCheck, XCircle } from "lucide-react";
+import secondBrainBlueprintImg from "@/assets/images/second_brain_blueprint.jpg";
+import { SecondBrainFlowSvg } from "@/components/website/HomeVisualDiagrams";
 
 export interface CollabProcessShowcaseProps {
   activeStageIdx?: number;
@@ -8,37 +10,31 @@ export interface CollabProcessShowcaseProps {
 
 const CHAT_ONLY_ITEMS = [
   {
-    title: "困在对话框与节点画布里，次次从零重来",
-    detail:
-      "每次开新窗口手动粘贴背景，或在可视化画布里手绘几十条连线，换个需求或模型就得全部重做。",
+    title: "换个模型或窗口就得重来",
+    detail: "背景每次重贴，可视化连线换需求就作废。",
   },
   {
-    title: "靠嘴求 AI 检查，幻觉与越权防不住",
-    detail:
-      "模型算错物理公式、编造数据或偷改定稿时，只能用自然语言反复叮嘱，越改越乱还容易被顺滑话术糊弄。",
+    title: "靠嘴叮嘱防不住幻觉与偷改",
+    detail: "公式算错、编造出处时，越改越容易被话术带偏。",
   },
   {
-    title: "对话关掉就归零，个人经验留不下来",
-    detail:
-      "提示词技巧一换模型就作废，聊天记录散落在各个网页里，越用越依赖，攒不下可带走的知识资产。",
+    title: "对话关掉就归零，攒不下资产",
+    detail: "提示词技巧半年过时，聊天记录散落网页带不走。",
   },
 ] as const;
 
 const AI_CODING_BRAIN_ITEMS = [
   {
-    title: "用 AI Coding 写轻量代码，直接深度调用大模型与工具",
-    detail:
-      "不再手点按钮或画节点蜘蛛网；让 AI 帮你写出可执行脚本，直接调度大模型 API、渲染引擎与数据处理工具，一次写好、反复复用。",
+    title: "用轻量代码直调大模型与工具",
+    detail: "跳过繁琐点选，一次写成可执行脚本反复复用。",
   },
   {
-    title: "用确定性代码给概率模型上锁、验真与熔断",
-    detail:
-      "把字段契约、数值边界、合规禁词与费用上限写进校验代码；一旦出错或越界，脚本立刻拦截报错并交由人拍板，绝不盲信单次输出。",
+    title: "用确定性脚本给输出上锁验真",
+    detail: "边界、禁词与预算写进校验，越界立刻拦截给人拍板。",
   },
   {
-    title: "用代码仓库与结构化文件，养出会进化的第二外脑",
-    detail:
-      "把你的判断、业务规范、一手资料与工具脚本统一存进本地知识库，让多个智能体按规则读取、整理与版本留痕——模型随便换，第二外脑永久归你所有。",
+    title: "用本地仓库养出可继承外脑",
+    detail: "规范、一手资料与脚本统一留痕，模型随便换。",
   },
 ] as const;
 
@@ -46,23 +42,20 @@ const SECOND_BRAIN_STEPS = [
   {
     step: "01",
     tag: "编码规则",
-    title: "把经验编码成规则，不再靠嘴重复提醒",
-    detail:
-      "把零散的写作要求、合规禁词、审美样式或物理公式，写成机器可读的结构化配置与只读定稿边界，从源头杜绝 AI 随心发挥和偷改定稿。",
+    title: "经验写成规则",
+    detail: "把禁词、样式与公式写进只读配置，不靠嘴重复提醒。",
   },
   {
     step: "02",
-    tag: "建高信噪比外脑",
-    title: "把资料理成抽屉外脑，不再往对话框塞杂讯",
-    detail:
-      "主动剥离日常闲聊，按“核心原则 / 权威依据 / 当前任务”分层建抽屉，给过时规矩打废止标记，无精确原始出处强制拒答，让助手越用越懂你的标准。",
+    tag: "抽屉外脑",
+    title: "资料分抽屉存",
+    detail: "按原则、依据、任务分层隔离，无精确出处强制拒答。",
   },
   {
     step: "03",
     tag: "一核多用",
-    title: "一套外脑，驱动多类真实产出",
-    detail:
-      "同一套底层方法，向下扎根个人知识库（INDIGO-MIND），向上直接长出可复用的视频流水线（Coding_video）、中学数理建模研究（HiMCM #19243）与零代码长篇创作工作台（AI Novel Studio）。",
+    title: "一套外脑多处复用",
+    detail: "同时驱动知识库、视频工程、数理建模与长篇创作。",
   },
 ] as const;
 
@@ -71,58 +64,62 @@ export default function CollabProcessShowcase({
 }: CollabProcessShowcaseProps) {
   return (
     <div className="space-y-4">
-      {/* 1. Dual-column direct comparison */}
+      {/* 1. Visual Blueprint + Dual-Track SVG Flow */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div className="lg:col-span-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <img
+            src={secondBrainBlueprintImg}
+            alt="一次性聊天碎片与结构化第二外脑对比工程蓝图"
+            className="w-full h-36 sm:h-40 object-cover"
+          />
+        </div>
+        <div className="lg:col-span-7">
+          <SecondBrainFlowSvg />
+        </div>
+      </div>
+
+      {/* 2. Compact Dual-Column Comparison */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Left: Surface chat / manual clicking */}
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-4 sm:p-5 space-y-3">
-          <div className="space-y-0.5 border-b border-rose-200/70 pb-2.5">
-            <div className="text-[11px] font-mono font-semibold text-rose-700 tracking-wide">
-              SURFACE USAGE · 容易随换代贬值的用法
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">
-              把 AI 当一次性聊天工具 / 表面点按钮
+        <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 space-y-2.5">
+          <div className="flex items-center justify-between border-b border-rose-200/70 pb-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">
+              把 AI 当一次性聊天工具
             </h3>
+            <span className="text-[11px] font-mono font-semibold text-rose-700">
+              SURFACE USAGE
+            </span>
           </div>
 
-          <ul className="space-y-2.5">
+          <ul className="space-y-2">
             {CHAT_ONLY_ITEMS.map((item) => (
-              <li key={item.title} className="flex items-start gap-2.5">
+              <li key={item.title} className="flex items-start gap-2">
                 <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <div className="text-[13.5px] font-bold text-slate-900 leading-snug">
-                    {item.title}
-                  </div>
-                  <p className="text-xs text-slate-600 leading-[1.55]">
-                    {item.detail}
-                  </p>
+                <div className="text-xs leading-relaxed">
+                  <span className="font-bold text-slate-900">{item.title}：</span>
+                  <span className="text-slate-600">{item.detail}</span>
                 </div>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* Right: Coding Everything -> AI Coding + Second Brain */}
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 sm:p-5 space-y-3 shadow-sm">
-          <div className="space-y-0.5 border-b border-sky-200/80 pb-2.5">
-            <div className="text-[11px] font-mono font-semibold text-sky-700 tracking-wide">
-              CODING EVERYTHING · 跨模型周期增值的底层资产
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">
-              通过 AI Coding 驾驭 AI，构建第二外脑
+        <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-4 space-y-2.5">
+          <div className="flex items-center justify-between border-b border-sky-200/80 pb-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">
+              通过 AI Coding 驾驭 AI，建第二外脑
             </h3>
+            <span className="text-[11px] font-mono font-semibold text-sky-700">
+              CODING EVERYTHING
+            </span>
           </div>
 
-          <ul className="space-y-2.5">
+          <ul className="space-y-2">
             {AI_CODING_BRAIN_ITEMS.map((item) => (
-              <li key={item.title} className="flex items-start gap-2.5">
+              <li key={item.title} className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <div className="text-[13.5px] font-bold text-slate-900 leading-snug">
-                    {item.title}
-                  </div>
-                  <p className="text-xs text-slate-700 leading-[1.55]">
-                    {item.detail}
-                  </p>
+                <div className="text-xs leading-relaxed">
+                  <span className="font-bold text-slate-900">{item.title}：</span>
+                  <span className="text-slate-700">{item.detail}</span>
                 </div>
               </li>
             ))}
@@ -130,31 +127,29 @@ export default function CollabProcessShowcase({
         </div>
       </div>
 
-      {/* 2. Three-step evolution of a Second Brain */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* 3. Three-step evolution strip */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {SECOND_BRAIN_STEPS.map((card) => (
           <article
             key={card.step}
-            className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 space-y-1"
           >
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
               <span className="font-bold text-sky-700">STEP {card.step}</span>
-              <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">
-                {card.tag}
-              </span>
+              <span className="text-slate-500">{card.tag}</span>
             </div>
-            <h3 className="text-sm font-bold text-slate-900 leading-snug">{card.title}</h3>
-            <p className="text-xs text-slate-600 leading-[1.55]">{card.detail}</p>
+            <h3 className="text-sm font-bold text-slate-900">{card.title}</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">{card.detail}</p>
           </article>
         ))}
       </div>
 
-      {/* 3. Concise closing takeaway + dual CTA */}
-      <div className="rounded-xl border border-slate-200 bg-slate-900 text-white px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* 4. Concise closing takeaway + dual CTA */}
+      <div className="rounded-xl border border-slate-200 bg-slate-900 text-white px-5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 max-w-3xl">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-          <p className="text-xs sm:text-[13.5px] font-medium text-slate-100 leading-snug">
-            模型每半年都在洗牌；唯有你亲手编码下来的规则、验真标准与第二外脑，永远属于你自己。
+          <p className="text-xs sm:text-[13px] font-medium text-slate-100">
+            模型每半年洗牌，唯独你编码下来的规则、验真标准与第二外脑归你所有。
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -171,7 +166,7 @@ export default function CollabProcessShowcase({
             className="px-3.5 py-2 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
             <Compass className="w-3.5 h-3.5" />
-            <span>定制你的实践路线</span>
+            <span>定制实践路线</span>
           </a>
         </div>
       </div>
