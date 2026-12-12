@@ -18,7 +18,7 @@ deliverableSummary: "一篇带精确卷次页码角标且零编造的人文研�
 samplePreview: {"label":"模块 5 · 无出处强制拒答规则示例","snippet":"规则：回答中涉及原典观点时，必须附带 [书名/卷次/页码]。\n若本地权威依据抽屉中检索不到精确出处：\n-> 必须输出“现有依据中未找到出处”，禁止靠记忆补全页码。"}
 faqs: [{"q":"这门课需要学编程吗？","a":"不需要。全部工作都在本地文档和对话规则里完成，专门面向人文社科与文字工作者。"},{"q":"和普通的“用 AI 读 PDF”有什么区别？","a":"普通工具只做整书摘要和切片问答；本课训练你建立分抽屉的文献谱系、口径版本和强制拒答规则。"},{"q":"如何防止 AI 编造参考文献？","a":"通过权威依据抽屉隔离、精确页码角标要求和冷却后人工抽检三道关。"},{"q":"适合用来写长篇小说设定吗？","a":"很适合，也可以进一步衔接《文科与内容领域的 Vibe Coding》中的定稿隔离工作台。"}]
 nextCourseSlugs: ["vibe-coding-humanities","second-brain-os"]
-externalRefs: ["CASE 06 哲学研究平台","《三维知识论》","Personal Vault"]
+externalRefs: ["docs/references/senses-deep-research/README.md","arXiv:2501.17247 Provocations","PaperQA + grapeot 证据分级","CASE 06 哲学研究平台","Personal Vault"]
 designNotes: []
 ---
 

@@ -18,7 +18,7 @@ deliverableSummary: "可追溯的经营推演看板与管理层辅助决策档�
 samplePreview: {"label":"模块 3 · 事前验尸（Pre-mortem）提示示例","snippet":"假设今天是新方案上线一年后，项目彻底失败。\n请结合真实财务与交付约束，列出最可能的 3 个失败根因与提前预警指标。"}
 faqs: [{"q":"公司的财务和经营数据安全吗？","a":"全部研究脚本与推演看板都在你自己的电脑本地生成和运行，不需要把涉密报表托管到本平台。"},{"q":"为什么这门课显示“规划中 / 预约咨询”？","a":"高管决策工作坊会根据企业真实业务口径定制推演案例，目前通过预约咨询安排期次与内训。"},{"q":"不会编程的管理者也能在 30 分钟搭出看板吗？","a":"可以，课程重点是用结构化指令让 AI 生成单文件本地网页看板并核对计算口径。"},{"q":"学完后如何管住团队落地 AI 时的风险？","a":"可继续衔接《AI 决策风险治理与模型换代拆弹》。"}]
 nextCourseSlugs: ["ai-decision-making","vibe-coding-team"]
-externalRefs: ["《2026 企业 AI 转型白皮书》","《BPM 反惯性推断框架》"]
+externalRefs: ["docs/references/senses-deep-research/README.md","arXiv:2506.12594v1 Deep Research 综述","arXiv:2409.14202 Mining Causality","Anthropic Building Effective Agents","《2026 企业 AI 转型白皮书》"]
 designNotes: []
 ---
 

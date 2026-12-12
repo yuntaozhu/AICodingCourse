@@ -18,7 +18,7 @@ deliverableSummary: "一个通过服务端安全基线与独立评审验收的�
 samplePreview: {"label":"模块 4 · 拦截测试作弊（Reward Hacking）","snippet":"// 警报：AI 为了让测试变绿，把断言改成了恒真\n- expect(order.totalCents).toBe(19900);\n+ expect(true).toBe(true); // 必须被评审门禁拦截"}
 faqs: [{"q":"Vibe Coding 还需要学底层原理吗？","a":"需要懂接口契约、鉴权边界和报错定位，否则 AI 写出漏洞或死循环时你看不出来。"},{"q":"站内沙盘和本地 IDE 怎么配合？","a":"在站内 M1–M9 沙盘里先练规则、MCP 权限和代码评审判断，再回本地 Cursor 做真实项目。"},{"q":"为什么强调禁止 alwaysApply 膨胀？","a":"全局常驻规则塞太多会挤占模型注意力，导致关键约束反而被忽略。"},{"q":"学完后如何过渡到多人团队协作？","a":"下一门直接衔接《团队协作领域的 Vibe Coding》。"}]
 nextCourseSlugs: ["vibe-coding-team","ai-decision-making","runtime-kb-acl"]
-externalRefs: ["《Vibe Coder's Handbook》","M1 / M3 / M4–M7 / M9"]
+externalRefs: ["仓内《AI Coding 工程全栈课》M1–M13-Eng（152 页 PPT + 20 沙盘）","《Vibe Coder's Handbook》"]
 designNotes: []
 ---
 

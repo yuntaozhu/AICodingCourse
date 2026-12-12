@@ -9,7 +9,7 @@ import path from "node:path";
 
 const ROOT = process.cwd();
 const CONTENT_DIR = path.join(ROOT, "content", "courses");
-const OUT_FILE = path.join(ROOT, "src", "data", "coursesCatalogData.generated.ts");
+const OUT_FILE = path.join(ROOT, "src", "data", "coursesCatalogData.ts");
 
 function parseFrontmatter(raw) {
   const normalized = raw.replace(/\r\n/g, "\n");

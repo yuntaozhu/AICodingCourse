@@ -314,28 +314,28 @@ export default function SecondBrainHoneycomb({
                 </span>
               </div>
 
-            {(activeCategory.upstream || activeCategory.downstream || activeCategory.loopRole) ? (
-              <div className="mt-3 space-y-1.5 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600">
-                {activeCategory.upstream ? (
-                  <div>
-                    <strong className="text-slate-800">上游输入：</strong>
-                    {activeCategory.upstream}
-                  </div>
-                ) : null}
-                {activeCategory.downstream ? (
-                  <div>
-                    <strong className="text-slate-800">下游输出：</strong>
-                    {activeCategory.downstream}
-                  </div>
-                ) : null}
-                {activeCategory.loopRole ? (
-                  <div className="text-sky-800">
-                    <strong>微循环职责：</strong>
-                    {activeCategory.loopRole}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
+              {(activeCategory.upstream || activeCategory.downstream || activeCategory.loopRole) ? (
+                <div className="mt-3 space-y-1.5 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600">
+                  {activeCategory.upstream ? (
+                    <div>
+                      <strong className="text-slate-800">上游输入：</strong>
+                      {activeCategory.upstream}
+                    </div>
+                  ) : null}
+                  {activeCategory.downstream ? (
+                    <div>
+                      <strong className="text-slate-800">下游输出：</strong>
+                      {activeCategory.downstream}
+                    </div>
+                  ) : null}
+                  {activeCategory.loopRole ? (
+                    <div className="text-sky-800">
+                      <strong>微循环职责：</strong>
+                      {activeCategory.loopRole}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
               <h2 className="mt-4 text-xl font-bold text-slate-900">
                 {activeCategory.organRole}
