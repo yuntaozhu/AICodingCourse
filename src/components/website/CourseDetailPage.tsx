@@ -442,6 +442,32 @@ export default function CourseDetailPage({
                               {mod.acceptance}
                             </span>
                           </div>
+                          {mod.platformModuleIds.length > 0 ? (
+                            <div className="pt-2 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-slate-800">
+                                关联《AI Coding》底座：
+                              </span>
+                              {mod.platformModuleIds.map((pmId) => {
+                                const pm = COURSE_MODULES.find((m) => m.id === pmId);
+                                return (
+                                  <button
+                                    key={pmId}
+                                    type="button"
+                                    onClick={() =>
+                                      onEnterWorkspace(pmId, buildWorkspaceQuery())
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-medium text-sky-700 hover:bg-sky-50"
+                                  >
+                                    <span className="font-mono font-semibold">
+                                      {pm?.code ?? pmId.toUpperCase()}
+                                    </span>
+                                    <span>{pm?.title ?? "进入工作台"}</span>
+                                    <ExternalLink className="h-3 w-3" />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>

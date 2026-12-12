@@ -21,6 +21,7 @@ import {
   CATALOG_COURSES,
   COMMERCIAL_BUNDLES,
   FRONTIER_KNOWLEDGE_UPDATES,
+  MVP_USER_LOOPS,
   SECOND_BRAIN_CATEGORIES,
   type AudienceSegment,
   type CatalogCourse,
@@ -337,6 +338,28 @@ export default function CoursesCatalogPage({
               <p className="mt-3 text-base leading-relaxed text-slate-600">
                 Coding Everything 是方法与控制底座，第二外脑是你亲手搭起来的六个功能区。所有课程均由你在本地部署 AI Coding 工具完成，站内提供大纲、验真标准与持续更新的前沿研究知识包。
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace("m1")}
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+                >
+                  <Terminal className="h-3.5 w-3.5 text-sky-300" />
+                  <span>《AI Coding 工程全栈课》独立底座（14 模块 · PPT · 20 沙盘）</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                {selectedAudience !== "all" ? (
+                  (() => {
+                    const loop = MVP_USER_LOOPS.find((l) => l.id === selectedAudience);
+                    return loop ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs text-sky-800">
+                        <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                        <span>最小学习环：{loop.label}</span>
+                      </span>
+                    ) : null;
+                  })()
+                ) : null}
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-4 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-center sm:shrink-0">

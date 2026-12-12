@@ -1,0 +1,391 @@
+{
+  "version": "1.0.0",
+  "description": "QuantGen Pro Suite v10.0 Dynamic Factor Configuration Registry",
+  "lastUpdated": "2026-11-12T00:00:00Z",
+  "factors": [
+    {
+      "id": "factor_mad_01",
+      "name": "FactorMAD (智能体多重差分)",
+      "category": "alpha",
+      "description": "大单流向与盘口排队多Agent差分，识别机构高纯度建仓与筹码沉淀。",
+      "economicRationale": "通过大单流向与盘口排队序列的多 Agent 差分评估，捕捉机构筹码高纯度沉淀趋势与建仓强度。",
+      "expectedWinrate": 63.4,
+      "correlationMatrix": {
+        "IMVSI (量能动量突破)": 0.68,
+        "LLM Sentiment (舆情智能体评分)": 0.28,
+        "ALOWS (流动性振荡指标)": -0.34,
+        "PEG Margin (动态估值安全边际)": -0.08
+      },
+      "computeLogic": {
+        "expression": "(CLOSE - SMA(CLOSE, 10)) / STD(CLOSE, 10) * LOG(VOLUME / SMA(VOLUME, 10) + 1)",
+        "engine": "dsl",
+        "parameters": {
+          "lookback": 10,
+          "volRatioMin": 1.2
+        },
+        "pythonCode": "def factor_mad(df):\n    return ((df['close'] - df['close'].rolling(10).mean()) / df['close'].rolling(10).std()) * np.log(df['volume'] / df['volume'].rolling(10).mean() + 1)"
+      },
+      "weight": 0.28,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.089,
+        "rankIc": 0.094,
+        "icir": 2.37,
+        "turnover": 14.2,
+        "fracDiffOrderD": 0.45,
+        "expectedWinrate": 63.4
+      },
+      "isPreset": true,
+      "author": "SKGP Multi-Agent Engine"
+    },
+    {
+      "id": "imvsi_momentum_02",
+      "name": "IMVSI (量能动量突破)",
+      "category": "technical",
+      "description": "自适应价格动量与20日量能放大的共振突破信号。",
+      "economicRationale": "融合价格动量与波动率的自适应信号，在价格突破 20 日均线且量能放大 1.5 倍时触发强动量买入。",
+      "expectedWinrate": 59.2,
+      "correlationMatrix": {
+        "FactorMAD (智能体多重差分)": 0.68,
+        "RSI(14) 均值回归坑": -0.62,
+        "ALOWS (流动性振荡指标)": -0.42,
+        "OBV Force (能量潮放量动能)": 0.64
+      },
+      "computeLogic": {
+        "expression": "(CLOSE - EMA(CLOSE, 20)) / EMA(CLOSE, 20) * (VOLUME / SMA(VOLUME, 20))",
+        "engine": "dsl",
+        "parameters": {
+          "emaPeriod": 20,
+          "volumePeriod": 20
+        },
+        "pythonCode": "def factor_imvsi(df):\n    return ((df['close'] - df['close'].ewm(span=20).mean()) / df['close'].ewm(span=20).mean()) * (df['volume'] / df['volume'].rolling(20).mean())"
+      },
+      "weight": 0.22,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.076,
+        "rankIc": 0.081,
+        "icir": 1.95,
+        "turnover": 18.5,
+        "fracDiffOrderD": 0.40,
+        "expectedWinrate": 59.2
+      },
+      "isPreset": true,
+      "author": "QuantGen Qlib Pipeline"
+    },
+    {
+      "id": "llm_sent_03",
+      "name": "LLM Sentiment (舆情智能体评分)",
+      "category": "sentiment",
+      "description": "大语言模型对研报、新闻与社交舆情的实时多维语义情感得分。",
+      "economicRationale": "对研报、新闻与社交舆情进行 LLM 语义识别，度量市场群体情绪温和度与投机过热概率。",
+      "expectedWinrate": 60.5,
+      "correlationMatrix": {
+        "FactorMAD (智能体多重差分)": 0.28,
+        "Broker Consensus (券商一致预期修正)": 0.55,
+        "PEG Margin (动态估值安全边际)": 0.15
+      },
+      "computeLogic": {
+        "expression": "SENTIMENT_SCORE * (1.0 - VOLATILITY(14))",
+        "engine": "dsl",
+        "parameters": {
+          "sentimentBias": 0.12,
+          "window": 14
+        },
+        "pythonCode": "def factor_llm_sentiment(df, sentiment_series):\n    return sentiment_series * (1.0 - df['close'].pct_change().rolling(14).std())"
+      },
+      "weight": 0.18,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.065,
+        "rankIc": 0.068,
+        "icir": 1.62,
+        "turnover": 10.8,
+        "fracDiffOrderD": 0.35,
+        "expectedWinrate": 60.5
+      },
+      "isPreset": true,
+      "author": "FinMem RAG Engine"
+    },
+    {
+      "id": "alows_liq_04",
+      "name": "ALOWS (流动性振荡指标)",
+      "category": "alternative",
+      "description": "盘口日内振幅与对数成交量比值，衡量流动性冲击与防守边际。",
+      "economicRationale": "度量盘口微观流动性紧缩与回踩惩罚风险，高位震荡时自动施加逆向因子惩罚以控制回撤。",
+      "expectedWinrate": 56.8,
+      "correlationMatrix": {
+        "FactorMAD (智能体多重差分)": -0.34,
+        "IMVSI (量能动量突破)": -0.42,
+        "FinRL Turbulence (金融湍流阻尼)": 0.61
+      },
+      "computeLogic": {
+        "expression": "(HIGH - LOW) / CLOSE * (1.0 / (LOG(VOLUME + 1) + 1e-5))",
+        "engine": "dsl",
+        "parameters": {
+          "scale": 100
+        },
+        "pythonCode": "def factor_alows(df):\n    return ((df['high'] - df['low']) / df['close']) / (np.log(df['volume'] + 1) + 1e-5)"
+      },
+      "weight": 0.12,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.042,
+        "rankIc": 0.045,
+        "icir": 1.15,
+        "turnover": 22.1,
+        "fracDiffOrderD": 0.50,
+        "expectedWinrate": 56.8
+      },
+      "isPreset": true,
+      "author": "Micro-Structure Lab"
+    },
+    {
+      "id": "fundamental_pe_ttm_05",
+      "name": "PEG Margin (动态估值安全边际)",
+      "category": "fundamental",
+      "description": "未来3年盈利复合增速与PE-TTM比值，衡量成长股估值安全垫。",
+      "economicRationale": "结合市盈率 (PE-TTM) 与未来 3 年预期复合增长率 (CAGR)，筛选出 PEG < 1.0 的极具成长性价比标的。",
+      "expectedWinrate": 64.1,
+      "correlationMatrix": {
+        "FactorMAD (智能体多重差分)": -0.08,
+        "Dupont Quality (杜邦ROE质量)": 0.46,
+        "LLM Sentiment (舆情智能体评分)": 0.15
+      },
+      "computeLogic": {
+        "expression": "EPS_GROWTH_3Y / (PE_TTM + 1e-5)",
+        "engine": "dsl",
+        "parameters": {
+          "pegThreshold": 1.0
+        },
+        "pythonCode": "def factor_peg_margin(df):\n    return df['eps_growth_3y'] / (df['pe_ttm'] + 1e-5)"
+      },
+      "weight": 0.10,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.058,
+        "rankIc": 0.062,
+        "icir": 1.54,
+        "turnover": 8.4,
+        "fracDiffOrderD": 0.20,
+        "expectedWinrate": 64.1
+      },
+      "isPreset": true,
+      "author": "Fundamental Research Desk"
+    },
+    {
+      "id": "rsi_oversold_06",
+      "name": "RSI(14) 均值回归坑",
+      "category": "technical",
+      "description": "14日Wilder相对强弱摆动指标，捕捉极端超卖反弹与过热预警。",
+      "economicRationale": "Wilder 相对强弱指标，RSI < 30 提示极度超卖金坑反弹，RSI > 70 提示过热防护。",
+      "expectedWinrate": 55.4,
+      "correlationMatrix": {
+        "IMVSI (量能动量突破)": -0.62,
+        "PEG Margin (动态估值安全边际)": 0.12
+      },
+      "computeLogic": {
+        "expression": "RSI(CLOSE, 14)",
+        "engine": "dsl",
+        "parameters": {
+          "period": 14,
+          "oversold": 30,
+          "overbought": 70
+        },
+        "pythonCode": "def factor_rsi14(df):\n    delta = df['close'].diff()\n    gain = delta.clip(lower=0).rolling(14).mean()\n    loss = (-delta.clip(upper=0)).rolling(14).mean()\n    rs = gain / (loss + 1e-5)\n    return 100 - (100 / (1 + rs))"
+      },
+      "weight": 0.10,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.051,
+        "rankIc": 0.055,
+        "icir": 1.38,
+        "turnover": 15.6,
+        "fracDiffOrderD": 0.40,
+        "expectedWinrate": 55.4
+      },
+      "isPreset": true,
+      "author": "QuantGen Analytics"
+    },
+    {
+      "id": "obi_micro_07",
+      "name": "OBI Micro-Price (微观盘口失衡)",
+      "category": "alternative",
+      "description": "Level-2五档买卖委托不平衡度与微观定价偏离，捕捉短线买盘承接。",
+      "economicRationale": "基于 Level-2 五档委托量不平衡率 (Order Book Imbalance) 与加权微观价格偏离度，捕捉毫秒级买卖方挂单承接压力。",
+      "expectedWinrate": 62.0,
+      "correlationMatrix": {
+        "VPIN (知情交易毒性概率)": 0.58,
+        "IMVSI (量能动量突破)": 0.44
+      },
+      "computeLogic": {
+        "expression": "(BID_VOL_5 - ASK_VOL_5) / (BID_VOL_5 + ASK_VOL_5 + 1e-5) * (MICRO_PRICE - CLOSE)",
+        "engine": "dsl",
+        "parameters": { "depthLevels": 5 },
+        "pythonCode": "def factor_obi_micro(df):\n    obi = (df['bid_vol_5'] - df['ask_vol_5']) / (df['bid_vol_5'] + df['ask_vol_5'] + 1e-5)\n    return obi * (df['micro_price'] - df['close'])"
+      },
+      "weight": 0.15,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.082,
+        "rankIc": 0.088,
+        "icir": 2.12,
+        "turnover": 32.5,
+        "fracDiffOrderD": 0.48,
+        "expectedWinrate": 62.0
+      },
+      "isPreset": true,
+      "author": "HFT High-Frequency Desk"
+    },
+    {
+      "id": "vpin_toxic_08",
+      "name": "VPIN (知情交易毒性概率)",
+      "category": "alternative",
+      "description": "等量时间切片统计买卖失衡毒性，提前识别知情大单抢跑或砸盘。",
+      "economicRationale": "Volume-Synchronized Probability of Toxicity，按等量时间切片度量知情交易者大单渗透度，提前侦测主力抢跑或砸盘。",
+      "expectedWinrate": 59.0,
+      "correlationMatrix": {
+        "OBI Micro-Price (微观盘口失衡)": 0.58,
+        "ALOWS (流动性振荡指标)": 0.52
+      },
+      "computeLogic": {
+        "expression": "ABS(BUY_VOLUME_BUCKET - SELL_VOLUME_BUCKET) / (2.0 * BUCKET_SIZE)",
+        "engine": "dsl",
+        "parameters": { "bucketSize": 50000, "numBuckets": 50 },
+        "pythonCode": "def factor_vpin(df):\n    return np.abs(df['buy_vol_bucket'] - df['sell_vol_bucket']) / (2.0 * 50000)"
+      },
+      "weight": 0.12,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.071,
+        "rankIc": 0.075,
+        "icir": 1.84,
+        "turnover": 28.0,
+        "fracDiffOrderD": 0.42,
+        "expectedWinrate": 59.0
+      },
+      "isPreset": true,
+      "author": "Easley-Lopez Microstructure Lab"
+    },
+    {
+      "id": "roe_quality_09",
+      "name": "Dupont Quality (杜邦ROE质量)",
+      "category": "fundamental",
+      "description": "净利率、周转率与低杠杆惩罚的杜邦高质量核心基本面因子。",
+      "economicRationale": "分解净资产收益率为净利润率、资产周转率与权益乘数，剔除过度财务杠杆，聚焦主营盈利与现金流充沛的高质量标的。",
+      "expectedWinrate": 65.2,
+      "correlationMatrix": {
+        "PEG Margin (动态估值安全边际)": 0.46,
+        "FactorMAD (智能体多重差分)": 0.12
+      },
+      "computeLogic": {
+        "expression": "NET_PROFIT_MARGIN * ASSET_TURNOVER * (1.0 / (FINANCIAL_LEVERAGE + 1e-5))",
+        "engine": "dsl",
+        "parameters": {},
+        "pythonCode": "def factor_dupont(df):\n    return df['net_margin'] * df['asset_turnover'] / (df['financial_leverage'] + 1e-5)"
+      },
+      "weight": 0.14,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.063,
+        "rankIc": 0.067,
+        "icir": 1.70,
+        "turnover": 6.2,
+        "fracDiffOrderD": 0.15,
+        "expectedWinrate": 65.2
+      },
+      "isPreset": true,
+      "author": "Quality Factor Team"
+    },
+    {
+      "id": "turbo_entropy_10",
+      "name": "FinRL Turbulence (金融湍流阻尼)",
+      "category": "alpha",
+      "description": "收益协方差马氏距离湍流因子，极端行情下触发组合降仓防回撤。",
+      "economicRationale": "采用资产收益率马氏距离 (Mahalanobis Distance) 度量极端市场系统性突发冲击，在湍流超标时自动触发仓位阻尼。",
+      "expectedWinrate": 61.0,
+      "correlationMatrix": {
+        "FactorMAD (智能体多重差分)": -0.22,
+        "ALOWS (流动性振荡指标)": 0.61
+      },
+      "computeLogic": {
+        "expression": "MAHALANOBIS_DISTANCE(RETURNS, HIST_MEAN, COV_MATRIX)",
+        "engine": "dsl",
+        "parameters": { "quantileThreshold": 0.95 },
+        "pythonCode": "def factor_turbulence(returns, mean, cov_inv):\n    diff = returns - mean\n    return np.sqrt(np.dot(np.dot(diff, cov_inv), diff.T))"
+      },
+      "weight": 0.10,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.055,
+        "rankIc": 0.059,
+        "icir": 1.45,
+        "turnover": 11.0,
+        "fracDiffOrderD": 0.50,
+        "expectedWinrate": 61.0
+      },
+      "isPreset": true,
+      "author": "Risk-Harness AI Core"
+    },
+    {
+      "id": "obv_surge_11",
+      "name": "OBV Force (能量潮放量动能)",
+      "category": "technical",
+      "description": "能量潮OBV偏离20日均线Z-Score，跟踪量价齐升主升浪。",
+      "economicRationale": "结合累计能量潮 (On-Balance Volume) 与 20 日均线比值，捕捉价涨量增、资金持续净流入的真突破信号。",
+      "expectedWinrate": 58.4,
+      "correlationMatrix": {
+        "IMVSI (量能动量突破)": 0.64,
+        "FactorMAD (智能体多重差分)": 0.36
+      },
+      "computeLogic": {
+        "expression": "(OBV - SMA(OBV, 20)) / (STD(OBV, 20) + 1e-5)",
+        "engine": "dsl",
+        "parameters": { "period": 20 },
+        "pythonCode": "def factor_obv_surge(df):\n    obv = (np.sign(df['close'].diff()) * df['volume']).fillna(0).cumsum()\n    return (obv - obv.rolling(20).mean()) / (obv.rolling(20).std() + 1e-5)"
+      },
+      "weight": 0.12,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.068,
+        "rankIc": 0.072,
+        "icir": 1.76,
+        "turnover": 19.4,
+        "fracDiffOrderD": 0.38,
+        "expectedWinrate": 58.4
+      },
+      "isPreset": true,
+      "author": "Technical Momentum Engine"
+    },
+    {
+      "id": "analyst_upgrades_12",
+      "name": "Broker Consensus (券商一致预期修正)",
+      "category": "sentiment",
+      "description": "30日卖方研报盈利预测上调净比率，捕获机构买方共识切换。",
+      "economicRationale": "统计近 30 个自然日内头部券商分析师对个股 EPS 上调频次与目标价上浮斜率，把握机构买方共识凝聚窗口。",
+      "expectedWinrate": 63.0,
+      "correlationMatrix": {
+        "LLM Sentiment (舆情智能体评分)": 0.55,
+        "Dupont Quality (杜邦ROE质量)": 0.31
+      },
+      "computeLogic": {
+        "expression": "(COUNT_UPGRADES_30D - COUNT_DOWNGRADES_30D) / (TOTAL_REPORTS_30D + 1e-5)",
+        "engine": "dsl",
+        "parameters": { "window": 30 },
+        "pythonCode": "def factor_broker_consensus(df):\n    return (df['upgrades_30d'] - df['downgrades_30d']) / (df['total_reports_30d'] + 1e-5)"
+      },
+      "weight": 0.11,
+      "status": "active",
+      "metrics": {
+        "icScore": 0.074,
+        "rankIc": 0.079,
+        "icir": 1.90,
+        "turnover": 9.8,
+        "fracDiffOrderD": 0.25,
+        "expectedWinrate": 63.0
+      },
+      "isPreset": true,
+      "author": "Sell-Side Research Radar"
+    }
+  ]
+}

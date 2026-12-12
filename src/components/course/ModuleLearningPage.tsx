@@ -74,6 +74,11 @@ import {
 } from "@/data/teamKnowledgeBase";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "@/data/runtimeKnowledgeBase";
 import { createVaultClientId, upsertLocalVaultItem } from "@/data/personalVaultStore";
+import {
+  getCategoryById,
+  getCourseBySlug,
+  getReverseRefsForModule,
+} from "@/data/coursesCatalogData";
 
 import {
   checkSingleQuizQuestionApi,
@@ -847,18 +852,43 @@ export default function ModuleLearningPage({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 text-slate-900">
       {/* Top Breadcrumb + Module Overview */}
       <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
-        {organContext && (organContext.organ || organContext.course) && (
-          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
-            <span>
-              当前学习上下文：
-              {organContext.organ ? `【${organContext.organ}】功能区专题` : "专题课程"}
-              {organContext.course ? ` · ${organContext.course}` : ""}
-              {organContext.mode === "nocode"
-                ? " · 零代码规范轨（优先聚焦边界清单与人工审批）"
-                : " · 代码实操轨"}
-            </span>
-          </div>
-        )}
+        {organContext && (organContext.organ || organContext.course) && (() => {
+          const ctxCourse = organContext.course
+            ? getCourseBySlug(organContext.course)
+            : undefined;
+          const ctxCategory = organContext.organ
+            ? getCategoryById(organContext.organ as any)
+            : undefined;
+          return (
+            <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                当前学习上下文：
+                {ctxCategory
+                  ? `【${ctxCategory.code} · ${ctxCategory.name}】`
+                  : organContext.organ
+                    ? `【${organContext.organ}】功能区专题`
+                    : "专题课程"}
+                {ctxCourse
+                  ? ` · ${ctxCourse.title}`
+                  : organContext.course
+                    ? ` · ${organContext.course}`
+                    : ""}
+                {organContext.mode === "nocode"
+                  ? " · 零代码规范轨（优先聚焦边界清单与人工审批）"
+                  : " · 代码实操轨"}
+              </span>
+              {organContext.course ? (
+                <a
+                  href={`/courses/${organContext.course}`}
+                  className="inline-flex items-center gap-1 font-medium text-sky-700 hover:underline whitespace-nowrap"
+                >
+                  <ArrowLeft className="w-3 h-3" />
+                  <span>返回专题课程大纲</span>
+                </a>
+              ) : null}
+            </div>
+          );
+        })()}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
@@ -2637,6 +2667,49 @@ export default function ModuleLearningPage({
             </div>
           </section>
         )}
+
+        {/* Reverse references: where this AI Coding module is used across the 16 specialized courses */}
+        {(() => {
+          const reverseRefs = getReverseRefsForModule(moduleRecord.id);
+          if (reverseRefs.length === 0) return null;
+          return (
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-slate-900">
+                  这项 {moduleRecord.code} 能力在以下专题课中被调用
+                </h3>
+                <a
+                  href="/courses"
+                  className="text-xs font-medium text-sky-700 hover:underline"
+                >
+                  查看全部 16 门专题课 →
+                </a>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {reverseRefs.map((ref, idx) => {
+                  const cat = getCategoryById(ref.categoryId);
+                  return (
+                    <a
+                      key={`${ref.courseSlug}-${ref.moduleCode}-${idx}`}
+                      href={`/courses/${ref.courseSlug}`}
+                      className="group rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-colors hover:border-sky-300 hover:bg-sky-50/40"
+                    >
+                      <div className="font-mono text-[11px] font-semibold text-sky-700">
+                        {cat ? `${cat.code} · ${cat.name}` : ref.categoryId} · {ref.moduleCode}
+                      </div>
+                      <div className="mt-1 text-xs font-semibold text-slate-900 group-hover:text-sky-700">
+                        {ref.courseTitle}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        {ref.moduleTitle}
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })()}
       </div>
       )}
     </div>
