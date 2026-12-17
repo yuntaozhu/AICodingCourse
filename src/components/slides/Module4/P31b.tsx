@@ -4,7 +4,7 @@ export default function P31b() {
   return (
     <Slide backgroundColor="#020205" notes="在 Cursor 中，SDD 不是写完就积灰的 Word 文档，而是通过 Plan Mode 生成并沉淀在仓库中的可执行规格说明书。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-cyan">
+        <h2 className="slide-title mb-8 font-bold text-gemini-cyan">
           SDD + AGENTS.md：独立产品的确定性蓝图
         </h2>
         <div className="grid grid-cols-2 gap-10 items-center">

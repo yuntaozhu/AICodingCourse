@@ -1,5 +1,6 @@
 import Slide from "@/components/Slide";
 import BookKnowledgeBaseSandbox from "@/components/sandboxes/BookKnowledgeBaseSandbox";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 import { AI_BOOKS_KNOWLEDGE_BASE } from "@/data/aiBooksKnowledgeBase";
 
 export default function KnowledgeBaseSlide() {
@@ -25,7 +26,7 @@ export default function KnowledgeBaseSlide() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             KNOWLEDGE-TO-CURRICULUM MAP · 以书建课映射图谱
           </div>
-          <h2 className="text-3xl font-bold text-white mb-6">
+          <h2 className="slide-section font-bold text-white mb-6">
             {bookCount} 册馆藏如何通过自动标签实质性增强课程模块？
           </h2>
           <div className="grid grid-cols-4 gap-4 text-xs">
@@ -62,7 +63,8 @@ export default function KnowledgeBaseSlide() {
             </div>
           </div>
 
-          <div className="mt-5 p-4 rounded-xl bg-[#0b0f19] border border-white/15 flex items-center justify-between text-xs text-slate-300">
+          <SourceKbCallout moduleCode="M8" className="mt-4 mb-0" maxItems={3} />
+          <div className="mt-3 p-4 rounded-xl bg-[#0b0f19] border border-white/15 flex items-center justify-between text-xs text-slate-300">
             <span>
               向上返回 <strong className="text-white">Lab 05 知识库工作台</strong>，点击「架构设计」「算法原理」「工程实践」等自动标签即可秒级过滤并导出新章节或 <code className="text-gemini-cyan">.mdc</code> 规则。
             </span>

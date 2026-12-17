@@ -1,0 +1,938 @@
+{
+  "version": "2026.12",
+  "entries": [
+    {
+      "id": "res-dlai-prompt-eng",
+      "moduleIds": [
+        "m1"
+      ],
+      "kind": "official",
+      "title": "ChatGPT Prompt Engineering for Developers",
+      "sourceUrl": "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/",
+      "access": "official",
+      "fetch": "link-only",
+      "notes": "COURSE_RESOURCES:dlai-prompt-eng"
+    },
+    {
+      "id": "res-anthropic-prompt-eng",
+      "moduleIds": [
+        "m1"
+      ],
+      "kind": "official",
+      "title": "Anthropic Prompt Engineering Overview",
+      "sourceUrl": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:anthropic-prompt-eng"
+    },
+    {
+      "id": "res-cursor-docs",
+      "moduleIds": [
+        "m1",
+        "m2",
+        "m4"
+      ],
+      "kind": "official",
+      "title": "Cursor Official Documentation",
+      "sourceUrl": "https://docs.cursor.com/",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:cursor-docs"
+    },
+    {
+      "id": "res-easy-vibe",
+      "moduleIds": [
+        "m1",
+        "m9",
+        "m10"
+      ],
+      "kind": "repo",
+      "title": "datawhalechina/easy-vibe",
+      "sourceUrl": "https://github.com/datawhalechina/easy-vibe",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:easy-vibe"
+    },
+    {
+      "id": "res-openai-prompt-guide",
+      "moduleIds": [
+        "m2"
+      ],
+      "kind": "official",
+      "title": "OpenAI Prompt Engineering Guide",
+      "sourceUrl": "https://platform.openai.com/docs/guides/prompt-engineering",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:openai-prompt-guide"
+    },
+    {
+      "id": "res-anthropic-cookbooks",
+      "moduleIds": [
+        "m2",
+        "m8"
+      ],
+      "kind": "repo",
+      "title": "Anthropic Claude Cookbooks",
+      "sourceUrl": "https://github.com/anthropics/claude-cookbooks",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:anthropic-cookbooks"
+    },
+    {
+      "id": "res-learn-ai-coding",
+      "moduleIds": [
+        "m2",
+        "m5"
+      ],
+      "kind": "repo",
+      "title": "DavidDingXu/learn-ai-coding",
+      "sourceUrl": "https://github.com/DavidDingXu/learn-ai-coding",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:learn-ai-coding"
+    },
+    {
+      "id": "res-vibe-vibe",
+      "moduleIds": [
+        "m3"
+      ],
+      "kind": "repo",
+      "title": "datawhalechina/vibe-vibe",
+      "sourceUrl": "https://github.com/datawhalechina/vibe-vibe",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:vibe-vibe"
+    },
+    {
+      "id": "res-aicg-sec-eval",
+      "moduleIds": [
+        "m3",
+        "m6"
+      ],
+      "kind": "repo",
+      "title": "Tencent/AICGSecEval",
+      "sourceUrl": "https://github.com/Tencent/AICGSecEval",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:aicg-sec-eval"
+    },
+    {
+      "id": "res-owasp-llm-top10",
+      "moduleIds": [
+        "m3",
+        "m11",
+        "m13-gov"
+      ],
+      "kind": "official",
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "sourceUrl": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:owasp-llm-top10"
+    },
+    {
+      "id": "res-mcp-spec",
+      "moduleIds": [
+        "m4"
+      ],
+      "kind": "official",
+      "title": "Model Context Protocol (MCP) Official Specification",
+      "sourceUrl": "https://modelcontextprotocol.io/",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:mcp-spec"
+    },
+    {
+      "id": "res-mcp-servers-repo",
+      "moduleIds": [
+        "m4"
+      ],
+      "kind": "repo",
+      "title": "modelcontextprotocol/servers",
+      "sourceUrl": "https://github.com/modelcontextprotocol/servers",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:mcp-servers-repo"
+    },
+    {
+      "id": "res-anthropics-skills",
+      "moduleIds": [
+        "m4",
+        "m8"
+      ],
+      "kind": "repo",
+      "title": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:anthropics-skills"
+    },
+    {
+      "id": "res-aicoding-cookbook",
+      "moduleIds": [
+        "m4"
+      ],
+      "kind": "repo",
+      "title": "lili-luo/aicoding-cookbook",
+      "sourceUrl": "https://github.com/lili-luo/aicoding-cookbook",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:aicoding-cookbook"
+    },
+    {
+      "id": "res-loop-engineering",
+      "moduleIds": [
+        "m5",
+        "m7"
+      ],
+      "kind": "repo",
+      "title": "mdayan8/everything-about-loop-engineering",
+      "sourceUrl": "https://github.com/mdayan8/everything-about-loop-engineering",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:loop-engineering"
+    },
+    {
+      "id": "res-vibe-coding-guide",
+      "moduleIds": [
+        "m5",
+        "m9"
+      ],
+      "kind": "repo",
+      "title": "Lling0000/Vibe_coding_guide",
+      "sourceUrl": "https://github.com/Lling0000/Vibe_coding_guide",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:vibe-coding-guide"
+    },
+    {
+      "id": "res-ai-coach-squash-session",
+      "moduleIds": [
+        "m5",
+        "m12"
+      ],
+      "kind": "official",
+      "title": "AI 壁球教练共创开发实录（Google AI Studio · 对照 Buote 2016 论文）",
+      "sourceUrl": "https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221bqMQrjJfc6fas6RjfL_2nx3nLYAEThJq%22%5D,%22action%22:%22open%22,%22userId%22:%22115297251971795371362%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing",
+      "access": "official",
+      "fetch": "link-only",
+      "notes": "COURSE_RESOURCES:ai-coach-squash-session"
+    },
+    {
+      "id": "res-aicoding-flow",
+      "moduleIds": [
+        "m6"
+      ],
+      "kind": "repo",
+      "title": "Terry-Mao/AICodingFlow",
+      "sourceUrl": "https://github.com/Terry-Mao/AICodingFlow",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:aicoding-flow"
+    },
+    {
+      "id": "res-github-copilot-docs",
+      "moduleIds": [
+        "m6"
+      ],
+      "kind": "repo",
+      "title": "GitHub Copilot Documentation",
+      "sourceUrl": "https://docs.github.com/en/copilot",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:github-copilot-docs"
+    },
+    {
+      "id": "res-aicoding-research",
+      "moduleIds": [
+        "m7"
+      ],
+      "kind": "repo",
+      "title": "aicodingresearch/aicoding",
+      "sourceUrl": "https://github.com/aicodingresearch/aicoding",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:aicoding-research"
+    },
+    {
+      "id": "res-pinchbench-skill",
+      "moduleIds": [
+        "m7"
+      ],
+      "kind": "repo",
+      "title": "pinchbench/skill",
+      "sourceUrl": "https://github.com/pinchbench/skill",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:pinchbench-skill"
+    },
+    {
+      "id": "res-learn-harness-engineering",
+      "moduleIds": [
+        "m8",
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "walkinglabs/learn-harness-engineering",
+      "sourceUrl": "https://github.com/walkinglabs/learn-harness-engineering",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:learn-harness-engineering"
+    },
+    {
+      "id": "res-dlai-agentic-ai",
+      "moduleIds": [
+        "m8",
+        "m11"
+      ],
+      "kind": "official",
+      "title": "Agentic AI 课程",
+      "sourceUrl": "https://www.deeplearning.ai/courses/agentic-ai/",
+      "access": "official",
+      "fetch": "link-only",
+      "notes": "COURSE_RESOURCES:dlai-agentic-ai"
+    },
+    {
+      "id": "res-cs50-ai",
+      "moduleIds": [
+        "m9"
+      ],
+      "kind": "official",
+      "title": "Harvard CS50's Introduction to Artificial Intelligence with Python",
+      "sourceUrl": "https://cs50.ai/",
+      "access": "official",
+      "fetch": "link-only",
+      "notes": "COURSE_RESOURCES:cs50-ai"
+    },
+    {
+      "id": "res-google-kaggle-prompt",
+      "moduleIds": [
+        "m10"
+      ],
+      "kind": "official",
+      "title": "Google / Kaggle Prompt Engineering Whitepaper",
+      "sourceUrl": "https://www.kaggle.com/whitepaper-prompt-engineering",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:google-kaggle-prompt"
+    },
+    {
+      "id": "res-openai-cookbook",
+      "moduleIds": [
+        "m10"
+      ],
+      "kind": "repo",
+      "title": "OpenAI Cookbook",
+      "sourceUrl": "https://github.com/openai/openai-cookbook",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:openai-cookbook"
+    },
+    {
+      "id": "res-ms-ai-agents",
+      "moduleIds": [
+        "m11",
+        "m12",
+        "m13-gov",
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "AI Agents for Beginners (18 课版)",
+      "sourceUrl": "https://github.com/microsoft/ai-agents-for-beginners",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:ms-ai-agents"
+    },
+    {
+      "id": "res-promptfoo",
+      "moduleIds": [
+        "m11",
+        "m13-gov",
+        "m13-eng"
+      ],
+      "kind": "official",
+      "title": "Promptfoo（LLM Red-Teaming & Regression Eval）",
+      "sourceUrl": "https://www.promptfoo.dev/docs/intro/",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:promptfoo"
+    },
+    {
+      "id": "res-rohitg00-ai-eng-scratch",
+      "moduleIds": [
+        "m11",
+        "m12",
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "AI Engineering from Scratch (20 阶段 · 542 课)",
+      "sourceUrl": "https://github.com/rohitg00/ai-engineering-from-scratch",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:rohitg00-ai-eng-scratch"
+    },
+    {
+      "id": "res-genearnold-ai-agent-eng",
+      "moduleIds": [
+        "m11",
+        "m12",
+        "m13-gov",
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "GeneArnold: AI-Agent-Engineering-Course",
+      "sourceUrl": "https://github.com/GeneArnold/AI-Agent-Engineering-Course",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:genearnold-ai-agent-eng"
+    },
+    {
+      "id": "res-langchain-academy",
+      "moduleIds": [
+        "m12",
+        "m13-eng"
+      ],
+      "kind": "official",
+      "title": "LangChain Academy（Agent & LangGraph 工作流）",
+      "sourceUrl": "https://academy.langchain.com/",
+      "access": "official",
+      "fetch": "link-only",
+      "notes": "COURSE_RESOURCES:langchain-academy"
+    },
+    {
+      "id": "res-haystack-tutorials",
+      "moduleIds": [
+        "m12"
+      ],
+      "kind": "official",
+      "title": "Haystack Official Tutorials（RAG Pipeline & Evaluation）",
+      "sourceUrl": "https://haystack.deepset.ai/tutorials",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:haystack-tutorials"
+    },
+    {
+      "id": "res-rag-from-scratch",
+      "moduleIds": [
+        "m12"
+      ],
+      "kind": "repo",
+      "title": "langchain-ai/rag-from-scratch",
+      "sourceUrl": "https://github.com/langchain-ai/rag-from-scratch",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:rag-from-scratch"
+    },
+    {
+      "id": "res-ragas",
+      "moduleIds": [
+        "m12",
+        "m13-gov",
+        "m13-eng"
+      ],
+      "kind": "official",
+      "title": "Ragas（RAG Assessment Framework）",
+      "sourceUrl": "https://docs.ragas.io/",
+      "access": "official",
+      "notes": "COURSE_RESOURCES:ragas"
+    },
+    {
+      "id": "res-decodingai-llm-wiki",
+      "moduleIds": [
+        "m12",
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "Decoding AI: LLM Wiki Workshop",
+      "sourceUrl": "https://github.com/decodingai-magazine/llm-wiki-workshop",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:decodingai-llm-wiki"
+    },
+    {
+      "id": "res-decodingai-coding-agent",
+      "moduleIds": [
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "Decoding AI: Building a Coding Agent from Scratch",
+      "sourceUrl": "https://github.com/decodingai-magazine/building-a-coding-agent-from-scratch-course",
+      "access": "repo",
+      "notes": "COURSE_RESOURCES:decodingai-coding-agent"
+    },
+    {
+      "id": "official-anthropic-building-effective-agents",
+      "moduleIds": [
+        "m8",
+        "m11",
+        "m13-eng"
+      ],
+      "kind": "official",
+      "title": "Anthropic: Building effective agents",
+      "sourceUrl": "https://www.anthropic.com/engineering/building-effective-agents",
+      "access": "official",
+      "notes": "Workflow vs Agents"
+    },
+    {
+      "id": "official-anthropic-prompt-eng",
+      "moduleIds": [
+        "m1",
+        "m2"
+      ],
+      "kind": "official",
+      "title": "Anthropic Prompt Engineering Overview",
+      "sourceUrl": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview",
+      "access": "official",
+      "notes": ""
+    },
+    {
+      "id": "official-openai-prompt-eng",
+      "moduleIds": [
+        "m2",
+        "m10"
+      ],
+      "kind": "official",
+      "title": "OpenAI Prompt Engineering Guide",
+      "sourceUrl": "https://platform.openai.com/docs/guides/prompt-engineering",
+      "access": "official",
+      "notes": ""
+    },
+    {
+      "id": "official-mcp-spec",
+      "moduleIds": [
+        "m4"
+      ],
+      "kind": "official",
+      "title": "Model Context Protocol Specification",
+      "sourceUrl": "https://modelcontextprotocol.io/",
+      "access": "official",
+      "notes": ""
+    },
+    {
+      "id": "official-google-kaggle-prompt",
+      "moduleIds": [
+        "m10",
+        "m1"
+      ],
+      "kind": "official",
+      "title": "Google/Kaggle Prompt Engineering Whitepaper",
+      "sourceUrl": "https://www.kaggle.com/whitepaper-prompt-engineering",
+      "access": "official",
+      "fetch": "link-only",
+      "notes": "Kaggle 白皮书入口；PDF 另见 paper-google-kaggle-prompt-pdf"
+    },
+    {
+      "id": "extra-dora-metrics",
+      "moduleIds": [
+        "m7",
+        "m6"
+      ],
+      "kind": "official",
+      "title": "DORA / DevOps Research metrics overview",
+      "sourceUrl": "https://dora.dev/research/",
+      "access": "official",
+      "notes": "MTTV/返工率等真指标对照"
+    },
+    {
+      "id": "extra-openai-agents-guide",
+      "moduleIds": [
+        "m8",
+        "m11",
+        "m13-eng"
+      ],
+      "kind": "official",
+      "title": "OpenAI Agents / orchestration docs hub",
+      "sourceUrl": "https://platform.openai.com/docs/guides/agents",
+      "access": "official",
+      "notes": "长程 Agent 与编排对照"
+    },
+    {
+      "id": "extra-github-actions-oidc",
+      "moduleIds": [
+        "m13-eng",
+        "m6"
+      ],
+      "kind": "official",
+      "title": "GitHub Actions OIDC / security hardening",
+      "sourceUrl": "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect",
+      "access": "official",
+      "notes": "Capstone OIDC 背书"
+    },
+    {
+      "id": "extra-anthropic-skills-repo",
+      "moduleIds": [
+        "m8",
+        "m4"
+      ],
+      "kind": "repo",
+      "title": "anthropics/skills",
+      "sourceUrl": "https://github.com/anthropics/skills",
+      "access": "repo",
+      "notes": "Harness / Skills 快照（M8 本地副本）"
+    },
+    {
+      "id": "extra-ms-ai-agents-m13",
+      "moduleIds": [
+        "m13-gov",
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "microsoft/ai-agents-for-beginners",
+      "sourceUrl": "https://github.com/microsoft/ai-agents-for-beginners",
+      "access": "repo",
+      "notes": "Capstone 本地 README 快照"
+    },
+    {
+      "id": "extra-promptfoo-m13",
+      "moduleIds": [
+        "m13-gov"
+      ],
+      "kind": "official",
+      "title": "Promptfoo Docs (Gov primary)",
+      "sourceUrl": "https://www.promptfoo.dev/docs/intro/",
+      "access": "official",
+      "notes": "评测集/红队入口，落 m13-gov/official"
+    },
+    {
+      "id": "extra-harness-m13eng",
+      "moduleIds": [
+        "m13-eng"
+      ],
+      "kind": "repo",
+      "title": "walkinglabs/learn-harness-engineering",
+      "sourceUrl": "https://github.com/walkinglabs/learn-harness-engineering",
+      "access": "repo",
+      "notes": "生产 Harness 结业对照"
+    },
+    {
+      "id": "paper-google-kaggle-prompt-pdf",
+      "moduleIds": [
+        "m10",
+        "m1"
+      ],
+      "kind": "paper",
+      "title": "Google Prompt Engineering Whitepaper PDF v4",
+      "sourceUrl": "https://www.kaggle.com/whitepaper-prompt-engineering",
+      "downloadUrl": "https://www.leeboonstra.dev/images/TechAI-Goolge-whitepaper_Prompt%20Engineering_v4.pdf",
+      "access": "oa",
+      "notes": "Lee Boonstra OA PDF"
+    },
+    {
+      "id": "official-owasp-llm-top10",
+      "moduleIds": [
+        "m3",
+        "m11",
+        "m13-gov"
+      ],
+      "kind": "official",
+      "title": "OWASP Top 10 for LLM Applications",
+      "sourceUrl": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "access": "official",
+      "notes": ""
+    },
+    {
+      "id": "official-promptfoo-docs",
+      "moduleIds": [
+        "m11",
+        "m13-gov",
+        "m13-eng"
+      ],
+      "kind": "official",
+      "title": "Promptfoo Docs",
+      "sourceUrl": "https://www.promptfoo.dev/docs/intro/",
+      "access": "official",
+      "notes": ""
+    },
+    {
+      "id": "official-ragas-docs",
+      "moduleIds": [
+        "m12",
+        "m13-gov",
+        "m13-eng"
+      ],
+      "kind": "official",
+      "title": "Ragas Documentation",
+      "sourceUrl": "https://docs.ragas.io/",
+      "access": "official",
+      "notes": ""
+    },
+    {
+      "id": "official-eu-ai-act-art14",
+      "moduleIds": [
+        "m11",
+        "m13-gov"
+      ],
+      "kind": "official",
+      "title": "EU AI Act Art.14 human oversight",
+      "sourceUrl": "https://artificialintelligenceact.eu/article/14/",
+      "access": "official",
+      "fetch": "link-only",
+      "notes": "HITL 法规索引"
+    },
+    {
+      "id": "beyond-vibe-coding",
+      "moduleIds": [
+        "m1",
+        "m3",
+        "m7",
+        "m10"
+      ],
+      "kind": "book",
+      "title": "Beyond Vibe Coding: From Coder to AI-Era Developer",
+      "sourceUrl": "https://beyond.addy.ie",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "作为 M1 P10 核心理论升级与 M7 架构演进准则：明确原型验证期 (Bootstrapper) 与生产迭代期 (Iterator) 边界，用 Plan + .mdc + DoD 跨越最后 30% 深水区。"
+    },
+    {
+      "id": "ai-engineering-chip-huyen",
+      "moduleIds": [
+        "m1",
+        "m11",
+        "m13-eng"
+      ],
+      "kind": "book",
+      "title": "AI Engineering: Building Applications with Foundation Models (Chip Huyen)",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/AI%20books/%5BO'Reilly%5D%20AI%20Engineering_Building%20Applications%20with%20Foundation%20Models_Chip%20Huyen.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "支撑 M2 上下文去噪与 M5 评测闭环：教独立开发者如何建立客观可复现的 Eval/DoD 体系，而非靠主观体感调优。"
+    },
+    {
+      "id": "paper-lets-verify-step-by-step",
+      "moduleIds": [
+        "m1",
+        "m5",
+        "m12"
+      ],
+      "kind": "paper",
+      "title": "Let's Verify Step by Step (arXiv:2305.20050)",
+      "sourceUrl": "https://arxiv.org/abs/2305.20050",
+      "downloadUrl": "https://arxiv.org/pdf/2305.20050.pdf",
+      "access": "oa",
+      "notes": "直接解释为何 Cursor 要用「Plan 分步拆解 ➔ 逐文件小步验证 ➔ 原子 Git Commit」，而非一口气让 AI 写完 20 个文件。"
+    },
+    {
+      "id": "paper-opendev-terminal-agents",
+      "moduleIds": [
+        "m2",
+        "m8",
+        "m13-eng"
+      ],
+      "kind": "paper",
+      "title": "Building Effective AI Coding Agents for the Terminal: Scaffolding, Harness & Context Engineering (arXiv:2603.05344)",
+      "sourceUrl": "https://arxiv.org/abs/2603.05344",
+      "downloadUrl": "https://arxiv.org/pdf/2603.05344",
+      "access": "oa",
+      "notes": "作为 M2 上下文压力管理、M4 惰性 MCP/Plan 隔离、M5 3-Nudge 错误自愈、M6 CLI 沙盒安全与 Lab 06 推演沙盘的核心工程蓝本。"
+    },
+    {
+      "id": "paper-graph-rag-survey",
+      "moduleIds": [
+        "m2",
+        "m12"
+      ],
+      "kind": "paper",
+      "title": "Graph Retrieval-Augmented Generation: A Survey (arXiv:2408.08921)",
+      "sourceUrl": "https://arxiv.org/abs/2408.08921",
+      "downloadUrl": "https://arxiv.org/pdf/2408.08921.pdf",
+      "access": "oa",
+      "notes": "深化 M2 上下文课程：解释为何代码库依赖图 / AST 索引 + 全量上下文远胜普通文本切片 RAG。"
+    },
+    {
+      "id": "hands-on-llms",
+      "moduleIds": [
+        "m2",
+        "m12"
+      ],
+      "kind": "book",
+      "title": "Hands-On Large Language Models: Language Understanding and Generation",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/LLM%20and%20NLP%20books/%5BO'Reilly%5D%20Hands-On%20Large%20Language%20Models%20Language%20Understanding%20and%20Generation.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "用于 M2/M4 教学拆解：为什么传统切片 RAG 在强依赖代码库失效，而全量注意力+AST 索引更可靠。"
+    },
+    {
+      "id": "building-genai-fastapi",
+      "moduleIds": [
+        "m3",
+        "m9",
+        "m13-eng"
+      ],
+      "kind": "book",
+      "title": "Building Generative AI Services with FastAPI",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/LLMOps%20and%20MLOps%20books/%5BO'Reilly%5D%20Building%20Generative%20AI%20Services%20with%20FastAPI.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "可直接对照升级 M3 后端架构与本项目的 Express/FastAPI `/api/*` 服务端代理规范。"
+    },
+    {
+      "id": "database-internals",
+      "moduleIds": [
+        "m3",
+        "m9",
+        "m12",
+        "m13-eng"
+      ],
+      "kind": "book",
+      "title": "Database Internals: Deep Dive into Distributed Data Systems",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/Data%20Science%20books/%5BO'Reilly%5D%20Database%20Internals.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "帮助 Cursor 开发者在设计 Postgres/Supabase 索引、幂等表与并发扣款事务时写出不踩坑的 Spec。"
+    },
+    {
+      "id": "ai-agents-in-action",
+      "moduleIds": [
+        "m4",
+        "m8",
+        "m11"
+      ],
+      "kind": "book",
+      "title": "AI Agents in Action",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/AI%20books/%5BManning%5D%20AI%20Agents%20in%20Action.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "丰富 M4 MCP 工具协议与 M6 Cursor Background Agents 异步任务拆解的实战代码模板。"
+    },
+    {
+      "id": "building-apps-ai-agents",
+      "moduleIds": [
+        "m4",
+        "m8",
+        "m11",
+        "m12"
+      ],
+      "kind": "book",
+      "title": "Building Applications with AI Agents: Designing and Implementing Multiagent Systems",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/AI%20Architecture%20books/%5BO'Reilly%5D%20Building%20Applications%20with%20AI%20Agents%20Designing%20and%20Implementing%20Multiagent%20Systems.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "与 M4 Agent Teams“Contract-First 契约先行 + Worktree 隔离”教学页深度对齐，给出生产级多智能体设计范式。"
+    },
+    {
+      "id": "generative-ai-design-patterns",
+      "moduleIds": [
+        "m4",
+        "m11"
+      ],
+      "kind": "book",
+      "title": "Generative AI Design Patterns",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/AI%20Architecture%20books/%5BO'Reilly%5D%20Generative%20AI%20Design%20Patterns.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "提炼为 Cursor `.cursor/rules` 的架构模式清单，帮助开发者为 Express `/api/*` 与前端流式交互选择标准解。"
+    },
+    {
+      "id": "sonarsource-7-habits-ai-coding",
+      "moduleIds": [
+        "m5",
+        "m6",
+        "m13-eng"
+      ],
+      "kind": "paper",
+      "title": "7 Habits of Highly Effective AI Coding",
+      "sourceUrl": "https://www.sonarsource.com/7-habits-of-highly-effective-ai-coding-ebook.pdf",
+      "downloadUrl": "https://www.sonarsource.com/7-habits-of-highly-effective-ai-coding-ebook.pdf",
+      "access": "oa",
+      "notes": "vendor OA PDF"
+    },
+    {
+      "id": "iasalut-ai-code-good-practice",
+      "moduleIds": [
+        "m5",
+        "m13-gov"
+      ],
+      "kind": "paper",
+      "title": "Good Practice Guide for Code Development in AI Solutions in Health",
+      "sourceUrl": "https://iasalut.cat/wp-content/uploads/2023/05/Good-practice-guide-for-code-development-in-Artificial-Intelligence-solutions-in-health.pdf",
+      "downloadUrl": "https://iasalut.cat/wp-content/uploads/2023/05/Good-practice-guide-for-code-development-in-Artificial-Intelligence-solutions-in-health.pdf",
+      "access": "oa",
+      "notes": "vendor OA PDF"
+    },
+    {
+      "id": "paper-llm-as-a-judge",
+      "moduleIds": [
+        "m6",
+        "m13-gov"
+      ],
+      "kind": "paper",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)",
+      "sourceUrl": "https://arxiv.org/abs/2306.05685",
+      "downloadUrl": "https://arxiv.org/pdf/2306.05685.pdf",
+      "access": "oa",
+      "notes": "直接指导 M6 Bugbot 与 M5 独立 Reviewer 设计：必须开启干净新上下文审 Diff，并引入确定性静态规则破除模型偏见。"
+    },
+    {
+      "id": "paper-sleeper-agents",
+      "moduleIds": [
+        "m6",
+        "m13-gov"
+      ],
+      "kind": "paper",
+      "title": "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training (arXiv:2401.05566)",
+      "sourceUrl": "https://arxiv.org/abs/2401.05566",
+      "downloadUrl": "https://arxiv.org/pdf/2401.05566.pdf",
+      "access": "oa",
+      "notes": "增强 M6 Bugbot 安全警示案例：绝不可盲信模型生成代码的“表面礼貌合规”，必须走确定性安全门禁。"
+    },
+    {
+      "id": "designing-ml-systems",
+      "moduleIds": [
+        "m7"
+      ],
+      "kind": "book",
+      "title": "Designing Machine Learning Systems",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/AI%20Architecture%20books/%5BO'Reilly%5D%20Designing%20Machine%20Learning%20Systems.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "作为 M7「ROI 与架构大脑进化」核心参考，解释为何上线后的反馈闭环远比初版代码更值钱。"
+    },
+    {
+      "id": "ai-powered-bi",
+      "moduleIds": [
+        "m7"
+      ],
+      "kind": "book",
+      "title": "AI-Powered Business Intelligence",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/AI%20books/%5BO'Reilly%5D%20AI-Powered%20Business%20Intelligence_Improve%20Forecasts%20and%20Decision%20Making%20with%20Machine%20Learning_Tobias%20Zwingmann.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "为 M8 数据看板类 AI Studio 案例（案例槽位 B）提供业务指标拆解与产品变现灵感。"
+    },
+    {
+      "id": "the-vibe-coders-handbook-2026",
+      "moduleIds": [
+        "m9",
+        "m10"
+      ],
+      "kind": "book",
+      "title": "The Vibe Coder's Handbook: Understanding Every Tool Your AI Just Used (March 2026 Edition)",
+      "sourceUrl": "https://vibecodershandbook.pages.dev/chapters/introduction",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "直接支撑新增课程模块 Module 9（全栈工具图谱与白盒化实战）及 Lab 07 交互式 14 岗装配与报错解码沙盘，帮助非科班出身的独立开发者与产品经理彻底读懂 Cursor 生成的每一层代码。"
+    },
+    {
+      "id": "storytelling-with-data",
+      "moduleIds": [
+        "m10"
+      ],
+      "kind": "book",
+      "title": "Storytelling with Data (Cole Nussbaumer Knaflic)",
+      "sourceUrl": "https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/Data%20Science%20books/Storytelling%20with%20data%20cole%20nussbaumer%20knaflic.pdf",
+      "access": "commercial-book",
+      "fetch": "link-only",
+      "notes": "直接提升 M3 前端看板与 M7 效能指标页的视觉审美，可作为 `.cursor/rules` 的图表规范依据。"
+    },
+    {
+      "id": "paper-code-comprehension-auditing",
+      "moduleIds": [
+        "m13-gov"
+      ],
+      "kind": "paper",
+      "title": "Code Comprehension then Auditing for Unsupervised LLM Evaluation (arXiv:2410.03131)",
+      "sourceUrl": "https://arxiv.org/abs/2410.03131",
+      "downloadUrl": "https://arxiv.org/pdf/2410.03131.pdf",
+      "access": "oa",
+      "notes": "可直接升级 M6 Lab 04 Bugbot 审查流：要求审查提示词先输出意图摘要，再逐条对照规则做漏洞审计。"
+    },
+    {
+      "id": "paper-codex-humaneval",
+      "moduleIds": [
+        "m1",
+        "m5"
+      ],
+      "kind": "paper",
+      "title": "Evaluating LLMs Trained on Code (HumanEval)",
+      "sourceUrl": "https://arxiv.org/abs/2107.03374",
+      "downloadUrl": "https://arxiv.org/pdf/2107.03374.pdf",
+      "access": "oa",
+      "notes": "DoD / pass@k"
+    },
+    {
+      "id": "paper-ai-coding-scientific-2410",
+      "moduleIds": [
+        "m5",
+        "m7"
+      ],
+      "kind": "paper",
+      "title": "AI for scientific coding (2410.02156)",
+      "sourceUrl": "https://arxiv.org/abs/2410.02156",
+      "downloadUrl": "https://arxiv.org/pdf/2410.02156.pdf",
+      "access": "oa",
+      "notes": "extra OA"
+    }
+  ]
+}

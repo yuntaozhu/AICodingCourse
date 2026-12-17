@@ -33,6 +33,21 @@ rg -n "(DATABASE_URL|STRIPE_SECRET|SESSION_SECRET)" dist/assets/ && exit 1 || ec
 - 实测前端提交后强制刷新页面数据持久存在，且非本租户查询返回严格 `403` 或空集。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：①意图与权限 · ④追踪与理解
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# SET LOCAL 事务回滚验证
+# 五步报错解码
+# 环境预检脚本
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：盲修报错=让渡理解；白盒三层分权。
+- **外脑**：`WHITEBOX_ENV_PREFLIGHT.md`、`_source-kb/m9/links.md` · 链接库 `_source-kb/m9/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

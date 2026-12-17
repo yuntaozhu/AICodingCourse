@@ -62,6 +62,14 @@ alwaysApply: false
 - **问：只读 MCP 和写操作 MCP 为什么要拆开审批？** 答：查询文档或读取数据库 Schema 几乎无破坏风险。写库、删分支或发邮件一旦越界后果不可逆，必须由人工二次确认。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`alwaysApply 规则是否投毒`、`MCP 写操作 HITL`、`换代时可删的拐杖规则`
+- **本模块外脑/artefact 文件名**：`SOCRATIC_PACK.md`、`_source-kb/m4/links.md`
+- **源知识库**：见 `_source-kb/m4/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

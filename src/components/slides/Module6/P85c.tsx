@@ -4,7 +4,7 @@ export default function P85c() {
   return (
     <Slide backgroundColor="#020205" notes="AI 驱动的 CR 不仅仅是一个简单的检查工具，它是集成在 CI/CD 流水线中的核心环节。每当有代码提交（无论是人类还是 AI 代理），AI Coding 都会作为第一道防线，从架构、安全、性能和规范四个维度进行深度扫描。只有通过了 AI 评审的代码，才会进入人类终审阶段。下一页我们将进行一个实时演示。">
       <div className="flex flex-col justify-center h-full">
-        <h2 className="text-5xl mb-12 font-bold text-gemini-cyan italic">CI/CD 中的 AI 评审流水线</h2>
+        <h2 className="slide-title mb-12 font-bold text-gemini-cyan italic">CI/CD 中的 AI 评审流水线</h2>
         
         <div className="grid grid-cols-1 gap-8">
           <div className="flex justify-between items-center bg-white/5 p-8 rounded-3xl border border-white/10 relative overflow-hidden">
@@ -22,7 +22,7 @@ export default function P85c() {
             <div className="flex flex-col items-center gap-4 z-10">
               <div className="relative">
                 <div className="absolute inset-0 bg-gemini-purple/20 blur-xl rounded-full"></div>
-                <div className="w-24 h-24 bg-gemini-purple/20 rounded-full flex items-center justify-center text-4xl border-2 border-gemini-purple relative">🤖</div>
+                <div className="w-24 h-24 bg-gemini-purple/20 rounded-full flex items-center justify-center slide-title border-2 border-gemini-purple relative">🤖</div>
               </div>
               <div className="text-sm font-bold text-gemini-purple">AI Coding CR Agent</div>
             </div>

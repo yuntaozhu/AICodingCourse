@@ -6,7 +6,43 @@ declare global {
   var _postgresPool: Pool | undefined;
 }
 
-export function resolvePostgresPoolConfig(env: NodeJS.ProcessEnv) {
+export type PostgresPoolConfig = {
+  connectionString?: string;
+  host?: string;
+  user?: string;
+  /** pg SCRAM requires a string; never pass undefined. */
+  password?: string;
+  database?: string;
+  ssl?: { rejectUnauthorized: boolean };
+  max: number;
+  connectionTimeoutMillis: number;
+};
+
+/** True when env has either a URL or host+user+database+password. */
+export function hasPostgresCredentials(env: NodeJS.ProcessEnv = process.env): boolean {
+  const url =
+    env.DATABASE_URL ||
+    env.POSTGRES_URL ||
+    env.POSTGRES_PRISMA_URL ||
+    env.POSTGRES_URL_NON_POOLING;
+  if (url && String(url).trim()) return true;
+
+  const host = env.SQL_HOST || env.PGHOST || env.POSTGRES_HOST;
+  const user = env.SQL_USER || env.PGUSER || env.POSTGRES_USER;
+  const password = env.SQL_PASSWORD || env.PGPASSWORD || env.POSTGRES_PASSWORD;
+  const database = env.SQL_DB_NAME || env.PGDATABASE || env.POSTGRES_DATABASE;
+  return Boolean(
+    host &&
+      String(host).trim() &&
+      user &&
+      String(user).trim() &&
+      database &&
+      String(database).trim() &&
+      typeof password === "string"
+  );
+}
+
+export function resolvePostgresPoolConfig(env: NodeJS.ProcessEnv): PostgresPoolConfig {
   if (!env.SQL_HOST) {
     const connectionString =
       env.DATABASE_URL ||
@@ -31,7 +67,12 @@ export function resolvePostgresPoolConfig(env: NodeJS.ProcessEnv) {
 
   const host = env.SQL_HOST || env.PGHOST || env.POSTGRES_HOST;
   const user = env.SQL_USER || env.PGUSER || env.POSTGRES_USER;
-  const password = env.SQL_PASSWORD || env.PGPASSWORD || env.POSTGRES_PASSWORD;
+  const passwordRaw = env.SQL_PASSWORD || env.PGPASSWORD || env.POSTGRES_PASSWORD;
+  // SCRAM auth crashes with "client password must be a string" if password is undefined.
+  const password =
+    passwordRaw === undefined || passwordRaw === null
+      ? undefined
+      : String(passwordRaw);
   const database =
     env.SQL_DB_NAME || env.PGDATABASE || env.POSTGRES_DATABASE;
 
@@ -53,10 +94,36 @@ export function resolvePostgresPoolConfig(env: NodeJS.ProcessEnv) {
   };
 }
 
+export class PostgresConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PostgresConfigError";
+  }
+}
+
+export function assertPostgresCredentials(
+  env: NodeJS.ProcessEnv = process.env
+): void {
+  if (hasPostgresCredentials(env)) return;
+  throw new PostgresConfigError(
+    "缺少 Postgres 凭证：请复制 .env.example 为 .env，并设置 DATABASE_URL，或 SQL_HOST/SQL_USER/SQL_PASSWORD/SQL_DB_NAME（或 PGHOST/PGUSER/PGPASSWORD/PGDATABASE）。"
+  );
+}
+
 export const createPool = () => {
   if (!global._postgresPool) {
+    const cfg = resolvePostgresPoolConfig(process.env);
+    // Avoid pg SCRAM crash: never pass password: undefined into Pool.
+    if (!cfg.connectionString && cfg.password === undefined) {
+      cfg.password = "";
+    }
+    if (!hasPostgresCredentials(process.env)) {
+      console.warn(
+        "[db] No Postgres credentials in env — catalog/billing will fail until .env is configured (copy .env.example)."
+      );
+    }
     global._postgresPool = new Pool({
-      ...resolvePostgresPoolConfig(process.env),
+      ...cfg,
       idleTimeoutMillis: 15000,
       keepAlive: true,
       keepAliveInitialDelayMillis: 10000,

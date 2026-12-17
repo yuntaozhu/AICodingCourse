@@ -34,6 +34,21 @@ rg -n "(ghp_|sk-|PRIVATE KEY)" $(git diff --name-only origin/main...HEAD) && exi
 - 确认当前待合并 PR 为单个聚焦切面，Bugbot 高危红线提示已全部消解并留档记录。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：③决策与审批 · ④追踪与理解
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# git diff --shortstat
+# 密钥扫描 rg
+# 独立会话审查清单
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：自审自=黑盒；独立评审上下文才是闸④证据。
+- **外脑**：`BUGBOT_REVIEW_CHECKLIST.md`、`ASYNC_AGENT_PR_HANDOFF.md`、`_source-kb/m6/links.md` · 链接库 `_source-kb/m6/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

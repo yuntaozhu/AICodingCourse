@@ -23,7 +23,7 @@ export default function AgentHarnessSlide() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             ARXIV:2603.05344 · 从论文四层架构映射到系统五类 HARNESS
           </div>
-          <h2 className="text-3xl font-bold text-white mb-6">
+          <h2 className="slide-section font-bold text-white mb-6">
             为什么长程 AI Coding 可靠性 80% 取决于 <span className="text-gemini-purple">Harness 与 Context</span>？
           </h2>
 

@@ -6,7 +6,7 @@ export default function P76() {
       <Slide backgroundColor="#020205" notes="评估不应该只在 PR 提交时发生，而应该贯穿整个研发生命周期。持续评估（CE）是 AI Native 研发的新标准。无论是需求变更、代码更新，还是环境变化，系统都应该实时进行评估，确保业务意图的持续对齐。">
         {/* Main Slide */}
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-cyan italic">持续评估 (Continuous Evaluation)</h2>
+        <h2 className="slide-title mb-8 font-bold text-gemini-cyan italic">持续评估 (Continuous Evaluation)</h2>
         <div className="relative h-40 w-full flex items-center justify-between px-8">
           <div className="flex flex-col items-center gap-3 group cursor-pointer">
             <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center border border-white/20 group-hover:bg-gemini-cyan/20 transition-colors text-sm">需求</div>
@@ -54,7 +54,7 @@ export default function P76() {
       {/* Vertical Slide 1: The CE Pipeline Triggers */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-purple">持续评估触发器：何时评估？</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-purple">持续评估触发器：何时评估？</h3>
         <div className="space-y-4">
           <div className="flex items-center gap-6 p-5 bg-white/5 rounded-2xl border border-white/10 hover:border-gemini-cyan/50 transition-colors">
             <div className="text-2xl">🚀</div>
@@ -84,7 +84,7 @@ export default function P76() {
       {/* Vertical Slide 2: Drift Detection & Performance Monitoring */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-cyan">漂移检测：监控 AI 的“状态”</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-cyan">漂移检测：监控 AI 的“状态”</h3>
         <div className="grid grid-cols-2 gap-8">
           <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
             <h4 className="text-lg font-bold mb-4 text-gemini-purple">什么是“评估漂移”？</h4>

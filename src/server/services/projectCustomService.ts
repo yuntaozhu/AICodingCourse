@@ -1010,42 +1010,21 @@ export function evaluateGuidanceQuotaPolicy(input: {
     input.accessTier === "single_course" || input.accessTier === "self_paced";
 
   if (mode === "live_1on1") {
-    if (!isCohortOrStaff) {
-      return {
-        allowed: false,
-        status: 403,
-        error:
-          "「1 对 1 连线预约」仅向小班实战营或企业内训学员开放；当前账号请使用异步文字点评，或升级实战营。",
-      };
-    }
-    if (input.nonCancelledLast30Days >= 2) {
-      return {
-        allowed: false,
-        status: 429,
-        error: "每 30 天最多预约 2 次 1 对 1 连线，避免排队拥堵；已有问题可优先使用异步点评。",
-      };
-    }
-    return { allowed: true };
+    // Phase 3 not yet launched — honest gate regardless of entitlement.
+    return {
+      allowed: false,
+      status: 403,
+      error: "将在三期按实战营/企业内训容量定向开放",
+    };
   }
 
   if (mode === "milestone_gate") {
-    if (!isCohortOrStaff && !isSelfPaid) {
-      return {
-        allowed: false,
-        status: 403,
-        error:
-          "「关键里程碑审校」需先开通单课、自主学习卡或实战营；免费体验账号请先使用异步文字点评。",
-      };
-    }
-    const maxPer30Days = isCohortOrStaff ? 12 : 4;
-    if (input.nonCancelledLast30Days >= maxPer30Days) {
-      return {
-        allowed: false,
-        status: 429,
-        error: `当前学习方案每 30 天最多提交 ${maxPer30Days} 次关键里程碑审校，请先消化已批复项再提交。`,
-      };
-    }
-    return { allowed: true };
+    // Phase 2 not yet launched — honest gate regardless of entitlement.
+    return {
+      allowed: false,
+      status: 403,
+      error: "将在二期联动正式作业提交流程开放",
+    };
   }
 
   if (isCohortOrStaff) {

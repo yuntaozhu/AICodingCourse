@@ -54,3 +54,42 @@ $ git log --since="14 days ago" --name-only --pretty=format:"" | sort | uniq -c 
 **课堂演练建议**：把上面的 `Bad Prompt` 与 `Good Blueprint` 在同一分支起点分别跑一次，记录两轮修改波及到的文件个数，是建立边界直觉最直接的方法。
 ::::
 :::
+
+:::concept{id="m7-concept-ce-dyno-subtraction" requiresPriorHookId="m7-hook-loc-vanity"}
+::::slot{type="narrative"}
+### Coding Everything · 测功机口述与换代减法（CE_THICKEN）
+
+**Bad**：`统计本周 AI 多写了多少行，证明效率翻倍。`
+
+**Good**：`导出近 14 天 MTTV、部署返工率、首轮门禁通过率与单任务 Token；对 Top3 耦合文件写 ADR；列出换代后可废弃的 CoT 拐杖规则。`
+
+```bash
+git log --since="14 days ago" --name-only --pretty=format:"" | sort | uniq -c | sort -nr | head
+```
+
+冷却脱 AI：口述四真指标与一条减法规则。外脑：`ADR-ROI-BASELINE.md` · `_source-kb/m7/links.md`
+::::
+:::
+
+:::concept{id="m7-concept-ce-routing-table" requiresPriorHookId="m7-hook-loc-vanity"}
+::::slot{type="narrative"}
+### Coding Everything · 路由表与 ADR 最小模板（CE_ROUTING_TABLE）
+
+| 任务类 | 模型层 | 前缀冻结 | 禁止 |
+|---|---|---|---|
+| 字段抽取 / 分类 | 轻量 | System+Schema 置顶 | 时间戳进前缀 |
+| 跨文件架构审查 | 旗舰 | 仅 3 文件索引 | 整仓塞上下文 |
+| 换代回归 | 双半区同题 | 固定评测集 | 用 LOC 当通过标准 |
+
+```markdown
+# ADR-00X · 模块 X 解耦
+- 背景：14 天返工热点
+- 决策：抽出 Strategy 接口，AI 只改 adapter 文件
+- 后果：换模型时只改路由表，不改业务
+- 验真：tsc / test / 返工率周报
+```
+
+外脑：`ADR-ROI-BASELINE.md` · `_source-kb/m7/links.md`
+::::
+:::
+

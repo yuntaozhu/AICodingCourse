@@ -61,6 +61,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：什么时候应该触发模型升级（Escalate）？** 答：当轻量模型返回的 JSON 解析失败，或复杂多文件分析连续两次未能收敛时，再按路由策略切入高推理能力模型。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`KPI 禁用虚荣 LOC`、`ADR 是否立项`、`换代减法保留/废弃规则`
+- **本模块外脑/artefact 文件名**：`ADR-ROI-BASELINE.md`、`_source-kb/m7/links.md`
+- **源知识库**：见 `_source-kb/m7/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

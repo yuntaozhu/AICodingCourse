@@ -6,7 +6,7 @@ export default function P5() {
       {/* Main Slide */}
       <Slide notes="传统手写 RAG 切片容易破坏代码结构。Cursor 通过本地 @Codebase 语义索引 + 精准 @Files/@Folders/@Git 组合长上下文与 KV Cache，实现高召回、低噪音的跨文件理解。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-gemini-cyan">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-gemini-cyan">
             RAG 的进化：Cursor 精准上下文与全量推理
           </h2>
           <div className="grid grid-cols-2 gap-6">
@@ -64,7 +64,7 @@ export default function P5() {
       <Slide backgroundColor="#050505" notes="代码是强依赖图结构，盲目切片会丢掉长程类型与调用约束。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">TECHNICAL ANALYSIS 01</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">为什么“纯切片 RAG”在写代码时容易翻车？</h3>
+          <h3 className="slide-title mb-6 font-bold text-white">为什么“纯切片 RAG”在写代码时容易翻车？</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-xl border border-white/10">
               <div className="text-xs font-mono text-gemini-cyan mb-2">01 · BROKEN AST</div>
@@ -95,7 +95,7 @@ export default function P5() {
       <Slide backgroundColor="#050505" notes="Cursor 结合本地 AST 语义检索、精确符号引用与 Prompt KV Cache，兼顾召回率与低成本。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">THE CURSOR APPROACH</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">不用传统手写 RAG，Cursor 用什么？</h3>
+          <h3 className="slide-title mb-6 font-bold text-white">不用传统手写 RAG，Cursor 用什么？</h3>
           <div className="grid grid-cols-2 gap-6">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-gemini-cyan font-bold text-lg mb-3">1. 多跳工具检索 + 整文件精读</h4>
@@ -127,7 +127,7 @@ export default function P5() {
       <Slide backgroundColor="#050505" notes="真实案例：独立开发者在 Cursor 中跨端升级 SaaS 订阅计费体系。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">CURSOR CASE STUDY</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-title mb-6 font-bold text-white">
             案例：SaaS 产品“按量计费”跨端重构（零漏改）
           </h3>
           <div className="p-6 bg-[#0b0f19] rounded-2xl border border-gemini-cyan/25">

@@ -22,7 +22,7 @@ export default function WorkflowVsAgentSlide() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             01. WORKFLOW VS AGENT DECISION TREE · 确定性编排与自主边界
           </div>
-          <h2 className="text-3xl font-bold text-white mb-5">
+          <h2 className="slide-section font-bold text-white mb-5">
             能用确定性 Workflow 解决的任务，绝不上自由循环 Agent
           </h2>
 

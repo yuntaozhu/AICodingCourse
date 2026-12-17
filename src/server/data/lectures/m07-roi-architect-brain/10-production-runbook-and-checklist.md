@@ -33,6 +33,20 @@ git log --since="30 days ago" --oneline | rg -i "revert|hotfix|rollback" | wc -l
 - 检查系统提示词静态部分已置顶复用缓存，且上游 429/5xx 错误具备可控降级与熔断上限。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：②反馈与验真 · ③决策与审批
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# MTTV / 返工率看板查询
+# git log 耦合热点
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：换代减法 / 快慢变量：外脑与 ADR 才是资产，非代码行数。
+- **外脑**：`ADR-ROI-BASELINE.md`、`_source-kb/m7/links.md` · 链接库 `_source-kb/m7/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

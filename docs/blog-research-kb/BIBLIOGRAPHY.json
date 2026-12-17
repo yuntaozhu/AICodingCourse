@@ -1,0 +1,465 @@
+[
+  {
+    "id": "agarwal-sen-ai-overviews-2026",
+    "title": "AI Overviews and External Click Behavior: A Randomized Field Experiment",
+    "authors": [
+      "Agarwal",
+      "Sen"
+    ],
+    "year": 2026,
+    "venue": "SSRN",
+    "url": "https://papers.ssrn.com/",
+    "access": "metadata",
+    "keyClaims": [
+      "AI Overviews cut organic CTR ~39.8%",
+      "Zero-click searches rise to ~73%",
+      "How-to and encyclopedic content hit hardest"
+    ],
+    "antiPatterns": [
+      "Write evergreen How-to for SEO volume"
+    ]
+  },
+  {
+    "id": "chapekis-pew-ai-summaries-2026",
+    "title": "AI Summary Pages and User Click Behavior",
+    "authors": [
+      "Chapekis et al."
+    ],
+    "year": 2026,
+    "venue": "Pew / arXiv:2608.04831",
+    "url": "https://arxiv.org/abs/2608.04831",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2608.04831",
+    "keyClaims": [
+      "Link CTR roughly halves with AI summaries",
+      "Citation clicks inside summaries ~1%"
+    ],
+    "antiPatterns": [
+      "Optimize for AI-summary citation click-through as primary KPI"
+    ],
+    "localPath": "sources/chapekis-pew-ai-summaries-2026.bin"
+  },
+  {
+    "id": "geo-kdd-2024",
+    "title": "GEO: Generative Engine Optimization",
+    "authors": [
+      "Aggarwal et al."
+    ],
+    "year": 2024,
+    "venue": "KDD 2024 / arXiv:2311.09735",
+    "url": "https://arxiv.org/abs/2311.09735",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2311.09735",
+    "keyClaims": [
+      "Keyword stuffing can reduce visibility ~8.3%",
+      "Hard evidence and citations lift AI visibility 30–40%"
+    ],
+    "antiPatterns": [
+      "Keyword-stuffed SEO pages"
+    ],
+    "localPath": "sources/geo-kdd-2024.bin"
+  },
+  {
+    "id": "doshi-hauser-creativity-2024",
+    "title": "Generative AI enhances individual creativity but reduces the collective diversity of novel content",
+    "authors": [
+      "Doshi",
+      "Hauser"
+    ],
+    "year": 2024,
+    "venue": "Science Advances 10(28):eadn5290",
+    "url": "https://doi.org/10.1126/sciadv.adn5290",
+    "access": "oa",
+    "downloadUrl": "https://www.science.org/doi/pdf/10.1126/sciadv.adn5290",
+    "keyClaims": [
+      "Individual novelty up; collective semantic diversity shrinks"
+    ],
+    "antiPatterns": [
+      "AI drafts outlines for every post"
+    ]
+  },
+  {
+    "id": "shumailov-model-collapse-2024",
+    "title": "AI models collapse when trained on recursively generated data",
+    "authors": [
+      "Shumailov et al."
+    ],
+    "year": 2024,
+    "venue": "Nature",
+    "url": "https://doi.org/10.1038/s41586-024-07566-y",
+    "access": "oa",
+    "downloadUrl": "https://www.nature.com/articles/s41586-024-07566-y.pdf",
+    "keyClaims": [
+      "Recursive synthetic training loses long-tail events"
+    ],
+    "antiPatterns": [
+      "Publish only AI-rewritten consensus content"
+    ],
+    "localPath": "sources/shumailov-model-collapse-2024.pdf"
+  },
+  {
+    "id": "li-banks-ai-slop-2026",
+    "title": "Defective, Amplified, Contested: Folk Conceptualizations of AI Slop",
+    "authors": [
+      "Li",
+      "Banks"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2610.14231",
+    "url": "https://arxiv.org/abs/2610.14231",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2610.14231",
+    "keyClaims": [
+      "Slop = fluent but unverifiable + algorithmic amplification"
+    ],
+    "antiPatterns": [
+      "High-frequency low-evidence posting"
+    ],
+    "localPath": "sources/li-banks-ai-slop-2026.bin"
+  },
+  {
+    "id": "del-rio-chanona-so-2024",
+    "title": "Large language models reduce public knowledge sharing on online Q&A platforms",
+    "authors": [
+      "del Rio-Chanona et al."
+    ],
+    "year": 2024,
+    "venue": "PNAS Nexus 3(9):pgae400",
+    "url": "https://doi.org/10.1093/pnasnexus/pgae400",
+    "access": "oa",
+    "downloadUrl": "https://academic.oup.com/pnasnexus/article-pdf/3/9/pgae400/59357708/pgae400.pdf",
+    "keyClaims": [
+      "Stack Overflow contribution fell ~25% within 6 months of ChatGPT"
+    ],
+    "antiPatterns": [
+      "Rely on open Q&A spillover traffic"
+    ]
+  },
+  {
+    "id": "manzoor-training-compensation-2026",
+    "title": "Paying Creators for Training Data Can Increase AI Displacement",
+    "authors": [
+      "Manzoor",
+      "Yang",
+      "Yao"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2611.20204",
+    "url": "https://arxiv.org/abs/2611.20204",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2611.20204",
+    "keyClaims": [
+      "Training-data fees may accelerate displacement in some equilibria"
+    ],
+    "antiPatterns": [
+      "Bet monetization solely on AI training royalties"
+    ],
+    "localPath": "sources/manzoor-training-compensation-2026.bin"
+  },
+  {
+    "id": "genai-platform-regulation-2026",
+    "title": "Content Platform GenAI Regulation via Compensation",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2604.06194",
+    "url": "https://arxiv.org/abs/2604.06194",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2604.06194",
+    "keyClaims": [
+      "Direct rewards for human high-value originals beat brittle AI detectors"
+    ],
+    "antiPatterns": [
+      "Trust AI detectors as publish gates"
+    ],
+    "localPath": "sources/genai-platform-regulation-2026.bin"
+  },
+  {
+    "id": "hci-ai-rewrite-trust-2026",
+    "title": "AI Rewriting vs Human Writing: Perceived Trust and Transparency",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2611.06660",
+    "url": "https://arxiv.org/abs/2611.06660",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2611.06660",
+    "keyClaims": [
+      "Readers often cannot tell polished AI rewrite from human prose"
+    ],
+    "antiPatterns": [
+      "Treat fluent prose as proof of authorship"
+    ],
+    "localPath": "sources/hci-ai-rewrite-trust-2026.bin"
+  },
+  {
+    "id": "schilke-reimann-transparency-2025",
+    "title": "The transparency dilemma: How AI disclosure erodes trust",
+    "authors": [
+      "Schilke",
+      "Reimann"
+    ],
+    "year": 2025,
+    "venue": "OBHDP Vol. 188",
+    "url": "https://doi.org/10.1016/j.obhdp.2025.104404",
+    "access": "metadata",
+    "keyClaims": [
+      "Per-piece AI labels reduce trust even when quality scores match"
+    ],
+    "antiPatterns": [
+      "Per-article AI-assisted badges"
+    ]
+  },
+  {
+    "id": "toff-simon-ai-disclosure-news-2025",
+    "title": "Or They Could Just Not Use It?: The Dilemma of AI Disclosure for Audience Trust in News",
+    "authors": [
+      "Toff",
+      "Simon"
+    ],
+    "year": 2025,
+    "venue": "IJPP 30(4)",
+    "url": "https://doi.org/10.1177/19401612241227379",
+    "access": "metadata",
+    "keyClaims": [
+      "News AI disclosure can harm institutional trust"
+    ],
+    "antiPatterns": [
+      "Loud per-story AI disclaimers"
+    ]
+  },
+  {
+    "id": "full-disclosure-less-trust-2026",
+    "title": "Full Disclosure, Less Trust? How Detail about AI Use Affects Readers",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2601.09620",
+    "url": "https://arxiv.org/abs/2601.09620",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2601.09620",
+    "keyClaims": [
+      "Site-level principles + on-demand provenance beat top-of-article detail labels"
+    ],
+    "antiPatterns": [
+      "Verbose AI use banners on every post"
+    ],
+    "localPath": "sources/full-disclosure-less-trust-2026.bin"
+  },
+  {
+    "id": "disclosure-bias-ai-reviewers-2026",
+    "title": "Disclosure Bias in AI Reviewers",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2611.30410",
+    "url": "https://arxiv.org/abs/2611.30410",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2611.30410",
+    "keyClaims": [
+      "Declaring AI-agent authorship tanks scores; light polish disclosure does not"
+    ],
+    "antiPatterns": [
+      "Claim agent-autonomous writing publicly"
+    ],
+    "localPath": "sources/disclosure-bias-ai-reviewers-2026.bin"
+  },
+  {
+    "id": "cjr-ai-search-citation-2025",
+    "title": "AI Search Has a Citation Problem",
+    "authors": [
+      "Jaźwińska",
+      "Chandrasekar"
+    ],
+    "year": 2025,
+    "venue": "Columbia Journalism Review / Tow Center",
+    "url": "https://www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php",
+    "access": "oa",
+    "keyClaims": [
+      "Systematic citation failures across AI search engines"
+    ],
+    "antiPatterns": [
+      "Assume AI search will correctly credit originals"
+    ]
+  },
+  {
+    "id": "ax-new-aeo-2026",
+    "title": "AX is the New AEO",
+    "authors": [
+      "Finder",
+      "Elovic",
+      "Shalev",
+      "Yosef"
+    ],
+    "year": 2026,
+    "venue": "arXiv:2609.34951",
+    "url": "https://arxiv.org/abs/2609.34951",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2609.34951",
+    "keyClaims": [
+      "37,927 agent journeys; memory answers fall to 7–10%; readable drill-down wins",
+      "Find/Read/Act layers"
+    ],
+    "antiPatterns": [
+      "SPA-only HTML with empty body for agents"
+    ],
+    "localPath": "sources/ax-new-aeo-2026.bin"
+  },
+  {
+    "id": "explorable-theorems-2026",
+    "title": "Explorable Theorems: Making Written Theorems Explorable by Grounding Them in Formal Representations",
+    "authors": [
+      "Kambhamettu et al."
+    ],
+    "year": 2026,
+    "venue": "arXiv:2604.02598",
+    "url": "https://arxiv.org/abs/2604.02598",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2604.02598",
+    "keyClaims": [
+      "Formal grounding beats free chatbot for deep understanding"
+    ],
+    "antiPatterns": [
+      "Page chatbot as the only interactivity"
+    ],
+    "localPath": "sources/explorable-theorems-2026.bin"
+  },
+  {
+    "id": "evaluating-interactivity-2026",
+    "title": "Evaluating Interactivity: Toward Automated Assessment of AI-Generated Explorable Explanations",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2606.31012",
+    "url": "https://arxiv.org/abs/2606.31012",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2606.31012",
+    "keyClaims": [
+      "Larger models do not automatically yield better interactive quality"
+    ],
+    "antiPatterns": [
+      "Assume bigger LLM = better explorable UX"
+    ],
+    "localPath": "sources/evaluating-interactivity-2026.bin"
+  },
+  {
+    "id": "genui-tech-debt-2026",
+    "title": "Hidden Technical Debt in Generative (GenUI) and Malleable User Interfaces",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2604.16354",
+    "url": "https://arxiv.org/abs/2604.16354",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2604.16354",
+    "keyClaims": [
+      "Unconstrained GenUI accumulates state drift and debt"
+    ],
+    "antiPatterns": [
+      "Per-page custom generated UIs"
+    ],
+    "localPath": "sources/genui-tech-debt-2026.bin"
+  },
+  {
+    "id": "malleable-ai-probe-2026",
+    "title": "A Design Probe of Malleable AI Interfaces",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2605.11149",
+    "url": "https://arxiv.org/abs/2605.11149",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2605.11149",
+    "keyClaims": [
+      "Products become flexible data layers; user-shaped views become primary"
+    ],
+    "antiPatterns": [
+      "Lock every reader into one rigid layout without a stable data layer"
+    ],
+    "localPath": "sources/malleable-ai-probe-2026.bin"
+  },
+  {
+    "id": "ink-switch-malleable-2025",
+    "title": "Malleable Software: Restoring User Agency in a World of Locked-Down Apps",
+    "authors": [
+      "Litt",
+      "Horowitz",
+      "van Hardenberg",
+      "Matthews"
+    ],
+    "year": 2025,
+    "venue": "Ink & Switch",
+    "url": "https://www.inkandswitch.com/essay/malleable-software/",
+    "access": "oa",
+    "keyClaims": [
+      "Gentle slope + open the hood; kitchen-knife primitives over avocado slicers"
+    ],
+    "antiPatterns": [
+      "One-off closed interactive apps per article"
+    ]
+  },
+  {
+    "id": "appleton-dark-forest",
+    "title": "The Dark Forest and Generative AI",
+    "authors": [
+      "Maggie Appleton"
+    ],
+    "year": 2023,
+    "venue": "Essay",
+    "url": "https://maggieappleton.com/ai-dark-forest",
+    "access": "oa",
+    "keyClaims": [
+      "Reverse Turing test: fluency is not enough; lived trajectory matters"
+    ],
+    "antiPatterns": [
+      "Generic fluent AI voice without lived evidence"
+    ]
+  },
+  {
+    "id": "nlweb-microsoft-2025",
+    "title": "NLWeb (Natural Language Web)",
+    "authors": [
+      "R.V. Guha et al."
+    ],
+    "year": 2025,
+    "venue": "Microsoft",
+    "url": "https://github.com/microsoft/NLWeb",
+    "access": "oa",
+    "keyClaims": [
+      "Sites as conversational endpoints reusing RSS/Schema.org"
+    ],
+    "antiPatterns": [
+      "Outsource all Q&A to external crawlers only"
+    ]
+  },
+  {
+    "id": "so-roles-2026",
+    "title": "Follow-up on LLM impact on Q&A contributor roles",
+    "authors": [],
+    "year": 2026,
+    "venue": "arXiv:2609.38563",
+    "url": "https://arxiv.org/abs/2609.38563",
+    "access": "oa",
+    "downloadUrl": "https://arxiv.org/pdf/2609.38563",
+    "keyClaims": [
+      "High-value core producers decline while low-value volume may rise"
+    ],
+    "antiPatterns": [
+      "Chase answer volume over acceptance quality"
+    ],
+    "localPath": "sources/so-roles-2026.bin"
+  },
+  {
+    "id": "kosch-chi-writing-2026",
+    "title": "How Did Writing Change At CHI? 44 Years Before and After LLMs",
+    "authors": [
+      "Kosch",
+      "Welsch",
+      "Hedderich",
+      "Katins"
+    ],
+    "year": 2026,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/",
+    "access": "metadata",
+    "keyClaims": [
+      "Ban-lists of AI words cannot separate real style from topic drift"
+    ],
+    "antiPatterns": [
+      "Detect authorship via AI-word blacklists alone"
+    ]
+  }
+]

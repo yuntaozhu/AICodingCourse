@@ -110,6 +110,12 @@ export default function P12d() {
           "确认根目录 .cursorignore 已屏蔽 dist/、node_modules/、*.lock、.env*，保证 @Codebase 召回纯净。",
           "新开一条独立对话，精准 @ 挂载 3 个核心文件：共享类型 + 服务端路由 + 回归测试文件。",
           "先让 Agent 对齐枚举值再改 UI 展示，最后运行 tsc 与对应单测验证零遗漏。",
+          "改完立刻关掉长会话；下一任务新开 Chat，避免旧路径污染。",
+        ],
+        checkpoints: [
+          "@Codebase 结果不含 dist/lock；",
+          "挂载文件 ≤ 契约所需最小集；",
+          "tsc + 相关单测一次过。",
         ],
         snippetLabel: "高信噪比跨模块投喂指令",
         snippet: `[New Chat] @src/types/order.ts @server/routes/orders.ts @tests/orders.test.ts
@@ -124,6 +130,12 @@ export default function P12d() {
           "上下文不足：只 @ 了前端组件没 @ 后端路由，AI 凭空臆造接口字段（如把 discountBps 猜成 discountRate）。",
           "上下文过多/噪音：未配置 .cursorignore 或一次挂载 30 个文件，锁文件与打包日志挤爆预算导致遗漏关键约束。",
           "上下文过时：在 40 轮老对话里继续重构，Agent 被前 20 轮的已废弃路径与旧报错带偏。",
+          "把三类故障混在同一会话里「顺便修」，越修越偏。",
+        ],
+        checkpoints: [
+          "出现臆造字段名；",
+          "Token 飙升但约束丢失；",
+          "对话轮次过长仍不新开。",
         ],
         snippetLabel: "典型错误对话特征",
         snippet: `@Codebase (未忽略 dist/ 与 package-lock.json)

@@ -34,6 +34,20 @@ grep -qE '^dist/?$' .cursorignore || echo '[WARN] 建议将 dist/ 加入 .cursor
 - 已确认 `.cursorignore` 屏蔽构建目录与真实 `.env`，且未泄露硬编码凭据。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：①意图与权限
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# 统计 @ 文件总 Token 估算
+# 核对 .cursorignore 生效
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：高信噪上下文=权限与意图输入，非塞越多越好。
+- **外脑**：`CONTEXT_HANDOFF_SUMMARY.md`、`_source-kb/m2/links.md` · 链接库 `_source-kb/m2/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

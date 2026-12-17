@@ -17,7 +17,7 @@ export default function Module8() {
           <div className="text-xs font-mono text-gemini-cyan tracking-widest mb-3">
             Module 8 · Track 2 收官 · Long-Horizon Coding Harness
           </div>
-          <h1 className="text-4xl sm:text-5xl mb-4 leading-tight text-white font-bold">
+          <h1 className="slide-title mb-4 leading-tight text-white font-bold">
             长程软件任务的{" "}
             <span className="text-gemini-purple">Harness 与多 Coding Agent 协同</span>
           </h1>
@@ -123,7 +123,7 @@ export default function Module8() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             01. UNIFIED HARNESS TAXONOMY · 模块边界与既有能力映射
           </div>
-          <h2 className="text-3xl font-bold text-white mb-6">
+          <h2 className="slide-section font-bold text-white mb-6">
             避免重复讲授：M8 只补“跨会话、并发 Worktree 与长程总装”
           </h2>
 

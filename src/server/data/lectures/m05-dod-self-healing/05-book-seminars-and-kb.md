@@ -110,3 +110,32 @@ def assert_sqlite_scalar_and_physics(conn, max_speed_mps=9.0):
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m5-concept-source-kb" requiresPriorHookId="m5-hook-reward-hacking"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m5/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **7 Habits of Highly Effective AI Coding**（paper/oa）：`m5/papers/sonarsource-7-habits-ai-coding.pdf` · https://www.sonarsource.com/7-habits-of-highly-effective-ai-coding-ebook.pdf
+- **Good Practice Guide for Code Development in AI Solutions in Health**（paper/oa）：`m5/papers/iasalut-ai-code-good-practice.pdf` · https://iasalut.cat/wp-content/uploads/2023/05/Good-practice-guide-for-code-development-in-Artificial-Intelligence-solutions-in-health.pdf
+- **AI for scientific coding (2410.02156)**（paper/oa）：`m5/papers/paper-ai-coding-scientific-2410.pdf` · https://arxiv.org/abs/2410.02156
+- **mdayan8/everything-about-loop-engineering**（repo/repo）：`m5/repos/mdayan8_everything-about-loop-engineering.md` · https://github.com/mdayan8/everything-about-loop-engineering
+- **Lling0000/Vibe_coding_guide**（repo/repo）：`m5/repos/Lling0000_Vibe_coding_guide.md` · https://github.com/Lling0000/Vibe_coding_guide
+- **Let's Verify Step by Step (arXiv:2305.20050)**（paper/oa）：`m1/papers/paper-lets-verify-step-by-step.pdf` · https://arxiv.org/abs/2305.20050
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

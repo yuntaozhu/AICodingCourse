@@ -9,7 +9,7 @@ export default function P33() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             REAL-TIME CONTEXT · 消除过时 API 幻觉
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white text-center">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white text-center">
             MCP + @Docs：<span className="text-gemini-cyan">让 Cursor 实时读取最新文档</span>
           </h2>
           <div className="grid grid-cols-2 gap-8 items-stretch">
@@ -49,7 +49,7 @@ export default function P33() {
       <Slide backgroundColor="#050814" notes="对比零散网页复制粘贴与 MCP 结构化文档拉取的效率差异。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-xs font-mono text-gemini-cyan mb-2">REAL-TIME SDK ANCHORING</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">外部文档注入的三种标准方式</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">外部文档注入的三种标准方式</h3>
           <div className="grid grid-cols-3 gap-5">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xs font-mono text-gemini-cyan mb-2">@Docs 自定义索引</div>
@@ -77,7 +77,7 @@ export default function P33() {
       <Slide backgroundColor="#050814" notes="如何让 Cursor 读懂你的业务私有规范与历史决策。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-xs font-mono text-gemini-purple mb-2">PRIVATE KNOWLEDGE ANCHORING</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">私有业务知识：让团队经验沉淀进仓库</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">私有业务知识：让团队经验沉淀进仓库</h3>
           <div className="grid grid-cols-2 gap-6">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-2 text-gemini-cyan">docs/specs 与 ADR 决策记录</h4>

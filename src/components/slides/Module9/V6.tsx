@@ -1,6 +1,7 @@
 import Slide from "@/components/Slide";
 import { CopySnippetButton } from "@/components/sandboxes/SandboxFrame";
 import { stopRevealKey, stopRevealWheel } from "@/components/sandboxes/revealEvents";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 import {
   ArrowUpRight,
   BookOpen,
@@ -21,6 +22,8 @@ interface LiteratureResource {
   secondaryLabel?: string;
   moduleRef: string;
   accent: "cyan" | "purple" | "emerald" | "amber";
+  /** Path under lectures/_source-kb when OA mirror exists */
+  localMirror?: string;
 }
 
 const LITERATURE_RESOURCES: LiteratureResource[] = [
@@ -46,6 +49,7 @@ const LITERATURE_RESOURCES: LiteratureResource[] = [
     pdfUrl: "https://www.sonarsource.com/7-habits-of-highly-effective-ai-coding-ebook.pdf",
     moduleRef: "M5 · M6 · Lab 09",
     accent: "amber",
+    localMirror: "m5/papers/sonarsource-7-habits-ai-coding.pdf",
   },
   {
     id: "arxiv-2410-02156",
@@ -56,6 +60,7 @@ const LITERATURE_RESOURCES: LiteratureResource[] = [
     pdfUrl: "https://arxiv.org/pdf/2410.02156",
     moduleRef: "M1 · M5",
     accent: "purple",
+    localMirror: "m5/papers/paper-ai-coding-scientific-2410.pdf",
   },
   {
     id: "iasalut-good-practice",
@@ -67,6 +72,7 @@ const LITERATURE_RESOURCES: LiteratureResource[] = [
       "https://iasalut.cat/wp-content/uploads/2023/05/Good-practice-guide-for-code-development-in-Artificial-Intelligence-solutions-in-health.pdf",
     moduleRef: "M5 · P67b",
     accent: "emerald",
+    localMirror: "m5/papers/iasalut-ai-code-good-practice.pdf",
   },
   {
     id: "arxiv-2603-05344",
@@ -77,6 +83,7 @@ const LITERATURE_RESOURCES: LiteratureResource[] = [
     pdfUrl: "https://arxiv.org/pdf/2603.05344",
     moduleRef: "M2 · M4 · Lab 06",
     accent: "cyan",
+    localMirror: "m2/papers/paper-opendev-terminal-agents.pdf",
   },
   {
     id: "vibe-coders-handbook",
@@ -89,6 +96,7 @@ const LITERATURE_RESOURCES: LiteratureResource[] = [
     secondaryLabel: "在线章节",
     moduleRef: "M9 · Lab 07",
     accent: "purple",
+    localMirror: "m9/papers/the-vibe-coders-handbook-2026.pdf",
   },
 ];
 
@@ -138,7 +146,7 @@ export default function V6() {
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <div className="text-xs font-mono text-gemini-cyan tracking-widest">
-              MODULE 9 · RESOURCES &amp; CHEAT SHEETS · 文献直链与工作流速查
+              MODULE 9 · RESOURCES · 文献直链 · _source-kb/m9/links.md
             </div>
             <div className="flex items-center gap-3 text-xs font-mono">
               <button
@@ -161,11 +169,12 @@ export default function V6() {
             </div>
           </div>
 
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <h2 className="slide-title font-bold text-white mb-2">
             Resources &amp; Cheat Sheets：
             <span className="text-gemini-cyan">原版文献 PDF</span> 与{" "}
             <span className="text-gemini-purple">AI 时代工作流速查卡</span>
           </h2>
+          <SourceKbCallout moduleCode="M9" className="mb-3" maxItems={3} />
 
           {/* 12-Col Split */}
           <div className="grid grid-cols-12 gap-4 items-stretch">
@@ -194,6 +203,19 @@ export default function V6() {
                       <p className="text-[10px] text-slate-300 leading-relaxed mt-1.5">
                         {item.keyTakeaway}
                       </p>
+                      {item.localMirror ? (
+                        <p className="text-[10px] font-mono text-emerald-300/80 mt-1 mb-0 truncate">
+                          <a
+                            href={`/source-kb/${item.localMirror}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            /source-kb/{item.localMirror}
+                          </a>
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
@@ -297,7 +319,7 @@ export default function V6() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             CHEAT SHEET APPENDIX · 反模式纠偏与 Cursor / 质量门禁指令速查
           </div>
-          <h2 className="text-3xl font-bold text-white mb-5">
+          <h2 className="slide-section font-bold text-white mb-5">
             AI 时代开发者：避坑速查矩阵与终端核对单
           </h2>
 

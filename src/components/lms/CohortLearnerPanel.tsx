@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  Award,
+  Bot,
   Calendar,
   Clock,
   Download,
   FileCheck2,
+  RefreshCw,
   Send,
   ShieldCheck,
   Upload,
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import { COURSE_MODULES } from "@/data/courseCurriculum";
+import { COURSE_SKILLS } from "@/data/courseSkills";
 import type {
   EvidenceTraceabilityChain,
   TraceableEvalSummary,
@@ -33,6 +37,8 @@ import {
 } from "@/lib/apiClient";
 import type { ThreeStateModuleProgress } from "@/data/lessonBlueprints";
 import ThreeStateProgressStrip from "@/components/course/ThreeStateProgressStrip";
+import { useModuleAccessGate } from "@/lib/useModuleAccessGate";
+import { useNativeConfirm } from "@/shared/ui/useNativeConfirm";
 
 interface CohortLearnerPanelProps {
   onOpenBilling: () => void;
@@ -40,16 +46,65 @@ interface CohortLearnerPanelProps {
 }
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
-  submitted: { label: "待老师批改", cls: "text-gemini-cyan" },
-  changes_requested: { label: "已退回待重交", cls: "text-amber-300" },
-  approved: { label: "已审核通过", cls: "text-emerald-300" },
+  submitted: { label: "待老师批改", cls: "text-sky-700" },
+  changes_requested: { label: "已退回待重交", cls: "text-amber-700" },
+  approved: { label: "已审核通过", cls: "text-emerald-700" },
 };
+
+const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
+const DOC_EXTENSIONS = ["md", "txt", "pdf", "json", "zip"];
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_DOC_BYTES = 3 * 1024 * 1024;
+
+function getFileExtension(name: string): string {
+  const idx = name.lastIndexOf(".");
+  return idx >= 0 ? name.slice(idx + 1).toLowerCase() : "";
+}
+
+/** 返回 null 表示通过；否则返回面向用户的错误文案。图片 ≤2MB，文档 ≤3MB。 */
+function validateAttachment(file: File): string | null {
+  const ext = getFileExtension(file.name);
+  const isImage = IMAGE_EXTENSIONS.includes(ext) || file.type.startsWith("image/");
+  const isDoc = DOC_EXTENSIONS.includes(ext);
+  if (!isImage && !isDoc) {
+    return `不支持的附件类型 .${ext || "?"}，仅支持图片（${IMAGE_EXTENSIONS.join("/")}）与文档（${DOC_EXTENSIONS.join("/")}）。`;
+  }
+  if (file.size === 0) return "附件为空文件，请重新选择。";
+  if (isImage && file.size > MAX_IMAGE_BYTES) {
+    return `图片 ${(file.size / 1024 / 1024).toFixed(2)}MB 超过 2MB 上限，请压缩后再试。`;
+  }
+  if (!isImage && file.size > MAX_DOC_BYTES) {
+    return `文档 ${(file.size / 1024 / 1024).toFixed(2)}MB 超过 3MB 上限，请压缩后再试或改填 GitHub 链接。`;
+  }
+  return null;
+}
+
+/** FileReader.readAsDataURL → 纯 base64（去掉 data:*;base64, 前缀）。 */
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("读取附件失败，请重新选择文件。"));
+    reader.onabort = () => reject(new Error("附件读取已取消。"));
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const commaIdx = result.indexOf(",");
+      if (commaIdx < 0) {
+        reject(new Error("附件编码失败，请重新选择文件。"));
+        return;
+      }
+      resolve(result.slice(commaIdx + 1));
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function CohortLearnerPanel({
   onOpenBilling,
   onJumpToModule,
 }: CohortLearnerPanelProps) {
   const { session } = useAuth();
+  const { confirm, dialog: confirmDialog } = useNativeConfirm();
+  const { openModuleOrBilling } = useModuleAccessGate(onOpenBilling);
   const [loading, setLoading] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
   const [blobUploadEnabled, setBlobUploadEnabled] = useState(false);
@@ -80,10 +135,14 @@ export default function CohortLearnerPanel({
   const [blockedAudit, setBlockedAudit] = useState<StaticAuditResultPayload | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [threeStateProgress, setThreeStateProgress] = useState<ThreeStateModuleProgress | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [resubmitOfId, setResubmitOfId] = useState<number | null>(null);
+  const [submitWarnings, setSubmitWarnings] = useState<StaticAuditRunRecord["findingsJson"]>([]);
 
   const loadCohorts = async () => {
     if (!session) return;
     setLoading(true);
+    setLoadError(null);
     try {
       const [data, wsRes] = await Promise.all([
         fetchMyCohorts(),
@@ -101,16 +160,19 @@ export default function CohortLearnerPanel({
       if (wsRes) {
         setWorkspaces(wsRes.workspaces);
       }
-      if (data.cohorts[0] && selectedCohortId === "") {
+      // 保留用户当前选中的班期；若已不存在（退班/归档）则回退到第一个。
+      const stillValid = data.cohorts.some((c) => c.id === selectedCohortId);
+      if (data.cohorts[0] && !stillValid) {
         setSelectedCohortId(data.cohorts[0].id);
         const firstMs = data.cohorts[0].milestones[0];
-        if (firstMs) {
-          setSelectedMilestoneId(firstMs.id);
-          setSelectedModuleId(firstMs.moduleId);
-        }
+        setSelectedMilestoneId(firstMs ? firstMs.id : "");
+        if (firstMs) setSelectedModuleId(firstMs.moduleId);
+      } else if (!data.cohorts[0]) {
+        setSelectedCohortId("");
+        setSelectedMilestoneId("");
       }
-    } catch {
-      // ignore cleanly
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "加载班级与作业记录失败，请检查网络后重试。");
     } finally {
       setLoading(false);
     }
@@ -144,14 +206,14 @@ export default function CohortLearnerPanel({
   if (!session) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center space-y-4">
-        <h2 className="text-xl font-bold text-white">登录后查看您的班级课表与作业批改记录</h2>
-        <p className="text-xs text-slate-400">
+        <h2 className="text-xl font-bold text-slate-900">登录后查看您的班级课表与作业批改记录</h2>
+        <p className="text-xs text-slate-600">
           自助学习账号也可在此查看已提交的模块作业与实验记录。
         </p>
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("app:open-login"))}
-          className="px-4 py-2 rounded-xl bg-gemini-cyan text-slate-950 font-semibold text-xs cursor-pointer"
+          className="px-4 py-2 rounded-xl bg-sky-700 text-white font-semibold text-xs cursor-pointer"
         >
           立即登录账号
         </button>
@@ -161,9 +223,79 @@ export default function CohortLearnerPanel({
 
   const activeCohort = cohorts.find((c) => c.id === selectedCohortId) || cohorts[0];
 
-  const handleSelectMilestone = (msId: number, modId: string, msTitle: string) => {
+  // 认证技能墙数据：来自老师批改授予（reviews.grantedSkillId），同一技能取最早授予记录。
+  const grantedSkills = new Map<string, { date: string; source: string }>();
+  for (const sub of submissions) {
+    for (const rev of reviewsBySub[sub.id] || []) {
+      if (!rev.grantedSkillId || rev.decision !== "approved") continue;
+      const prev = grantedSkills.get(rev.grantedSkillId);
+      const date = rev.createdAt.slice(0, 10);
+      if (!prev || date < prev.date) {
+        grantedSkills.set(rev.grantedSkillId, { date, source: sub.artifactTitle });
+      }
+    }
+  }
+
+  const handleSwitchCohort = (cohortId: number) => {
+    if (cohortId === selectedCohortId) return;
+    const next = cohorts.find((c) => c.id === cohortId);
+    setSelectedCohortId(cohortId);
+    // 里程碑属于班期：切换班期时必须清掉旧绑定，避免把 A 班里程碑提交到 B 班。
+    const firstMs = next?.milestones[0];
+    setSelectedMilestoneId(firstMs ? firstMs.id : "");
+    if (firstMs) setSelectedModuleId(firstMs.moduleId);
+    setResubmitOfId(null);
+    setNotice(null);
+    setBlockedAudit(null);
+  };
+
+  const handleSelectMilestone = async (
+    cohortId: number,
+    msId: number,
+    modId: string,
+    msTitle: string,
+  ) => {
+    // 重交自动带入：取该里程碑最近一次提交 + 其证据快照，减少重复录入。
+    const previous = submissions
+      .filter((s) => s.milestoneId === msId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+
+    if (previous) {
+      const formDirty = Boolean(artifactText.trim() || artifactTitle.trim());
+      const sameTarget = resubmitOfId === previous.id;
+      if (formDirty && !sameTarget) {
+        const ok = await confirm("表单中已有未提交内容，带入上次提交会覆盖它们，是否继续？", {
+          title: "覆盖未提交内容",
+          confirmLabel: "覆盖并带入",
+        });
+        if (!ok) return;
+      }
+    }
+
+    setNotice(null);
+    setBlockedAudit(null);
+    setSelectedCohortId(cohortId);
     setSelectedMilestoneId(msId);
     setSelectedModuleId(modId);
+
+    if (previous) {
+      const ev = evidenceBySub[previous.id];
+      setArtifactTitle(previous.artifactTitle);
+      setArtifactText(previous.artifactText);
+      setArtifactUrl(previous.artifactUrl ?? "");
+      setChangedFilesText((ev?.changedFilesJson ?? []).join("\n"));
+      setDiffSummary(ev?.diffSummary ?? "");
+      setTestCommandLog(ev?.testCommandLog ?? "");
+      setSelectedWorkspaceId(ev?.workspaceId ? String(ev.workspaceId) : "");
+      setResubmitOfId(previous.id);
+      setNotice({
+        ok: true,
+        text: "已带入上次提交内容，请根据老师反馈修改后重新提交。",
+      });
+      return;
+    }
+
+    setResubmitOfId(null);
     if (!artifactTitle.trim()) {
       setArtifactTitle(`${msTitle} · 作业交付`);
     }
@@ -172,19 +304,14 @@ export default function CohortLearnerPanel({
   const handleFileUpload = async (file: File | undefined) => {
     if (!file) return;
     setNotice(null);
-    if (file.size > 3 * 1024 * 1024) {
-      setNotice({ ok: false, text: "附件超过 3MB 上限，请压缩后再试或改填 GitHub 链接。" });
+    const invalid = validateAttachment(file);
+    if (invalid) {
+      setNotice({ ok: false, text: invalid });
       return;
     }
     setUploadingBlob(true);
     try {
-      const buffer = await file.arrayBuffer();
-      const bytes = new Uint8Array(buffer);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      const contentBase64 = btoa(binary);
+      const contentBase64 = await readFileAsBase64(file);
       const uploaded = await uploadSubmissionAttachment({
         filename: file.name,
         contentType: file.type || "application/octet-stream",
@@ -204,8 +331,14 @@ export default function CohortLearnerPanel({
 
   const handleSubmitWork = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting || uploadingBlob) return;
     setNotice(null);
     setBlockedAudit(null);
+    setSubmitWarnings([]);
+    // 里程碑必须属于当前班期，否则忽略绑定，按自由作业提交。
+    const milestoneInActive =
+      selectedMilestoneId !== "" &&
+      Boolean(activeCohort?.milestones.some((m) => m.id === Number(selectedMilestoneId)));
     setSubmitting(true);
     try {
       const wsIdNum = selectedWorkspaceId ? Number(selectedWorkspaceId) : null;
@@ -217,7 +350,7 @@ export default function CohortLearnerPanel({
 
       const res = await submitCohortWork({
         cohortId: activeCohort?.id ?? null,
-        milestoneId: selectedMilestoneId ? Number(selectedMilestoneId) : null,
+        milestoneId: milestoneInActive ? Number(selectedMilestoneId) : null,
         moduleId: selectedModuleId,
         artifactTitle,
         artifactText,
@@ -242,6 +375,10 @@ export default function CohortLearnerPanel({
       setDecisionRationale("");
       setKnownLimitations("");
       setArtifactUrl("");
+      setResubmitOfId(null);
+      setSubmitWarnings(
+        (res.audit?.findingsJson ?? []).filter((f) => f.severity === "warning"),
+      );
       setNotice({
         ok: true,
         text: `已通过服务端静态门禁并提交（阻塞 0 · 警告 ${res.audit?.warningCount ?? 0}），指导老师将在批改台查收。`,
@@ -262,13 +399,13 @@ export default function CohortLearnerPanel({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 text-xs">
-      <div className="p-5 rounded-2xl border border-white/10 bg-[#0b0f19] flex flex-wrap items-center justify-between gap-4">
+      <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="font-mono text-[11px] text-gemini-cyan">
+          <div className="font-mono text-[11px] text-sky-700">
             COHORT MILESTONES &amp; ARTIFACT SUBMISSIONS
           </div>
-          <h1 className="text-xl font-bold text-white">我的班级课表、里程碑与作业交付</h1>
-          <p className="text-slate-400">
+          <h1 className="text-xl font-bold text-slate-900">我的班级课表、里程碑与作业交付</h1>
+          <p className="text-slate-600">
             {enrolled
               ? `当前已加入 ${cohorts.length} 个指导班期，可按里程碑提交或重交产物并查看老师批改反馈。`
               : "您当前暂未加入带班期次（自助账号可继续学习已解锁模块，或升级深度指导班）。"}
@@ -300,7 +437,7 @@ export default function CohortLearnerPanel({
                 });
               }
             }}
-            className="px-3.5 py-2 rounded-xl border border-gemini-cyan/40 bg-gemini-cyan/10 text-gemini-cyan hover:bg-gemini-cyan/20 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>导出三态阶段报告</span>
@@ -309,7 +446,7 @@ export default function CohortLearnerPanel({
             <button
               type="button"
               onClick={onOpenBilling}
-              className="px-4 py-2 rounded-xl bg-gemini-purple text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-xl bg-violet-700 text-white font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               激活入班兑换码 / 升级带班
             </button>
@@ -320,23 +457,71 @@ export default function CohortLearnerPanel({
       {/* Orthogonal 3-State Evidence Strip for Currently Selected Module */}
       {threeStateProgress && <ThreeStateProgressStrip progress={threeStateProgress} compact />}
 
+      {loadError && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl border border-rose-300 bg-rose-50 text-rose-800 flex flex-wrap items-center justify-between gap-3"
+        >
+          <span>
+            {cohorts.length === 0 ? "加载失败：" : "刷新失败（以下为上次加载的数据）："}
+            {loadError}
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadCohorts()}
+            disabled={loading}
+            className="px-3 py-1.5 rounded-lg bg-rose-700 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>{loading ? "重试中..." : "重试"}</span>
+          </button>
+        </div>
+      )}
+
       {loading && cohorts.length === 0 ? (
-        <div className="p-8 text-center text-slate-400">正在加载班级与作业记录...</div>
-      ) : (
+        <div className="p-8 text-center text-slate-600">正在加载班级与作业记录...</div>
+      ) : loadError && cohorts.length === 0 && submissions.length === 0 ? null : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Enrolled Cohorts + Milestones */}
           <div className="lg:col-span-5 space-y-4">
-            {cohorts.map((cohort) => (
+            {cohorts.length > 1 && (
+              <div
+                role="tablist"
+                aria-label="切换班期"
+                className="flex flex-wrap items-center gap-2 p-2 rounded-2xl border border-slate-200 bg-white shadow-sm"
+              >
+                {cohorts.map((c) => {
+                  const active = c.id === activeCohort?.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSwitchCohort(c.id)}
+                      className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer whitespace-nowrap shrink-0 border ${
+                        active
+                          ? "border-sky-500 bg-sky-50 text-sky-700"
+                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      {c.code}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {cohorts.filter((c) => c.id === activeCohort?.id).map((cohort) => (
               <div
                 key={cohort.id}
-                className="p-4 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-3"
+                className="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-mono text-[11px] text-emerald-300">{cohort.code}</div>
-                    <h2 className="text-base font-bold text-white">{cohort.title}</h2>
+                    <div className="font-mono text-[11px] text-emerald-700">{cohort.code}</div>
+                    <h2 className="text-base font-bold text-slate-900">{cohort.title}</h2>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-400 inline-flex items-center gap-1">
+                  <span className="font-mono text-[11px] text-slate-600 inline-flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5" />
                     {cohort.startDate} ~ {cohort.endDate}
                   </span>
@@ -353,42 +538,46 @@ export default function CohortLearnerPanel({
                         key={ms.id}
                         className={`p-3 rounded-xl border space-y-2 ${
                           picked
-                            ? "border-gemini-cyan bg-gemini-cyan/10"
-                            : "border-white/10 bg-white/[0.02]"
+                            ? "border-sky-500 bg-sky-50"
+                            : "border-slate-200 bg-slate-50"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-white">{ms.title}</span>
+                          <span className="font-semibold text-slate-900">{ms.title}</span>
                           {statusInfo ? (
                             <span className={`font-mono text-[11px] ${statusInfo.cls}`}>
                               {statusInfo.label}
                             </span>
                           ) : ms.isOverdue ? (
-                            <span className="font-mono text-[11px] text-rose-400 inline-flex items-center gap-1">
+                            <span className="font-mono text-[11px] text-rose-700 inline-flex items-center gap-1">
                               <AlertTriangle className="w-3 h-3" /> 已逾期
                             </span>
                           ) : (
-                            <span className="font-mono text-[11px] text-slate-400 inline-flex items-center gap-1">
+                            <span className="font-mono text-[11px] text-slate-600 inline-flex items-center gap-1">
                               <Clock className="w-3 h-3" /> 待提交
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-slate-600">
                           <span>
                             模块 {ms.moduleId.toUpperCase()} · 截止 {ms.dueDate}
                           </span>
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => onJumpToModule(ms.moduleId)}
-                              className="text-slate-300 hover:text-white cursor-pointer"
+                              onClick={() =>
+                                openModuleOrBilling(ms.moduleId, onJumpToModule)
+                              }
+                              className="text-slate-700 hover:text-slate-900 cursor-pointer"
                             >
                               去学习
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleSelectMilestone(ms.id, ms.moduleId, ms.title)}
-                              className="text-gemini-cyan hover:underline cursor-pointer"
+                              onClick={() =>
+                                void handleSelectMilestone(cohort.id, ms.id, ms.moduleId, ms.title)
+                              }
+                              className="text-sky-700 hover:underline cursor-pointer"
                             >
                               {ms.latestSubmissionStatus ? "重新提交" : "提交此作业"}
                             </button>
@@ -402,9 +591,9 @@ export default function CohortLearnerPanel({
             ))}
 
             {/* Submission & Review History */}
-            <div className="p-4 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-3">
-              <div className="font-semibold text-white flex items-center gap-1.5">
-                <FileCheck2 className="w-4 h-4 text-gemini-cyan" />
+            <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-3">
+              <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                <FileCheck2 className="w-4 h-4 text-sky-700" />
                 <span>我的提交与老师批改记录 ({submissions.length})</span>
               </div>
               {submissions.length === 0 ? (
@@ -414,7 +603,7 @@ export default function CohortLearnerPanel({
                   {submissions.map((sub) => {
                     const st = STATUS_LABEL[sub.status] || {
                       label: sub.status,
-                      cls: "text-slate-300",
+                      cls: "text-slate-700",
                     };
                     const reviews = reviewsBySub[sub.id] || [];
                     const audit = auditBySub[sub.id];
@@ -424,27 +613,27 @@ export default function CohortLearnerPanel({
                     return (
                       <div
                         key={sub.id}
-                        className="p-3 rounded-xl border border-white/10 bg-black/35 space-y-2"
+                        className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-white">{sub.artifactTitle}</span>
+                          <span className="font-semibold text-slate-900">{sub.artifactTitle}</span>
                           <span className={`font-mono text-[11px] ${st.cls}`}>{st.label}</span>
                         </div>
-                        <div className="font-mono text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+                        <div className="font-mono text-[10px] text-slate-600 flex flex-wrap items-center justify-between gap-2 tabular-nums">
                           <span>
                             {sub.moduleId.toUpperCase()} · 课程 {sub.curriculumVersion || "2026.11"} · 更新于{" "}
                             {sub.updatedAt.slice(0, 10)}
                           </span>
                           {audit && (
-                            <span className={audit.passed ? "text-emerald-300" : "text-rose-300"}>
+                            <span className={audit.passed ? "text-emerald-700" : "text-rose-700"}>
                               静态检查：{audit.passed ? "通过" : "阻断"} (警告 {audit.warningCount})
                             </span>
                           )}
                         </div>
                         {(evalSummary || trace) && (
-                          <div className="font-mono text-[10px] text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+                          <div className="font-mono text-[10px] text-slate-700 flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
                             {trace && (
-                              <span className="text-gemini-cyan">
+                              <span className="text-sky-700">
                                 证据完整度 {trace.completeness.passedCount}/{trace.completeness.totalCount} (
                                 {trace.completeness.scorePct}%)
                               </span>
@@ -452,7 +641,7 @@ export default function CohortLearnerPanel({
                             {evalSummary && (
                               <span
                                 className={
-                                  evalSummary.passed ? "text-emerald-300" : "text-amber-300"
+                                  evalSummary.passed ? "text-emerald-700" : "text-amber-700"
                                 }
                               >
                                 Eval #{evalSummary.evalRunId} ({evalSummary.datasetSlug}@
@@ -462,29 +651,66 @@ export default function CohortLearnerPanel({
                             )}
                           </div>
                         )}
+                        {audit && audit.findingsJson.length > 0 && (
+                          <details
+                            className="rounded-lg border border-amber-300 bg-amber-50 text-[11px] text-amber-900"
+                            open={!audit.passed}
+                          >
+                            <summary className="px-2.5 py-1.5 cursor-pointer font-semibold">
+                              静态门禁发现 {audit.findingsJson.length} 项（阻塞 {audit.blockingCount} · 警告{" "}
+                              {audit.warningCount}），点击展开
+                            </summary>
+                            <ul className="px-2.5 pb-2 space-y-1">
+                              {audit.findingsJson.map((f, i) => (
+                                <li key={`${f.id}-${i}`}>
+                                  <span
+                                    className={`font-mono mr-1.5 ${
+                                      f.severity === "blocking" ? "text-rose-700" : "text-amber-700"
+                                    }`}
+                                  >
+                                    [{f.severity === "blocking" ? "阻塞" : "警告"} · {f.ruleId}]
+                                  </span>
+                                  <strong>{f.title}</strong>：{f.detail}
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
                         {ev?.aiPrereviewJson && (
-                          <div className="p-2 rounded-lg border border-white/10 bg-white/[0.03] text-[11px] text-slate-300 whitespace-pre-wrap">
-                            {ev.aiPrereviewJson.draftMarkdown}
+                          <div className="p-2 rounded-lg border border-slate-200 bg-slate-50 text-[11px] text-slate-700 space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-violet-300 bg-violet-50 text-violet-800 font-semibold">
+                                <Bot className="w-3 h-3" />
+                                AI 预审{ev.aiPrereviewJson.usedAiModel ? "" : "（规则草稿）"}
+                              </span>
+                              <span className="text-slate-600">
+                                仅供参考，不代表老师评定 · 警告 {ev.aiPrereviewJson.warningCount} ·{" "}
+                                {ev.aiPrereviewJson.generatedAt.slice(0, 10)}
+                              </span>
+                            </div>
+                            <div className="whitespace-pre-wrap">{ev.aiPrereviewJson.draftMarkdown}</div>
                           </div>
                         )}
                         {reviews.map((rev) => (
                           <div
                             key={rev.id}
-                            className="p-2.5 rounded-lg border border-gemini-purple/35 bg-gemini-purple/10 space-y-1"
+                            className="p-2.5 rounded-lg border border-violet-200 bg-violet-50 space-y-1"
                           >
-                            <div className="flex items-center justify-between text-[10px] font-mono text-purple-200">
+                            <div className="flex items-center justify-between text-[10px] font-mono text-violet-800">
                               <span>
                                 教师审校：{rev.decision === "approved" ? "审核通过" : "退回修改"}
                               </span>
                               <span>{rev.createdAt.slice(0, 10)}</span>
                             </div>
-                            <div className="text-slate-200 whitespace-pre-wrap leading-relaxed">
+                            <div className="text-slate-800 whitespace-pre-wrap leading-relaxed">
                               {rev.feedbackMarkdown}
                             </div>
                             {rev.grantedSkillId && (
-                              <div className="text-[11px] font-mono text-emerald-300 inline-flex items-center gap-1 pt-1">
+                              <div className="text-[11px] font-mono text-emerald-700 inline-flex items-center gap-1 pt-1">
                                 <ShieldCheck className="w-3.5 h-3.5" />
-                                已授予认证技能：{rev.grantedSkillId}
+                                已授予认证技能：
+                                {COURSE_SKILLS.find((s) => s.id === rev.grantedSkillId)?.title ??
+                                  rev.grantedSkillId}
                               </div>
                             )}
                           </div>
@@ -495,38 +721,100 @@ export default function CohortLearnerPanel({
                 </div>
               )}
             </div>
+
+            {/* Certified Skill Wall：仅展示老师在批改中授予的认证技能 */}
+            <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-3">
+              <div className="font-semibold text-slate-900 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <Award className="w-4 h-4 text-amber-700" />
+                  认证技能墙
+                </span>
+                <span className="font-mono text-[11px] text-slate-600">
+                  {grantedSkills.size}/{COURSE_SKILLS.length}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {COURSE_SKILLS.map((skill) => {
+                  const granted = grantedSkills.get(skill.id);
+                  return (
+                    <div
+                      key={skill.id}
+                      className={`p-2.5 rounded-xl border space-y-0.5 ${
+                        granted
+                          ? "border-emerald-300 bg-emerald-50"
+                          : "border-slate-200 bg-slate-50 opacity-80"
+                      }`}
+                    >
+                      <div
+                        className={`font-semibold ${granted ? "text-emerald-800" : "text-slate-700"}`}
+                      >
+                        {granted ? "✓ " : ""}
+                        {skill.shortLabel}
+                      </div>
+                      <div className="text-[11px] text-slate-600 leading-snug">{skill.title}</div>
+                      <div className="font-mono text-[10px] text-slate-600">
+                        {granted ? `${granted.date} · ${granted.source}` : "尚未获得"}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Right: Artifact Submission Composer */}
           <form
             onSubmit={handleSubmitWork}
-            className="lg:col-span-7 p-5 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-4"
+            className="lg:col-span-7 p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-4"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
-                <div className="font-mono text-[11px] text-gemini-purple">
+                <div className="font-mono text-[11px] text-violet-700">
                   ARTIFACT SUBMISSION · 含静态自检快照
                 </div>
-                <h2 className="text-base font-bold text-white">提交 / 重交工程产物与验收证据</h2>
+                <h2 className="text-base font-bold text-slate-900">提交 / 重交工程产物与验收证据</h2>
               </div>
               {selectedMilestoneId && (
                 <button
                   type="button"
-                  onClick={() => setSelectedMilestoneId("")}
-                  className="text-[11px] font-mono text-slate-400 hover:text-white cursor-pointer"
+                  onClick={() => {
+                    setSelectedMilestoneId("");
+                    setResubmitOfId(null);
+                  }}
+                  className="text-[11px] font-mono text-slate-600 hover:text-slate-900 cursor-pointer"
                 >
                   取消绑定里程碑
                 </button>
               )}
             </div>
 
+            {activeCohort && (
+              <div className="text-[11px] font-mono text-slate-600">
+                提交至班期：<span className="text-slate-900 font-semibold">{activeCohort.code}</span>
+                {selectedMilestoneId !== "" &&
+                  activeCohort.milestones.find((m) => m.id === Number(selectedMilestoneId)) && (
+                    <>
+                      {" · 里程碑："}
+                      <span className="text-slate-900 font-semibold">
+                        {activeCohort.milestones.find((m) => m.id === Number(selectedMilestoneId))?.title}
+                      </span>
+                    </>
+                  )}
+                {resubmitOfId !== null && (
+                  <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-800">
+                    重交（基于提交 #{resubmitOfId}）
+                  </span>
+                )}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">对应课程模块</label>
+                <label className="block text-slate-700 font-medium">对应课程模块</label>
                 <select
                   value={selectedModuleId}
                   onChange={(e) => setSelectedModuleId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"
                 >
                   {COURSE_MODULES.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -536,20 +824,20 @@ export default function CohortLearnerPanel({
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">作业标题 *</label>
+                <label className="block text-slate-700 font-medium">作业标题 *</label>
                 <input
                   type="text"
                   required
                   value={artifactTitle}
                   onChange={(e) => setArtifactTitle(e.target.value)}
                   placeholder="例如：M3 Auth 路由鉴权与 Webhook 验签实现"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">
+              <label className="block text-slate-700 font-medium">
                 关键代码片段 / PRD 契约 / 测试与 DoD 命令输出 *
               </label>
               <textarea
@@ -558,19 +846,19 @@ export default function CohortLearnerPanel({
                 value={artifactText}
                 onChange={(e) => setArtifactText(e.target.value)}
                 placeholder="粘贴你的 Starter 核心代码片段、Plan Mode 契约摘要，或 npx tsc --noEmit / npm test 验证输出（至少 10 字）..."
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-slate-300 font-medium">
+                <label className="block text-slate-700 font-medium">
                   GitHub PR / 附件链接（选填，需以 https:// 开头）
                 </label>
                 {blobUploadEnabled && (
-                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-gemini-cyan/40 bg-gemini-cyan/10 text-gemini-cyan cursor-pointer hover:bg-gemini-cyan/20">
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-300 bg-sky-50 text-sky-700 cursor-pointer hover:bg-sky-100">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>{uploadingBlob ? "上传中..." : "上传作业附件 (≤3MB)"}</span>
+                    <span>{uploadingBlob ? "上传中..." : "上传附件（图片 ≤2MB · 文档 ≤3MB）"}</span>
                     <input
                       type="file"
                       className="hidden"
@@ -589,19 +877,19 @@ export default function CohortLearnerPanel({
                 value={artifactUrl}
                 onChange={(e) => setArtifactUrl(e.target.value)}
                 placeholder="https://github.com/username/repo/pull/1"
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-slate-900"
               />
             </div>
 
             {workspaces.length > 0 && (
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">
+                <label className="block text-slate-700 font-medium">
                   关联项目学院工作区（自动携带 SPEC、Rules 白名单校验与 Eval ID）
                 </label>
                 <select
                   value={selectedWorkspaceId}
                   onChange={(e) => setSelectedWorkspaceId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"
                 >
                   <option value="">不绑定项目工作区（按通用模块门禁校验）</option>
                   {workspaces.map((ws) => (
@@ -615,7 +903,7 @@ export default function CohortLearnerPanel({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">
+                <label className="block text-slate-700 font-medium">
                   变更文件清单 (changedFiles，逗号或换行分隔)
                 </label>
                 <input
@@ -623,11 +911,11 @@ export default function CohortLearnerPanel({
                   value={changedFilesText}
                   onChange={(e) => setChangedFilesText(e.target.value)}
                   placeholder="例如：src/auth.ts, tests/auth.test.ts"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-slate-900"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">
+                <label className="block text-slate-700 font-medium">
                   测试 / 构建命令日志摘要
                 </label>
                 <input
@@ -635,13 +923,13 @@ export default function CohortLearnerPanel({
                   value={testCommandLog}
                   onChange={(e) => setTestCommandLog(e.target.value)}
                   placeholder="例如：npx tsc --noEmit (0 err) && npm test (31 passed)"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-slate-900"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-slate-300 font-medium">
+              <label className="block text-slate-700 font-medium">
                 Git Diff 摘要（选填，便于老师审查最小化修改范围）
               </label>
               <textarea
@@ -649,13 +937,13 @@ export default function CohortLearnerPanel({
                 value={diffSummary}
                 onChange={(e) => setDiffSummary(e.target.value)}
                 placeholder="粘贴 git diff --stat 或核心改动说明..."
-                className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 font-mono text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-slate-900"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">
+                <label className="block text-slate-700 font-medium">
                   模式选择理由与反过度设计说明（选填）
                 </label>
                 <textarea
@@ -663,11 +951,11 @@ export default function CohortLearnerPanel({
                   value={decisionRationale}
                   onChange={(e) => setDecisionRationale(e.target.value)}
                   placeholder="说明模式选择、备选方案以及为何没有过度抽象..."
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-slate-300 font-medium">
+                <label className="block text-slate-700 font-medium">
                   已知限制与人工接管边界（选填）
                 </label>
                 <textarea
@@ -675,35 +963,63 @@ export default function CohortLearnerPanel({
                   value={knownLimitations}
                   onChange={(e) => setKnownLimitations(e.target.value)}
                   placeholder="列出暂未覆盖的边界条件与人工复核接管点..."
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"
                 />
               </div>
             </div>
 
-            <div className="p-3 rounded-xl border border-gemini-cyan/30 bg-gemini-cyan/5 text-[11px] text-slate-300">
+            <div className="p-3 rounded-xl border border-sky-200 bg-sky-50 text-[11px] text-slate-700">
               服务端静态门禁将在提交时强制执行：自动拦截明文密钥、SQL 字符串拼接、测试作弊 (.skip/expect(true))、越界路径改动及 GEO 违规排名承诺；不接受前端绕过。
             </div>
 
             {blockedAudit && !blockedAudit.passed && (
-              <div className="p-3 rounded-xl border border-rose-400/45 bg-rose-500/10 space-y-1.5">
-                <div className="font-mono font-semibold text-rose-300">
-                  服务端门禁阻断（{blockedAudit.blockingCount} 项高危违规）：
+              <div className="p-3 rounded-xl border border-rose-300 bg-rose-50 space-y-1.5">
+                <div className="font-mono font-semibold text-rose-700">
+                  服务端门禁阻断（{blockedAudit.blockingCount} 项高危违规
+                  {blockedAudit.warningCount > 0 ? ` · ${blockedAudit.warningCount} 项警告` : ""}）：
                 </div>
                 {blockedAudit.findings.map((f, i) => (
-                  <div key={`${f.id}-${i}`} className="text-[11px] text-rose-100">
-                    <span className="font-mono text-rose-300 mr-1.5">[{f.ruleId}]</span>
+                  <div
+                    key={`${f.id}-${i}`}
+                    className={`text-[11px] ${
+                      f.severity === "blocking" ? "text-rose-900" : "text-amber-900"
+                    }`}
+                  >
+                    <span
+                      className={`font-mono mr-1.5 ${
+                        f.severity === "blocking" ? "text-rose-700" : "text-amber-700"
+                      }`}
+                    >
+                      [{f.severity === "blocking" ? "阻塞" : "警告"} · {f.ruleId}]
+                    </span>
                     <strong>{f.title}</strong>：{f.detail}
                   </div>
                 ))}
               </div>
             )}
 
+            {submitWarnings.length > 0 && (
+              <details open className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-[11px] text-amber-900">
+                <summary className="cursor-pointer font-semibold">
+                  已提交，但有 {submitWarnings.length} 项警告建议处理（点击展开/收起）
+                </summary>
+                <ul className="mt-1.5 space-y-1">
+                  {submitWarnings.map((f, i) => (
+                    <li key={`${f.id}-${i}`}>
+                      <span className="font-mono text-amber-700 mr-1.5">[{f.ruleId}]</span>
+                      <strong>{f.title}</strong>：{f.detail}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
             {notice && (
               <div
                 className={`p-3 rounded-xl border ${
                   notice.ok
-                    ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
-                    : "border-rose-400/40 bg-rose-500/10 text-rose-200"
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : "border-rose-300 bg-rose-50 text-rose-800"
                 }`}
               >
                 {notice.text}
@@ -713,16 +1029,25 @@ export default function CohortLearnerPanel({
             <div className="flex justify-end">
               <button
                 type="submit"
-                disabled={submitting}
-                className="px-5 py-2.5 rounded-xl bg-gemini-cyan text-slate-950 font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                disabled={submitting || uploadingBlob}
+                className="px-5 py-2.5 rounded-xl bg-sky-700 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{submitting ? "正在提交..." : "提交作业给指导老师"}</span>
+                <span>
+                  {submitting
+                    ? "正在提交..."
+                    : uploadingBlob
+                      ? "附件上传中..."
+                      : resubmitOfId !== null
+                        ? "重新提交给指导老师"
+                        : "提交作业给指导老师"}
+                </span>
               </button>
             </div>
           </form>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

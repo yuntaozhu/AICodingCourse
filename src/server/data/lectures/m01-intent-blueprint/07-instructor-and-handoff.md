@@ -66,6 +66,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：非技术产品同学怎么审核蓝图？** 答：只需核对两项：预计改动文件名是否超出需求范围，以及异常状态下接口返回哪种明确错误码。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`Scope / Guardrails 终裁`、`不可执行 DoD 一律打回`、`合并前人工签收 Plan`
+- **本模块外脑/artefact 文件名**：`PLAN_SPEC_TEMPLATE.md`、`_source-kb/m1/links.md`
+- **源知识库**：见 `_source-kb/m1/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

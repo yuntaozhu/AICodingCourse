@@ -1,11 +1,12 @@
 import Slide from "@/components/Slide";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 export default function P12c() {
   return (
     <section>
       <Slide backgroundColor="#020205" notes="在某大型金融项目中，我们需要将 100 多个文件从 JS 迁移到 TS。RAG 无法处理这种跨文件的类型推断，因为类型定义往往分散在各个文件中。而通过全量上下文，AI 能够一次性分析所有文件，推断出准确的接口定义，并自动完成所有文件的重构，且保持类型一致性。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-bold text-white">案例：全量上下文下的复杂重构</h2>
+          <h2 className="slide-title mb-8 font-bold text-white">案例：全量上下文下的复杂重构</h2>
           <div className="grid grid-cols-12 gap-8 items-center">
             <div className="col-span-7 space-y-5">
               <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
@@ -32,7 +33,7 @@ export default function P12c() {
               </div>
             </div>
             <div className="col-span-5 flex flex-col justify-center items-center p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-              <div className="text-6xl font-bold font-mono tabular-nums text-gemini-cyan mb-3">95%</div>
+              <div className="text-2xl font-bold font-mono tabular-nums text-gemini-cyan mb-3">95%</div>
               <div className="text-xs font-mono text-slate-400 uppercase tracking-widest">Automation Rate</div>
               <p className="mt-5 text-xs text-slate-300 text-center leading-relaxed">
                 “全量上下文让 Cursor 具备跨文件架构级重构能力。”
@@ -54,12 +55,12 @@ export default function P12c() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             ARXIV:2603.05344 EMPIRICAL INSIGHT · 上下文预算控制
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             OPENDEV 实证：为什么「工具噪音治理」决定重构成功率？
           </h3>
           <div className="grid grid-cols-3 gap-5">
             <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-3xl font-bold font-mono tabular-nums text-amber-400 mb-2">70–80%</div>
+              <div className="slide-section font-bold font-mono tabular-nums text-amber-400 mb-2">70–80%</div>
               <div className="text-sm font-bold text-white mb-1.5">工具输出吞噬主预算</div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 在长程编码会话中，占满窗口的不是对话，而是冗长 <code className="text-white">read_file</code> 与终端全量报错日志。
@@ -67,7 +68,7 @@ export default function P12c() {
             </div>
 
             <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-3xl font-bold font-mono tabular-nums text-gemini-cyan mb-2">40% ➔ &lt;5%</div>
+              <div className="slide-section font-bold font-mono tabular-nums text-gemini-cyan mb-2">40% ➔ &lt;5%</div>
               <div className="text-sm font-bold text-white mb-1.5">Lazy MCP 惰性按需加载</div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 开局挂载全量 MCP Tool Schema 会白白消耗 40% 首轮预算；仅加载索引摘要、按需展开可压低至 5% 以内。
@@ -75,13 +76,14 @@ export default function P12c() {
             </div>
 
             <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="text-3xl font-bold font-mono tabular-nums text-emerald-400 mb-2">-54%</div>
+              <div className="slide-section font-bold font-mono tabular-nums text-emerald-400 mb-2">-54%</div>
               <div className="text-sm font-bold text-white mb-1.5">5 阶 ACC 自适应压缩</div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 通过 70/80/85/90/99% 分级掩码、快速剪枝与 Artifact Index 归档，避免 30 轮后“指令遗忘”和失忆重写。（可在 Lab 06 亲自推演）
               </p>
             </div>
           </div>
+          <SourceKbCallout moduleCode="M2" />
         </div>
       </Slide>
     </section>

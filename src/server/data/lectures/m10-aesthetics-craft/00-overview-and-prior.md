@@ -39,6 +39,15 @@ anchors:
 
 # M10 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **①意图与权限 · ②反馈与验真**。视觉规格=控制台输入契约。
+> - 人必须拍板：视觉规格终裁；反 AI Slop 规则是否入库；三态 DoD 是否全绿
+> - 可跑验真：`对比度/WCAG 检查命令` · `三态 UI 对照`
+> - 外脑写回：`anti-ai-slop.mdc`、`kb-m10-anti-ai-slop-spec.md`、`_source-kb/m10/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m10/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m10/papers/paper-google-kaggle-prompt-pdf.pdf` · `m10/repos/openai_openai-cookbook.md` · `m2/official/official-openai-prompt-eng.md` · `m1/repos/datawhalechina_easy-vibe.md`
+
+
 > **模块核心问题**：如何消除千篇一律的“AI 模板味”，用结构化视觉规格与可调源码参数实现稳定美观的前端？
 
 :::hook{id="m10-hook-ai-slop" slideId="m10-ai-slop-hook" kind="prediction"}

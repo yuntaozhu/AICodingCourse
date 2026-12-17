@@ -26,7 +26,7 @@ export default function DataPromptPrdSlide() {
         <div className="text-xs font-mono text-gemini-purple mb-2">
           02. DATA PRD + PROMPT PRD · 产研对齐的机器可检规格书
         </div>
-        <h2 className="text-3xl font-bold text-white mb-5">
+        <h2 className="slide-section font-bold text-white mb-5">
           把 Agent 需求写成 <span className="text-gemini-cyan">Data PRD + Prompt PRD</span>
         </h2>
 

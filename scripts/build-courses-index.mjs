@@ -133,6 +133,7 @@ function main() {
       cadence: courseData.cadence ?? "",
       maturity: courseData.maturity,
       maturityLabel: courseData.maturityLabel ?? "",
+      ...(courseData.level ? { level: courseData.level } : {}),
       prerequisites: courseData.prerequisites ?? "",
       notFor: courseData.notFor ?? "",
       outcomes: courseData.outcomes ?? [],
@@ -213,6 +214,7 @@ export interface CatalogCourse {
   cadence: string;
   maturity: CourseMaturity;
   maturityLabel: string;
+  level?: string;
   prerequisites: string;
   notFor: string;
   outcomes: string[];

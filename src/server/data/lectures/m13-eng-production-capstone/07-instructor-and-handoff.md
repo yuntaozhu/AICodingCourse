@@ -62,6 +62,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：检索层得分很高，为什么最终轨迹层还是失败了？** 答：检索拿对了原文片段，Agent 仍可能在工具调用顺序、参数拼接或拒绝策略上出错。上线门禁必须同时卡住检索指标与轨迹执行断言。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`OIDC/混沌降级策略`、`Failure-to-Replay 是否可复现`、`结业手册是否写回外脑`
+- **本模块外脑/artefact 文件名**：`capstone-eng-handoff.md`、`_source-kb/m13-eng/links.md`
+- **源知识库**：见 `_source-kb/m13-eng/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

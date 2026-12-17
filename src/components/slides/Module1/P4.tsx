@@ -5,25 +5,25 @@ export default function P4() {
     <section>
       <Slide notes="Cursor 把上下文工程、跨模态输入、规则治理与多工具执行集成在同一工作台内，成为独立开发者的主力生产底座。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-gemini-cyan">
+          <h2 className="slide-title mb-6 tracking-tight text-gemini-cyan">
             Cursor 工作台：独立产品的四大工程支柱
           </h2>
 
           <div className="grid grid-cols-12 gap-4">
             {/* Main Feature */}
-            <div className="col-span-8 bg-[#0b0f19] p-6 rounded-2xl border border-gemini-purple/35 flex flex-col justify-between min-h-[210px]">
+            <div className="col-span-8 bg-[#0b0f19] p-5 rounded-2xl border border-gemini-purple/35 flex flex-col gap-3">
               <div>
                 <div className="text-[11px] font-mono text-gemini-purple mb-2 uppercase tracking-widest">
                   Context Engineering
                 </div>
-                <h3 className="text-3xl font-bold mb-2 text-white">
+                <h3 className="slide-section font-bold mb-2 text-white">
                   @Codebase 索引 + 精准 @ 上下文注入
                 </h3>
-                <p className="text-sm text-slate-300 max-w-xl leading-relaxed">
-                  用局部语义索引搭配 <code className="text-gemini-cyan">@Files</code>、<code className="text-gemini-cyan">@Folders</code> 与 <code className="text-gemini-cyan">@Git</code> 精准喂给模型所需源码，再以 <code className="text-gemini-purple">.cursor/rules/*.mdc</code> 持久化项目规范。
+                <p className="slide-body max-w-xl leading-snug mb-0">
+                  用局部语义索引搭配 <code className="text-gemini-cyan">@Files</code>、<code className="text-gemini-cyan">@Folders</code> 与 <code className="text-gemini-cyan">@Git</code> 精准喂给模型所需源码，再以 <code className="text-gemini-purple">.cursor/rules/*.mdc</code> 持久化项目规范；宁缺勿滥，拒绝整仓塞进对话框。
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/10 text-xs font-mono tabular-nums">
+              <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/10 text-xs font-mono tabular-nums">
                 <div>
                   <div className="text-slate-400">快速行内改写</div>
                   <div className="text-gemini-cyan font-bold mt-0.5">Cmd+K &amp; Tab 连击</div>
@@ -89,7 +89,7 @@ export default function P4() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             CURSOR CHEATSHEET · 日常交互快捷键与 @ 上下文指令矩阵
           </div>
-          <h3 className="text-3xl mb-5 font-bold text-white">
+          <h3 className="slide-title mb-5 text-white">
             从 Tab 预测到 <code className="text-gemini-purple">@Docs</code> 自定义文档的肌肉记忆清单
           </h3>
           <div className="grid grid-cols-12 gap-5 text-xs">

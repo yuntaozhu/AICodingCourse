@@ -113,3 +113,14 @@ export const safeReviewerCfg: IsolatedReviewerPolicy = {
 };
 ```
 :::
+:::concept{id="m6-concept-ce-arch-merge" requiresPriorHookId="m6-hook-large-pr"}
+::::slot{type="narrative"}
+### Coding Everything · 架构页收口（CE_ARCH_01）
+
+- **闸门**：③ 合并权 · ④ 独立评审轨迹
+- **对照 Diff 必问**：本切片是否单 Issue？Log 是否结构化？密钥扫描是否绿？
+- **验真**：`git diff --shortstat` + 密钥 `rg`；外脑 `BUGBOT_REVIEW_CHECKLIST.md`
+- **源知识库**：`_source-kb/m6/`（LLM-as-Judge / Sleeper Agents OA PDF）
+::::
+:::
+

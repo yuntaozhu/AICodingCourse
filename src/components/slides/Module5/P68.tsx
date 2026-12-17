@@ -6,7 +6,7 @@ export default function P68() {
       {/* Main Slide */}
       <Slide backgroundColor="#020205" notes="AI Coding 的强大之处在于它不仅能写代码，还能‘评判’代码。通过 LLM-as-a-Judge，我们可以构建一个多维度的评估矩阵：从代码风格、逻辑正确性到安全性，全部自动化。这不仅是提效，更是质量的飞跃。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-          <h2 className="text-4xl md:text-5xl mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text leading-tight">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text leading-tight">
             LLM-as-a-Judge：架构裁判实战
           </h2>
           
@@ -40,7 +40,7 @@ export default function P68() {
 
             <div className="p-6 bg-black/40 rounded-3xl border border-gemini-cyan/30 relative overflow-hidden shadow-[0_0_50px_rgba(34,211,238,0.1)]">
               <div className="absolute top-0 right-0 p-4">
-                <div className="text-4xl font-bold text-red-400">65<span className="text-xs opacity-50">/100</span></div>
+                <div className="slide-title font-bold text-red-400">65<span className="text-xs opacity-50">/100</span></div>
               </div>
               <div className="text-[10px] font-mono text-gemini-cyan mb-6 uppercase tracking-widest opacity-70">Judge Report (AI Coding)</div>
               
@@ -83,20 +83,20 @@ export default function P68() {
       <Slide backgroundColor="#050505" notes="详细展示多维度的评估矩阵。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2 tracking-widest">EVALUATION MATRIX</div>
-          <h3 className="text-3xl mb-10 font-bold text-white text-center">多维度评估矩阵：全方位的代码体检</h3>
+          <h3 className="slide-section mb-10 font-bold text-white text-center">多维度评估矩阵：全方位的代码体检</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10 text-center">
-              <div className="text-3xl mb-4">🔒</div>
+              <div className="slide-section mb-4">🔒</div>
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">安全性 (Security)</h4>
               <p className="text-xs opacity-50">注入风险、硬编码密钥、越权漏洞扫描。</p>
             </div>
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10 text-center">
-              <div className="text-3xl mb-4">⚡</div>
+              <div className="slide-section mb-4">⚡</div>
               <h4 className="text-lg font-bold mb-3 text-gemini-purple">性能 (Performance)</h4>
               <p className="text-xs opacity-50">N+1 查询、大对象分配、冗余计算识别。</p>
             </div>
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10 text-center">
-              <div className="text-3xl mb-4">🏗️</div>
+              <div className="slide-section mb-4">🏗️</div>
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">可维护性 (Maintainability)</h4>
               <p className="text-xs opacity-50">圈复杂度、耦合度、命名规范、注释质量。</p>
             </div>
@@ -108,7 +108,7 @@ export default function P68() {
       <Slide backgroundColor="#050505" notes="展示 AI 如何根据裁判报告自动重构代码。">
         <div className="flex flex-col justify-center h-full max-w-5xl mx-auto px-8">
           <div className="text-[10px] font-mono text-gemini-purple mb-2 tracking-widest">AUTOMATED REFACTORING</div>
-          <h3 className="text-3xl mb-10 font-bold text-white text-center">自动重构：从“发现问题”到“解决问题”</h3>
+          <h3 className="slide-section mb-10 font-bold text-white text-center">自动重构：从“发现问题”到“解决问题”</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-3">
               <div className="text-[10px] font-mono opacity-40 uppercase tracking-wider">Before</div>

@@ -10,7 +10,7 @@ export default function P100() {
         <div className="text-xs font-mono text-gemini-cyan uppercase tracking-widest mb-3">
           Course Wrap-Up · Ship Your Product
         </div>
-        <h1 className="text-5xl md:text-6xl mb-4 font-bold text-white">
+        <h1 className="slide-title mb-4 font-bold text-white">
           从创意到上线，现在开始构建
         </h1>
         <p className="text-lg text-gemini-cyan font-mono mb-8">

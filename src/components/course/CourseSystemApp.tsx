@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookMarked,
   Briefcase,
@@ -22,18 +22,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-import CaseStudioPanel from "@/components/course/CaseStudioPanel";
 import CourseCatalogHome from "@/components/course/CourseCatalogHome";
-import CourseKnowledgeView, {
-  type KnowledgeSectionFilter,
-} from "@/components/course/CourseKnowledgeView";
-import KeyMasterDiagnosisPanel from "@/components/course/KeyMasterDiagnosisPanel";
-import ModuleLearningPage from "@/components/course/ModuleLearningPage";
-import PersonalVaultWorkspace from "@/components/course/PersonalVaultWorkspace";
-import ProjectWorkspacePanel, { type ProjectHubTab } from "@/components/course/ProjectWorkspacePanel";
-import AdminConsole from "@/components/lms/AdminConsole";
-import CohortLearnerPanel from "@/components/lms/CohortLearnerPanel";
-import InstructorCockpit from "@/components/lms/InstructorCockpit";
+import type { KnowledgeSectionFilter } from "@/components/course/CourseKnowledgeView";
+import type { ProjectHubTab } from "@/components/course/ProjectWorkspacePanel";
 import type { ModuleProgressStage } from "@/data/projectTemplatesPublic";
 import { useAuth } from "@/context/authContextCore";
 import {
@@ -62,13 +53,31 @@ import {
 } from "@/data/personalVaultStore";
 import type { KnowledgeBaseTrack } from "@/data/teamKnowledgeBase";
 import {
-  deleteCustomKbEntry,
   fetchPersonalVaultItemsApi,
   fetchWorkspaceCloudState,
   importLegacyWorkspace,
-  saveCustomKbEntry,
   saveWorkspaceUnitProgress,
 } from "@/lib/apiClient";
+import { VAULT_UPDATED_EVENT } from "@/lib/vaultClipClient";
+
+// Heavy sub-views are split into their own chunks; the catalog (default view) stays eager.
+const CaseStudioPanel = lazy(() => import("@/components/course/CaseStudioPanel"));
+const CourseKnowledgeView = lazy(() => import("@/components/course/CourseKnowledgeView"));
+const KeyMasterDiagnosisPanel = lazy(() => import("@/components/course/KeyMasterDiagnosisPanel"));
+const ModuleLearningPage = lazy(() => import("@/components/course/ModuleLearningPage"));
+const PersonalVaultWorkspace = lazy(() => import("@/components/course/PersonalVaultWorkspace"));
+const ProjectWorkspacePanel = lazy(() => import("@/components/course/ProjectWorkspacePanel"));
+const AdminConsole = lazy(() => import("@/components/lms/AdminConsole"));
+const CohortLearnerPanel = lazy(() => import("@/components/lms/CohortLearnerPanel"));
+const InstructorCockpit = lazy(() => import("@/components/lms/InstructorCockpit"));
+
+function SubViewFallback() {
+  return (
+    <div className="flex min-h-[40vh] w-full items-center justify-center text-sm tracking-wide text-slate-500">
+      加载中…
+    </div>
+  );
+}
 
 export type CourseSubView =
   | "catalog"
@@ -85,19 +94,28 @@ export type CourseSubView =
 interface CourseSystemAppProps {
   initialModuleId?: string;
   initialSubView?: CourseSubView;
+  initialUnitId?: string;
   initialTemplateSlug?: string;
   initialCaseId?: string;
+  initialVaultItemId?: string;
   initialOrganContext?: { organ?: string; course?: string; mode?: string };
   onGoOfficialHome?: () => void;
   onOpenBilling?: () => void;
-  onSwitchToReveal: (target: { moduleId?: string; labId?: string; slideOffset?: number }) => void;
+  onSwitchToReveal: (target: {
+    moduleId?: string;
+    labId?: string;
+    slideId?: string;
+    slideOffset?: number;
+  }) => void;
 }
 
 export default function CourseSystemApp({
   initialModuleId,
   initialSubView,
+  initialUnitId,
   initialTemplateSlug,
   initialCaseId,
+  initialVaultItemId,
   initialOrganContext,
   onGoOfficialHome,
   onOpenBilling,
@@ -117,15 +135,20 @@ export default function CourseSystemApp({
     initialModuleId || workspaceState.lastVisited?.moduleId || "m1"
   );
   const [activeUnitId, setActiveUnitId] = useState<string | undefined>(
-    !initialModuleId || initialModuleId === workspaceState.lastVisited?.moduleId
-      ? workspaceState.lastVisited?.unitId
-      : undefined
+    initialUnitId ??
+      (!initialModuleId || initialModuleId === workspaceState.lastVisited?.moduleId
+        ? workspaceState.lastVisited?.unitId
+        : undefined)
   );
   const [kbModuleFilter, setKbModuleFilter] = useState<string>("ALL");
   const [kbInitialSearch, setKbInitialSearch] = useState<string>("");
   const [kbInitialSection, setKbInitialSection] = useState<KnowledgeSectionFilter>("all");
   const [kbInitialTrack, setKbInitialTrack] = useState<KnowledgeBaseTrack | undefined>(undefined);
+  const [kbHighlightEntryId, setKbHighlightEntryId] = useState<string | undefined>(undefined);
   const [kbNavSeq, setKbNavSeq] = useState(0);
+  const [vaultInitialItemId, setVaultInitialItemId] = useState<string | undefined>(
+    initialVaultItemId
+  );
   const [moduleNavSeq, setModuleNavSeq] = useState(0);
   const [projectHubTab, setProjectHubTab] = useState<ProjectHubTab>(
     initialSubView === "projects" && !initialTemplateSlug ? "custom" : "workspace"
@@ -173,16 +196,25 @@ export default function CourseSystemApp({
     try {
       const cloud = await fetchWorkspaceCloudState();
       const localDraft = loadWorkspaceState();
-      const hasLocalDraft =
-        Object.keys(localDraft.completedUnitIds).length > 0 ||
-        Object.keys(localDraft.practiceNotes).length > 0 ||
-        localDraft.customKbEntries.length > 0;
+      const localHasIncremental =
+        Object.keys(localDraft.completedUnitIds).some((k) => !cloud.completedUnitIds[k]) ||
+        Object.keys(localDraft.practiceNotes).some((k) => !cloud.practiceNotes[k]) ||
+        Object.keys(localDraft.dodCheckedByUnit || {}).some(
+          (k) => !(cloud.dodCheckedByUnit || {})[k]
+        ) ||
+        localDraft.customKbEntries.some(
+          (e) => !cloud.customKbEntries.some((c) => c.id === e.id)
+        );
       const cloudEmpty =
         Object.keys(cloud.completedUnitIds).length === 0 &&
         Object.keys(cloud.practiceNotes).length === 0 &&
+        Object.keys(cloud.dodCheckedByUnit || {}).length === 0 &&
         cloud.customKbEntries.length === 0;
-      if (hasLocalDraft && cloudEmpty) {
+
+      // Freeze local draft when cloud is empty/missing local increments — never overwrite memory or localStorage.
+      if (localHasIncremental && (cloudEmpty || localHasIncremental)) {
         setLegacyImportPrompt(true);
+        return;
       }
 
       setWorkspaceState((prev) => ({
@@ -237,10 +269,62 @@ export default function CourseSystemApp({
   }, [initialModuleId]);
 
   useEffect(() => {
+    if (initialUnitId) {
+      setActiveUnitId(initialUnitId);
+    }
+  }, [initialUnitId]);
+
+  useEffect(() => {
     if (initialSubView) {
       setSubView(initialSubView);
     }
   }, [initialSubView]);
+
+  useEffect(() => {
+    if (initialVaultItemId) {
+      setVaultInitialItemId(initialVaultItemId);
+    }
+  }, [initialVaultItemId]);
+
+  const handleOpenKnowledgeBase = useCallback(
+    (
+      moduleCode?: string,
+      initialSearch = "",
+      section: KnowledgeSectionFilter = "all",
+      track?: KnowledgeBaseTrack,
+      highlightEntryId?: string
+    ) => {
+      setKbModuleFilter(moduleCode || "ALL");
+      setKbInitialSearch(initialSearch);
+      setKbInitialSection(section);
+      setKbInitialTrack(track);
+      setKbHighlightEntryId(highlightEntryId);
+      setKbNavSeq((seq) => seq + 1);
+      setSubView("knowledge");
+      scrollWorkspaceTop();
+    },
+    [scrollWorkspaceTop]
+  );
+
+  useEffect(() => {
+    const syncLocal = () => setPersonalVaultItems(loadLocalPersonalVault());
+    const handleOpenKnowledgeEvent = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ entryId?: string; moduleCode?: string }>;
+      handleOpenKnowledgeBase(
+        customEv.detail?.moduleCode,
+        "",
+        "all",
+        undefined,
+        customEv.detail?.entryId
+      );
+    };
+    window.addEventListener(VAULT_UPDATED_EVENT, syncLocal);
+    window.addEventListener("app:open-knowledge", handleOpenKnowledgeEvent);
+    return () => {
+      window.removeEventListener(VAULT_UPDATED_EVENT, syncLocal);
+      window.removeEventListener("app:open-knowledge", handleOpenKnowledgeEvent);
+    };
+  }, [handleOpenKnowledgeBase]);
 
   useEffect(() => {
     if (!session) return;
@@ -319,6 +403,23 @@ export default function CourseSystemApp({
     };
   }, []);
 
+  const [noteSyncStatus, setNoteSyncStatus] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle"
+  );
+  const pendingNoteRef = useRef<Record<string, PracticeNoteRecord>>({});
+  const noteTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const flushPracticeNoteRef = useRef<(unitId: string) => Promise<void>>(async () => {});
+
+  // Flush pending debounced notes on unmount so edits are not lost.
+  useEffect(() => {
+    const timers = noteTimersRef.current;
+    return () => {
+      for (const unitId of Object.keys(timers)) {
+        void flushPracticeNoteRef.current(unitId);
+      }
+    };
+  }, []);
+
   const updateState = (updater: (prev: CourseWorkspaceState) => CourseWorkspaceState) => {
     setWorkspaceState((prev) => {
       const next = updater(prev);
@@ -356,18 +457,11 @@ export default function CourseSystemApp({
     scrollWorkspaceTop();
   };
 
-  const handleOpenKnowledgeBase = (
-    moduleCode?: string,
-    initialSearch = "",
-    section: KnowledgeSectionFilter = "all",
-    track?: KnowledgeBaseTrack
-  ) => {
-    setKbModuleFilter(moduleCode || "ALL");
-    setKbInitialSearch(initialSearch);
-    setKbInitialSection(section);
-    setKbInitialTrack(track);
-    setKbNavSeq((seq) => seq + 1);
-    setSubView("knowledge");
+  const handleOpenPersonalVault = (itemId?: string) => {
+    if (itemId) {
+      setVaultInitialItemId(itemId);
+    }
+    setSubView("vault");
     scrollWorkspaceTop();
   };
 
@@ -380,8 +474,10 @@ export default function CourseSystemApp({
       return;
     }
     if (item.kind === "custom-kb") {
-      setSubView("vault");
-      scrollWorkspaceTop();
+      const targetVaultId = item.id.startsWith("vault-")
+        ? item.id.slice("vault-".length)
+        : undefined;
+      handleOpenPersonalVault(targetVaultId);
       return;
     }
     if (item.kind === "module") {
@@ -505,17 +601,45 @@ export default function CourseSystemApp({
     }
   };
 
+  const flushPracticeNote = async (unitId: string) => {
+    const merged = pendingNoteRef.current[unitId];
+    const timer = noteTimersRef.current[unitId];
+    if (timer) clearTimeout(timer);
+    delete noteTimersRef.current[unitId];
+    if (!merged || !session) return;
+    delete pendingNoteRef.current[unitId];
+    const ctx = resolveUnitContext(unitId);
+    try {
+      await saveWorkspaceUnitProgress({
+        moduleId: ctx.moduleId,
+        unitId,
+        planId: ctx.planId,
+        artifactDraft: merged.artifactDraft,
+        reflectionNote: merged.reflectionNote,
+        selectedTransferTier: merged.selectedTransferTier ?? null,
+      });
+      if (Object.keys(pendingNoteRef.current).length === 0) setNoteSyncStatus("saved");
+    } catch {
+      setNoteSyncStatus("error");
+    }
+  };
+  flushPracticeNoteRef.current = flushPracticeNote;
+
   const handleSavePracticeNote = (unitId: string, partial: Partial<PracticeNoteRecord>) => {
     const today = new Date().toISOString().slice(0, 10);
-    const existing = workspaceState.practiceNotes[unitId] || {
-      artifactDraft: "",
-      reflectionNote: "",
-      updatedAt: today,
-    };
-    const merged = {
+    const pending = pendingNoteRef.current[unitId];
+    const existing = pending ||
+      workspaceState.practiceNotes[unitId] || {
+        artifactDraft: "",
+        reflectionNote: "",
+        updatedAt: today,
+      };
+    const merged: PracticeNoteRecord = {
       ...existing,
       ...partial,
       updatedAt: today,
+      // User edits supersede any legacy-import marker on the cloud copy.
+      untrustedLegacy: undefined,
     };
     updateState((prev) => ({
       ...prev,
@@ -525,45 +649,14 @@ export default function CourseSystemApp({
       },
     }));
     if (session) {
-      const ctx = resolveUnitContext(unitId);
-      void saveWorkspaceUnitProgress({
-        moduleId: ctx.moduleId,
-        unitId,
-        planId: ctx.planId,
-        artifactDraft: merged.artifactDraft,
-        reflectionNote: merged.reflectionNote,
-        selectedTransferTier: merged.selectedTransferTier ?? null,
-      });
-    }
-  };
-
-  const handleAddCustomKb = (entry: Omit<CustomKnowledgeDraft, "id" | "updatedAt">) => {
-    const today = new Date().toISOString().slice(0, 10);
-    const id = `custom-kb-${Date.now()}`;
-    updateState((prev) => ({
-      ...prev,
-      customKbEntries: [{ ...entry, id, updatedAt: today }, ...prev.customKbEntries],
-    }));
-    if (session) {
-      void saveCustomKbEntry({
-        clientEntryId: id,
-        title: entry.title,
-        moduleCode: entry.moduleCode,
-        category: entry.category,
-        scope: entry.scope,
-        content: entry.content,
-        cautionNote: entry.cautionNote,
-      });
-    }
-  };
-
-  const handleDeleteCustomKb = (id: string) => {
-    updateState((prev) => ({
-      ...prev,
-      customKbEntries: prev.customKbEntries.filter((item) => item.id !== id),
-    }));
-    if (session) {
-      void deleteCustomKbEntry(id);
+      // Local state is updated immediately; cloud write is debounced (600ms) per unit.
+      pendingNoteRef.current[unitId] = merged;
+      setNoteSyncStatus("saving");
+      const prevTimer = noteTimersRef.current[unitId];
+      if (prevTimer) clearTimeout(prevTimer);
+      noteTimersRef.current[unitId] = setTimeout(() => {
+        void flushPracticeNote(unitId);
+      }, 600);
     }
   };
 
@@ -1038,6 +1131,8 @@ export default function CourseSystemApp({
               )}
             </button>
 
+            <span aria-hidden="true" className="h-3.5 w-px bg-slate-200 shrink-0" />
+
             <button
               type="button"
               onClick={() => setSubView("projects")}
@@ -1089,6 +1184,8 @@ export default function CourseSystemApp({
                 <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
               )}
             </button>
+
+            <span aria-hidden="true" className="h-3.5 w-px bg-slate-200 shrink-0" />
 
             <button
               type="button"
@@ -1181,6 +1278,7 @@ export default function CourseSystemApp({
 
       {/* Sub-view Router */}
       <main className="pb-12">
+        <Suspense fallback={<SubViewFallback />}>
         {subView === "catalog" && (
           <CourseCatalogHome
             workspaceState={workspaceState}
@@ -1189,6 +1287,7 @@ export default function CourseSystemApp({
             latestQuizByModule={latestQuizByModule}
             moduleStageById={moduleStageById}
             hasPaidAccess={hasPaidAccess}
+            unlockedModuleIds={session?.unlockedModuleIds}
             isInstructorAuthorized={isInstructorAuthorized}
             onOpenBilling={onOpenBilling}
             onOpenProjects={() => handleOpenProjectHub("workspace")}
@@ -1220,11 +1319,15 @@ export default function CourseSystemApp({
               setSubView("diagnosis");
               scrollWorkspaceTop();
             }}
+            onOpenBilling={onOpenBilling}
           />
         )}
 
         {subView === "diagnosis" && (
-          <KeyMasterDiagnosisPanel onOpenModule={handleOpenModule} />
+          <KeyMasterDiagnosisPanel
+            onOpenModule={handleOpenModule}
+            onOpenBilling={onOpenBilling}
+          />
         )}
 
         {subView === "projects" && (
@@ -1250,6 +1353,8 @@ export default function CourseSystemApp({
             latestQuizSummary={latestQuizByModule[activeModuleRecord.id]}
             moduleStage={moduleStageById[activeModuleRecord.id]}
             hasPaidAccess={hasPaidAccess}
+            unlockedModuleIds={session?.unlockedModuleIds}
+            accessTier={session?.accessTier}
             isInstructorAuthorized={isInstructorAuthorized}
             isSignedIn={Boolean(session)}
             onOpenBilling={onOpenBilling}
@@ -1264,16 +1369,13 @@ export default function CourseSystemApp({
             onToggleUnitComplete={handleToggleUnitComplete}
             onToggleCriterion={handleToggleCriterion}
             onSavePracticeNote={handleSavePracticeNote}
-            onAddCustomKb={handleAddCustomKb}
+            noteSyncStatus={session ? noteSyncStatus : "idle"}
             onVerifySkill={handleVerifySkill}
             onToggleViewMode={handleToggleViewMode}
             onOpenKnowledgeBase={(modCode, track) =>
               handleOpenKnowledgeBase(modCode, "", "all", track)
             }
-            onOpenPersonalVault={() => {
-              setSubView("vault");
-              scrollWorkspaceTop();
-            }}
+            onOpenPersonalVault={(itemId) => handleOpenPersonalVault(itemId)}
             onOpenProjectHub={handleOpenProjectHub}
             onSwitchToReveal={onSwitchToReveal}
             onScrollTop={scrollWorkspaceTop}
@@ -1282,18 +1384,16 @@ export default function CourseSystemApp({
 
         {subView === "knowledge" && (
           <CourseKnowledgeView
-            key={`${kbInitialTrack || "auto"}-${kbModuleFilter}-${kbInitialSection}-${kbNavSeq}`}
+            key={`${kbInitialTrack || "auto"}-${kbModuleFilter}-${kbInitialSection}-${kbHighlightEntryId || ""}-${kbNavSeq}`}
             initialTrack={kbInitialTrack}
             initialModuleFilter={kbModuleFilter}
             initialSearchQuery={kbInitialSearch}
             initialSection={kbInitialSection}
-            customEntries={workspaceState.customKbEntries}
-            onAddCustomEntry={handleAddCustomKb}
-            onDeleteCustomEntry={handleDeleteCustomKb}
-            onOpenPersonalVault={() => {
-              setSubView("vault");
-              scrollWorkspaceTop();
-            }}
+            highlightEntryId={kbHighlightEntryId}
+            currentModuleCode={
+              COURSE_MODULE_RECORDS.find((m) => m.id === activeModuleId)?.code
+            }
+            onOpenPersonalVault={(itemId) => handleOpenPersonalVault(itemId)}
             onJumpToModule={(modId) => handleOpenModule(modId)}
             onOpenBookLab={() => onSwitchToReveal({ labId: "book-kb" })}
             onOpenRuntimeLab={(labId) => onSwitchToReveal({ labId })}
@@ -1302,8 +1402,12 @@ export default function CourseSystemApp({
 
         {subView === "vault" && (
           <PersonalVaultWorkspace
+            initialItemId={vaultInitialItemId}
             onOpenModule={(modId, unitId) => handleOpenModule(modId, unitId)}
-            onOpenKnowledgeBase={(modCode) => handleOpenKnowledgeBase(modCode)}
+            onOpenKnowledgeBase={(modCode, entryId) =>
+              handleOpenKnowledgeBase(modCode, "", "all", undefined, entryId)
+            }
+            onOpenProjectHub={(tab, modId) => handleOpenProjectHub(tab, modId)}
             onOpenBilling={onOpenBilling}
             onVaultItemsChanged={setPersonalVaultItems}
           />
@@ -1325,6 +1429,7 @@ export default function CourseSystemApp({
         )}
 
         {subView === "admin" && <AdminConsole />}
+        </Suspense>
       </main>
     </div>
   );

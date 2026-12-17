@@ -40,6 +40,15 @@ anchors:
 
 # M3 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **①意图与权限 · ②反馈与验真**。人守信任边界；伪造请求必须红灯。
+> - 人必须拍板：信任边界（Webhook 签名）；幂等键策略；上线六项中人不可委派项
+> - 可跑验真：`伪造 body 负向验真` · `并发重试唯一锁` · `npx tsc --noEmit`
+> - 外脑写回：`WEBHOOK_LAUNCH_CHECKLIST.md`、`_source-kb/m3/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m3/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m3/official/res-owasp-llm-top10.md` · `m3/repos/datawhalechina_vibe-vibe.md` · `m3/repos/Tencent_AICGSecEval.md`
+
+
 > **模块核心问题**：独立完成全栈产品切片时，为什么必须由人死守服务端信任边界与排障节奏？
 
 :::hook{id="m3-hook-webhook-bypass" slideId="m3-70-percent-cliff" kind="prediction"}

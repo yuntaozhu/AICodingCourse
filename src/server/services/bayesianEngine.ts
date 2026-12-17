@@ -1,7 +1,8 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import {
   bayesianTelemetryLogs,
+  cohortEnrollments,
   learnerBayesianStates,
   pedagogicalConceptNodes,
   sandboxMutationPatches,
@@ -25,7 +26,10 @@ import {
   M1_VETTED_MISCONCEPTIONS,
   evaluateFeynmanRuleSubmission,
 } from "../data/livingCoursewareSeeds.ts";
+import { COGNITIVE_DEBT_HIGH_RISK_THRESHOLD } from "../../lib/cognitiveDebt.ts";
 import { checkAndRunGuardedAiCall } from "./aiService.ts";
+
+export { COGNITIVE_DEBT_HIGH_RISK_THRESHOLD };
 
 let conceptSeedPromise: Promise<void> | null = null;
 
@@ -652,14 +656,36 @@ export async function submitDelayedRetrievalAssessment(input: {
   };
 }
 
-export async function getInstructorCognitiveFogOverview() {
+export async function getInstructorCognitiveFogOverview(options?: {
+  cohortIds?: number[];
+  highRiskThreshold?: number;
+}) {
   await ensureLivingCoursewareSeeded();
-  const [stateRows, patchRows, userRows, conceptRows] = await Promise.all([
+  const highRiskThreshold = options?.highRiskThreshold ?? COGNITIVE_DEBT_HIGH_RISK_THRESHOLD;
+  const [stateRowsAll, patchRows, userRows, conceptRows] = await Promise.all([
     db.select().from(learnerBayesianStates),
     db.select().from(sandboxMutationPatches).orderBy(desc(sandboxMutationPatches.id)).limit(80),
     db.select({ id: users.id, displayName: users.displayName, email: users.email }).from(users),
     db.select().from(pedagogicalConceptNodes).where(eq(pedagogicalConceptNodes.conceptId, M1_CONCEPT_ID)).limit(1),
   ]);
+
+  let allowedUserIds: Set<number> | null = null;
+  if (options?.cohortIds && options.cohortIds.length > 0) {
+    const enrollmentRows = await db
+      .select({ userId: cohortEnrollments.userId })
+      .from(cohortEnrollments)
+      .where(inArray(cohortEnrollments.cohortId, options.cohortIds));
+    allowedUserIds = new Set(enrollmentRows.map((r) => r.userId));
+  }
+
+  const stateRows =
+    allowedUserIds == null
+      ? stateRowsAll
+      : stateRowsAll.filter((r) => allowedUserIds!.has(r.userId));
+  const scopedPatchRows =
+    allowedUserIds == null
+      ? patchRows
+      : patchRows.filter((p) => allowedUserIds!.has(p.userId));
 
   const userMap = new Map(userRows.map((u) => [u.id, u]));
   const totalLearners = stateRows.length;
@@ -668,12 +694,14 @@ export async function getInstructorCognitiveFogOverview() {
       ? Math.round((stateRows.reduce((s, r) => s + r.klDivergenceEgoAlter, 0) / totalLearners) * 1000) /
         1000
       : 0;
-  const highCognitiveDebtCount = stateRows.filter((r) => r.cognitiveDebtRiskScore >= 0.4).length;
+  const highCognitiveDebtCount = stateRows.filter(
+    (r) => r.cognitiveDebtRiskScore >= highRiskThreshold
+  ).length;
   const steadyMasteryCount = stateRows.filter((r) => r.masteryTier === "steady_internalized").length;
   const instantPassCount = stateRows.filter((r) => r.masteryTier === "instant_pass").length;
 
   const misconceptionCounts = new Map<string, { title: string; count: number; minimalCounterexample?: unknown }>();
-  for (const p of patchRows) {
+  for (const p of scopedPatchRows) {
     const payload = p.patchPayloadJson as Record<string, unknown>;
     const title = typeof payload.misconceptionTitle === "string" ? payload.misconceptionTitle : "先验散度偏离";
     const cur = misconceptionCounts.get(title) || {
@@ -693,6 +721,7 @@ export async function getInstructorCognitiveFogOverview() {
       highCognitiveDebtCount,
       instantPassCount,
       steadyMasteryCount,
+      highRiskThreshold,
     },
     topMisconceptions: Array.from(misconceptionCounts.values()).sort((a, b) => b.count - a.count),
     learnerFogRows: stateRows.slice(0, 30).map((r) => {

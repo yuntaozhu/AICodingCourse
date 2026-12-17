@@ -5,7 +5,7 @@ export default function P21() {
     <Slide backgroundColor="#100505" notes="Module 3: 面向独立开发者与产品经理的 Cursor 研发实战——Tab 预测编辑、Cmd+K 精准微调、性能手术、PBT 属性测试与全栈上线。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
         <div className="text-gemini-cyan text-xs font-mono uppercase tracking-widest mb-3">Module 3</div>
-        <h1 className="text-5xl md:text-6xl mb-4 leading-none text-white font-bold">
+        <h1 className="slide-title mb-4 leading-none text-white font-bold">
           Cursor 实战工坊：<span className="text-gemini-purple">0-to-1 全栈演练</span>
         </h1>
         <p className="text-lg font-mono text-gemini-purple/90 mb-6">

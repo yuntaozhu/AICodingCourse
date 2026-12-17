@@ -11,6 +11,8 @@ export interface AuthContextValue {
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
   refreshSession: () => Promise<AuthSessionData | null>;
+  /** Lazily loads Firebase Auth (login / /app). No-op when already initialized. */
+  ensureFirebase: () => Promise<void>;
   claimInitialAdmin: (bootstrapToken?: string) => Promise<void>;
   requestEmailOtp: (
     email: string,
@@ -39,6 +41,15 @@ export interface AuthContextValue {
     code: string,
     options?: AuthOtpOptions
   ) => Promise<{ isNewUser?: boolean }>;
+  registerWithPassword: (payload: {
+    username: string;
+    password: string;
+    displayName?: string;
+  }) => Promise<{ isNewUser?: boolean }>;
+  loginWithPassword: (payload: {
+    username: string;
+    password: string;
+  }) => Promise<{ isNewUser?: boolean }>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

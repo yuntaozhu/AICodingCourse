@@ -127,9 +127,9 @@ async function runSeed(): Promise<void> {
       scopeType: "all_modules",
       scopeRef: "m1-m13-eng",
       featuresJson: [
-        "解锁 M1–M13-Eng 全部 14 模块与 149 教学单元",
+        "解锁 M1–M13-Eng 全部 14 模块与 151 教学单元",
         "3 套标准 Starter Kit 模板 + 服务端 422 静态审计门禁与 Handoff 归档",
-        "20 个交互式沙盘 + 标准化 Eval 检索/ACL/熔断评测台",
+        "22 个交互式沙盘 + 标准化 Eval 检索/ACL/熔断评测台",
         "只读引文 Course Tutor 助教与后端逐题认证 Exam 考场",
         "云端多端进度同步、个人知识库版本对比与 Markdown 导出",
       ],

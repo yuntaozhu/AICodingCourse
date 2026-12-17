@@ -14,7 +14,7 @@ export default function Module13GovIntro() {
         <div className="text-xs font-mono text-gemini-cyan tracking-widest mb-3">
           Module 13-Gov · 无代码治理 Capstone · PM / 非技术路径终点
         </div>
-        <h1 className="text-4xl sm:text-5xl mb-4 leading-tight text-white font-bold">
+        <h1 className="slide-title mb-4 leading-tight text-white font-bold">
           Agent 系统产品与{" "}
           <span className="text-gemini-purple">治理 Capstone（无代码版）</span>
         </h1>

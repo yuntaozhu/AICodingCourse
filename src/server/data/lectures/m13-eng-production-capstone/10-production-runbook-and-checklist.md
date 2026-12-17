@@ -33,6 +33,21 @@ npx tsc --noEmit && npm test && echo "[READY] 可推送分支触发 GitHub Actio
 - 确认所有发布候选均拥有带 Commit 锚点的 OIDC CI 验收包，且 `Pass@3` 与负向越权测试全绿。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：②反馈与验真 · ④追踪与理解
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# 混沌演练退出码
+# Replay 哈希链
+# Typst/手册导出
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：双半区测功机结业；Demo→生产雪崩防控；冷却脱 AI 复测。
+- **外脑**：`capstone-eng-handoff.md`、`_source-kb/m13-eng/links.md` · 链接库 `_source-kb/m13-eng/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

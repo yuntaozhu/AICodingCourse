@@ -4,7 +4,7 @@ export default function P84b() {
   return (
     <Slide backgroundColor="#020205" notes="在 Cursor 中通过 Playwright Browser MCP，Agent 能真正打开网页点击表单、等待异步响应并捕获控制台异常，实现全自动端到端验证。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-cyan">
+        <h2 className="slide-title mb-8 font-bold text-gemini-cyan">
           Playwright Browser MCP：自动化 E2E 自检
         </h2>
 

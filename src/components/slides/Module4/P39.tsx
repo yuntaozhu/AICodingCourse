@@ -6,7 +6,7 @@ export default function P39() {
       {/* Main Slide */}
       <Slide notes="Agent 治理是 Agent 的核心能力。Agent 可以自动管理研发合规。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text text-center">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text text-center">
             Agent 治理：研发合规的自动化
           </h2>
           <div className="grid grid-cols-2 gap-10">
@@ -28,7 +28,7 @@ export default function P39() {
               <div className="w-full h-72 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
                 <div className="relative w-full h-full flex items-center justify-center text-center p-8">
                   <div className="space-y-4">
-                    <div className="text-4xl animate-pulse">🛡️</div>
+                    <div className="text-2xl animate-pulse">🛡️</div>
                     <div className="text-xl font-mono text-gemini-cyan">Governance Orchestrator</div>
                     <div className="text-xs opacity-40">"Enforcing policies and optimizing resources..."</div>
                   </div>
@@ -46,7 +46,7 @@ export default function P39() {
       <Slide backgroundColor="#050505" notes="展示如何通过代码定义策略并由 Agent 自动执行。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">POLICY AS CODE</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">策略即代码：自动化的合规防线</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">策略即代码：自动化的合规防线</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">静态策略检查</h4>
@@ -68,7 +68,7 @@ export default function P39() {
       <Slide backgroundColor="#050505" notes="Agent 如何管理云资源 and 成本。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center text-center">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">RESOURCE OPTIMIZATION</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">资源治理：FinOps 的智能化实践</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">资源治理：FinOps 的智能化实践</h3>
           <div className="grid grid-cols-2 gap-8 text-left">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">闲置资源清理</h4>

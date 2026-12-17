@@ -15,6 +15,7 @@ import {
   type InstructorCognitiveFogOverview,
 } from "@/lib/apiClient";
 import type { SandboxParams } from "@/data/livingCourseware";
+import { COGNITIVE_DEBT_HIGH_RISK_THRESHOLD } from "@/lib/cognitiveDebt";
 
 interface CognitiveFogCockpitPanelProps {
   cohorts: Array<{ id: number; code: string; title: string; learnerCount: number }>;
@@ -52,19 +53,31 @@ export default function CognitiveFogCockpitPanel({
   const [sortDesc, setSortDesc] = useState(true);
   const [pushingTitle, setPushingTitle] = useState<string | null>(null);
   const [pushNotice, setPushNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [selectedCohortId, setSelectedCohortId] = useState<number | "all">(
+    () => cohorts[0]?.id ?? "all"
+  );
+
+  useEffect(() => {
+    if (selectedCohortId === "all") return;
+    if (!cohorts.some((c) => c.id === selectedCohortId)) {
+      setSelectedCohortId(cohorts[0]?.id ?? "all");
+    }
+  }, [cohorts, selectedCohortId]);
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchInstructorCognitiveFogApi();
+      const res = await fetchInstructorCognitiveFogApi(
+        selectedCohortId === "all" ? undefined : { cohortId: selectedCohortId }
+      );
       setOverview(res.overview);
     } catch (err) {
       setError(err instanceof Error ? err.message : "加载认知迷雾全班热力面板失败。");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedCohortId]);
 
   useEffect(() => {
     void loadOverview();
@@ -72,13 +85,14 @@ export default function CognitiveFogCockpitPanel({
 
   const sortedRows = useMemo(() => {
     if (!overview) return [];
-    const copy = [...overview.learnerFogRows];
-    copy.sort((a, b) => {
+    return overview.learnerFogRows.toSorted((a, b) => {
       const diff = a[sortKey] - b[sortKey];
       return sortDesc ? -diff : diff;
     });
-    return copy;
   }, [overview, sortKey, sortDesc]);
+
+  const activePushCohortId =
+    selectedCohortId === "all" ? cohorts[0]?.id ?? null : selectedCohortId;
 
   const toggleSort = (key: FogSortKey) => {
     if (sortKey === key) {
@@ -98,12 +112,12 @@ export default function CognitiveFogCockpitPanel({
     setPushNotice(null);
     const ce = misconception.minimalCounterexample;
     const cePrompt = ce
-      ? `【课堂反事实研讨 · 破局迷思】${misconception.title}（全班累计触发 ${misconception.count} 次）。请对比反例参数：Spec=${ce.specBoundaryStrictness}、锚点=${ce.priorEvidenceAnchoring}、认知阻尼=${ce.counterexampleFriction}、委派比=${ce.aiAutonomyDelegation}%，指出为什么看似稳妥却仍会触发漂移？`
-      : `【课堂反事实研讨 · 破局迷思】${misconception.title}（全班累计触发 ${misconception.count} 次）。请结合人机双向校准先验与 M1 最小反例沙盒陈述判断依据。`;
+      ? `【课堂反事实研讨 · 破解迷思】${misconception.title}（全班累计触发 ${misconception.count} 次）。请对比反例参数：Spec=${ce.specBoundaryStrictness}、锚点=${ce.priorEvidenceAnchoring}、认知阻尼=${ce.counterexampleFriction}、委派比=${ce.aiAutonomyDelegation}%，指出为什么看似稳妥却仍会触发漂移？`
+      : `【课堂反事实研讨 · 破解迷思】${misconception.title}（全班累计触发 ${misconception.count} 次）。请结合人机双向校准先验与 M1 最小反例沙盒陈述判断依据。`;
 
     try {
       await updateStaffClassroomSessionApi({
-        cohortId: cohorts[0]?.id ?? null,
+        cohortId: activePushCohortId,
         moduleId: "m1",
         activePhaseId: "m1-counterfactual-lab",
         activeViewMode: "sandbox",
@@ -165,15 +179,37 @@ export default function CognitiveFogCockpitPanel({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void loadOverview()}
-          disabled={loading}
-          className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>刷新全班热力数据</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {cohorts.length > 0 && (
+            <label className="inline-flex items-center gap-2 text-xs text-slate-600">
+              <span className="font-mono text-[11px] text-slate-500">班级</span>
+              <select
+                value={selectedCohortId === "all" ? "all" : String(selectedCohortId)}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setSelectedCohortId(v === "all" ? "all" : Number(v));
+                }}
+                className="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 cursor-pointer"
+              >
+                <option value="all">全部负责班级</option>
+                {cohorts.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} · {c.title}（{c.learnerCount} 人）
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button
+            type="button"
+            onClick={() => void loadOverview()}
+            disabled={loading}
+            className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>刷新全班热力数据</span>
+          </button>
+        </div>
       </div>
 
       {/* 4 Summary Cards */}
@@ -205,7 +241,9 @@ export default function CognitiveFogCockpitPanel({
           <div className="text-2xl font-bold font-mono tabular-nums text-amber-900">
             {overview.summary.highCognitiveDebtCount}
           </div>
-          <div className="text-xs text-amber-800/80">风险分 ≥ 0.65（盲目托管或低摩擦采样）</div>
+          <div className="text-xs text-amber-800/80">
+            风险分 ≥ {COGNITIVE_DEBT_HIGH_RISK_THRESHOLD}（盲目托管或低摩擦采样）
+          </div>
         </div>
 
         <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 shadow-sm space-y-1">
@@ -257,7 +295,7 @@ export default function CognitiveFogCockpitPanel({
 
         {overview.topMisconceptions.length === 0 ? (
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600">
-            暂无迷思触发聚类记录；当学员在 M1 沙盒触及边界反例或高 KL 散度探针时，系统会自动在此聚类并附带最小破局反例参数。
+            暂无迷思触发聚类记录。当学员在 M1 沙盒触及边界反例或高 KL 散度探针时，系统会自动在此聚类，并附带最小破解反例参数。
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -278,7 +316,7 @@ export default function CognitiveFogCockpitPanel({
                   </div>
                   {mis.minimalCounterexample && (
                     <div className="p-2.5 rounded-lg bg-white border border-amber-200/80 font-mono text-[11px] text-slate-700 tabular-nums space-y-0.5">
-                      <div className="text-amber-700 font-semibold">最小破局反例参数：</div>
+                      <div className="text-amber-700 font-semibold">最小破解反例参数：</div>
                       <div>
                         Spec {mis.minimalCounterexample.specBoundaryStrictness} · 锚点{" "}
                         {mis.minimalCounterexample.priorEvidenceAnchoring}
@@ -383,7 +421,8 @@ export default function CognitiveFogCockpitPanel({
               <tbody className="divide-y divide-slate-100">
                 {sortedRows.map((row) => {
                   const badge = MASTERY_TIER_BADGE[row.masteryTier] || MASTERY_TIER_BADGE.none;
-                  const highDebt = row.cognitiveDebtRiskScore >= 0.65;
+                  const highDebt =
+                    row.cognitiveDebtRiskScore >= COGNITIVE_DEBT_HIGH_RISK_THRESHOLD;
                   return (
                     <tr key={row.userId} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-3 px-4 font-medium text-slate-900">

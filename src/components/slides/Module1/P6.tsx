@@ -6,7 +6,7 @@ export default function P6() {
       {/* Main Slide */}
       <Slide notes="产品经理与独立开发者最常卡在“前端还原”。在 Cursor 中，通过拖入高保真截图 + Figma MCP + 10-ui-tailwind.mdc，可直接生成响应式组件并用 Browser MCP 自检。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-gemini-cyan">
+          <h2 className="slide-title mb-6 tracking-tight text-gemini-cyan">
             跨模态理解：Cursor 中的 Figma ➔ 代码闭环
           </h2>
           <div className="grid grid-cols-2 gap-8 items-center">
@@ -55,7 +55,7 @@ export default function P6() {
       <Slide backgroundColor="#050505" notes="如何避免 AI 生成一堆无法维护的硬编码 DIV？核心在于用 Rules 约束组件拆分与主题 Token。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">FRONTEND PIPELINE</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">告别切图：Cursor 视觉工程三步法</h3>
+          <h3 className="slide-title mb-6 text-white">告别切图：Cursor 视觉工程三步法</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-xl border border-white/10">
               <div className="text-xs font-mono text-gemini-cyan mb-2">01 · LAYOUT &amp; TOKENS</div>
@@ -90,7 +90,7 @@ export default function P6() {
       <Slide backgroundColor="#050505" notes="真实场景：产品经理 15 分钟在 Cursor 中从 Figma 完成可用前端页并自检修复。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">CASE STUDY · INDIE BUILDER</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">案例：15 分钟从 Figma 交付响应式 SaaS 定价与看板页</h3>
+          <h3 className="slide-title mb-6 text-white">案例：15 分钟从 Figma 交付响应式 SaaS 定价与看板页</h3>
           <div className="grid grid-cols-4 gap-4">
             <div className="p-4 bg-white/5 rounded-xl border border-white/10">
               <div className="text-xs font-mono text-gemini-cyan mb-2">Step 01</div>

@@ -59,7 +59,6 @@ import {
   M13_GOV_SIMULATION_DISCLAIMER,
   QUIZ_ANSWERS_STORAGE_KEY,
   type CourseWorkspaceState,
-  type CustomKnowledgeDraft,
   type PracticeNoteRecord,
   type SkillVerificationRecord,
   type WorkspaceQuizScoreSummary,
@@ -70,14 +69,14 @@ import {
   TEAM_KNOWLEDGE_BASE,
   type KnowledgeBaseTrack,
   type KnowledgeCategory,
-  type KnowledgeModuleCode,
 } from "@/data/teamKnowledgeBase";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "@/data/runtimeKnowledgeBase";
-import { createVaultClientId, upsertLocalVaultItem } from "@/data/personalVaultStore";
+import { saveVaultReference } from "@/lib/vaultClipClient";
 import {
   getCategoryById,
   getCourseBySlug,
   getReverseRefsForModule,
+  type SecondBrainCategoryId,
 } from "@/data/coursesCatalogData";
 
 import {
@@ -89,7 +88,6 @@ import {
   previewSkillDiagnosticApi,
   submitQuizAnswers,
   submitSkillDiagnostic,
-  upsertPersonalVaultItemApi,
   type InstructorPatternPilotScriptPayload,
   type QuizGradeResponse,
   type SanitizedQuizQuestion,
@@ -97,11 +95,39 @@ import {
 } from "@/lib/apiClient";
 import { getPilotGroupForModule } from "@/data/designPatternPilots";
 import { AI_COACH_COURSE_BRANCH } from "@/data/caseStudies";
+import { AccessPolicy } from "@/lib/accessPolicy";
 import AiCoachSanityLab from "@/components/sandboxes/AiCoachSanityLab";
 import BlueprintLearningStage from "./BlueprintLearningStage";
 import DesignPatternPilotStudio from "./DesignPatternPilotStudio";
 import DualBayesianSandboxLab from "./DualBayesianSandboxLab";
 import LectureMdReaderStage from "./LectureMdReaderStage";
+import {
+  consumeRevealReturnContext,
+  peekRevealReturnContext,
+  saveRevealReturnContext,
+} from "@/data/revealReturnContext";
+
+/**
+ * In-app SPA navigation for internal links. A raw <a href> triggers a full page reload,
+ * which drops in-memory auth state (e.g. OTP token). Modified clicks keep native behavior.
+ */
+function handleSpaLinkClick(e: React.MouseEvent<HTMLAnchorElement>, path: string) {
+  if (
+    e.defaultPrevented ||
+    e.button !== 0 ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey ||
+    typeof window === "undefined"
+  ) {
+    return;
+  }
+  e.preventDefault();
+  window.history.pushState(null, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  window.scrollTo({ top: 0 });
+}
 
 interface ModuleLearningPageProps {
   moduleRecord: CourseModuleRecord;
@@ -112,6 +138,8 @@ interface ModuleLearningPageProps {
   latestQuizSummary?: WorkspaceQuizScoreSummary;
   moduleStage?: ModuleProgressStage;
   hasPaidAccess?: boolean;
+  unlockedModuleIds?: string[] | null;
+  accessTier?: string | null;
   isInstructorAuthorized?: boolean;
   isSignedIn?: boolean;
   onOpenBilling?: () => void;
@@ -123,17 +151,23 @@ interface ModuleLearningPageProps {
   onToggleUnitComplete: (unitId: string) => void;
   onToggleCriterion: (unitId: string, criterionText: string) => void;
   onSavePracticeNote: (unitId: string, note: Partial<PracticeNoteRecord>) => void;
-  onAddCustomKb: (entry: Omit<CustomKnowledgeDraft, "id" | "updatedAt">) => void;
+  /** Debounced (600ms) cloud sync status for practice notes. */
+  noteSyncStatus?: "idle" | "saving" | "saved" | "error";
   onVerifySkill: (record: SkillVerificationRecord) => void;
   onToggleViewMode: () => void;
   onOpenKnowledgeBase: (moduleCode?: string, track?: KnowledgeBaseTrack) => void;
-  onOpenPersonalVault?: () => void;
+  onOpenPersonalVault?: (itemId?: string) => void;
   onOpenProjectHub?: (
     tab: "workspace" | "eval" | "tutor" | "exam",
     moduleId?: string,
     templateSlug?: string
   ) => void;
-  onSwitchToReveal: (target: { moduleId?: string; labId?: string; slideOffset?: number }) => void;
+  onSwitchToReveal: (target: {
+    moduleId?: string;
+    labId?: string;
+    slideId?: string;
+    slideOffset?: number;
+  }) => void;
   onScrollTop?: () => void;
 }
 
@@ -180,6 +214,8 @@ export default function ModuleLearningPage({
   latestQuizSummary,
   moduleStage,
   hasPaidAccess = false,
+  unlockedModuleIds,
+  accessTier,
   isInstructorAuthorized = false,
   isSignedIn = false,
   onOpenBilling,
@@ -191,7 +227,7 @@ export default function ModuleLearningPage({
   onToggleUnitComplete,
   onToggleCriterion,
   onSavePracticeNote,
-  onAddCustomKb,
+  noteSyncStatus = "idle",
   onVerifySkill,
   onToggleViewMode,
   onOpenKnowledgeBase,
@@ -201,7 +237,12 @@ export default function ModuleLearningPage({
   onScrollTop,
 }: ModuleLearningPageProps) {
   const isFreeTrial = moduleRecord.id === "m1";
-  const isModuleUnlocked = isFreeTrial || hasPaidAccess;
+  const isModuleUnlocked = AccessPolicy.from({
+    hasPaidAccess,
+    unlockedModuleIds,
+    accessTier,
+    isStaff: accessTier === "staff",
+  }).canAccessModule(moduleRecord.id);
   const [serverModuleAllowed, setServerModuleAllowed] = useState<boolean>(isModuleUnlocked);
   const [serverInstructorAllowed, setServerInstructorAllowed] = useState<boolean>(
     isInstructorAuthorized
@@ -213,8 +254,18 @@ export default function ModuleLearningPage({
     useState<InstructorPatternPilotScriptPayload | null>(null);
   const [exportingPlan, setExportingPlan] = useState(false);
   const [showCoachLab, setShowCoachLab] = useState(false);
+  // Return context saved when the learner left for Reveal from quiz remediation.
+  const [revealReturnCtx] = useState(() => {
+    const ctx = peekRevealReturnContext();
+    return ctx && ctx.returnModuleId === moduleRecord.id ? ctx : null;
+  });
+  useEffect(() => {
+    if (revealReturnCtx) consumeRevealReturnContext(moduleRecord.id);
+  }, [revealReturnCtx, moduleRecord.id]);
   const [learningViewTab, setLearningViewTab] = useState<"lecture-md" | "units">(
-    initialUnitId ? "units" : "lecture-md"
+    initialUnitId
+      ? "units"
+      : revealReturnCtx?.returnTab ?? "lecture-md"
   );
   const aiCoachBranchStep = AI_COACH_COURSE_BRANCH.find((s) => s.moduleId === moduleRecord.id);
 
@@ -248,14 +299,14 @@ export default function ModuleLearningPage({
       })
       .catch(() => {
         if (!active) return;
-        if (!isFreeTrial && !hasPaidAccess) {
+        if (!isModuleUnlocked) {
           setServerModuleAllowed(false);
         }
       });
     return () => {
       active = false;
     };
-  }, [moduleRecord.id, hasPaidAccess, isInstructorAuthorized, isFreeTrial, isModuleUnlocked]);
+  }, [moduleRecord.id, isInstructorAuthorized, isModuleUnlocked]);
 
   const effectiveModuleRecord = useMemo(
     () => (authorizedUnits ? { ...moduleRecord, units: authorizedUnits } : moduleRecord),
@@ -271,9 +322,9 @@ export default function ModuleLearningPage({
   const defaultPlanUnits = getUnitsForPlan(effectiveModuleRecord, activePlan?.id);
   const [showAllModuleUnits, setShowAllModuleUnits] = useState<boolean>(() =>
     Boolean(
-      initialUnitId &&
-        moduleRecord.units.some((u) => u.id === initialUnitId) &&
-        !defaultPlanUnits.some((u) => u.id === initialUnitId)
+      (initialUnitId || revealReturnCtx?.returnUnitId) &&
+        moduleRecord.units.some((u) => u.id === (initialUnitId || revealReturnCtx?.returnUnitId)) &&
+        !defaultPlanUnits.some((u) => u.id === (initialUnitId || revealReturnCtx?.returnUnitId))
     )
   );
 
@@ -285,6 +336,10 @@ export default function ModuleLearningPage({
   const [selectedUnitId, setSelectedUnitId] = useState<string>(() => {
     if (initialUnitId && moduleRecord.units.some((u) => u.id === initialUnitId)) {
       return initialUnitId;
+    }
+    const returnUnitId = revealReturnCtx?.returnUnitId;
+    if (returnUnitId && moduleRecord.units.some((u) => u.id === returnUnitId)) {
+      return returnUnitId;
     }
     return defaultPlanUnits[0]?.id || moduleRecord.units[0]?.id || "";
   });
@@ -718,31 +773,9 @@ export default function ModuleLearningPage({
     sourceSnapshot: string;
     tags: string[];
   }) => {
-    const now = new Date().toISOString();
-    const id = createVaultClientId("unit");
-    upsertLocalVaultItem({
-      id,
-      title: payload.title,
-      entryKind: payload.sourceType === "unit" ? "project_note" : "clip",
-      moduleCode: moduleRecord.code,
-      tags: payload.tags,
-      wikilinks: [],
-      personalNotes: payload.personalNotes,
-      personalQuestions: "",
-      sourceType: payload.sourceType,
-      sourceId: payload.sourceId,
-      sourceTitle: payload.sourceTitle,
-      sourceUrl: `/app?module=${moduleRecord.id}`,
-      sourceVersion: payload.sourceVersion,
-      sourceSnapshot: payload.sourceSnapshot,
-      archived: false,
-      syncState: "local_only",
-      createdAt: now,
-      updatedAt: now,
-    });
-    if (isSignedIn) {
-      void upsertPersonalVaultItemApi({
-        id,
+    void saveVaultReference(
+      {
+        idPrefix: "unit",
         title: payload.title,
         entryKind: payload.sourceType === "unit" ? "project_note" : "clip",
         moduleCode: moduleRecord.code,
@@ -755,8 +788,9 @@ export default function ModuleLearningPage({
         sourceUrl: `/app?module=${moduleRecord.id}`,
         sourceVersion: payload.sourceVersion,
         sourceSnapshot: payload.sourceSnapshot,
-      }).catch(() => {});
-    }
+      },
+      { isSignedIn, allowDuplicate: payload.sourceType === "unit" }
+    );
   };
 
   const handleSubmitQuickKb = (e: React.FormEvent) => {
@@ -765,14 +799,6 @@ export default function ModuleLearningPage({
     const cleanTitle = kbTitle.trim();
     const cleanScope = kbScope.trim() || `${moduleRecord.code} 实战项目试用`;
     const cleanContent = kbContent.trim();
-    onAddCustomKb({
-      title: cleanTitle,
-      moduleCode: moduleRecord.code as KnowledgeModuleCode,
-      category: kbCategory,
-      scope: cleanScope,
-      content: cleanContent,
-      cautionNote: "",
-    });
     saveNoteToPersonalVault({
       title: cleanTitle,
       personalNotes: `适用范围：${cleanScope}\n\n${cleanContent}`,
@@ -857,7 +883,7 @@ export default function ModuleLearningPage({
             ? getCourseBySlug(organContext.course)
             : undefined;
           const ctxCategory = organContext.organ
-            ? getCategoryById(organContext.organ as any)
+            ? getCategoryById(organContext.organ as SecondBrainCategoryId)
             : undefined;
           return (
             <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2">
@@ -880,6 +906,9 @@ export default function ModuleLearningPage({
               {organContext.course ? (
                 <a
                   href={`/courses/${organContext.course}`}
+                  onClick={(e) =>
+                    handleSpaLinkClick(e, `/courses/${encodeURIComponent(organContext.course!)}`)
+                  }
                   className="inline-flex items-center gap-1 font-medium text-sky-700 hover:underline whitespace-nowrap"
                 >
                   <ArrowLeft className="w-3 h-3" />
@@ -1344,32 +1373,26 @@ export default function ModuleLearningPage({
           isSignedIn={isSignedIn}
           onProgressUpdated={() => onRefreshCloudState?.()}
           onSaveSnapshotToVault={(summaryMarkdown, title) => {
-            const now = new Date().toISOString();
-            const item = {
-              id: createVaultClientId("m1snap"),
-              title,
-              entryKind: "concept" as const,
-              moduleCode: "M1",
-              tags: ["人机双向校准", "M1活体沙盒"],
-              wikilinks: ["M1 人机双向校准沙盒"],
-              personalNotes: summaryMarkdown,
-              personalQuestions: "",
-              sourceType: "unit" as const,
-              sourceId: "m1-living-sandbox",
-              sourceTitle: "M1 活体认知沙盒参数快照",
-              sourceUrl: "/app?module=m1",
-              sourceVersion: "v4.1",
-              sourceSnapshot: summaryMarkdown,
-              archived: false,
-              syncState: "local_only" as const,
-              createdAt: now,
-              updatedAt: now,
-            };
-            upsertLocalVaultItem(item);
-            if (isSignedIn) {
-              void upsertPersonalVaultItemApi(item).catch(() => null);
-            }
-            onOpenPersonalVault?.();
+            void saveVaultReference(
+              {
+                idPrefix: "m1snap",
+                title,
+                entryKind: "concept",
+                moduleCode: "M1",
+                tags: ["人机双向校准", "M1活体沙盒"],
+                personalNotes: summaryMarkdown,
+                personalQuestions: "",
+                sourceType: "unit",
+                sourceId: "m1-living-sandbox",
+                sourceTitle: "M1 活体认知沙盒参数快照",
+                sourceUrl: "/app?module=m1",
+                sourceVersion: "v4.1",
+                sourceSnapshot: summaryMarkdown,
+              },
+              { isSignedIn, allowDuplicate: true }
+            ).then((res) => {
+              onOpenPersonalVault?.(res.item.id);
+            });
           }}
         />
       )}
@@ -1489,7 +1512,7 @@ export default function ModuleLearningPage({
         <LectureMdReaderStage
           moduleId={moduleRecord.id}
           isSignedIn={isSignedIn}
-          isInstructorView={isInstructorAuthorized}
+          isInstructorView={isInstructorView}
           onSwitchToReveal={onSwitchToReveal}
           onOpenBilling={onOpenBilling}
         />
@@ -1592,6 +1615,7 @@ export default function ModuleLearningPage({
                         onSwitchToReveal({
                           moduleId: moduleRecord.id,
                           labId: activeUnit.revealJump?.labId,
+                          slideId: activeUnit.revealJump?.slideId,
                           slideOffset: activeUnit.revealJump?.slideOffset,
                         })
                       }
@@ -2100,20 +2124,74 @@ export default function ModuleLearningPage({
                                   <span>
                                     补救建议：{activeGrade?.remediationAction ?? rem.reviewAction}
                                   </span>
-                                  {rem.labId && (
+                                  <div className="flex flex-wrap items-center gap-1.5">
                                     <button
                                       type="button"
-                                      onClick={() =>
-                                        onSwitchToReveal({
-                                          moduleId: moduleRecord.id,
-                                          labId: rem.labId,
-                                        })
-                                      }
+                                      onClick={() => {
+                                        const chosenText =
+                                          typeof picked === "number"
+                                            ? q.options[picked] || ""
+                                            : "";
+                                        const rightText =
+                                          typeof correctIdx === "number"
+                                            ? q.options[correctIdx] || ""
+                                            : "";
+                                        void saveVaultReference(
+                                          {
+                                            idPrefix: "mistake",
+                                            title: `错题复盘 · ${q.question.slice(0, 36)}`,
+                                            entryKind: "mistake",
+                                            moduleCode: moduleRecord.code,
+                                            tags: [moduleRecord.code, "测验错题"],
+                                            personalNotes: `错因自查：误选「${chosenText}」，正确思路应为「${rightText}」。\n\n解析要点：${explanation}`,
+                                            personalQuestions: "",
+                                            sourceType: "unit",
+                                            sourceId: `quiz-${q.id}`,
+                                            sourceTitle: `${moduleRecord.code} 测验错题`,
+                                            sourceUrl: `/app?module=${moduleRecord.id}`,
+                                            sourceVersion: "quiz-v1",
+                                            sourceSnapshot: `题目：${q.question}\n解析：${explanation}`,
+                                          },
+                                          { isSignedIn }
+                                        );
+                                        setCopiedId(`mistake-${q.id}`);
+                                        window.setTimeout(
+                                          () =>
+                                            setCopiedId((prev) =>
+                                              prev === `mistake-${q.id}` ? null : prev
+                                            ),
+                                          2000
+                                        );
+                                      }}
+                                      className="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 font-mono text-[10px] cursor-pointer"
+                                    >
+                                      {copiedId === `mistake-${q.id}`
+                                        ? "已收入错题本 ✓"
+                                        : "收入我的错题复盘"}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        // Modules without a mapped lab (e.g. M11) jump to the module's slides.
+                                        onSwitchToReveal(
+                                          rem.labId
+                                            ? { moduleId: moduleRecord.id, labId: rem.labId }
+                                            : { moduleId: rem.moduleId || moduleRecord.id }
+                                        );
+                                        // Saved after onSwitchToReveal (which clears stale context).
+                                        saveRevealReturnContext({
+                                          returnModuleId: moduleRecord.id,
+                                          returnUnitId: activeUnit?.id,
+                                          returnTab: learningViewTab,
+                                        });
+                                      }}
                                       className="px-2 py-0.5 rounded bg-white hover:bg-sky-700 hover:text-white border border-slate-300 font-mono text-[10px] cursor-pointer"
                                     >
-                                      前往 {rem.labLabel || rem.labId} →
+                                      {rem.labId
+                                        ? `前往 ${rem.labLabel || rem.labId} →`
+                                        : `回看 ${(rem.moduleId || moduleRecord.id).toUpperCase()} 课件 →`}
                                     </button>
-                                  )}
+                                  </div>
                                 </div>
                               )}
                             </div>
@@ -2309,6 +2387,79 @@ export default function ModuleLearningPage({
                     placeholder="写下 2~3 句复盘结论，导出学习成果时会汇总成 Markdown。"
                     className="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600"
                   />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    {unitPractice?.untrustedLegacy ? (
+                      <span
+                        className="px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 font-medium"
+                        title="该笔记由本地旧版数据导入，不计入技能核验"
+                      >
+                        旧版导入 · 未核验
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <div className="flex items-center gap-2">
+                      {(unitPractice?.reflectionNote?.trim() ||
+                        unitPractice?.artifactDraft?.trim()) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const combined = [
+                              unitPractice?.reflectionNote?.trim()
+                                ? `学习复盘：\n${unitPractice.reflectionNote.trim()}`
+                                : "",
+                              unitPractice?.artifactDraft?.trim()
+                                ? `产物草稿：\n${unitPractice.artifactDraft.trim()}`
+                                : "",
+                            ]
+                              .filter(Boolean)
+                              .join("\n\n");
+                            saveNoteToPersonalVault({
+                              title: `${moduleRecord.code} · ${activeUnit.title} 复盘`,
+                              personalNotes: combined,
+                              sourceType: "unit",
+                              sourceId: activeUnit.id,
+                              sourceTitle: `${moduleRecord.code} · ${activeUnit.title}`,
+                              sourceVersion: "2026.11",
+                              sourceSnapshot: activeUnit.summary,
+                              tags: [moduleRecord.code, "单元复盘"],
+                            });
+                            setCopiedId(`unit-vault-${activeUnit.id}`);
+                            window.setTimeout(
+                              () =>
+                                setCopiedId((prev) =>
+                                  prev === `unit-vault-${activeUnit.id}` ? null : prev
+                                ),
+                              2000
+                            );
+                          }}
+                          className="px-2.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[10px] font-mono text-sky-800 cursor-pointer"
+                        >
+                          {copiedId === `unit-vault-${activeUnit.id}`
+                            ? "已提炼至我的知识库 ✓"
+                            : "一键提炼到我的知识库"}
+                        </button>
+                      )}
+                      {isSignedIn && noteSyncStatus !== "idle" && (
+                      <span
+                        role="status"
+                        className={
+                          noteSyncStatus === "error"
+                            ? "text-rose-700"
+                            : noteSyncStatus === "saving"
+                              ? "text-slate-500"
+                              : "text-emerald-700"
+                        }
+                      >
+                        {noteSyncStatus === "saving"
+                          ? "正在同步到云端…"
+                          : noteSyncStatus === "saved"
+                            ? "已同步到云端"
+                            : "云端同步失败，已保留本地草稿"}
+                      </span>
+                    )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -2325,7 +2476,7 @@ export default function ModuleLearningPage({
                     {onOpenPersonalVault && (
                       <button
                         type="button"
-                        onClick={onOpenPersonalVault}
+                        onClick={() => onOpenPersonalVault()}
                         className="text-xs font-mono text-emerald-700 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1"
                       >
                         <NotebookPen className="w-3.5 h-3.5" />
@@ -2469,13 +2620,13 @@ export default function ModuleLearningPage({
                   ))}
                 </div>
 
-                {activeUnit.type === "knowledge-base" && !isRuntimeModule && (
+                {activeUnit.type === "knowledge-base" && (
                   <form
                     onSubmit={handleSubmitQuickKb}
                     className="pt-3 border-t border-violet-200 space-y-2"
                   >
                     <div className="text-xs font-semibold text-slate-900">
-                      快速沉淀 1 条到我的工程知识草稿（归入链路 A · 随成果导出 Markdown）
+                      快速沉淀 1 条到「我的知识库」（所有模块均可记录个人工程规则与踩坑）
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <input
@@ -2680,9 +2831,10 @@ export default function ModuleLearningPage({
                 </h3>
                 <a
                   href="/courses"
+                  onClick={(e) => handleSpaLinkClick(e, "/courses")}
                   className="text-xs font-medium text-sky-700 hover:underline"
                 >
-                  查看全部 16 门专题课 →
+                  查看全部 12 门专题课 →
                 </a>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -2692,6 +2844,9 @@ export default function ModuleLearningPage({
                     <a
                       key={`${ref.courseSlug}-${ref.moduleCode}-${idx}`}
                       href={`/courses/${ref.courseSlug}`}
+                      onClick={(e) =>
+                        handleSpaLinkClick(e, `/courses/${encodeURIComponent(ref.courseSlug)}`)
+                      }
                       className="group rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-colors hover:border-sky-300 hover:bg-sky-50/40"
                     >
                       <div className="font-mono text-[11px] font-semibold text-sky-700">

@@ -89,3 +89,32 @@ alwaysApply: false
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m4-concept-source-kb" requiresPriorHookId="m4-hook-rules-clash"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m4/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **Model Context Protocol (MCP) Official Specification**（official/official）：`m4/official/res-mcp-spec.md` · https://modelcontextprotocol.io/
+- **modelcontextprotocol/servers**（repo/repo）：`m4/repos/modelcontextprotocol_servers.md` · https://github.com/modelcontextprotocol/servers
+- **anthropics/skills**（repo/repo）：`m4/repos/anthropics_skills.md` · https://github.com/anthropics/skills
+- **lili-luo/aicoding-cookbook**（repo/repo）：`m4/repos/lili-luo_aicoding-cookbook.md` · https://github.com/lili-luo/aicoding-cookbook
+- **Cursor Official Documentation**（official/official）：`m1/official/res-cursor-docs.md` · https://docs.cursor.com/
+- **AI Agents in Action**（book/commercial-book）：外链（不落全文） · https://github.com/MinhNguyenDS/AI-pdf-books/blob/main/AI%20books/%5BManning%5D%20AI%20Agents%20in%20Action.pdf
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

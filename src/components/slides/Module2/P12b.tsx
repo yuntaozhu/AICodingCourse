@@ -4,7 +4,7 @@ export default function P12b() {
   return (
     <Slide backgroundColor="#020205" notes="RAG 在处理代码时有天然的缺陷：它会切断代码之间的语义联系。而 2M+ 的全量上下文让 AI 能够像人类架构师一样，同时‘看到’整个项目的依赖树。这不是简单的搜索，而是全局的推理。">
       <div className="flex flex-col justify-center h-full">
-        <h2 className="text-5xl mb-12 font-bold text-gemini-cyan italic">RAG 的终结：全量上下文</h2>
+        <h2 className="slide-title mb-12 font-bold text-gemini-cyan italic">RAG 的终结：全量上下文</h2>
         <div className="grid grid-cols-2 gap-12">
           <div className="space-y-6">
             <div className="p-6 bg-red-500/10 rounded-2xl border border-red-500/20">
@@ -28,7 +28,7 @@ export default function P12b() {
             <div className="relative w-64 h-64">
               <div className="absolute inset-0 bg-gemini-purple/20 blur-3xl rounded-full animate-pulse"></div>
               <div className="relative z-10 flex flex-col items-center justify-center h-full border-2 border-dashed border-gemini-cyan/50 rounded-full p-8 text-center">
-                <div className="text-4xl mb-4">📚</div>
+                <div className="text-2xl mb-4">📚</div>
                 <div className="text-lg font-bold">From "Search"<br/>to "Reasoning"</div>
               </div>
             </div>

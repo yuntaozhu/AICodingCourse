@@ -69,6 +69,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：为什么不要一开始就拆微服务或加消息队列？** 答：早期流量尚小时，单一模块化后端配合 SQL 事务就能守住数据一致性，过早分布式只会增加排障成本。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`信任边界（Webhook 签名）`、`幂等键策略`、`上线六项中人不可委派项`
+- **本模块外脑/artefact 文件名**：`WEBHOOK_LAUNCH_CHECKLIST.md`、`_source-kb/m3/links.md`
+- **源知识库**：见 `_source-kb/m3/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

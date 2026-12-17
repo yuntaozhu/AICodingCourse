@@ -11,7 +11,7 @@ export default function Module12Intro() {
         <div className="text-xs font-mono text-gemini-cyan tracking-widest mb-3">
           Module 12 · Track 3 工程实现 · Runtime Agent &amp; Domain Knowledge Base
         </div>
-        <h1 className="text-4xl sm:text-5xl mb-4 leading-tight text-white font-bold">
+        <h1 className="slide-title mb-4 leading-tight text-white font-bold">
           运行时 Agent 工作流与{" "}
           <span className="text-gemini-purple">领域知识库工程实现</span>
         </h1>

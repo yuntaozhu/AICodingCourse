@@ -45,6 +45,15 @@ anchors:
 
 # M12 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **①意图与权限 · ②反馈与验真**。先过滤再生成；第二外脑生产面。
+> - 人必须拍板：ACL 预过滤先于生成；跨租户探针是否红灯；Citation 是否可追溯
+> - 可跑验真：`跨租户拒答 Eval` · `RLS set_config 验证`
+> - 外脑写回：`kb-m12-acl-prefilter-contract.md`、`_source-kb/m12/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m12/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m12/official/res-haystack-tutorials.md` · `m12/official/res-ragas.md` · `m12/repos/langchain-ai_rag-from-scratch.md` · `m12/repos/decodingai-magazine_llm-wiki-workshop.md`
+
+
 > **模块核心问题**：如何构建与研发工程知识库彻底分离、具备 ACL Pre-filter、引用溯源、Tombstone 淘汰与预算熔断的运行时 Agent？
 
 :::hook{id="m12-hook-acl-leak" slideId="m12-post-filter-leak" kind="prediction"}

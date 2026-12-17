@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import Slide from "@/components/Slide";
 import { CopySnippetButton } from "@/components/sandboxes/SandboxFrame";
 import { stopRevealKey, stopRevealWheel } from "@/components/sandboxes/revealEvents";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 interface QualityGateToggle {
   id: string;
@@ -98,7 +99,7 @@ ${activeLines.length > 0 ? activeLines.join("\n") : "- 请至少勾选 1 项质�
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             SONAR EBOOK · 7 HABITS OF HIGHLY EFFECTIVE AI CODING
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <h2 className="slide-title font-bold text-white mb-4">
             打破“生产力悖论”：高效 AI 编码的{" "}
             <span className="text-gemini-cyan">Sonar 七大铁律</span>
           </h2>
@@ -157,7 +158,8 @@ ${activeLines.length > 0 ? activeLines.join("\n") : "- 请至少勾选 1 项质�
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between text-xs font-mono text-gemini-cyan">
+          <SourceKbCallout moduleCode="M5" className="mt-4 mb-0" maxItems={3} />
+          <div className="mt-3 flex items-center justify-between text-xs font-mono text-gemini-cyan">
             <span>↓ 向下看 IASalut 高合规 AI 工程规范（五层测试金字塔 &amp; 复杂度量化指标）</span>
             <span className="text-slate-400">07 / 07 铁律完整落地 Cursor DoD</span>
           </div>
@@ -173,7 +175,7 @@ ${activeLines.length > 0 ? activeLines.join("\n") : "- 请至少勾选 1 项质�
           <div className="text-xs font-mono text-gemini-purple mb-2">
             IASALUT · GOOD PRACTICE GUIDE FOR AI SOLUTIONS IN HEALTH
           </div>
-          <h2 className="text-3xl font-bold text-white mb-5">
+          <h2 className="slide-section font-bold text-white mb-5">
             高风险域 AI 编码准绳：从静态复杂度门禁到五层测试金字塔
           </h2>
 
@@ -252,26 +254,26 @@ ${activeLines.length > 0 ? activeLines.join("\n") : "- 请至少勾选 1 项质�
         notes="将 Sonar 7 Habits 与 IASalut 规范实时勾选组装为可直接放进 Cursor .cursor/rules/30-quality-gate.mdc 的可执行规则。"
       >
         <div
-          className="max-w-6xl mx-auto rounded-2xl bg-[#0b0f19] border border-white/10 p-5 flex flex-col gap-3"
+          className="max-w-6xl mx-auto h-full min-h-0 rounded-2xl bg-[#0b0f19] border border-white/10 p-4 flex flex-col gap-2.5"
           onKeyDown={stopRevealKey}
           onWheel={stopRevealWheel}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10 shrink-0">
+            <div className="min-w-0">
               <div className="text-xs font-mono text-emerald-400">
                 Quality Gate Builder · Sonar 7 Habits × IASalut × arXiv:2410.02156
               </div>
-              <h3 className="text-lg font-bold text-white">
-                一键装配高可靠项目 DoD 质量门禁（导出 .cursor/rules/30-quality-gate.mdc）
+              <h3 className="text-base font-bold text-white leading-snug">
+                装配项目 DoD 质量门禁 → 导出 .cursor/rules/30-quality-gate.mdc
               </h3>
             </div>
-            <div className="text-xs font-mono text-slate-400 tabular-nums">
-              已启用 {selectedIds.length} / {QUALITY_GATE_TOGGLES.length} 项门禁
+            <div className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
+              已启用 {selectedIds.length} / {QUALITY_GATE_TOGGLES.length}
             </div>
           </div>
 
-          <div className="grid grid-cols-12 gap-4 items-stretch text-xs">
-            <div className="col-span-6 space-y-2">
+          <div className="grid grid-cols-12 gap-3 flex-1 min-h-0 text-xs">
+            <div className="col-span-6 flex flex-col gap-1.5 min-h-0 overflow-hidden">
               {QUALITY_GATE_TOGGLES.map((item) => {
                 const active = selectedIds.includes(item.id);
                 return (
@@ -279,14 +281,14 @@ ${activeLines.length > 0 ? activeLines.join("\n") : "- 请至少勾选 1 项质�
                     key={item.id}
                     type="button"
                     onClick={() => toggleItem(item.id)}
-                    className={`w-full p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                    className={`w-full p-2 rounded-xl border text-left transition-colors cursor-pointer shrink-0 ${
                       active
                         ? "bg-gemini-cyan/12 border-gemini-cyan/60 text-white"
                         : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-0.5">
-                      <span className="font-semibold">{item.label}</span>
+                      <span className="font-semibold leading-snug">{item.label}</span>
                       <span className="font-mono text-[11px] text-gemini-purple shrink-0">
                         {item.source}
                       </span>
@@ -299,20 +301,19 @@ ${activeLines.length > 0 ? activeLines.join("\n") : "- 请至少勾选 1 项质�
               })}
             </div>
 
-            <div className="col-span-6 rounded-xl bg-black/55 border border-white/15 p-3.5 flex flex-col justify-between">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-gemini-cyan">
-                    .cursor/rules/30-quality-gate.mdc
-                  </span>
-                  <CopySnippetButton text={generatedMdc} label="复制 .mdc 规则" />
-                </div>
-                <pre className="text-[11px] font-mono text-slate-200 whitespace-pre-wrap leading-relaxed max-h-[300px] overflow-y-auto custom-scrollbar">
-                  {generatedMdc}
-                </pre>
+            <div className="col-span-6 rounded-xl bg-black/55 border border-white/15 p-3 flex flex-col gap-2 min-h-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 shrink-0">
+                <span className="font-mono text-gemini-cyan truncate">
+                  .cursor/rules/30-quality-gate.mdc
+                </span>
+                <CopySnippetButton text={generatedMdc} label="复制 .mdc 规则" />
               </div>
-              <div className="pt-2 border-t border-white/10 text-[11px] text-slate-400">
-                提示：将该规则放进仓库后，在 Cursor Bugbot（Lab 04）与终端 DoD 闭环中将自动生效。
+              <pre className="flex-1 min-h-0 text-[11px] font-mono text-slate-200 whitespace-pre-wrap leading-snug overflow-y-auto custom-scrollbar mb-0">
+                {generatedMdc}
+              </pre>
+              <div className="pt-2 border-t border-white/10 text-[11px] text-slate-400 shrink-0 leading-snug">
+                放进仓库后，在 Bugbot（Lab 04）与终端 DoD 闭环中生效；本地 PDF：
+                <span className="font-mono text-emerald-300/80"> /source-kb/m5/papers/</span>
               </div>
             </div>
           </div>

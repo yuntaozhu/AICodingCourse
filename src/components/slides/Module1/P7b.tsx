@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ModuleLoopStudio from "@/components/slides/common/ModuleLoopStudio";
+import { COOLDOWN_DOD } from "@/components/slides/common/codingEverythingChecklist";
 
 interface ScenarioItem {
   id: string;
@@ -74,6 +75,12 @@ export default function P7b() {
           "先澄清四要素：目标=提交分类建议+管理端筛选；约束=单 IP 1 分钟最多 5 次、不改现有登录中间件；场景=桌面+手机端；DoD=tsc/lint/单测全绿。",
           "在 Cursor 按 Shift+Tab 进 Plan Mode，@ 现有路由与类型文件，生成包含 Schema、接口契约与 3 步文件清单的 Spec。",
           "人工确认 Spec 仅改 3 个文件后切 Agent 实施，Agent 自动跑完类型检查与单元测试。",
+          "用 DoD 回放：400/429 边界单测必须绿，禁止「看起来能提交」就算过。",
+        ],
+        checkpoints: [
+          "Plan 里写清「不改哪些文件」；",
+          "Agent 实施前有人点头；",
+          "验收命令可复制执行。",
         ],
         snippetLabel: "结构化澄清后交给 Plan Mode 的指令",
         snippet: `目标: 新增反馈提交与筛选 API；约束: Zod 校验+内存限流，不改现有 Auth
@@ -88,6 +95,12 @@ export default function P7b() {
           "AI 未问存储方案，擅自新增重型 ORM 依赖并重写了全局数据库连接池配置。",
           "未声明不改现有认证，Agent 顺手把原有路由中间件改成了开放匿名写入，引发越权隐患。",
           "前后端字段命名不一致（content vs message），页面报错后反复粘贴报错进入死循环。",
+          "没有 DoD：无法判断「做完了没有」，只能靠感觉继续开写。",
+        ],
+        checkpoints: [
+          "Diff 里出现未授权的依赖/鉴权改动；",
+          "同一错误循环粘贴超过 2 轮；",
+          "说不清验收命令。",
         ],
         snippetLabel: "反面一句话指令（高返工风险）",
         snippet: `"帮我加个团队匿名反馈页面并连数据库，界面好看点，做完告诉我。"`,
@@ -112,6 +125,12 @@ export default function P7b() {
           label: "复制并保留 PLAN_SPEC_TEMPLATE.md 用于个人真实项目",
           verifyHint: "切换到「03 带走产物 & 复盘」一键复制模板",
         },
+        {
+          id: "m1-dod-4",
+          label: "Guardrails 写明「禁止修改」的模块后再跳 Lab 01",
+          verifyHint: "Scope 含禁改 Auth/现有中间件等",
+        },
+        COOLDOWN_DOD,
       ]}
       artifactTitle="可复用的 Plan 需求澄清与交接蓝图模板"
       artifactFilename="PLAN_SPEC_TEMPLATE.md"

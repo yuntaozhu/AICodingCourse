@@ -11,7 +11,7 @@ export default function Module11Intro() {
         <div className="text-xs font-mono text-gemini-cyan tracking-widest mb-3">
           Module 11 · Track 3 起点 · Agent Product &amp; Governance Blueprint
         </div>
-        <h1 className="text-4xl sm:text-5xl mb-4 leading-tight text-white font-bold">
+        <h1 className="slide-title mb-4 leading-tight text-white font-bold">
           Agent 产品蓝图、{" "}
           <span className="text-gemini-purple">Workflow 决策与治理架构</span>
         </h1>

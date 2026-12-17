@@ -42,6 +42,21 @@ npx tsc --noEmit
 - `git diff --name-only` 全部命中约定白名单，且 `npx tsc --noEmit` 退出码为 0。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：①意图与权限 · ③决策与审批
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# npx tsc --noEmit
+# npm test
+# git diff --stat
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：规格=方向盘；只锁边界与验收，不锁思考路径。
+- **外脑**：`PLAN_SPEC_TEMPLATE.md`、`_source-kb/m1/links.md` · 链接库 `_source-kb/m1/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

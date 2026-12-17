@@ -16,6 +16,7 @@ import {
   redeemCode,
   type CatalogResponse,
 } from "@/lib/apiClient";
+import NativeDialog from "@/shared/ui/NativeDialog";
 
 interface BillingModalProps {
   open: boolean;
@@ -95,8 +96,6 @@ export default function BillingModal({ open, onClose, onEntitled }: BillingModal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, session?.user?.id]);
 
-  if (!open) return null;
-
   const openEmailLogin = () => {
     onClose();
     window.dispatchEvent(new CustomEvent("app:open-login"));
@@ -111,7 +110,16 @@ export default function BillingModal({ open, onClose, onEntitled }: BillingModal
     setBusy(true);
     setFeedback(null);
     try {
-      const cohortId = catalog?.activeCohorts[0]?.id;
+      const selectedProduct = catalog?.products.find((p) =>
+        p.prices.some((pr) => pr.id === selectedPriceId)
+      );
+      const isCohortSku = Boolean(
+        selectedProduct &&
+          (/cohort|camp|实战营|小班/i.test(selectedProduct.slug) ||
+            /实战营|小班|cohort/i.test(selectedProduct.title))
+      );
+      // Self-paced / single-course passes must NOT default-bind the first active cohort.
+      const cohortId = isCohortSku ? catalog?.activeCohorts[0]?.id : undefined;
       const res = await createOrder({
         priceId: selectedPriceId,
         provider,
@@ -186,13 +194,13 @@ export default function BillingModal({ open, onClose, onEntitled }: BillingModal
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="账号权益与订阅管理"
+    <NativeDialog
+      open={open}
+      onClose={onClose}
+      ariaLabel="账号权益与订阅管理"
+      className="max-w-3xl overflow-y-auto border-white/15 bg-[#0b0f19] text-white custom-scrollbar"
     >
-      <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#0b0f19] p-6 space-y-5 text-xs custom-scrollbar shadow-2xl">
+      <div className="p-6 space-y-5 text-xs">
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
           <div>
             <div className="text-[11px] font-mono text-gemini-cyan">
@@ -519,6 +527,6 @@ export default function BillingModal({ open, onClose, onEntitled }: BillingModal
           </div>
         )}
       </div>
-    </div>
+    </NativeDialog>
   );
 }

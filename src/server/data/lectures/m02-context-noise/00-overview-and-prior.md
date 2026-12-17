@@ -40,6 +40,15 @@ anchors:
 
 # M2 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **①意图与权限**。高信噪上下文=权限与意图输入，非塞越多越好。
+> - 人必须拍板：Token/费用预算上限；index.md 与 ignore 切片边界；handoff 摘要是否可写回外脑
+> - 可跑验真：`统计 @ 文件总 Token 估算` · `核对 .cursorignore 生效`
+> - 外脑写回：`CONTEXT_HANDOFF_SUMMARY.md`、`_source-kb/m2/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m2/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m2/papers/paper-opendev-terminal-agents.pdf` · `m2/papers/paper-graph-rag-survey.pdf` · `m2/official/res-openai-prompt-guide.md` · `m2/repos/anthropics_claude-cookbooks.md`
+
+
 > **模块核心问题**：如何确保 AI 看见的是高信噪比真代码，而非构建垃圾与腐败记忆？
 
 :::hook{id="m2-hook-context-rot" slideId="m2-context-rot-hook" kind="prediction"}

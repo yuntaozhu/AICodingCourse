@@ -76,3 +76,32 @@ MTTV + 首次评审通过率 + 7 天缺陷返工率 + 复用资产数
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m7-concept-source-kb" requiresPriorHookId="m7-hook-loc-vanity"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m7/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **DORA / DevOps Research metrics overview**（official/official）：`m7/official/extra-dora-metrics.md` · https://dora.dev/research/
+- **aicodingresearch/aicoding**（repo/repo）：`m7/repos/aicodingresearch_aicoding.md` · https://github.com/aicodingresearch/aicoding
+- **pinchbench/skill**（repo/repo）：`m7/repos/pinchbench_skill.md` · https://github.com/pinchbench/skill
+- **AI for scientific coding (2410.02156)**（paper/oa）：`m5/papers/paper-ai-coding-scientific-2410.pdf` · https://arxiv.org/abs/2410.02156
+- **mdayan8/everything-about-loop-engineering**（repo/repo）：`m5/repos/mdayan8_everything-about-loop-engineering.md` · https://github.com/mdayan8/everything-about-loop-engineering
+- **Beyond Vibe Coding: From Coder to AI-Era Developer**（book/commercial-book）：外链（不落全文） · https://beyond.addy.ie
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

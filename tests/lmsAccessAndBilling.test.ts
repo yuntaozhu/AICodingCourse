@@ -198,8 +198,16 @@ test("resolvePostgresPoolConfig prioritizes Cloud SQL sockets without TLS and en
   assert.equal(cloudSql.host, "/cloudsql/proj:europe-west1:inst");
   assert.equal(cloudSql.user, "appuser");
   assert.equal(cloudSql.database, "appdb");
+  assert.equal(cloudSql.password, "pw");
   assert.equal(cloudSql.ssl, undefined);
   assert.equal(cloudSql.max, 10);
+
+  const missingPw = resolvePostgresPoolConfig({
+    PGHOST: "localhost",
+    PGUSER: "postgres",
+    PGDATABASE: "app",
+  });
+  assert.equal(missingPw.password, undefined);
 
   const neon = resolvePostgresPoolConfig({
     PGHOST: "ep-example-pooler.ap-southeast-1.aws.neon.tech",
@@ -659,7 +667,7 @@ test("phoneOtpService normalizes CN/E.164 numbers, masks phones, hashes/verifies
   assert.ok(loginModalSrc.includes("称呼或昵称"));
 
   const navbarSrc = fs.readFileSync(
-    path.resolve(process.cwd(), "src/components/website/WebsiteNavbar.tsx"),
+    path.resolve(process.cwd(), "src/website/shell/WebsiteNavbar.tsx"),
     "utf8"
   );
   assert.ok(navbarSrc.includes("app:open-register"));
@@ -721,3 +729,77 @@ test("validateAuthAccountIntent cleanly separates register, login, and auto OTP 
 });
 
 
+
+test("SESSION_SECRET fail-closed helpers and health payload contract", async () => {
+  const { isSessionSecretConfigured, getSessionSigningSecret } = await import(
+    "../src/server/services/tokenService.ts"
+  );
+  const previous = process.env.SESSION_SECRET;
+  try {
+    process.env.SESSION_SECRET = "short";
+    assert.equal(isSessionSecretConfigured(), false);
+    process.env.SESSION_SECRET = "long-enough-secret-key";
+    assert.equal(isSessionSecretConfigured(), true);
+    assert.equal(typeof getSessionSigningSecret(), "string");
+    assert.ok(getSessionSigningSecret().length >= 16);
+
+    const fs = await import("node:fs");
+    // Routes were split by domain: scan app.ts plus every extracted router module.
+    const routesDir = new URL("../src/server/routes/", import.meta.url);
+    const appSrc = [
+      fs.readFileSync(new URL("../src/server/app.ts", import.meta.url), "utf8"),
+      ...fs
+        .readdirSync(routesDir)
+        .filter((f) => f.endsWith(".ts"))
+        .map((f) => fs.readFileSync(new URL(f, routesDir), "utf8")),
+    ].join("\n");
+    assert.ok(appSrc.includes("sessionSecretConfigured"), "health must expose sessionSecretConfigured");
+    assert.equal(appSrc.includes("hasGeminiKey"), false, "health must not leak hasGeminiKey");
+    assert.ok(appSrc.includes("不能移除系统中的最后一位管理员"), "must block removing last admin");
+    assert.ok(
+      appSrc.includes("列出 MCP 契约目录需先登录") ||
+        appSrc.includes("未登录时可指定免费试学"),
+      "MCP catalog must require login when moduleId omitted"
+    );
+    assert.ok(
+      appSrc.includes("当前账号未解锁该模块课程蓝图"),
+      "Blueprint detail must gate by entitlement"
+    );
+  } finally {
+    if (previous === undefined) delete process.env.SESSION_SECRET;
+    else process.env.SESSION_SECRET = previous;
+  }
+});
+
+test("evaluateGuidanceQuotaPolicy honestly gates Phase 2/3 modes", async () => {
+  const { evaluateGuidanceQuotaPolicy } = await import(
+    "../src/server/services/projectCustomService.ts"
+  );
+  const phase2 = evaluateGuidanceQuotaPolicy({
+    accessTier: "cohort_mentored",
+    guidanceMode: "milestone_gate",
+    nonCancelledTotal: 0,
+    nonCancelledLast30Days: 0,
+  });
+  assert.equal(phase2.allowed, false);
+  if (!phase2.allowed) {
+    assert.match(phase2.error, /将在二期联动正式作业提交流程开放/);
+  }
+  const phase3 = evaluateGuidanceQuotaPolicy({
+    accessTier: "enterprise_training",
+    guidanceMode: "live_1on1",
+    nonCancelledTotal: 0,
+    nonCancelledLast30Days: 0,
+  });
+  assert.equal(phase3.allowed, false);
+  if (!phase3.allowed) {
+    assert.match(phase3.error, /将在三期按实战营\/企业内训容量定向开放/);
+  }
+});
+
+test("cognitive debt high-risk threshold is single-sourced at 0.55", async () => {
+  const { COGNITIVE_DEBT_HIGH_RISK_THRESHOLD } = await import(
+    "../src/server/services/bayesianEngine.ts"
+  );
+  assert.equal(COGNITIVE_DEBT_HIGH_RISK_THRESHOLD, 0.55);
+});

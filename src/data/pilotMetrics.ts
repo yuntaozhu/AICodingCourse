@@ -165,7 +165,7 @@ function computeAvgAndMedian(values: number[]): {
   if (values.length === 0) {
     return { sampleCount: 0, avg: null, median: null };
   }
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = values.toSorted((a, b) => a - b);
   const sum = sorted.reduce((acc, n) => acc + n, 0);
   const mid = Math.floor(sorted.length / 2);
   const medianRaw =

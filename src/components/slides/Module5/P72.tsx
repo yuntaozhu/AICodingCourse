@@ -6,7 +6,7 @@ export default function P72() {
       <Slide backgroundColor="#020205" notes="反馈循环是确定性的核心。当评估发现错误时，系统不应该只是报错，而应该自动将错误信息反馈给生成模型，让它进行自我修正。这种‘错误-反馈-修正’的闭环，是 AI Native 研发提效的关键。">
         {/* Main Slide */}
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-purple">反馈闭环：<span className="text-white">从错误到修正</span></h2>
+        <h2 className="slide-title mb-8 font-bold text-gemini-purple">反馈闭环：<span className="text-white">从错误到修正</span></h2>
         <div className="relative h-48 w-full">
           <div className="absolute top-1/2 left-0 -translate-y-1/2 w-24 h-24 bg-white/5 rounded-full flex items-center justify-center border border-white/20 hover:bg-white/10 transition-colors cursor-pointer text-lg">生成</div>
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-gemini-purple/20 rounded-full flex items-center justify-center border border-gemini-purple/40 hover:scale-110 transition-transform cursor-pointer text-lg">评估</div>
@@ -37,7 +37,7 @@ export default function P72() {
       {/* Vertical Slide 1: The Self-Healing Pipeline */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-cyan">自愈流水线：Step-by-Step</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-cyan">自愈流水线：Step-by-Step</h3>
         <div className="grid grid-cols-4 gap-4">
           {[
             { step: "1. 触发", desc: "测试失败或 Lint 报错", color: "bg-red-500/20", border: "border-red-500/40" },
@@ -67,7 +67,7 @@ export default function P72() {
       {/* Vertical Slide 2: Context-Aware Feedback */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-purple">上下文感知反馈：为什么重要？</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-purple">上下文感知反馈：为什么重要？</h3>
         <div className="grid grid-cols-2 gap-8">
           <div className="space-y-4">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
@@ -81,7 +81,7 @@ export default function P72() {
           </div>
           <div className="bg-gemini-purple/10 p-6 rounded-3xl border border-gemini-purple/30 flex flex-col justify-center">
             <div className="text-center mb-6">
-              <div className="text-4xl mb-3">🧠</div>
+              <div className="text-2xl mb-3">🧠</div>
               <div className="text-xl font-bold">AI 的“顿悟”时刻</div>
             </div>
             <p className="text-xs italic opacity-80 text-center">

@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { AI_BOOKS_KB, CURRICULUM_BOOK_BUNDLES } from "../src/data/aiBooksKnowledgeBase.ts";
+import {
+  AI_BOOKS_KNOWLEDGE_BASE as AI_BOOKS_KB,
+  CURRICULUM_BOOK_BUNDLES,
+} from "../src/data/aiBooksKnowledgeBase.ts";
 import { COURSE_MODULES, COURSE_RESOURCES } from "../src/data/courseCurriculum.ts";
 import { M13_GOV_SIMULATION_DISCLAIMER } from "../src/data/courseWorkspaceStore.ts";
 import { SLIDE_ID_REGISTRY } from "../src/data/lectureTypes.ts";
@@ -123,7 +126,12 @@ test("student compilation and exports never leak teacher scripts, answers, distr
     }
 
     const socratic = buildSocraticCompanionPack(paidStudent.lookup.studentAst);
-    assert.ok(socratic.socraticPrompts.length >= 1, `${moduleId} missing Socratic prompts`);
+    const socraticPromptCount =
+      (socratic as { socraticPrompts?: unknown[] }).socraticPrompts?.length ??
+      (typeof (socratic as { socraticSkillMd?: string }).socraticSkillMd === "string"
+        ? (socratic as { socraticSkillMd: string }).socraticSkillMd.length
+        : 0);
+    assert.ok(socraticPromptCount >= 1, `${moduleId} missing Socratic companion payload`);
 
     const studentMd = renderStudentMarkdownExport(paidStudent.lookup.studentAst);
     assert.ok(studentMd.includes(paidStudent.lookup.studentAst.moduleCode));
@@ -185,7 +193,7 @@ test("Parsons causal grader rejects distractors and wrong order while passing ca
 test("SLIDE_ID_REGISTRY, AI_BOOKS_KB (>=3 books per module M1..M13-Eng), and GitHub repos are aligned", () => {
   for (const mod of COURSE_MODULES) {
     assert.ok(
-      SLIDE_ID_REGISTRY[mod.id],
+      Object.values(SLIDE_ID_REGISTRY).some((entry) => entry.moduleId === mod.id),
       `SLIDE_ID_REGISTRY missing entries for module ${mod.id}`
     );
 
@@ -218,6 +226,74 @@ test("SLIDE_ID_REGISTRY, AI_BOOKS_KB (>=3 books per module M1..M13-Eng), and Git
       `COURSE_RESOURCES missing ${requiredRepoId}`
     );
   }
+});
+
+test("each module body attributes cover all 5 SLIDE_ID_REGISTRY anchors", () => {
+  for (const [moduleId, dirName] of Object.entries(EXPECTED_LECTURE_DIRS)) {
+    const { rawMd } = loadModuleFolderRaw(dirName);
+    const inAttrs = new Set(
+      [...rawMd.matchAll(/slideId="([^"]+)"/g)].map((m) => m[1])
+    );
+    const needed = Object.values(SLIDE_ID_REGISTRY)
+      .filter((e) => e.moduleId === moduleId)
+      .map((e) => e.slideId);
+    assert.equal(needed.length, 5, `${moduleId} should have 5 registry anchors`);
+    for (const sid of needed) {
+      assert.ok(
+        inAttrs.has(sid),
+        `${dirName} missing slideId="${sid}" in lecture body directives`
+      );
+    }
+  }
+});
+
+test("module source KB MANIFEST covers all 14 modules with links", () => {
+  const manifestPath = path.resolve(
+    process.cwd(),
+    "src/server/data/lectures/_source-kb/MANIFEST.json"
+  );
+  assert.ok(fs.existsSync(manifestPath), "missing _source-kb/MANIFEST.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+    byModule: Record<string, unknown[]>;
+    entries: { sourceUrl?: string; access?: string }[];
+  };
+  for (const moduleId of Object.keys(EXPECTED_LECTURE_DIRS)) {
+    const rows = manifest.byModule[moduleId] || [];
+    assert.ok(
+      rows.length >= 3,
+      `_source-kb missing >=3 entries for ${moduleId} (got ${rows.length})`
+    );
+    const linksMd = path.resolve(
+      process.cwd(),
+      `src/server/data/lectures/_source-kb/${moduleId}/links.md`
+    );
+    assert.ok(fs.existsSync(linksMd), `missing links.md for ${moduleId}`);
+  }
+  assert.ok(
+    manifest.entries.some((e) => e.access === "commercial-book"),
+    "MANIFEST should register commercial-book link-only entries"
+  );
+  assert.ok(
+    manifest.entries.some((e) => e.access === "oa"),
+    "MANIFEST should include OA paper entries"
+  );
+
+  const highlightsSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/data/moduleSourceKbHighlights.ts"),
+    "utf8"
+  );
+  assert.ok(
+    highlightsSrc.includes("sourceKbPublicUrl"),
+    "highlights helper should expose sourceKbPublicUrl for /source-kb/*"
+  );
+  const appSrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/server/app.ts"),
+    "utf8"
+  );
+  assert.ok(
+    appSrc.includes('"/source-kb"') || appSrc.includes("'/source-kb'"),
+    "Express should mount /source-kb for OA PDF mirrors"
+  );
 });
 
 test("UI surfaces wire LectureMdReaderStage, BroadcastChannel slide sync, and InstructorCockpit evidence patches", () => {

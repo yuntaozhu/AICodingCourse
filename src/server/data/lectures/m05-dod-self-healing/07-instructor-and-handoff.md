@@ -69,6 +69,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：没有测试代码的老仓库，怎么写第一条 DoD？** 答：先用一条可重复执行的 CLI 命令锁住核心状态：比如 `npx tsc --noEmit`，再针对当前要改的边界补 1 个负向输入测试。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`测试冻结只读`、`2–3 轮熔断后停机`、`双半区测功机是否换代回归`
+- **本模块外脑/artefact 文件名**：`kb-m5-dod-anti-cheat.md`、`_source-kb/m5/links.md`
+- **源知识库**：见 `_source-kb/m5/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

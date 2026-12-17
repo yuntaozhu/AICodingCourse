@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
 import {
   AlertTriangle,
   ArrowDown,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import {
   commitLecturePriorApi,
+  downloadLectureMdExportApi,
   fetchModuleLectureMdApi,
   saveLearnerLectureNoteApi,
   submitLocalIdeTraceApi,
@@ -36,7 +38,12 @@ interface LectureMdReaderStageProps {
   isSignedIn?: boolean;
   isInstructorView?: boolean;
   audienceFilter?: "all" | "eng" | "pm" | "teens" | "ai-coach";
-  onSwitchToReveal?: (target: { moduleId?: string; labId?: string; slideOffset?: number }) => void;
+  onSwitchToReveal?: (target: {
+    moduleId?: string;
+    labId?: string;
+    slideId?: string;
+    slideOffset?: number;
+  }) => void;
   onOpenBilling?: () => void;
 }
 
@@ -54,7 +61,9 @@ export default function LectureMdReaderStage({
 }: LectureMdReaderStageProps) {
   const [data, setData] = useState<LectureMdResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // loadError: only for lecture fetch failures (replaces the whole stage).
+  // actionError: transient action failures (prior submit / parsons / export) — never unmounts content.
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [reviewBypassGate, setReviewBypassGate] = useState(false);
 
   // Prior Gate choices & server comparison feedback keyed by hookBlockId
@@ -68,8 +77,9 @@ export default function LectureMdReaderStage({
   // Interactive Scrollycode active step & file tab keyed by blockId
   const [scrollyStepMap, setScrollyStepMap] = useState<Record<string, number>>({});
 
-  // Interactive Parsons ordering keyed by blockId
+  // Interactive Parsons ordering keyed by blockId (main flow + sidelined pool)
   const [parsonsOrderMap, setParsonsOrderMap] = useState<Record<string, string[]>>({});
+  const [parsonsSidelinedMap, setParsonsSidelinedMap] = useState<Record<string, string[]>>({});
   const [parsonsResultMap, setParsonsResultMap] = useState<
     Record<
       string,
@@ -81,6 +91,7 @@ export default function LectureMdReaderStage({
       }
     >
   >({});
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Collapsible Layer 2 Drawers (primer / extension)
   const [openDrawers, setOpenDrawers] = useState<Record<string, boolean>>({});
@@ -98,7 +109,8 @@ export default function LectureMdReaderStage({
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setErrorMsg(null);
+    setLoadError(null);
+    setActionError(null);
     setActiveChapterFile("all");
     fetchModuleLectureMdApi(moduleId, {
       mode: isInstructorView ? "instructor" : "student",
@@ -117,7 +129,8 @@ export default function LectureMdReaderStage({
       })
       .catch((err) => {
         if (!active) return;
-        setErrorMsg(err instanceof Error ? err.message : "加载详讲讲义失败。");
+        setData(null);
+        setLoadError(err instanceof Error ? err.message : "加载详讲讲义失败。");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -137,7 +150,11 @@ export default function LectureMdReaderStage({
         // ignore BroadcastChannel failures
       }
     }
-    onSwitchToReveal?.({ moduleId, slideOffset: slideOffset ?? 0 });
+    onSwitchToReveal?.({
+      moduleId,
+      slideId,
+      slideOffset: slideOffset ?? 0,
+    });
   };
 
   const handleSubmitPrior = async (hookBlockId: string) => {
@@ -148,6 +165,7 @@ export default function LectureMdReaderStage({
       return;
     }
     setSubmittingHookId(hookBlockId);
+    setActionError(null);
     try {
       const res = await commitLecturePriorApi(moduleId, {
         hookBlockId,
@@ -173,7 +191,7 @@ export default function LectureMdReaderStage({
         setPosteriorMap((prev) => ({ ...prev, [hookBlockId]: res.posteriorComparison }));
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "提交预测失败。");
+      setActionError(err instanceof Error ? err.message : "提交预测失败。");
     } finally {
       setSubmittingHookId(null);
     }
@@ -191,14 +209,41 @@ export default function LectureMdReaderStage({
     });
   };
 
+  const handleSidelineParsonsItem = (blockId: string, idx: number) => {
+    setParsonsOrderMap((prev) => {
+      const cur = [...(prev[blockId] || [])];
+      if (idx < 0 || idx >= cur.length) return prev;
+      const [removed] = cur.splice(idx, 1);
+      setParsonsSidelinedMap((sidePrev) => ({
+        ...sidePrev,
+        [blockId]: [...(sidePrev[blockId] || []), removed],
+      }));
+      return { ...prev, [blockId]: cur };
+    });
+  };
+
+  const handleRestoreParsonsItem = (blockId: string, idx: number) => {
+    setParsonsSidelinedMap((prev) => {
+      const cur = [...(prev[blockId] || [])];
+      if (idx < 0 || idx >= cur.length) return prev;
+      const [restored] = cur.splice(idx, 1);
+      setParsonsOrderMap((mainPrev) => ({
+        ...mainPrev,
+        [blockId]: [...(mainPrev[blockId] || []), restored],
+      }));
+      return { ...prev, [blockId]: cur };
+    });
+  };
+
   const handleVerifyParsons = async (blockId: string) => {
     const ids = parsonsOrderMap[blockId] || [];
     if (ids.length === 0) return;
     try {
+      setActionError(null);
       const res = await verifyLectureParsonsApi(moduleId, { blockId, submittedIds: ids });
       setParsonsResultMap((prev) => ({ ...prev, [blockId]: res }));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "重排检验失败。");
+      setActionError(err instanceof Error ? err.message : "重排检验失败。");
     }
   };
 
@@ -239,8 +284,9 @@ export default function LectureMdReaderStage({
   };
 
   const triggerDownload = (format: "md" | "typst" | "socratic-pack" | "promptfoo") => {
-    const url = `/api/curriculum/modules/${encodeURIComponent(moduleId)}/lecture-md/export?format=${format}`;
-    window.open(url, "_blank", "noopener");
+    void downloadLectureMdExportApi(moduleId, format).catch((err) => {
+      setActionError(err instanceof Error ? err.message : "导出讲义工程资产失败。");
+    });
   };
 
   if (loading) {
@@ -251,10 +297,10 @@ export default function LectureMdReaderStage({
     );
   }
 
-  if (errorMsg || !data) {
+  if (loadError || !data) {
     return (
       <div className="p-6 rounded-2xl border border-rose-200 bg-rose-50 text-xs text-rose-800 space-y-2">
-        <div>{errorMsg || "暂未找到该模块的详细 MD 讲义。"}</div>
+        <div>{loadError || "暂未找到该模块的详细 MD 讲义。"}</div>
       </div>
     );
   }
@@ -397,6 +443,22 @@ export default function LectureMdReaderStage({
         </div>
       )}
 
+      {actionError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800 flex items-start justify-between gap-3"
+        >
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="shrink-0 font-semibold text-rose-700 hover:underline cursor-pointer"
+          >
+            关闭
+          </button>
+        </div>
+      )}
+
       {/* Main Lecture Blocks (Layer 1 Spine + Prior Gate + Layer 2 Onion Drawers) */}
       <div className="space-y-5">
         {visibleBlocks.map((blk) => {
@@ -424,7 +486,7 @@ export default function LectureMdReaderStage({
                 </div>
 
                 <div className="prose prose-sm max-w-none text-slate-800">
-                  <ReactMarkdown>{blk.bodyMarkdown || ""}</ReactMarkdown>
+                  <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>{blk.bodyMarkdown || ""}</ReactMarkdown>
                 </div>
 
                 {blk.hookOptions && blk.hookOptions.length > 0 && (
@@ -550,7 +612,7 @@ export default function LectureMdReaderStage({
 
                 {narrativeSlots.map((slot, idx) => (
                   <div key={idx} className="prose prose-sm max-w-none text-slate-800 leading-relaxed">
-                    <ReactMarkdown>{slot.bodyMarkdown}</ReactMarkdown>
+                    <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>{slot.bodyMarkdown}</ReactMarkdown>
                   </div>
                 ))}
 
@@ -564,7 +626,7 @@ export default function LectureMdReaderStage({
                       {slot.ttlDays && <span>复核周期 TTL: {slot.ttlDays} 天</span>}
                     </div>
                     <div className="prose prose-xs max-w-none text-slate-700">
-                      <ReactMarkdown>{slot.bodyMarkdown}</ReactMarkdown>
+                      <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>{slot.bodyMarkdown}</ReactMarkdown>
                     </div>
                   </div>
                 ))}
@@ -602,7 +664,7 @@ export default function LectureMdReaderStage({
                       </button>
                       {isOpen && (
                         <div className="p-4 text-xs text-slate-700 prose prose-xs max-w-none border-t border-slate-100">
-                          <ReactMarkdown>{slot.bodyMarkdown}</ReactMarkdown>
+                          <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>{slot.bodyMarkdown}</ReactMarkdown>
                         </div>
                       )}
                     </div>
@@ -789,7 +851,7 @@ export default function LectureMdReaderStage({
                   <span>OOD MISCONCEPTION · 反例剖析与防注入边界</span>
                 </div>
                 <div className="prose prose-sm max-w-none text-slate-800">
-                  <ReactMarkdown>{blk.bodyMarkdown || ""}</ReactMarkdown>
+                  <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>{blk.bodyMarkdown || ""}</ReactMarkdown>
                 </div>
                 {blk.scrollyFiles?.map((sf) => (
                   <pre
@@ -837,6 +899,7 @@ export default function LectureMdReaderStage({
                 <p className="text-xs font-semibold text-slate-900">{blk.title}</p>
 
                 <div className="space-y-2">
+                  <div className="text-[10.5px] font-mono text-violet-700">主流程（提交判题范围）</div>
                   {orderedIds.map((id, idx) => {
                     const item = itemLookup.get(id);
                     if (!item) return null;
@@ -886,13 +949,50 @@ export default function LectureMdReaderStage({
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSidelineParsonsItem(blk.blockId, idx)}
+                            aria-label="移出主流程"
+                            className="px-1.5 py-1 rounded border border-rose-200 bg-rose-50 text-[10px] text-rose-700 hover:bg-rose-100 cursor-pointer"
+                          >
+                            移出
+                          </button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
 
-                <div className="flex items-center justify-between gap-3">
+                {(parsonsSidelinedMap[blk.blockId] || []).length > 0 && (
+                  <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-3">
+                    <div className="text-[10.5px] font-mono text-slate-600">
+                      候选池（已移出主流程，不参与判题）
+                    </div>
+                    {(parsonsSidelinedMap[blk.blockId] || []).map((id, idx) => {
+                      const item = itemLookup.get(id);
+                      if (!item) return null;
+                      return (
+                        <div
+                          key={`side-${id}`}
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="font-mono text-[11.5px] text-slate-700 break-all">
+                            {item.text}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRestoreParsonsItem(blk.blockId, idx)}
+                            className="px-1.5 py-1 rounded border border-slate-200 bg-white text-[10px] text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                          >
+                            放回主流程
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => void handleVerifyParsons(blk.blockId)}
@@ -932,7 +1032,7 @@ export default function LectureMdReaderStage({
                   )}
                 </div>
                 <div className="prose prose-sm max-w-none text-slate-800">
-                  <ReactMarkdown>{blk.bodyMarkdown || ""}</ReactMarkdown>
+                  <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>{blk.bodyMarkdown || ""}</ReactMarkdown>
                 </div>
               </section>
             );
@@ -951,7 +1051,7 @@ export default function LectureMdReaderStage({
           </div>
           {data.instructorSnapshot.teacherBlocks.map((tb) => (
             <div key={tb.blockId} className="prose prose-sm max-w-none text-violet-950 bg-white p-4 rounded-xl border border-violet-200">
-              <ReactMarkdown>{tb.bodyMarkdown}</ReactMarkdown>
+              <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>{tb.bodyMarkdown}</ReactMarkdown>
             </div>
           ))}
         </section>

@@ -116,3 +116,11 @@ export const billingGateway = {
 **非技术背景同学如何参与案例诊所**：不必陷入具体语法细节，只需抓住三件事——输入边界有哪些禁止字段、异常发生时用户看到什么明确提示、上线前由谁执行了哪一条客观检查。
 ::::
 :::
+
+:::concept{id="m3-concept-ce-forged-body" requiresPriorHookId="m3-hook-webhook-bypass"}
+::::slot{type="narrative"}
+### Coding Everything · 伪造 body 负向验真（CE_THICKEN）
+
+Webhook 签名失败必须 401/403；幂等键防重放。人不可委派信任边界。`_source-kb/m3/links.md`
+::::
+:::

@@ -4,7 +4,7 @@ export default function P89() {
   return (
     <Slide backgroundColor="#020205" notes="总结一下第六模块。我们探讨了从传统 CI/CD 到 AI Native CI/CD 的转型，重点介绍了 Issue-to-PR 的全自动工作流。核心在于：利用自主代理和自愈能力，实现研发流程的零人工干预。">
       <div className="flex flex-col justify-center h-full">
-        <h2 className="text-5xl mb-12 font-bold text-gemini-cyan">模块 6 总结：CI/CD 革命</h2>
+        <h2 className="slide-title mb-12 font-bold text-gemini-cyan">模块 6 总结：CI/CD 革命</h2>
         <div className="grid grid-cols-2 gap-12">
           <div className="space-y-8">
             <div className="flex gap-4">

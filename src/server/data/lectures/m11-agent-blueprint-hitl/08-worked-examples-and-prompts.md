@@ -57,3 +57,15 @@ export interface AgentActionGuard {
 **课堂演练建议**：把上面的 `Bad Prompt` 与 `Good Blueprint` 在同一分支起点分别跑一次，记录两轮修改波及到的文件个数，是建立边界直觉最直接的方法。
 ::::
 :::
+
+:::concept{id="m11-concept-ce-signoff" requiresPriorHookId="m11-hook-over-agentic"}
+::::slot{type="narrative"}
+### Coding Everything · HITL 签收演练（CE_THICKEN）
+
+**Bad**：`直接上多轮 ReAct Agent 报销分流，不用人工审批。`
+
+**Good**：`按选型阶梯先 Workflow；Data PRD + Prompt PRD；HITL 审批表与 EU Art.14 签收；声明蓝图≠已上线系统。`
+
+外脑：`agent-blueprint-signoff.md` · `_source-kb/m11/links.md`
+::::
+:::

@@ -4,7 +4,7 @@ export default function P74b() {
   return (
     <Slide backgroundColor="#020205" notes="DoD 是独立开发者上线产品的质量红线。把 DoD 写进 .cursor/rules，就能强制 Cursor Agent 在收尾前自己跑完测试、类型检查与安全扫描。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-cyan">
+        <h2 className="slide-title mb-8 font-bold text-gemini-cyan">
           DoD 完成定义：Cursor 交付的硬性质量红线
         </h2>
         <div className="grid grid-cols-2 gap-10 items-center">

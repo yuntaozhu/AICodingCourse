@@ -6,7 +6,7 @@ export default function P24() {
       {/* Main Slide */}
       <Slide notes="PBT (Property-Based Testing) 是高质量测试的保障。AI 可以生成 PBT。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
             PBT: 属性驱动的测试
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -52,7 +52,7 @@ export default function P24() {
       <Slide backgroundColor="#050505" notes="AI 能够帮助开发者发现那些隐藏在业务逻辑中的“不变性”。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">PROPERTY DEFINITION</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">识别系统的不变性</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">识别系统的不变性</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">逻辑一致性</h4>
@@ -74,7 +74,7 @@ export default function P24() {
       <Slide backgroundColor="#050505" notes="当 PBT 发现错误时，AI 可以帮助我们将海量数据简化为最简单的复现用例。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">SHRINKING</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">智能收缩：直击问题核心</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">智能收缩：直击问题核心</h3>
           <div className="max-w-4xl mx-auto space-y-4 text-left">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10 flex items-center gap-5">
               <div className="text-2xl">🔍</div>

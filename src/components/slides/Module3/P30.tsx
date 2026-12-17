@@ -9,7 +9,7 @@ export default function P30() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             AUTOMATED TESTING · CURSOR AGENT 驱动测试闭环
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white">
             实战：让 Cursor Agent 跑通 <span className="text-gemini-purple">Vitest + E2E 自愈测试</span>
           </h2>
           <div className="grid grid-cols-2 gap-8 items-stretch">
@@ -53,16 +53,17 @@ export default function P30() {
       {/* Sub Slide 1: Edge Case Discovery */}
       <Slide backgroundColor="#050814" notes="警惕 AI 为了让测试通过而修改断言或 Mock 掉核心逻辑，Bugbot 与人工 Code Review 必须紧盯测试改动。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <div className="text-xs font-mono text-gemini-purple mb-2">EDGE CASE &amp; ANTI-CHEAT GUARD</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">边界挖掘与测试防作弊门禁</h3>
-          <div className="grid grid-cols-2 gap-6">
-            <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
-              <h4 className="text-lg font-bold mb-2 text-gemini-purple">必测四类边界条件</h4>
-              <ul className="text-xs text-slate-300 space-y-2 leading-relaxed">
+          <div className="slide-eyebrow font-mono text-gemini-purple">EDGE CASE · 闸①权限 · 闸②验真 · 人不可委派</div>
+          <h3 className="slide-title font-bold text-white">边界挖掘与测试防作弊门禁</h3>
+          <div className="slide-grid-2">
+            <div className="slide-card">
+              <h4 className="slide-card-title text-gemini-purple">必测四类边界条件</h4>
+              <ul className="slide-body text-slate-300 space-y-2 leading-relaxed">
                 <li>· <strong className="text-white">空值与超长文本：</strong>空数组、Emoji、10KB 描述输入不崩溃</li>
                 <li>· <strong className="text-white">网络超时与重复点击：</strong>AbortError 处理、按钮 Loading 防重入</li>
                 <li>· <strong className="text-white">时区与货币精度：</strong>统一服务端 UTC 与整数分 (cents) 计算</li>
                 <li>· <strong className="text-white">权限越界：</strong>普通用户携带伪造 ID 尝试修改他人资源</li>
+                <li>· <strong className="text-white">Webhook 伪造：</strong><code className="text-white">curl</code> 无签名/错签名须 401；重复回调幂等（23505）</li>
               </ul>
             </div>
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">

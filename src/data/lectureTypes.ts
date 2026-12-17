@@ -249,7 +249,7 @@ export const SLIDE_ID_REGISTRY: Record<string, SlideIdRegistryEntry> = {
   "m8-five-harness-pillars": { slideId: "m8-five-harness-pillars", moduleId: "m8", slideOffset: 1, label: "Harness 五机制与 Headless 循环" },
   "m8-harness-artifacts-diff": { slideId: "m8-harness-artifacts-diff", moduleId: "m8", slideOffset: 2, label: "init.sh、feature_list.json 与隔离 loop" },
   "m8-xyflow-and-local-worktree": { slideId: "m8-xyflow-and-local-worktree", moduleId: "m8", slideOffset: 3, label: "Harness 状态机与 git worktree" },
-  "m8-handoff-card-reverse": { slideId: "m8-handoff-card-reverse", moduleId: "m8", slideOffset: 3, label: "跨会话 Handoff 与审计哈希链" },
+  "m8-handoff-card-reverse": { slideId: "m8-handoff-card-reverse", moduleId: "m8", slideOffset: 4, label: "跨会话 Handoff 与审计哈希链" },
 
   "m9-vanishing-state-hook": { slideId: "m9-vanishing-state-hook", moduleId: "m9", slideOffset: 0, label: "刷新丢数据与 CORS 401 事故" },
   "m9-three-tier-boundary": { slideId: "m9-three-tier-boundary", moduleId: "m9", slideOffset: 2, label: "UI / API / DB 三层边界与 Veracode 警报" },
@@ -273,19 +273,19 @@ export const SLIDE_ID_REGISTRY: Record<string, SlideIdRegistryEntry> = {
   "m12-acl-prefilter-rls": { slideId: "m12-acl-prefilter-rls", moduleId: "m12", slideOffset: 1, label: "LLM Wiki vs RLS 混合 RAG 铁律" },
   "m12-rag-sql-loop-diff": { slideId: "m12-rag-sql-loop-diff", moduleId: "m12", slideOffset: 2, label: "set_config + RESTRICTIVE RLS 契约" },
   "m12-pglite-rls-lab": { slideId: "m12-pglite-rls-lab", moduleId: "m12", slideOffset: 3, label: "同台对抗：PGlite 6 维向量 vs Wiki" },
-  "m12-citation-reverse": { slideId: "m12-citation-reverse", moduleId: "m12", slideOffset: 3, label: "Citation Grounding 与 Wiki Lint 审计" },
+  "m12-citation-reverse": { slideId: "m12-citation-reverse", moduleId: "m12", slideOffset: 4, label: "Citation Grounding 与 Wiki Lint 审计" },
 
   "m13-gov-green-demo-trap": { slideId: "m13-gov-green-demo-trap", moduleId: "m13-gov", slideOffset: 0, label: "3 条正向 Demo 100 分上线翻车" },
   "m13-gov-dual-eval-policy": { slideId: "m13-gov-dual-eval-policy", moduleId: "m13-gov", slideOffset: 1, label: "双层 Eval、EU AI Act 与签名边界" },
   "m13-gov-promptfoo-yaml": { slideId: "m13-gov-promptfoo-yaml", moduleId: "m13-gov", slideOffset: 1, label: "Promptfoo 声明式红队用例集" },
   "m13-gov-eval-lab": { slideId: "m13-gov-eval-lab", moduleId: "m13-gov", slideOffset: 2, label: "预制轨迹审查与 Policy 导出" },
-  "m13-gov-signoff-reverse": { slideId: "m13-gov-signoff-reverse", moduleId: "m13-gov", slideOffset: 2, label: "No-Go 驳回与模拟评审边界声明" },
+  "m13-gov-signoff-reverse": { slideId: "m13-gov-signoff-reverse", moduleId: "m13-gov", slideOffset: 3, label: "No-Go 驳回与模拟评审边界声明" },
 
   "m13-eng-prod-avalanche": { slideId: "m13-eng-prod-avalanche", moduleId: "m13-eng", slideOffset: 0, label: "实验 Demo 切生产瞬间雪崩" },
   "m13-eng-e2e-architecture": { slideId: "m13-eng-e2e-architecture", moduleId: "m13-eng", slideOffset: 1, label: "M1–M13 端到端生产架构" },
-  "m13-eng-eval-and-otel": { slideId: "m13-eng-eval-and-otel", moduleId: "m13-eng", slideOffset: 1, label: "双层 Eval、Replay 与 Ed25519 链" },
-  "m13-eng-local-ide-promptfoo": { slideId: "m13-eng-local-ide-promptfoo", moduleId: "m13-eng", slideOffset: 2, label: "Actions OIDC 背书与 5 类混沌降级" },
-  "m13-eng-typst-handoff": { slideId: "m13-eng-typst-handoff", moduleId: "m13-eng", slideOffset: 2, label: "Failure-to-Replay 与 Typst 结业手册" },
+  "m13-eng-eval-and-otel": { slideId: "m13-eng-eval-and-otel", moduleId: "m13-eng", slideOffset: 2, label: "双层 Eval、Replay 与 Ed25519 链" },
+  "m13-eng-local-ide-promptfoo": { slideId: "m13-eng-local-ide-promptfoo", moduleId: "m13-eng", slideOffset: 4, label: "Actions OIDC 背书与 5 类混沌降级" },
+  "m13-eng-typst-handoff": { slideId: "m13-eng-typst-handoff", moduleId: "m13-eng", slideOffset: 5, label: "Failure-to-Replay 与 Typst 结业手册" },
 };
 
 export interface CompiledLectureLookupResult {

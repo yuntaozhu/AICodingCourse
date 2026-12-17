@@ -5,7 +5,7 @@ import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "../../data/runtimeKnowledgeBase
 import { TEAM_KNOWLEDGE_BASE } from "../../data/teamKnowledgeBase.ts";
 import { CASE_STUDY_RECORDS } from "../../data/caseStudies.ts";
 import { db } from "../../db/index.ts";
-import { personalVaultItems } from "../../db/schema.ts";
+import { personalVaultItems, teacherKbCandidates } from "../../db/schema.ts";
 import { SEED_PROJECT_TEMPLATES } from "../data/projectTemplates.ts";
 import { COURSE_MODULE_RECORDS } from "../data/privateCourseUnits.ts";
 import { checkAndRunGuardedAiCall } from "./aiService.ts";
@@ -67,6 +67,13 @@ export function retrieveUnlockedTutorCitations(input: {
     moduleCode: string;
     personalNotes: string;
     personalQuestions: string;
+  }>;
+  approvedKbAdditions?: Array<{
+    id: number;
+    title: string;
+    extractedSummary: string;
+    targetTrack: string;
+    proposedModulesJson: string[];
   }>;
 }): {
   lockedModuleRequested: string | null;
@@ -172,7 +179,7 @@ export function retrieveUnlockedTutorCitations(input: {
           sourceKind: "course_kb",
           label: `课程权威库 · ${kb.title}`,
           moduleId: firstUnlocked?.id || "m1",
-          sourceUrl: `/app`,
+          sourceUrl: `/app?view=knowledge&entry=${kb.id}`,
           excerpt: kb.summary.slice(0, 180),
         },
       });
@@ -194,11 +201,39 @@ export function retrieveUnlockedTutorCitations(input: {
             sourceKind: "course_kb",
             label: `课程权威库 (运行时) · ${rkb.title}`,
             moduleId: "m12",
-            sourceUrl: `/app`,
+            sourceUrl: `/app?view=knowledge&entry=${rkb.id}`,
             excerpt: rkb.summary.slice(0, 180),
           },
         });
       }
+    }
+  }
+
+  for (const add of input.approvedKbAdditions || []) {
+    const addModUnlocked = add.proposedModulesJson.some((code) =>
+      unlockedModules.some((m) => m.code.toLowerCase() === code.toLowerCase())
+    );
+    if (!addModUnlocked) continue;
+    const text = `${add.title} ${add.extractedSummary}`.toLowerCase();
+    let score = 0;
+    for (const tok of tokens) {
+      if (text.includes(tok)) score += 3;
+    }
+    if (score > 0) {
+      const firstUnlocked = unlockedModules.find((m) =>
+        add.proposedModulesJson.some((code) => code.toLowerCase() === m.code.toLowerCase())
+      );
+      candidates.push({
+        score,
+        citation: {
+          sourceId: `kb-add-${add.id}`,
+          sourceKind: "course_kb",
+          label: `教师增补 · ${add.title}`,
+          moduleId: firstUnlocked?.id || "m1",
+          sourceUrl: `/app?view=knowledge&entry=kb-add-${add.id}`,
+          excerpt: add.extractedSummary.slice(0, 180),
+        },
+      });
     }
   }
 
@@ -301,7 +336,7 @@ export function retrieveUnlockedTutorCitations(input: {
           sourceKind: "personal_vault",
           label: `我的知识库 · ${vaultItem.title}`,
           moduleId: vaultItem.moduleCode.toLowerCase(),
-          sourceUrl: `/app`,
+          sourceUrl: `/app?view=vault&item=${vaultItem.id}`,
           excerpt: (vaultItem.personalNotes || vaultItem.personalQuestions || vaultItem.title).slice(0, 180),
         },
       });
@@ -420,12 +455,37 @@ export async function askCourseGroundedTutor(input: {
     }
   }
 
+  let approvedKbAdditions: Array<{
+    id: number;
+    title: string;
+    extractedSummary: string;
+    targetTrack: string;
+    proposedModulesJson: string[];
+  }> = [];
+
+  try {
+    approvedKbAdditions = await db
+      .select({
+        id: teacherKbCandidates.id,
+        title: teacherKbCandidates.title,
+        extractedSummary: teacherKbCandidates.extractedSummary,
+        targetTrack: teacherKbCandidates.targetTrack,
+        proposedModulesJson: teacherKbCandidates.proposedModulesJson,
+      })
+      .from(teacherKbCandidates)
+      .where(eq(teacherKbCandidates.reviewStatus, "approved"))
+      .limit(50);
+  } catch {
+    approvedKbAdditions = [];
+  }
+
   const retrieval = retrieveUnlockedTutorCitations({
     question: `${question} ${learnerAttempt}`,
     moduleId: input.moduleId,
     hasPaidAccess: input.hasPaidAccess,
     unlockedModuleIds: input.unlockedModuleIds,
     personalVaultSnippets,
+    approvedKbAdditions,
   });
 
   // 2. Refuse unpurchased / locked module inquiries

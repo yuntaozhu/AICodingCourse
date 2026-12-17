@@ -113,6 +113,12 @@ export default function V5e() {
           "先看 Network（500）与后端终端日志（Missing DATABASE_URL），锁定属于 Env/DB 层，5 分钟补齐配置与启动前 Zod 检查。",
           "针对看板 10 秒刷新一次的业务约束，对比轮询/SSE/WebSocket 三者的成本与运维复杂度。",
           "写下 ADR：MVP 阶段选短轮询降低复杂度，约定等日活交互超标后再升级 SSE。",
+          "排障只改证据指向的那一层；选型理由写进外脑，方便后人复盘。",
+        ],
+        checkpoints: [
+          "分层取证：Browser → Network → Server → Env；",
+          "ADR 写清「此刻为何不选更酷的方案」；",
+          "缺配置在启动期就失败，而不是运行时神秘 500。",
         ],
         snippetLabel: "启动环境变量防漏检查（提前把隐藏炸弹变清晰报错）",
         snippet: `const EnvSchema = z.object({ DATABASE_URL: z.string().min(1) });
@@ -126,6 +132,12 @@ export default function V5e() {
           "后端缺环境变量报 500，却让 AI 连改 6 次前端 fetch 重试与表单样式。",
           "明明只需要每 5 秒同步一次状态，却引入双向 WebSocket + 连接池管理，导致部署后频繁断连掉线。",
           "未留架构决策原因（ADR），一个月后新人接手看不懂为何存在冗余中间件。",
+          "把控制台红字整段贴给 AI，跳过 Network/终端分层取证。",
+        ],
+        checkpoints: [
+          "改了 UI 但根因在 Env；",
+          "过度工程无 ADR；",
+          "排障轮次 >3 仍未看服务端日志。",
         ],
         snippetLabel: "典型排障走偏对话",
         snippet: `"界面点保存还是报错！你再换一种 axios 写法试试。" (实际是后端缺配置)`,

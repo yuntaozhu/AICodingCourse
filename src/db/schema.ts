@@ -21,6 +21,18 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const passwordAccounts = pgTable("password_accounts", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull()
+    .unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const emailOtpChallenges = pgTable("email_otp_challenges", {
   id: serial("id").primaryKey(),
   email: text("email").notNull(),
@@ -705,7 +717,7 @@ export const blogComments = pgTable("blog_comments", {
   parentId: integer("parent_id"),
   content: text("content").notNull(),
   isAuthorReply: boolean("is_author_reply").notNull().default(false),
-  status: text("status").notNull().default("visible"), // 'visible' | 'hidden'
+  status: text("status").notNull().default("visible"), // 'visible' | 'hidden' | 'pending_federation'
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -757,9 +769,41 @@ export const blogPosts = pgTable("blog_posts", {
   bodyMarkdown: text("body_markdown").notNull(),
   sourceOrigin: text("source_origin").notNull().default("manual"), // 'seed' | 'imported_md' | 'imported_url' | 'manual'
   sourceExternalUrl: text("source_external_url").notNull().default(""),
+  editorialKind: text("editorial_kind").notNull().default("empirical"), // 'empirical' | 'curated_til' | 'evergreen_synthesis'
+  maturityStage: text("maturity_stage").notNull().default("evergreen"), // 'seedling' | 'growing' | 'evergreen'
+  evidenceChainJson: jsonb("evidence_chain_json")
+    .$type<Array<{ type: string; label: string; url?: string; note: string }>>()
+    .notNull()
+    .default([]),
+  explorableModelId: text("explorable_model_id").notNull().default(""),
   createdByUserId: integer("created_by_user_id").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAtTs: timestamp("updated_at_ts").defaultNow().notNull(),
+});
+
+/** Blog newsletter / direct subscribers */
+export const blogSubscribers = pgTable(
+  "blog_subscribers",
+  {
+    id: serial("id").primaryKey(),
+    email: text("email").notNull(),
+    frequency: text("frequency").notNull().default("weekly"), // 'weekly' | 'monthly' | 'breaking'
+    sourceSlug: text("source_slug").notNull().default(""),
+    status: text("status").notNull().default("active"), // 'active' | 'unsubscribed'
+    unsubscribeToken: text("unsubscribe_token").notNull().unique(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("blog_subscribers_email_uidx").on(t.email)]
+);
+
+/** Lightweight slug-level attribution events (no third-party trackers) */
+export const blogEvents = pgTable("blog_events", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull(),
+  eventType: text("event_type").notNull(), // 'view' | 'share_copy' | 'vault_save' | 'project_start' | 'subscribe' | 'unsubscribe' | 'module_click'
+  utmSource: text("utm_source").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const studentProjectProposals = pgTable("student_project_proposals", {

@@ -404,7 +404,7 @@ export default function AiEfficiencyAssessmentSandbox() {
       levelBorder = "border-amber-500/35 bg-amber-500/10";
     }
 
-    const sortedByWeakest = [...dimensionStats].sort((a, b) => a.pct - b.pct);
+    const sortedByWeakest = dimensionStats.toSorted((a, b) => a.pct - b.pct);
     const prescriptions = sortedByWeakest.map((item) => ({
       stat: item,
       advice: buildPrescription(item.id, item.pct),

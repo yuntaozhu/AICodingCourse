@@ -4,7 +4,7 @@ export default function P88() {
   return (
     <Slide backgroundColor="#020205" notes="自动化并不意味着失去控制。安全与合规（Security & Compliance）必须内置在 AI 流水线中。通过‘安全即代码’（Security as Code）和 AI 实时审计，我们可以确保自动生成的每一行代码都符合最严格的安全标准。">
       <div className="flex flex-col justify-center h-full">
-        <h2 className="text-5xl mb-12 font-bold text-white">安全与合规：<span className="text-gemini-purple italic">内置的护栏</span></h2>
+        <h2 className="slide-title mb-12 font-bold text-white">安全与合规：<span className="text-gemini-purple italic">内置的护栏</span></h2>
         <div className="grid grid-cols-2 gap-12">
           <div className="space-y-8">
             <div className="flex gap-6 items-start">

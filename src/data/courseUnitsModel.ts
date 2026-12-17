@@ -15,6 +15,45 @@ import {
 } from "./moduleTeachingPackages.ts";
 import { TEAM_KNOWLEDGE_BASE } from "./teamKnowledgeBase.ts";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "./runtimeKnowledgeBase.ts";
+import { SLIDE_ID_REGISTRY } from "./lectureTypes.ts";
+
+/** Lecture anchors for a module, sorted by slideOffset. */
+function lectureAnchorsForModule(moduleId: string) {
+  return Object.values(SLIDE_ID_REGISTRY)
+    .filter((e) => e.moduleId === moduleId)
+    .sort((a, b) => a.slideOffset - b.slideOffset);
+}
+
+/** First lecture semantic slideId for a module (hook), if registered. */
+function primaryLectureSlideId(moduleId: string): string | undefined {
+  return lectureAnchorsForModule(moduleId)[0]?.slideId;
+}
+
+/** Nth lecture anchor (0=hook … 4=reverse); falls back to nearest by offset. */
+function lectureSlideIdAtIndex(moduleId: string, index: number): string | undefined {
+  const anchors = lectureAnchorsForModule(moduleId);
+  if (anchors.length === 0) return undefined;
+  return anchors[Math.min(Math.max(0, index), anchors.length - 1)]?.slideId;
+}
+
+/** Closest registered slideId to a horizontal offset. */
+function lectureSlideIdNearOffset(
+  moduleId: string,
+  slideOffset: number
+): string | undefined {
+  const anchors = lectureAnchorsForModule(moduleId);
+  if (anchors.length === 0) return undefined;
+  let best = anchors[0];
+  let bestDist = Math.abs(best.slideOffset - slideOffset);
+  for (const a of anchors) {
+    const d = Math.abs(a.slideOffset - slideOffset);
+    if (d < bestDist) {
+      best = a;
+      bestDist = d;
+    }
+  }
+  return best.slideId;
+}
 
 const EMPTY_TEACHER_MATERIALS: UnitTeacherMaterials = {
   teachingTips: "",
@@ -107,6 +146,8 @@ export interface CourseUnit {
   updatedAt: string;
   revealJump?: {
     labId?: string;
+    /** Lecture semantic id or registry anchor (preferred over fragile offsets). */
+    slideId?: string;
     slideOffset?: number;
     label?: string;
   };
@@ -170,7 +211,11 @@ const M1_FULL_UNITS: CourseUnit[] = [
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: "verified",
     updatedAt: "2026-11-19",
-    revealJump: { slideOffset: 1, label: "查看 M1 概念幻灯片" },
+    revealJump: {
+      slideId: "m1-why-one-shot-fails",
+      slideOffset: 1,
+      label: "查看 M1 概念幻灯片",
+    },
   },
   {
     id: "m1-u2-ai-vs-trad",
@@ -199,7 +244,11 @@ const M1_FULL_UNITS: CourseUnit[] = [
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: "verified",
     updatedAt: "2026-11-19",
-    revealJump: { slideOffset: 3, label: "对比 Reveal 范式演进" },
+    revealJump: {
+      slideId: "m1-bottleneck-shift",
+      slideOffset: 3,
+      label: "对比 Reveal 范式演进",
+    },
   },
   {
     id: "m1-u3-demo",
@@ -249,7 +298,11 @@ const M1_FULL_UNITS: CourseUnit[] = [
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: "verified",
     updatedAt: "2026-11-19",
-    revealJump: { slideOffset: 8, label: "在 Reveal 打开 P7b 闭环对照" },
+    revealJump: {
+      slideId: "m1-plan-lab-practice",
+      slideOffset: 8,
+      label: "在 Reveal 打开 P7b 闭环对照",
+    },
   },
   {
     id: "m1-u4-failure",
@@ -436,7 +489,11 @@ const M1_FULL_UNITS: CourseUnit[] = [
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: "verified",
     updatedAt: "2026-11-19",
-    revealJump: { slideOffset: 12, label: "跳转 Reveal Module1Quiz" },
+    revealJump: {
+      slideId: "m1-reverse-teach-demo",
+      slideOffset: 12,
+      label: "跳转 Reveal Module1Quiz",
+    },
   },
   {
     id: "m1-u9-kb",
@@ -781,7 +838,11 @@ function buildCompatibleUnitsForModule(
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: mod.status,
     updatedAt: mod.lastReviewedAt,
-    revealJump: { slideOffset: 0, label: `进入 Reveal ${mod.code} 幻灯片` },
+    revealJump: {
+      slideId: primaryLectureSlideId(mod.id),
+      slideOffset: 0,
+      label: `进入 Reveal ${mod.code} 幻灯片`,
+    },
   };
 
   const compareUnit: CourseUnit = {
@@ -811,6 +872,11 @@ function buildCompatibleUnitsForModule(
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: mod.status,
     updatedAt: mod.lastReviewedAt,
+    revealJump: {
+      slideId: lectureSlideIdAtIndex(mod.id, 1),
+      slideOffset: 1,
+      label: `对照 Reveal ${mod.code} 人机分工页`,
+    },
   };
 
   const demoUnit: CourseUnit = {
@@ -835,7 +901,11 @@ function buildCompatibleUnitsForModule(
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: mod.status,
     updatedAt: mod.lastReviewedAt,
-    revealJump: { slideOffset: demoSlideOffset, label: `查看 Reveal ${mod.code} 示范页` },
+    revealJump: {
+      slideId: lectureSlideIdAtIndex(mod.id, 2) ?? lectureSlideIdNearOffset(mod.id, demoSlideOffset),
+      slideOffset: demoSlideOffset,
+      label: `查看 Reveal ${mod.code} 示范页`,
+    },
   };
 
   const failureUnit: CourseUnit = {
@@ -916,7 +986,13 @@ function buildCompatibleUnitsForModule(
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: mod.status,
     updatedAt: mod.lastReviewedAt,
-    revealJump: { slideOffset: practiceSlideOffset, label: `打开 Reveal ${mod.code} 实战页` },
+    revealJump: {
+      slideId:
+        lectureSlideIdAtIndex(mod.id, 3) ??
+        lectureSlideIdNearOffset(mod.id, practiceSlideOffset),
+      slideOffset: practiceSlideOffset,
+      label: `打开 Reveal ${mod.code} 实战页`,
+    },
   };
 
   const sandboxUnits: CourseUnit[] = modLabs.map((lab, idx) => ({
@@ -1000,7 +1076,13 @@ function buildCompatibleUnitsForModule(
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: mod.status,
     updatedAt: mod.lastReviewedAt,
-    revealJump: { slideOffset: quizSlideOffset, label: `跳转 Reveal ${mod.code} Quiz` },
+    revealJump: {
+      slideId:
+        lectureSlideIdAtIndex(mod.id, 4) ??
+        lectureSlideIdNearOffset(mod.id, quizSlideOffset),
+      slideOffset: quizSlideOffset,
+      label: `跳转 Reveal ${mod.code} Quiz`,
+    },
   };
 
   const kbUnit: CourseUnit = {
@@ -1036,18 +1118,24 @@ function buildCompatibleUnitsForModule(
     learningObjective: `能选定 1 档与当前时间匹配的 ${mod.code} 课后真实迁移任务，明确交付物与人工审查卡点。`,
     summary: "从 30 分钟单点微改到多日团队规范落地，均附带无外网 API 离线替代方案与不可跳过的人类卡点。",
     contentBlocks: pkg.homeworkTiers.map(
-      (hw) => `【${hw.label}】${hw.title} — 输入限制：${hw.inputsAndLimits} ｜ 离线替代：${hw.offlineFallback}`
+      (hw) =>
+        `【${hw.label}】${hw.title} — 交付：${hw.deliverable} ｜ 外脑写回：${hw.kbContribution} ｜ 输入限制：${hw.inputsAndLimits} ｜ 离线替代：${hw.offlineFallback}`
     ),
     relatedResourceIds: mod.resourceIds.slice(0, 2),
     estimatedMinutes: 8,
-    afterClassNote: pkg.homeworkTiers.map((h) => `${h.label}：${h.deliverable}`).join(" ｜ "),
+    afterClassNote: pkg.homeworkTiers
+      .map((h) => `${h.label}：${h.deliverable} → ${h.kbContribution}`)
+      .join(" ｜ "),
     completionCriteria: [
       "根据自身角色与可用时间选定 1 档课后迁移任务并保存",
       "确认提交物所需的客观验证命令与离线替代方案",
       "明确任务完成后必须由人工亲自签核的审查卡点",
+      "按所选档位完成外脑写回（kbContribution）并留下可复制文件名或条目",
     ],
     knowledgeEntryIds: kbIds,
-    knowledgeSedimentNote: "完成课后迁移后，将实际踩坑与新规则反向更新进团队知识库。",
+    knowledgeSedimentNote: pkg.homeworkTiers
+      .map((h) => `${h.label}写回：${h.kbContribution}`)
+      .join(" ｜ "),
     teacherMaterials: EMPTY_TEACHER_MATERIALS,
     verificationStatus: mod.status,
     updatedAt: mod.lastReviewedAt,

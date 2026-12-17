@@ -34,3 +34,21 @@ chapterTitle: "11 · 前后模块串讲与进阶扩展"
 **跨模块综合检验建议**：`M5` 提供的红灯先行与客观 DoD 自愈法则，是 `M6` 异步 PR 自动质检与 `M13-Eng` 工程评测的底层验证前提。
 ::::
 :::
+
+:::concept{id="m5-concept-ce-synthesis" requiresPriorHookId="m5-hook-reward-hacking"}
+::::slot{type="narrative"}
+### Coding Everything · 串讲收口与源知识库（CE_SYNTHESIS_KB）
+
+- **下游衔接**：M6 独立评审
+- **外脑 artefact**：`kb-m5-dod-anti-cheat.md`
+- **源知识库**：`src/server/data/lectures/_source-kb/m5/links.md`（付费论文/商业书仅 URL；OA/官方/GitHub 可本地打开）
+- **冷却脱 AI**：合上提示词，口述本模块主攻闸门、一条可跑验真命令、一件必须人拍板事项
+
+刷新知识库：`node scripts/build-module-source-kb-seed.mjs && node scripts/fetch-module-source-kb.mjs`
+::::
+
+::::slot{type="extension" audience="all"}
+把本模块 `links.md` 里至少 1 条官方文或 OA 论文对照读完，在个人外脑记 3 条可迁移规则（禁止抄 CoT 进 `.mdc`）。
+::::
+:::
+

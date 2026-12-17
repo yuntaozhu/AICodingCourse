@@ -148,3 +148,14 @@ export function AuditPanelGood(props: { loading: boolean; error: string | null; 
 }
 ```
 :::
+:::concept{id="m10-concept-ce-arch-tokens" requiresPriorHookId="m10-hook-ai-slop"}
+::::slot{type="narrative"}
+### Coding Everything · 视觉契约收口（CE_ARCH_01）
+
+- **闸门**：① 输入规格 · ② WCAG/三态验真
+- **三态 DoD**：loading / empty / error 缺一不可
+- **验真**：对比度 ≥4.5:1 + focus-visible；外脑 `anti-ai-slop.mdc`
+- **源知识库**：Google 白皮书 PDF 在 `_source-kb/m10/papers/`
+::::
+:::
+

@@ -9,7 +9,7 @@ export default function P35() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             MULTI-AGENT ORCHESTRATION · 契约先行与文件隔离
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white text-center">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white text-center">
             Agent 协作团队：<span className="text-gemini-cyan">Easy-Vibe 契约先行最佳实践</span>
           </h2>
           <div className="grid grid-cols-2 gap-6 items-stretch">
@@ -48,7 +48,7 @@ export default function P35() {
       <Slide backgroundColor="#050814" notes="生成与审查分离，用独立视角消除单一模型的自我确认偏见。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-xs font-mono text-gemini-cyan mb-2">SEPARATION OF CONCERNS</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">角色化分工：生成、测试与审查相互制衡</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">角色化分工：生成、测试与审查相互制衡</h3>
           <div className="grid grid-cols-3 gap-5">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xs font-mono text-gemini-cyan mb-2">01 · ARCHITECT AGENT</div>
@@ -79,7 +79,7 @@ export default function P35() {
       <Slide backgroundColor="#050814" notes="参考 easy-vibe Stage 3：把一次性巧合成功的做法沉淀为可移植的 SKILL.md。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-xs font-mono text-gemini-purple mb-2">SKILL.MD PORTABLE CAPABILITY</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">从“写死提示词”升级为可复用 SKILL.md 技能包</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">从“写死提示词”升级为可复用 SKILL.md 技能包</h3>
           <div className="grid grid-cols-2 gap-6">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-base font-bold mb-2 text-gemini-cyan">Rules (.mdc) vs Skills (SKILL.md)</h4>

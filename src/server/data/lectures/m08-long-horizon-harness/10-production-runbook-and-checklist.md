@@ -34,6 +34,21 @@ git worktree list
 - 确认所有长时间 Agent 任务均具备结构化状态账本、隔离工作树与阶段停机检查点。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：④追踪与理解
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# feature_list.json 校验
+# init.sh 可复跑
+# worktree 冲突检查
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：跨会话状态机；失忆删待办=无追踪。执行介质跃迁须声明边界。
+- **外脑**：`init.sh`、`feature_list.json`、`_source-kb/m8/links.md` · 链接库 `_source-kb/m8/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

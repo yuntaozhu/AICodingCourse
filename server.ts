@@ -20,6 +20,8 @@ async function startServer() {
       appType: "spa",
     });
     app.use((req, res, next) => {
+      // Express routes (robots/sitemap/feed/blog AX) are registered first and respond
+      // or call next(); only then should Vite SPA handle the request.
       if (req.url?.startsWith("/api/")) {
         return next();
       }

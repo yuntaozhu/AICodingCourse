@@ -76,38 +76,50 @@ export default function P27b() {
       eyebrow="VERTICAL SLICE · 端到端闭环与人工代码 Review"
       title="端到端垂直切片：安全模拟支付与人工 Review 卡点"
       notes="完整贯通 需求→UI→API→数据→测试→部署，全部使用脱敏模拟数据并明确标注人工 Review 不可跳过步骤。"
-      objective="能用 AI 协作完成从需求到测试部署的单条垂直切片，并在鉴权、密钥隔离与支付回调环节执行严格的人工代码 Review。"
-      boundary="教学与开发联调一律使用脱敏模拟账号（如 test_usr_001）与 MOCK_PAY_SECRET；真实上线前必须由人类复核鉴权、验签与环境变量，绝不把 AI 输出当免检产品。"
+      objective="能用 AI 协作完成从需求→UI→API→数据→测试→部署的单条垂直切片，并在鉴权、密钥隔离与支付回调处执行不可跳过的人工 Code Review。"
+      boundary="联调只用脱敏账号（test_usr_001）与 MOCK_PAY_SECRET；真实密钥永不进前端；上线前人类必须复核验签、幂等与环境变量，禁止把 AI 输出当免检产品。"
       positiveCase={{
         title: "端到端垂直切片闭环（模拟订阅开通链路）",
-        scenario: "把「点击试用升级 ➔ 服务端模拟回调验签 ➔ 权限落库 ➔ 回归测试」打通为一条可验证切片。",
+        scenario: "把「点击试用升级 → 服务端模拟回调验签 → 权限落库 → 回归测试」打成一条可观察、可回放的验收切片。",
         steps: [
-          "需求与契约：仅允许前端传 planId，价格与用户 ID 一律从服务端 Session/配置表查取。",
-          "人工 Review 核心 30 行：逐行核对服务端 HMAC 验签、processed_events 幂等主键、以及无 VITE_ 秘密变量。",
-          "本地跑通 Vitest 异常用例（伪造签名返回 401、重复回调不叠加额度）后通过构建门禁部署。",
+          "契约：前端只传 planId；金额、userId、会员态一律从 Session/服务端配置读取。",
+          "服务端：用 MOCK_PAY_SECRET 对 rawBody 做 HMAC；失败直接 401，成功才写库。",
+          "数据：processed_events(id PK) 幂等；重复回调不得叠加额度。",
+          "人工 Review 核心 30 行：验签、幂等主键、全局搜索确认无 VITE_* 密钥。",
+          "测试：伪造签名 401、重复回调 200 且额度不变；通过后再部署。",
+        ],
+        checkpoints: [
+          "浏览器 Network 里看不到任何支付密钥；",
+          "改 ?paid=true 无法开通会员；",
+          "同一 event_id 连打两次，会员态仍只升一次。",
         ],
         snippetLabel: "安全模拟回调切片（教学示例）",
-        snippet: `// server/routes/mockBilling.ts
-if (!verifySig(rawBody, sig, process.env.MOCK_PAY_SECRET)) {
+        snippet: `if (!verifySig(rawBody, sig, process.env.MOCK_PAY_SECRET)) {
   return res.status(401).json({ error: "Invalid signature" });
 }
 await grantPlanIdempotent(evt.id, evt.userId, evt.planId);`,
-        verdict: "前后端契约一致、无敏感数据暴露、即使无外部真实支付网关也能 100% 闭环自测。",
+        verdict: "前后端契约一致、密钥不进浏览器、无真实网关也能 100% 闭环自测。",
       }}
       failureCase={{
         title: "绕过服务端鉴权 + 跳过人工 Review 直接上线",
-        scenario: "为了让 AI 快速演示“购买成功”效果，直接让前端跳转并信任 URL 参数。",
+        scenario: "为了让 AI 快速演示「购买成功」，前端跳转并信任 URL 参数，把演示当交付。",
         steps: [
-          "AI 为图省事生成 /success?paid=true 页面逻辑，前端读到参数即调用无鉴权接口升级会员。",
-          "把测试 Token 写进 VITE_PAY_TOKEN 并直接提交，构建后明文暴露在浏览器静态资源中。",
-          "开发只测了正常点击路径（Happy Path），没做人工 Diff Review 就直接发布。",
+          "生成 /success?paid=true：前端读参即调无鉴权接口升级会员。",
+          "把测试 Token 写进 VITE_PAY_TOKEN，打包后明文进静态资源。",
+          "只测 Happy Path，不做伪造签名 / 重放回调，也跳过 Diff Review。",
+          "用「先上线再修」压过闸门，生产首周就被篡改开通刷爆。",
+        ],
+        checkpoints: [
+          "地址栏改参就能白嫖；",
+          "DevTools Sources 能搜到 Token；",
+          "没有 401 / 幂等失败用例。",
         ],
         snippetLabel: "高危错误实现（严禁出现）",
-        snippet: `// 危险！用户改地址栏即可白嫖，且 Token 泄露到浏览器端
+        snippet: `// 用户改地址栏即可白嫖，Token 还会进浏览器
 fetch("/api/set-pro?user=" + userId, {
   headers: { "x-admin": import.meta.env.VITE_PAY_TOKEN }
 });`,
-        verdict: "AI 默认偏向让界面“看起来能跑通”，极易省略服务端防篡改与边界防御。",
+        verdict: "AI 偏向「界面看起来能跑」，默认省略服务端防篡改与人工闸门。",
       }}
       practiceTitle="课堂人工 Code Review 排雷练习：判断以下 4 段代码应该「放行」还是「拦截打回」"
       practicePassedCount={correctCount}

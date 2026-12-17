@@ -12,6 +12,8 @@ import {
   Wrench,
 } from "lucide-react";
 import Slide from "@/components/Slide";
+import SlideShell from "@/components/slides/common/SlideShell";
+import { slideLayout, slideType } from "@/components/slides/slideTypography";
 import { CopySnippetButton } from "@/components/sandboxes/SandboxFrame";
 import { stopRevealKey, stopRevealWheel } from "@/components/sandboxes/revealEvents";
 import { useAuth } from "@/context/authContextCore";
@@ -22,7 +24,6 @@ import {
 import {
   getKnowledgeEntriesForModule,
   KNOWLEDGE_CATEGORY_LABELS,
-  KNOWLEDGE_STATUS_LABELS,
   type KnowledgeModuleCode,
 } from "@/data/teamKnowledgeBase";
 import {
@@ -30,11 +31,17 @@ import {
   RUNTIME_WORKSHOP_MODULE_CODES,
 } from "@/data/runtimeKnowledgeBase";
 import { fetchAuthorizedModuleDetail } from "@/lib/apiClient";
+import {
+  getSourceKbHighlights,
+  sourceKbLinksPath,
+} from "@/data/moduleSourceKbHighlights";
 
 export interface LoopCaseBlock {
   title: string;
   scenario: string;
   steps: string[];
+  /** Extra teaching bullets shown under steps to densify the card (no inner scroll). */
+  checkpoints?: string[];
   snippetLabel?: string;
   snippet?: string;
   verdict: string;
@@ -112,6 +119,8 @@ export default function ModuleLoopStudio({
   } | null>(null);
 
   const teachingPkg = getModuleTeachingPackage(moduleCode);
+  const sourceKbHighlights = getSourceKbHighlights(moduleCode);
+  const sourceKbPath = sourceKbLinksPath(moduleCode);
   const resolvedTransferSubView: TransferSubView =
     isInstructor && transferSubView === "instructor" ? "instructor" : "homework";
   const authorizedPkg =
@@ -182,18 +191,18 @@ export default function ModuleLoopStudio({
 
   return (
     <Slide backgroundColor={backgroundColor} notes={notes}>
-      <div
-        className="w-full max-w-6xl mx-auto h-full flex flex-col justify-center gap-2.5 text-left"
+      <SlideShell
+        className="w-full max-w-6xl mx-auto justify-start gap-2"
         onKeyDown={stopRevealKey}
         onWheel={stopRevealWheel}
       >
         {/* Top Header + Tabs */}
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <div className="text-[11px] font-mono text-gemini-cyan uppercase tracking-wider">
+            <div className={`${slideType.eyebrow} font-mono text-gemini-cyan tracking-wider`}>
               {moduleCode} · {eyebrow}
             </div>
-            <h2 className="text-2xl md:text-[26px] font-bold text-white leading-tight mt-0.5">
+            <h2 className={`${slideType.title} mt-0.5`}>
               {title}
             </h2>
           </div>
@@ -209,7 +218,7 @@ export default function ModuleLoopStudio({
                 role="tab"
                 aria-selected={activeTab === "cases"}
                 onClick={() => setActiveTab("cases")}
-                className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded slide-meta font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                   activeTab === "cases"
                     ? "bg-white text-slate-950 font-semibold"
                     : "text-slate-300 hover:text-white"
@@ -223,7 +232,7 @@ export default function ModuleLoopStudio({
                 role="tab"
                 aria-selected={activeTab === "practice"}
                 onClick={() => setActiveTab("practice")}
-                className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded slide-meta font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                   activeTab === "practice"
                     ? "bg-gemini-cyan text-slate-950 font-semibold"
                     : "text-slate-300 hover:text-white"
@@ -239,7 +248,7 @@ export default function ModuleLoopStudio({
                 role="tab"
                 aria-selected={activeTab === "artifact"}
                 onClick={() => setActiveTab("artifact")}
-                className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded slide-meta font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                   activeTab === "artifact"
                     ? "bg-gemini-purple text-white font-semibold"
                     : "text-slate-300 hover:text-white"
@@ -253,7 +262,7 @@ export default function ModuleLoopStudio({
                 role="tab"
                 aria-selected={activeTab === "transfer"}
                 onClick={() => setActiveTab("transfer")}
-                className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded slide-meta font-medium cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                   activeTab === "transfer"
                     ? "bg-emerald-400 text-slate-950 font-semibold"
                     : "text-slate-300 hover:text-white"
@@ -265,7 +274,7 @@ export default function ModuleLoopStudio({
             </div>
 
             <div
-              className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono tabular-nums whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-lg border slide-meta font-mono tabular-nums whitespace-nowrap flex items-center gap-1.5 ${
                 allDodDone
                   ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"
                   : "bg-white/5 border-white/10 text-slate-300"
@@ -279,28 +288,28 @@ export default function ModuleLoopStudio({
           </div>
         </div>
 
-        {/* Always-Visible Learning Objective & Boundary Strip */}
-        <div className="grid grid-cols-12 gap-3 text-xs">
-          <div className="col-span-6 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="font-mono text-[10px] text-gemini-cyan uppercase tracking-wider mr-2">
+        {/* Compact objective / boundary — shrink-to-content, never flex-steal height */}
+        <div className={`${slideLayout.compare} shrink-0`}>
+          <div className={`${slideLayout.callout} !py-2 !px-3 space-y-1`}>
+            <div className={`${slideType.eyebrow} font-mono text-gemini-cyan tracking-wider`}>
               可观察目标
-            </span>
-            <span className="text-slate-200 leading-snug">{objective}</span>
+            </div>
+            <p className={`${slideType.meta} text-slate-200 leading-snug mb-0`}>{objective}</p>
           </div>
-          <div className="col-span-6 px-3.5 py-2.5 rounded-xl bg-amber-500/[0.07] border border-amber-400/25">
-            <span className="font-mono text-[10px] text-amber-300 uppercase tracking-wider mr-2">
+          <div className={`${slideLayout.calloutWarn} !py-2 !px-3 space-y-1`}>
+            <div className={`${slideType.eyebrow} font-mono text-amber-300 tracking-wider`}>
               适用边界
-            </span>
-            <span className="text-slate-200 leading-snug">{boundary}</span>
+            </div>
+            <p className={`${slideType.meta} text-slate-200 leading-snug mb-0`}>{boundary}</p>
           </div>
         </div>
 
-        {/* Main Stage */}
-        <div className="h-[395px] flex flex-col">
+        {/* Main Stage：案例区吃满剩余高度；禁止内层滚动条 */}
+        <div className="flex-1 min-h-0 flex flex-col">
           {activeTab === "cases" && (
-            <div className="flex flex-col gap-2.5 h-full">
+            <div className="flex flex-col gap-2 h-full min-h-0">
               {teachingPkg && (
-                <div className="flex items-center justify-between gap-2 text-[11px] shrink-0">
+                <div className={`flex items-center justify-between gap-2 ${slideType.meta} shrink-0`}>
                   <span className="font-mono text-slate-400 truncate">
                     核心问题：{teachingPkg.coreQuestion}
                   </span>
@@ -332,160 +341,174 @@ export default function ModuleLoopStudio({
               )}
 
               {casesSubView === "examples" || !teachingPkg ? (
-                <div className="grid grid-cols-12 gap-4 flex-1 min-h-0">
+                <div className={`${slideLayout.compareFill}`}>
                   {/* Positive Case */}
-                  <div className="col-span-6 p-4 rounded-2xl bg-[#0b0f19] border border-emerald-400/35 flex flex-col justify-between overflow-y-auto custom-scrollbar">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-mono text-emerald-300 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          正向案例 · {positiveCase.title}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab("practice")}
-                          className="text-[11px] font-mono text-gemini-cyan hover:underline cursor-pointer whitespace-nowrap"
-                        >
-                          去课堂演练 →
-                        </button>
-                      </div>
-                      <p className="text-xs text-slate-300 leading-relaxed">
-                        {positiveCase.scenario}
-                      </p>
-                      <ol className="space-y-1.5 text-xs text-slate-200 leading-relaxed">
-                        {positiveCase.steps.map((step, idx) => (
-                          <li key={idx} className="flex gap-2">
-                            <span className="font-mono text-emerald-400 shrink-0 tabular-nums">
-                              0{idx + 1}.
-                            </span>
-                            <span>{step}</span>
-                          </li>
-                        ))}
-                      </ol>
-                      {positiveCase.snippet && (
-                        <div className="mt-1">
-                          {positiveCase.snippetLabel && (
-                            <div className="text-[10px] font-mono text-slate-400 mb-1">
-                              {positiveCase.snippetLabel}
-                            </div>
-                          )}
-                          <pre className="p-2.5 rounded-xl bg-black/55 border border-white/10 font-mono text-[11px] text-emerald-200 whitespace-pre-wrap leading-relaxed">
-                            {positiveCase.snippet}
-                          </pre>
-                        </div>
-                      )}
+                  <div className={`${slideLayout.card} border-emerald-400/35 flex flex-col gap-2 !p-3.5 overflow-hidden`}>
+                    <div className="flex items-center justify-between gap-2 shrink-0">
+                      <span className={`${slideType.meta} font-mono text-emerald-300 flex items-center gap-1.5`}>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        正向案例 · {positiveCase.title}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("practice")}
+                        className="slide-meta font-mono text-gemini-cyan hover:underline cursor-pointer whitespace-nowrap"
+                      >
+                        去课堂演练 →
+                      </button>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-white/10 text-[11px] text-emerald-300 font-mono">
+                    <p className={`${slideType.meta} text-slate-200 leading-snug mb-0`}>
+                      {positiveCase.scenario}
+                    </p>
+                    <ol className={`space-y-1 ${slideType.meta} text-slate-200 leading-snug`}>
+                      {positiveCase.steps.map((step, idx) => (
+                        <li key={idx} className="flex gap-2">
+                          <span className="font-mono text-emerald-400 shrink-0 tabular-nums">
+                            {String(idx + 1).padStart(2, "0")}.
+                          </span>
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {positiveCase.checkpoints && positiveCase.checkpoints.length > 0 ? (
+                      <div className="rounded-xl bg-emerald-500/[0.07] border border-emerald-400/25 px-2.5 py-2 space-y-1">
+                        <div className={`${slideType.meta} font-mono text-emerald-300`}>课堂核对点</div>
+                        {positiveCase.checkpoints.map((item, idx) => (
+                          <div key={idx} className={`${slideType.meta} text-slate-200 leading-snug`}>
+                            · {item}
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+                    {positiveCase.snippet ? (
+                      <div className="min-h-0">
+                        {positiveCase.snippetLabel ? (
+                          <div className="slide-meta font-mono text-slate-400 mb-1">
+                            {positiveCase.snippetLabel}
+                          </div>
+                        ) : null}
+                        <pre className="p-2 rounded-xl bg-black/55 border border-white/10 font-mono slide-meta text-emerald-200 whitespace-pre-wrap leading-snug mb-0">
+                          {positiveCase.snippet}
+                        </pre>
+                      </div>
+                    ) : null}
+                    <div className={`mt-auto pt-2 border-t border-white/10 ${slideType.meta} text-emerald-300 font-mono leading-snug`}>
                       结论：{positiveCase.verdict}
                     </div>
                   </div>
 
                   {/* Failure Case + Root Cause */}
-                  <div className="col-span-6 p-4 rounded-2xl bg-[#0b0f19] border border-rose-400/35 flex flex-col justify-between overflow-y-auto custom-scrollbar">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-mono text-rose-300 flex items-center gap-1.5">
-                          <AlertTriangle className="w-3.5 h-3.5" />
-                          失败案例 · {failureCase.title}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab("artifact")}
-                          className="text-[11px] font-mono text-gemini-purple hover:underline cursor-pointer whitespace-nowrap"
-                        >
-                          拿带走产物 →
-                        </button>
-                      </div>
-                      <p className="text-xs text-slate-300 leading-relaxed">
-                        {failureCase.scenario}
-                      </p>
-                      <ul className="space-y-1.5 text-xs text-slate-200 leading-relaxed">
-                        {failureCase.steps.map((step, idx) => (
-                          <li key={idx} className="flex gap-2">
-                            <span className="font-mono text-rose-400 shrink-0">×</span>
-                            <span>{step}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {failureCase.snippet && (
-                        <div className="mt-1">
-                          {failureCase.snippetLabel && (
-                            <div className="text-[10px] font-mono text-slate-400 mb-1">
-                              {failureCase.snippetLabel}
-                            </div>
-                          )}
-                          <pre className="p-2.5 rounded-xl bg-black/55 border border-rose-400/20 font-mono text-[11px] text-rose-200 whitespace-pre-wrap leading-relaxed">
-                            {failureCase.snippet}
-                          </pre>
-                        </div>
-                      )}
+                  <div className={`${slideLayout.card} border-rose-400/35 flex flex-col gap-2 !p-3.5 overflow-hidden`}>
+                    <div className="flex items-center justify-between gap-2 shrink-0">
+                      <span className={`${slideType.meta} font-mono text-rose-300 flex items-center gap-1.5`}>
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        失败案例 · {failureCase.title}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("artifact")}
+                        className="slide-meta font-mono text-gemini-purple hover:underline cursor-pointer whitespace-nowrap"
+                      >
+                        拿带走产物 →
+                      </button>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-white/10 text-[11px] text-rose-300 font-mono">
+                    <p className={`${slideType.meta} text-slate-200 leading-snug mb-0`}>
+                      {failureCase.scenario}
+                    </p>
+                    <ul className={`space-y-1 ${slideType.meta} text-slate-200 leading-snug`}>
+                      {failureCase.steps.map((step, idx) => (
+                        <li key={idx} className="flex gap-2">
+                          <span className="font-mono text-rose-400 shrink-0">×</span>
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {failureCase.checkpoints && failureCase.checkpoints.length > 0 ? (
+                      <div className="rounded-xl bg-rose-500/[0.07] border border-rose-400/25 px-2.5 py-2 space-y-1">
+                        <div className={`${slideType.meta} font-mono text-rose-300`}>翻车信号</div>
+                        {failureCase.checkpoints.map((item, idx) => (
+                          <div key={idx} className={`${slideType.meta} text-slate-200 leading-snug`}>
+                            · {item}
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+                    {failureCase.snippet ? (
+                      <div className="min-h-0">
+                        {failureCase.snippetLabel ? (
+                          <div className="slide-meta font-mono text-slate-400 mb-1">
+                            {failureCase.snippetLabel}
+                          </div>
+                        ) : null}
+                        <pre className="p-2 rounded-xl bg-black/55 border border-rose-400/20 font-mono slide-meta text-rose-200 whitespace-pre-wrap leading-snug mb-0">
+                          {failureCase.snippet}
+                        </pre>
+                      </div>
+                    ) : null}
+                    <div className={`mt-auto pt-2 border-t border-white/10 ${slideType.meta} text-rose-300 font-mono leading-snug`}>
                       根因：{failureCase.verdict}
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-12 gap-4 flex-1 min-h-0">
+                <div className="grid grid-cols-12 gap-3 flex-1 min-h-0">
                   {/* Left: Traditional vs AI Coding Comparison */}
-                  <div className="col-span-7 p-4 rounded-2xl bg-[#0b0f19] border border-white/15 flex flex-col justify-between overflow-y-auto custom-scrollbar space-y-2.5">
-                    <div className="text-xs font-mono text-gemini-cyan flex items-center gap-1.5">
+                  <div className="col-span-7 p-3.5 rounded-2xl bg-[#0b0f19] border border-white/15 flex flex-col gap-2 overflow-hidden space-y-0">
+                    <div className="slide-meta font-mono text-gemini-cyan flex items-center gap-1.5">
                       <Layers className="w-3.5 h-3.5" />
                       <span>传统编程 vs AI Coding 工程对照</span>
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1.5 min-h-0 flex-1 overflow-hidden">
                       {teachingPkg.traditionalVsAi.rows.map((row, idx) => (
                         <div
                           key={idx}
-                          className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] space-y-1"
+                          className="p-2 rounded-xl bg-white/[0.03] border border-white/10 slide-meta space-y-0.5"
                         >
                           <div className="font-semibold text-white">{row.dimension}</div>
-                          <div className="text-slate-400">
+                          <div className="text-slate-400 leading-snug">
                             <span className="font-mono text-slate-300">传统：</span>
                             {row.traditionalWay}
                           </div>
-                          <div className="text-slate-200">
+                          <div className="text-slate-200 leading-snug">
                             <span className="font-mono text-gemini-cyan">AI 时代：</span>
                             {row.aiCodingWay}
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="pt-2 border-t border-white/10 text-[11px] text-amber-300 leading-relaxed">
+                    <div className="mt-auto pt-2 border-t border-white/10 slide-meta text-amber-300 leading-snug">
                       瓶颈转移：{teachingPkg.traditionalVsAi.bottleneckShift}
                     </div>
                   </div>
 
                   {/* Right: Human vs AI Split & Subtle Failure */}
-                  <div className="col-span-5 p-4 rounded-2xl bg-[#0b0f19] border border-gemini-purple/35 flex flex-col justify-between overflow-y-auto custom-scrollbar space-y-2.5">
-                    <div className="space-y-2">
-                      <div className="text-xs font-mono text-gemini-purple">
-                        人机协同分工与不可委托决策
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-400/25 text-[11px] space-y-1">
-                        <div className="font-semibold text-emerald-300">必须由人把关决策</div>
-                        {teachingPkg.humanAiSplit.humanMustDecide.map((item, i) => (
-                          <div key={i} className="text-slate-200">
-                            · {item}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] space-y-1">
-                        <div className="font-semibold text-gemini-cyan">AI 适合接手起草</div>
-                        {teachingPkg.humanAiSplit.aiCanDraft.map((item, i) => (
-                          <div key={i} className="text-slate-300">
-                            · {item}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-rose-500/[0.07] border border-rose-400/25 text-[11px] space-y-1">
-                        <div className="font-semibold text-rose-300">“看起来对但实际错”隐蔽坑</div>
-                        <div className="text-slate-200 leading-relaxed">
-                          {teachingPkg.failureModesPublic.looksRightButWrong}
+                  <div className="col-span-5 p-3.5 rounded-2xl bg-[#0b0f19] border border-gemini-purple/35 flex flex-col gap-2 overflow-hidden">
+                    <div className="slide-meta font-mono text-gemini-purple shrink-0">
+                      人机协同分工与不可委托决策
+                    </div>
+                    <div className="p-2 rounded-xl bg-emerald-500/[0.07] border border-emerald-400/25 slide-meta space-y-0.5">
+                      <div className="font-semibold text-emerald-300">必须由人把关决策</div>
+                      {teachingPkg.humanAiSplit.humanMustDecide.map((item, i) => (
+                        <div key={i} className="text-slate-200 leading-snug">
+                          · {item}
                         </div>
+                      ))}
+                    </div>
+                    <div className="p-2 rounded-xl bg-white/[0.03] border border-white/10 slide-meta space-y-0.5">
+                      <div className="font-semibold text-gemini-cyan">AI 适合接手起草</div>
+                      {teachingPkg.humanAiSplit.aiCanDraft.map((item, i) => (
+                        <div key={i} className="text-slate-300 leading-snug">
+                          · {item}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="p-2 rounded-xl bg-rose-500/[0.07] border border-rose-400/25 slide-meta space-y-0.5">
+                      <div className="font-semibold text-rose-300">“看起来对但实际错”隐蔽坑</div>
+                      <div className="text-slate-200 leading-snug">
+                        {teachingPkg.failureModesPublic.looksRightButWrong}
                       </div>
                     </div>
-                    <div className="text-[11px] font-mono text-slate-300 pt-1 border-t border-white/10">
+                    <div className="slide-meta font-mono text-slate-300 mt-auto pt-2 border-t border-white/10 leading-snug">
                       协作闭环：{teachingPkg.humanAiSplit.collaborativeLoop}
                     </div>
                   </div>
@@ -495,124 +518,122 @@ export default function ModuleLoopStudio({
           )}
 
           {activeTab === "practice" && (
-            <div className="grid grid-cols-12 gap-4 h-full">
+            <div className="grid grid-cols-12 gap-3 h-full min-h-0">
               {/* Interactive Drill Area */}
-              <div className="col-span-8 p-4 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/30 flex flex-col overflow-y-auto custom-scrollbar">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="text-xs font-mono text-gemini-cyan flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>{practiceTitle}</span>
+              <div className="col-span-8 p-3.5 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/30 flex flex-col gap-2 min-h-0 overflow-hidden">
+                <div className="flex items-center justify-between gap-2 shrink-0">
+                  <div className="slide-meta font-mono text-gemini-cyan flex items-center gap-1.5 min-w-0">
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{practiceTitle}</span>
                   </div>
-                  <span className="text-[11px] font-mono text-slate-400 tabular-nums">
-                    已完成 {practicePassedCount}/{practiceTotalCount} 项判定
+                  <span className="slide-meta font-mono text-slate-400 tabular-nums shrink-0">
+                    {practicePassedCount}/{practiceTotalCount}
                   </span>
                 </div>
-                <div className="flex-1">{renderPractice({ checkedDodIds, toggleDod })}</div>
-                {teachingPkg && (
-                  <div className="mt-2.5 pt-2 border-t border-white/10 text-[11px] text-slate-300 space-y-0.5">
-                    <div>
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  {renderPractice({ checkedDodIds, toggleDod })}
+                </div>
+                {teachingPkg ? (
+                  <div className="shrink-0 pt-2 border-t border-white/10 slide-meta text-slate-300 space-y-0.5">
+                    <div className="leading-snug">
                       <span className="font-mono text-emerald-300">课堂最小版：</span>
                       {teachingPkg.exerciseVariants.minimalClassroom}
                     </div>
-                    <div className="text-slate-400">
-                      <span className="font-mono text-amber-300">无 Key 离线备选：</span>
+                    <div className="text-slate-400 leading-snug">
+                      <span className="font-mono text-amber-300">无 Key 离线：</span>
                       {teachingPkg.exerciseVariants.offlineSafeFallback}
                     </div>
                   </div>
-                )}
+                ) : null}
               </div>
 
               {/* Verifiable DoD Checklist / Rubric Toggle */}
-              <div className="col-span-4 p-4 rounded-2xl bg-[#0b0f19] border border-white/15 flex flex-col justify-between overflow-y-auto custom-scrollbar">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-mono text-emerald-400">
-                      {practiceSideView === "dod" ? "DoD 验收清单" : "多维评价 Rubric"}
-                    </span>
-                    {teachingPkg && (
-                      <div className="flex items-center gap-1 p-0.5 rounded bg-white/5 border border-white/10 text-[10px]">
-                        <button
-                          type="button"
-                          onClick={() => setPracticeSideView("dod")}
-                          className={`px-1.5 py-0.5 rounded cursor-pointer whitespace-nowrap ${
-                            practiceSideView === "dod"
-                              ? "bg-white text-slate-950 font-semibold"
-                              : "text-slate-300"
-                          }`}
-                        >
-                          DoD
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPracticeSideView("rubric")}
-                          className={`px-1.5 py-0.5 rounded cursor-pointer whitespace-nowrap ${
-                            practiceSideView === "rubric"
-                              ? "bg-emerald-400 text-slate-950 font-semibold"
-                              : "text-slate-300"
-                          }`}
-                        >
-                          Rubric
-                        </button>
-                      </div>
-                    )}
-                  </div>
+              <div className="col-span-4 p-3.5 rounded-2xl bg-[#0b0f19] border border-white/15 flex flex-col gap-2 min-h-0 overflow-hidden">
+                <div className="flex items-center justify-between gap-1 shrink-0">
+                  <span className="slide-meta font-mono text-emerald-400">
+                    {practiceSideView === "dod" ? "DoD 验收清单" : "多维评价 Rubric"}
+                  </span>
+                  {teachingPkg ? (
+                    <div className="flex items-center gap-1 p-0.5 rounded bg-white/5 border border-white/10 slide-meta">
+                      <button
+                        type="button"
+                        onClick={() => setPracticeSideView("dod")}
+                        className={`px-1.5 py-0.5 rounded cursor-pointer whitespace-nowrap ${
+                          practiceSideView === "dod"
+                            ? "bg-white text-slate-950 font-semibold"
+                            : "text-slate-300"
+                        }`}
+                      >
+                        DoD
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPracticeSideView("rubric")}
+                        className={`px-1.5 py-0.5 rounded cursor-pointer whitespace-nowrap ${
+                          practiceSideView === "rubric"
+                            ? "bg-emerald-400 text-slate-950 font-semibold"
+                            : "text-slate-300"
+                        }`}
+                      >
+                        Rubric
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
 
+                <div className="flex-1 min-h-0 overflow-hidden space-y-1.5">
                   {practiceSideView === "dod" || !teachingPkg ? (
-                    <div className="space-y-2">
-                      {dodItems.map((item) => {
-                        const checked = checkedDodIds.includes(item.id);
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => toggleDod(item.id)}
-                            className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer ${
-                              checked
-                                ? "bg-emerald-500/15 border-emerald-400/45"
-                                : "bg-white/[0.03] border-white/10 hover:border-white/25"
-                            }`}
-                          >
-                            <div className="flex items-start gap-2 text-xs">
-                              <span
-                                className={`font-mono mt-0.5 shrink-0 ${
-                                  checked ? "text-emerald-300" : "text-slate-400"
-                                }`}
-                              >
-                                {checked ? "[✓]" : "[ ]"}
-                              </span>
-                              <div>
-                                <div className="font-semibold text-white leading-snug">
-                                  {item.label}
-                                </div>
-                                <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
-                                  验证：{item.verifyHint}
-                                </div>
+                    dodItems.map((item) => {
+                      const checked = checkedDodIds.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => toggleDod(item.id)}
+                          className={`w-full text-left p-2 rounded-xl border transition-colors cursor-pointer ${
+                            checked
+                              ? "bg-emerald-500/15 border-emerald-400/45"
+                              : "bg-white/[0.03] border-white/10 hover:border-white/25"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2 slide-meta">
+                            <span
+                              className={`font-mono mt-0.5 shrink-0 ${
+                                checked ? "text-emerald-300" : "text-slate-400"
+                              }`}
+                            >
+                              {checked ? "[✓]" : "[ ]"}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="font-semibold text-white leading-snug">
+                                {item.label}
+                              </div>
+                              <div className="text-slate-400 mt-0.5 leading-snug">
+                                验证：{item.verifyHint}
                               </div>
                             </div>
-                          </button>
-                        );
-                      })}
-                    </div>
+                          </div>
+                        </button>
+                      );
+                    })
                   ) : (
-                    <div className="space-y-2 text-[11px]">
-                      {teachingPkg.rubric.map((r, idx) => (
-                        <div
-                          key={idx}
-                          className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1"
-                        >
-                          <div className="font-semibold text-white">{r.dimension}</div>
-                          <div className="text-emerald-300 leading-snug">通过：{r.passCriteria}</div>
-                          <div className="text-slate-400 leading-snug">证据：{r.evidence}</div>
-                          <div className="text-rose-300 leading-snug">红线：{r.redFlag}</div>
-                        </div>
-                      ))}
-                    </div>
+                    teachingPkg.rubric.map((r, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2 rounded-xl bg-white/[0.03] border border-white/10 slide-meta space-y-0.5"
+                      >
+                        <div className="font-semibold text-white">{r.dimension}</div>
+                        <div className="text-emerald-300 leading-snug">通过：{r.passCriteria}</div>
+                        <div className="text-slate-400 leading-snug">证据：{r.evidence}</div>
+                        <div className="text-rose-300 leading-snug">红线：{r.redFlag}</div>
+                      </div>
+                    ))
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab("artifact")}
-                  className="mt-3 w-full py-2 rounded-xl bg-gemini-purple/20 border border-gemini-purple/40 text-xs font-mono text-gemini-purple hover:bg-gemini-purple/30 transition-colors cursor-pointer whitespace-nowrap"
+                  className="shrink-0 w-full py-2 rounded-xl bg-gemini-purple/20 border border-gemini-purple/40 slide-meta font-mono text-gemini-purple hover:bg-gemini-purple/30 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   下一步：带走产物与知识库 →
                 </button>
@@ -621,88 +642,99 @@ export default function ModuleLoopStudio({
           )}
 
           {activeTab === "artifact" && (
-            <div className="grid grid-cols-12 gap-4 h-full">
-              {/* Reusable Artifact */}
-              <div className="col-span-7 p-4 rounded-2xl bg-[#0b0f19] border border-gemini-purple/35 flex flex-col overflow-hidden">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div>
-                    <div className="text-xs font-mono text-gemini-purple">
+            <div className="grid grid-cols-12 gap-3 h-full min-h-0">
+              {/* Reusable Artifact — only the template body may scroll */}
+              <div className="col-span-7 p-3.5 rounded-2xl bg-[#0b0f19] border border-gemini-purple/35 flex flex-col gap-2 min-h-0 overflow-hidden">
+                <div className="flex items-center justify-between gap-2 shrink-0">
+                  <div className="min-w-0">
+                    <div className="slide-meta font-mono text-gemini-purple truncate">
                       可带走复用产物 · {artifactFilename}
                     </div>
-                    <div className="text-sm font-bold text-white">{artifactTitle}</div>
+                    <div className="slide-card-title text-white truncate">{artifactTitle}</div>
                   </div>
                   <CopySnippetButton text={artifactContent} label="复制完整模板" />
                 </div>
                 <pre
                   onWheel={stopRevealWheel}
-                  className="flex-1 p-3 rounded-xl bg-black/55 border border-white/10 font-mono text-[11px] text-slate-200 whitespace-pre-wrap overflow-y-auto custom-scrollbar leading-relaxed"
+                  className="flex-1 min-h-0 p-2.5 rounded-xl bg-black/55 border border-white/10 font-mono slide-meta text-slate-200 whitespace-pre-wrap overflow-y-auto custom-scrollbar leading-snug mb-0"
                 >
                   {artifactContent}
                 </pre>
               </div>
 
               {/* Reflection + Team KB Mapping */}
-              <div className="col-span-5 flex flex-col gap-2.5 justify-between overflow-hidden">
-                <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-gemini-cyan/30 space-y-2 overflow-y-auto custom-scrollbar">
-                  <div className="text-xs font-mono text-gemini-cyan flex items-center gap-1.5">
+              <div className="col-span-5 flex flex-col gap-2 min-h-0 overflow-hidden">
+                <div className="p-3 rounded-2xl bg-white/[0.04] border border-gemini-cyan/30 space-y-1.5 shrink-0">
+                  <div className="slide-meta font-mono text-gemini-cyan flex items-center gap-1.5">
                     <HelpCircle className="w-3.5 h-3.5" />
                     <span>课后复盘与迁移问题</span>
                   </div>
-                  <p className="text-xs font-semibold text-white leading-relaxed">
+                  <p className="slide-meta font-semibold text-white leading-snug mb-0">
                     {reflectionQuestion}
                   </p>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setShowReflectionHint((v) => !v)}
-                      className="text-[11px] font-mono text-gemini-cyan hover:underline cursor-pointer"
-                    >
-                      {showReflectionHint ? "收起参考迁移思路" : "查看参考迁移思路 →"}
-                    </button>
-                    {showReflectionHint && (
-                      <div className="mt-1.5 p-2.5 rounded-xl bg-black/50 border border-white/10 text-[11px] text-slate-200 leading-relaxed">
-                        {reflectionHint}
-                      </div>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReflectionHint((v) => !v)}
+                    className="slide-meta font-mono text-gemini-cyan hover:underline cursor-pointer"
+                  >
+                    {showReflectionHint ? "收起参考迁移思路" : "查看参考迁移思路 →"}
+                  </button>
+                  {showReflectionHint ? (
+                    <div className="p-2 rounded-xl bg-black/50 border border-white/10 slide-meta text-slate-200 leading-snug">
+                      {reflectionHint}
+                    </div>
+                  ) : null}
                 </div>
 
-                {/* Real Team KB Anchors */}
-                <div className="p-3.5 rounded-2xl bg-[#0b0f19] border border-gemini-purple/35 flex-1 min-h-0 flex flex-col justify-between overflow-y-auto custom-scrollbar">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono text-purple-200 flex items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5" />
-                        <span>
-                          {isRuntimeModule ? "运行时工作坊" : "工程知识库"}真实沉淀 (
-                          {moduleKbEntries.length})
-                        </span>
+                <div className="p-3 rounded-2xl bg-[#0b0f19] border border-gemini-purple/35 flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 shrink-0">
+                    <span className="slide-meta font-mono text-purple-200 flex items-center gap-1.5 min-w-0">
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">
+                        {isRuntimeModule ? "运行时工作坊" : "工程知识库"}（
+                        {moduleKbEntries.length}）
                       </span>
-                      <button
-                        type="button"
-                        onClick={handleOpenTeamKb}
-                        className="text-[11px] font-mono text-gemini-cyan hover:underline cursor-pointer whitespace-nowrap"
-                      >
-                        打开侧栏检索 →
-                      </button>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleOpenTeamKb}
+                      className="slide-meta font-mono text-gemini-cyan hover:underline cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      打开侧栏 →
+                    </button>
+                  </div>
+                  {moduleKbEntries.slice(0, 2).map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="p-2 rounded-lg bg-white/[0.03] border border-white/10 slide-meta space-y-0.5"
+                    >
+                      <div className="font-semibold text-white leading-snug">{entry.title}</div>
+                      <div className="font-mono text-slate-400 truncate">
+                        {KNOWLEDGE_CATEGORY_LABELS[entry.category]} · {entry.repoPath}
+                      </div>
                     </div>
-                    {moduleKbEntries.slice(0, 2).map((entry) => (
+                  ))}
+                  <div className="pt-1.5 border-t border-white/10 space-y-1 min-h-0 overflow-hidden">
+                    <div className="slide-meta font-mono text-emerald-300 truncate">
+                      源知识库 · {sourceKbPath}
+                    </div>
+                    {sourceKbHighlights.slice(0, 2).map((h) => (
                       <div
-                        key={entry.id}
-                        className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] space-y-0.5"
+                        key={h.id}
+                        className="p-1.5 rounded-lg bg-emerald-500/5 border border-emerald-400/20 slide-meta text-slate-200 leading-snug"
                       >
-                        <div className="font-semibold text-white leading-snug">{entry.title}</div>
-                        <div className="text-[10px] font-mono text-slate-400">
-                          {KNOWLEDGE_CATEGORY_LABELS[entry.category]} ·{" "}
-                          {KNOWLEDGE_STATUS_LABELS[entry.validationStatus]} · {entry.version} ·{" "}
-                          {entry.repoPath}
-                        </div>
+                        <span className="font-mono text-emerald-200/90">{h.kind}</span>
+                        {" · "}
+                        <span className="truncate inline">{h.title}</span>
+                        {h.localPath ? (
+                          <div className="font-mono text-slate-500 truncate">{h.localPath}</div>
+                        ) : null}
                       </div>
                     ))}
                   </div>
-                  <div className="pt-2 mt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-slate-300 tabular-nums">
+                  <div className="mt-auto pt-1.5 border-t border-white/10 flex items-center justify-between slide-meta font-mono text-slate-300 tabular-nums shrink-0">
                     <span>
-                      课堂判定 {practicePassedCount}/{practiceTotalCount}
+                      判定 {practicePassedCount}/{practiceTotalCount}
                     </span>
                     <span className="text-emerald-400">
                       DoD {dodDoneCount}/{dodItems.length}
@@ -715,7 +747,7 @@ export default function ModuleLoopStudio({
 
           {activeTab === "transfer" && teachingPkg && (
             <div className="flex flex-col gap-2.5 h-full">
-              <div className="flex items-center justify-between gap-2 text-[11px] shrink-0">
+              <div className="flex items-center justify-between gap-2 slide-meta shrink-0">
                 <div className="font-mono text-slate-400 truncate">
                   灵活授课：{teachingPkg.deliveryModes.map((dm) => dm.label).join(" · ")}
                 </div>
@@ -752,72 +784,68 @@ export default function ModuleLoopStudio({
                   {teachingPkg.homeworkTiers.map((hw) => (
                     <div
                       key={hw.tier}
-                      className="col-span-4 p-3.5 rounded-2xl bg-[#0b0f19] border border-white/15 flex flex-col justify-between overflow-y-auto custom-scrollbar space-y-2"
+                      className="col-span-4 p-3 rounded-2xl bg-[#0b0f19] border border-white/15 flex flex-col gap-1.5 min-h-0 overflow-hidden"
                     >
-                      <div className="space-y-1.5 text-[11px]">
-                        <div className="font-mono text-[10px] text-emerald-300">{hw.label}</div>
-                        <div className="text-xs font-bold text-white leading-snug">{hw.title}</div>
-                        <p className="text-slate-300 leading-relaxed">
+                      <div className="font-mono slide-meta text-emerald-300 shrink-0">{hw.label}</div>
+                      <div className="slide-card-title text-white leading-snug shrink-0">{hw.title}</div>
+                      <div className="space-y-1 slide-meta min-h-0 overflow-hidden">
+                        <p className="text-slate-300 leading-snug mb-0">
                           <span className="font-mono text-slate-400">目标：</span>
                           {hw.goal}
                         </p>
-                        <p className="text-slate-300 leading-relaxed">
+                        <p className="text-slate-300 leading-snug mb-0">
                           <span className="font-mono text-slate-400">约束：</span>
                           {hw.inputsAndLimits}
                         </p>
-                        <p className="text-slate-200 leading-relaxed">
+                        <p className="text-slate-200 leading-snug mb-0">
                           <span className="font-mono text-gemini-cyan">交付：</span>
                           {hw.deliverable}
                         </p>
-                        <p className="text-slate-300 leading-relaxed">
+                        <p className="text-slate-300 leading-snug mb-0">
                           <span className="font-mono text-emerald-300">验证：</span>
                           {hw.verifyMethod}
                         </p>
-                        <p className="text-slate-400 leading-relaxed">
+                        <p className="text-slate-400 leading-snug mb-0">
                           <span className="font-mono text-purple-200">沉淀：</span>
                           {hw.kbContribution}
                         </p>
                       </div>
-                      <div className="pt-2 border-t border-white/10 text-[10px] text-amber-300 leading-snug">
+                      <div className="mt-auto pt-2 border-t border-white/10 slide-meta text-amber-300 leading-snug shrink-0">
                         人工审查卡点：{hw.humanReviewGate}
                       </div>
                     </div>
                   ))}
                 </div>
               ) : authorizedPkg?.instructorDemo ? (
-                <div className="grid grid-cols-12 gap-4 flex-1 min-h-0">
-                  {/* Left: Multi-step Live Demo with Intentional AI Flaw -> Constraint -> Fix */}
-                  <div className="col-span-7 p-3.5 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/30 overflow-y-auto custom-scrollbar space-y-2">
-                    <div className="text-xs font-mono text-gemini-cyan">
-                      讲师现场演示闭环（故意暴露 AI 缺陷 → 加约束修复 → 命令验真）
+                <div className="grid grid-cols-12 gap-3 flex-1 min-h-0">
+                  <div className="col-span-7 p-3 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/30 flex flex-col gap-1.5 min-h-0 overflow-hidden">
+                    <div className="slide-meta font-mono text-gemini-cyan shrink-0">
+                      讲师演示闭环（暴露缺陷 → 加约束 → 命令验真）
                     </div>
-                    <div className="text-[11px] text-slate-300">
-                      <span className="font-mono text-slate-400">课前准备：</span>
+                    <div className="slide-meta text-slate-300 leading-snug shrink-0">
+                      <span className="font-mono text-slate-400">课前：</span>
                       {authorizedPkg.instructorDemo.prepAndEnv}
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1.5 min-h-0 overflow-hidden">
                       {authorizedPkg.instructorDemo.steps.map((st, idx) => (
                         <div
                           key={idx}
-                          className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] space-y-1"
+                          className="p-2 rounded-xl bg-white/[0.03] border border-white/10 slide-meta space-y-0.5"
                         >
                           <div className="font-semibold text-white">{st.phase}</div>
-                          <div className="text-slate-300">动作：{st.action}</div>
-                          <div className="text-amber-200">
-                            AI 表现/证据：{st.aiBehaviorOrEvidence}
+                          <div className="text-slate-300 leading-snug">动作：{st.action}</div>
+                          <div className="text-amber-200 leading-snug">
+                            AI：{st.aiBehaviorOrEvidence}
                           </div>
-                          <div className="text-emerald-300">人类把关：{st.humanControl}</div>
+                          <div className="text-emerald-300 leading-snug">人：{st.humanControl}</div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Right: Delivery Timing, Stuck Prompts & Alternative Acceptable Answers */}
-                  <div className="col-span-5 p-3.5 rounded-2xl bg-[#0b0f19] border border-white/15 overflow-y-auto custom-scrollbar space-y-2.5 text-[11px]">
-                    <div className="space-y-1">
-                      <div className="text-xs font-mono text-gemini-purple">
-                        5 种课型排课与裁剪点
-                      </div>
+                  <div className="col-span-5 p-3 rounded-2xl bg-[#0b0f19] border border-white/15 flex flex-col gap-2 min-h-0 overflow-hidden slide-meta">
+                    <div className="space-y-0.5 shrink-0">
+                      <div className="font-mono text-gemini-purple">课型排课与裁剪</div>
                       {teachingPkg.deliveryModes.map((dm) => (
                         <div key={dm.mode} className="text-slate-300 leading-snug">
                           <span className="font-mono text-white">{dm.label}：</span>
@@ -825,19 +853,19 @@ export default function ModuleLoopStudio({
                         </div>
                       ))}
                     </div>
-                    <div className="pt-2 border-t border-white/10 space-y-1">
-                      <div className="font-semibold text-amber-300">学员卡住引导 &amp; 离线降级</div>
+                    <div className="pt-1.5 border-t border-white/10 space-y-0.5 min-h-0 overflow-hidden">
+                      <div className="font-semibold text-amber-300">卡住引导 &amp; 离线降级</div>
                       {authorizedPkg.instructorDemo.stuckStudentPrompts.map((p, idx) => (
                         <div key={idx} className="text-slate-300 leading-snug">
                           {p}
                         </div>
                       ))}
                       <div className="text-slate-400 leading-snug">
-                        无 Key 替代：{authorizedPkg.instructorDemo.noKeyOfflineFallback}
+                        无 Key：{authorizedPkg.instructorDemo.noKeyOfflineFallback}
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-white/10 space-y-1">
-                      <div className="font-semibold text-emerald-300">可接受的多元解法</div>
+                    <div className="mt-auto pt-1.5 border-t border-white/10 space-y-0.5 shrink-0">
+                      <div className="font-semibold text-emerald-300">可接受多元解法</div>
                       {authorizedPkg.instructorDemo.acceptableAlternatives.map((alt, idx) => (
                         <div key={idx} className="text-slate-300 leading-snug">
                           · {alt}
@@ -847,7 +875,7 @@ export default function ModuleLoopStudio({
                   </div>
                 </div>
               ) : (
-                <div className="flex-1 rounded-2xl bg-[#0b0f19] border border-white/15 flex items-center justify-center text-xs text-slate-300 font-mono">
+                <div className="flex-1 rounded-2xl bg-[#0b0f19] border border-white/15 flex items-center justify-center slide-meta text-slate-300 font-mono">
                   {loadingInstructorPkg
                     ? "正在从服务端加载授权教师演示与排课脚本..."
                     : "未能读取教师演示脚本，请确认当前账号具备讲师/管理员角色权限。"}
@@ -856,7 +884,7 @@ export default function ModuleLoopStudio({
             </div>
           )}
         </div>
-      </div>
+      </SlideShell>
     </Slide>
   );
 }

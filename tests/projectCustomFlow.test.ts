@@ -64,25 +64,44 @@ test("Website 5-block streamline, Blog P0/P1/P2 fixes, and non-overwrite workspa
   const root = process.cwd();
   const read = (rel: string) => fs.readFileSync(path.resolve(root, rel), "utf8");
 
-  const homeSrc = read("src/components/website/OfficialHomePage.tsx");
-  const blogHubSrc = read("src/components/website/BlogHubPage.tsx");
-  const blogDetailSrc = read("src/components/website/BlogPostDetailPage.tsx");
-  const caseLibSrc = read("src/components/website/CaseLibraryPage.tsx");
-  const intakeSrc = read("src/components/website/ProjectIntakeWidget.tsx");
+  const homeDir = path.resolve(root, "src/website/features/home");
+  const homeSrc = fs
+    .readdirSync(homeDir)
+    .filter((f) => f.endsWith(".tsx"))
+    .map((f) => read(path.join("src/website/features/home", f)))
+    .join("\n");
+  const homePageSrc = read("src/website/features/home/OfficialHomePage.tsx");
+  const blogHubSrc = read("src/website/features/blog/hub/BlogHubPage.tsx");
+  const blogDetailDir = path.resolve(root, "src/website/features/blog/detail");
+  const blogDetailSrc = fs
+    .readdirSync(blogDetailDir)
+    .filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"))
+    .map((f) => read(path.join("src/website/features/blog/detail", f)))
+    .join("\n");
+  const caseDir = path.resolve(root, "src/website/features/cases");
+  const caseLibSrc = fs
+    .readdirSync(caseDir)
+    .filter((f) => f.endsWith(".tsx"))
+    .map((f) => read(path.join("src/website/features/cases", f)))
+    .join("\n");
+  const intakeSrc = read("src/website/shared/widgets/ProjectIntakeWidget.tsx");
   const customPanelSrc = read("src/components/course/CustomProjectsGuidancePanel.tsx");
   const serviceSrc = read("src/server/services/projectCustomService.ts");
 
-  // 5-block anchors on OfficialHomePage
+  // 5-block anchors across OfficialHomePage + extracted home sections
   for (const anchor of ['id="hero"', 'id="method-demo"', 'id="custom-project"', 'id="pricing"', 'id="inquiry"']) {
     assert.ok(homeSrc.includes(anchor), `OfficialHomePage missing 5-block anchor ${anchor}`);
   }
-  assert.ok(homeSrc.includes("<ProjectIntakeWidget"), "Homepage Block 3 must render ProjectIntakeWidget");
+  assert.ok(
+    homePageSrc.includes("<ProjectIntakeWidget"),
+    "Homepage Block 3 must render ProjectIntakeWidget"
+  );
 
-  // CaseLibraryPage curriculum matrix migration
+  // CaseLibraryPage curriculum matrix migration (may live in extracted section components)
   assert.ok(caseLibSrc.includes('id="curriculum-matrix"'), "CaseLibraryPage must host #curriculum-matrix");
   assert.ok(caseLibSrc.includes("STANDARD_STARTER_KIT_TREE"), "CaseLibraryPage must show Starter Kit tree");
 
-  // Blog funnel & P0/P1/P2 fixes
+  // Blog funnel & P0/P1/P2 fixes (scan detail folder for extracted sections)
   assert.ok(blogHubSrc.includes("isStaff &&"), "BlogHubPage import/write button must be gated behind isStaff");
   assert.equal(blogDetailSrc.includes("#concept-"), false, "BlogPostDetailPage must not emit dead #concept- anchors");
   assert.ok(blogDetailSrc.includes("/blog?q="), "BlogPostDetailPage must map unmatched wikilinks to /blog?q=");
@@ -181,8 +200,11 @@ test("P0 structural fixes: ?q= sync, guidance loadData deps, escaped non-blockin
   const path = await import("node:path");
   const read = (rel: string) => fs.readFileSync(path.resolve(process.cwd(), rel), "utf8");
 
-  const blogHubSrc = read("src/components/website/BlogHubPage.tsx");
-  assert.ok(blogHubSrc.includes('.get("q")'));
+  const blogHubSrc =
+    read("src/website/features/blog/hub/BlogHubPage.tsx") +
+    "\n" +
+    read("src/website/shared/hooks/useCatalogFilter.ts");
+  assert.ok(blogHubSrc.includes('.get("q")') || blogHubSrc.includes('queryParamKey: "q"'));
   assert.ok(blogHubSrc.includes('"popstate"'));
 
   const guidanceSrc = read("src/components/course/CustomProjectsGuidancePanel.tsx");
@@ -253,21 +275,25 @@ test("collaboration preference mapping, DB rate limit, guidance tier quota, and 
   const shareHtml = buildBlogPostShareHtml("https://example.com", {
     slug: "test-post",
     title: 'Test <Title> & "Quote"',
+    subtitle: "",
     summary: "Summary text",
     contentType: "article",
     bodyMarkdown: "# Hello",
     series: "工程实践",
     tags: ["AI Coding"],
     status: "published",
-    version: 1,
+    version: "v1.0",
     publishedAt: "2026-12-01T00:00:00Z",
     updatedAt: "2026-12-01T00:00:00Z",
+    readingMinutes: 3,
+    changelog: ["v1.0：测试用修订记录"],
     relatedModuleIds: ["m1"],
     relatedCaseIds: [],
   });
   assert.ok(shareHtml.includes('property="og:title"'));
   assert.ok(shareHtml.includes("Test &lt;Title&gt; &amp; &quot;Quote&quot;"));
   assert.ok(shareHtml.includes("application/ld+json"));
+  assert.ok(shareHtml.includes("核心结论") || shareHtml.includes("Hello"));
 
   const vercelJson = fs.readFileSync(path.resolve(process.cwd(), "vercel.json"), "utf8");
   assert.ok(vercelJson.includes("/api/blog/share/:slug"));
@@ -291,61 +317,32 @@ test("Phase 2 guidance modes: milestone_gate & live_1on1 access gating, quotas, 
   assert.equal(GUIDANCE_MODE_LABELS.milestone_gate, "关键里程碑审校");
   assert.equal(GUIDANCE_MODE_LABELS.live_1on1, "1 对 1 连线预约");
 
-  // Milestone gate requires paid tier; caps at 4 for self_paced and 12 for cohort
-  const milestoneFree = evaluateGuidanceQuotaPolicy({
-    accessTier: "free",
-    guidanceMode: "milestone_gate",
-    nonCancelledTotal: 0,
-    nonCancelledLast30Days: 0,
-  });
-  assert.equal(milestoneFree.allowed, false);
-  if (!milestoneFree.allowed) assert.equal(milestoneFree.status, 403);
-
-  assert.equal(
-    evaluateGuidanceQuotaPolicy({
-      accessTier: "self_paced",
+  // Phase 2/3 modes are honestly gated until launch — entitlement does not unlock them yet.
+  for (const tier of ["free", "self_paced", "cohort_mentored", "enterprise_training", "staff"] as const) {
+    const milestone = evaluateGuidanceQuotaPolicy({
+      accessTier: tier,
       guidanceMode: "milestone_gate",
-      nonCancelledTotal: 3,
-      nonCancelledLast30Days: 3,
-    }).allowed,
-    true
-  );
-  const milestoneSelfCap = evaluateGuidanceQuotaPolicy({
-    accessTier: "self_paced",
-    guidanceMode: "milestone_gate",
-    nonCancelledTotal: 4,
-    nonCancelledLast30Days: 4,
-  });
-  assert.equal(milestoneSelfCap.allowed, false);
-  if (!milestoneSelfCap.allowed) assert.equal(milestoneSelfCap.status, 429);
+      nonCancelledTotal: 0,
+      nonCancelledLast30Days: 0,
+    });
+    assert.equal(milestone.allowed, false);
+    if (!milestone.allowed) {
+      assert.equal(milestone.status, 403);
+      assert.match(milestone.error, /将在二期联动正式作业提交流程开放/);
+    }
 
-  // Live 1-on-1 requires cohort/enterprise/staff and caps at 2 per 30 days
-  const liveSelfDenied = evaluateGuidanceQuotaPolicy({
-    accessTier: "self_paced",
-    guidanceMode: "live_1on1",
-    nonCancelledTotal: 0,
-    nonCancelledLast30Days: 0,
-  });
-  assert.equal(liveSelfDenied.allowed, false);
-  if (!liveSelfDenied.allowed) assert.equal(liveSelfDenied.status, 403);
-
-  assert.equal(
-    evaluateGuidanceQuotaPolicy({
-      accessTier: "cohort_mentored",
+    const live = evaluateGuidanceQuotaPolicy({
+      accessTier: tier,
       guidanceMode: "live_1on1",
-      nonCancelledTotal: 1,
-      nonCancelledLast30Days: 1,
-    }).allowed,
-    true
-  );
-  const liveCohortCap = evaluateGuidanceQuotaPolicy({
-    accessTier: "cohort_mentored",
-    guidanceMode: "live_1on1",
-    nonCancelledTotal: 2,
-    nonCancelledLast30Days: 2,
-  });
-  assert.equal(liveCohortCap.allowed, false);
-  if (!liveCohortCap.allowed) assert.equal(liveCohortCap.status, 429);
+      nonCancelledTotal: 0,
+      nonCancelledLast30Days: 0,
+    });
+    assert.equal(live.allowed, false);
+    if (!live.allowed) {
+      assert.equal(live.status, 403);
+      assert.match(live.error, /将在三期按实战营\/企业内训容量定向开放/);
+    }
+  }
 
   const guidancePanelSrc = fs.readFileSync(
     path.resolve(process.cwd(), "src/components/course/CustomProjectsGuidancePanel.tsx"),

@@ -62,6 +62,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：文字配色浅灰看起来很高级，为什么验收会被打回？** 答：浅灰字号在低亮度显示器下无法读清。正文文字与背景必须达到 WCAG AA `4.5:1` 对比度，同时保证窄屏无横向滚动条。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`视觉规格终裁`、`反 AI Slop 规则是否入库`、`三态 DoD 是否全绿`
+- **本模块外脑/artefact 文件名**：`anti-ai-slop.mdc`、`kb-m10-anti-ai-slop-spec.md`、`_source-kb/m10/links.md`
+- **源知识库**：见 `_source-kb/m10/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

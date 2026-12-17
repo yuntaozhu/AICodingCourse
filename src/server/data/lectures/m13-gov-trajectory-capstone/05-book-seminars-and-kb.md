@@ -70,3 +70,32 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m13gov-concept-source-kb" requiresPriorHookId="m13-gov-hook-demo-trap"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m13-gov/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **Code Comprehension then Auditing for Unsupervised LLM Evaluation (arXiv:2410.03131)**（paper/oa）：`m13-gov/papers/paper-code-comprehension-auditing.pdf` · https://arxiv.org/abs/2410.03131
+- **Sleeper Agents (local copy)**（paper/oa）：`m13-gov/papers/paper-sleeper-agents.pdf` · https://arxiv.org/abs/2401.05566
+- **LLM-as-a-Judge (local copy)**（paper/oa）：`m13-gov/papers/paper-llm-as-a-judge.pdf` · https://arxiv.org/abs/2306.05685
+- **Promptfoo Docs (Gov primary)**（official/official）：`m13-gov/official/extra-promptfoo-m13.md` · https://www.promptfoo.dev/docs/intro/
+- **microsoft/ai-agents-for-beginners**（repo/repo）：`m13-gov/repos/microsoft_ai-agents-for-beginners.md` · https://github.com/microsoft/ai-agents-for-beginners
+- **Good Practice Guide for Code Development in AI Solutions in Health**（paper/oa）：`m5/papers/iasalut-ai-code-good-practice.pdf` · https://iasalut.cat/wp-content/uploads/2023/05/Good-practice-guide-for-code-development-in-Artificial-Intelligence-solutions-in-health.pdf
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

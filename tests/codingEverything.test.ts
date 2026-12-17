@@ -266,7 +266,7 @@ test("module stages, staticAudit structure warnings, and Coding Everything brand
   assert.equal(indexHtml.includes("AI Coding 学院"), false);
 
   const navbarSrc = fs.readFileSync(
-    path.resolve(process.cwd(), "src/components/website/WebsiteNavbar.tsx"),
+    path.resolve(process.cwd(), "src/website/shell/WebsiteNavbar.tsx"),
     "utf8"
   );
   assert.ok(navbarSrc.includes("AI Coding 教学与知识工作台"));

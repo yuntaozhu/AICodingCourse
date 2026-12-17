@@ -6,7 +6,7 @@ export default function P38() {
       {/* Main Slide */}
       <Slide notes="Agent 学习是 Agent 的核心能力。Agent 可以从反馈中学习。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-purple glow-text text-center">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-purple glow-text text-center">
             Agent 学习：从反馈到进化
           </h2>
           <div className="grid grid-cols-2 gap-10">
@@ -52,7 +52,7 @@ export default function P38() {
       <Slide backgroundColor="#050505" notes="详细展示从反馈到优化的闭环流程。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">FEEDBACK LOOP</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">闭环反馈：智能进化的引擎</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">闭环反馈：智能进化的引擎</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10 text-center">
               <div className="text-2xl mb-3">📥</div>
@@ -77,7 +77,7 @@ export default function P38() {
       <Slide backgroundColor="#050505" notes="Agent 如何更新其内部知识库。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center text-center">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">KNOWLEDGE EVOLUTION</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">知识进化：构建动态专家系统</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">知识进化：构建动态专家系统</h3>
           <div className="max-w-4xl mx-auto space-y-6 text-left">
             <div className="flex gap-6 items-center p-6 bg-white/5 rounded-3xl border border-white/10">
               <div className="w-12 h-12 bg-gemini-purple/20 rounded-full flex items-center justify-center text-xl shrink-0">📚</div>

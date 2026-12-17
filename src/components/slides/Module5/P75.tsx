@@ -6,7 +6,7 @@ export default function P75() {
       <Slide backgroundColor="#020205" notes="不要盲目相信通用的 Benchmark。在 2026 年，每个团队都应该有自己的‘领域 Benchmark’。通过构建针对自己业务场景的评估集，我们可以持续监控 AI 在特定领域（如支付、推荐、搜索）的表现，从而进行针对性的优化。">
         {/* Main Slide */}
         <div className="flex flex-col justify-center h-full">
-        <h2 className="text-3xl mb-8 font-bold text-white">构建你的领域 Benchmark</h2>
+        <h2 className="slide-section mb-8 font-bold text-white">构建你的领域 Benchmark</h2>
         <div className="grid grid-cols-2 gap-8">
           <div className="space-y-4">
             <h3 className="text-xl font-bold text-gemini-cyan">为什么需要？</h3>

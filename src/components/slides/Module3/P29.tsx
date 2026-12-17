@@ -9,7 +9,7 @@ export default function P29() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             PRD-DRIVEN &amp; LONG-RUNNING HARNESS · 防止 AI 过早停止
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white">
             实战：<span className="text-gemini-cyan">PRD.md + 任务清单协议</span>驱动长时开发
           </h2>
           <div className="grid grid-cols-2 gap-6 items-stretch">
@@ -52,7 +52,7 @@ export default function P29() {
       >
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-xs font-mono text-gemini-purple mb-2">PRD PROJECT TEMPLATES</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             独立开发者高价值 PRD 实战练兵场（源自 Easy-Vibe 精选项目结构）
           </h3>
           <div className="grid grid-cols-3 gap-5">

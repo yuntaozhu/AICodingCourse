@@ -33,3 +33,21 @@ chapterTitle: "11 · 前后模块串讲与进阶扩展"
 **跨模块综合检验建议**：`M7` 教会从算力账单与缓存机制审视系统结构，是 `M8` 长程状态控制与 `M11` 编排预算控制的经济学依据。
 ::::
 :::
+
+:::concept{id="m7-concept-ce-synthesis" requiresPriorHookId="m7-hook-loc-vanity"}
+::::slot{type="narrative"}
+### Coding Everything · 串讲收口与源知识库（CE_SYNTHESIS_KB）
+
+- **下游衔接**：M8 长程 Harness
+- **外脑 artefact**：`ADR-ROI-BASELINE.md`
+- **源知识库**：`src/server/data/lectures/_source-kb/m7/links.md`（付费论文/商业书仅 URL；OA/官方/GitHub 可本地打开）
+- **冷却脱 AI**：合上提示词，口述本模块主攻闸门、一条可跑验真命令、一件必须人拍板事项
+
+刷新知识库：`node scripts/build-module-source-kb-seed.mjs && node scripts/fetch-module-source-kb.mjs`
+::::
+
+::::slot{type="extension" audience="all"}
+把本模块 `links.md` 里至少 1 条官方文或 OA 论文对照读完，在个人外脑记 3 条可迁移规则（禁止抄 CoT 进 `.mdc`）。
+::::
+:::
+

@@ -6,7 +6,7 @@ export default function P18() {
       {/* Main Slide */}
       <Slide notes="全量代码库理解让文档生成变得自动化。AI 可以生成高质量文档。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
             文档生成：AI 的写作
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -53,7 +53,7 @@ export default function P18() {
       <Slide backgroundColor="#050505" notes="文档不再是静态的，而是随着代码一起演进。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">LIVING DOCUMENTATION</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">文档即代码：实时演进</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">文档即代码：实时演进</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">自动同步</h4>
@@ -75,7 +75,7 @@ export default function P18() {
       <Slide backgroundColor="#050505" notes="AI 可以为不同的人生成不同的文档。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">MULTI-PERSPECTIVE</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">多维视角：按需生成</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">多维视角：按需生成</h3>
           <div className="max-w-5xl mx-auto grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xl mb-3">👨‍💻</div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Bot,
@@ -16,7 +16,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import BlogImportStudioModal from "@/components/website/BlogImportStudioModal";
+import BlogImportStudioModal from "@/website/features/blog/import-studio/BlogImportStudioModal";
 import { useAuth } from "@/context/authContextCore";
 import type { BlogPostRecord } from "@/data/blogPosts";
 import { auditBlogSeoAndGeo } from "@/data/blogSeoAndImport";
@@ -42,6 +42,8 @@ import {
   confirmPushInstructorProposalApi,
   fetchBlogPostsApi,
   fetchInstructorBlogCommentsApi,
+  fetchInstructorBlogEventsApi,
+  downloadBlogSubscribersCsvApi,
   fetchInstructorCockpit,
   fetchInstructorCustomCapacityApi,
   fetchInstructorGuidanceQueueApi,
@@ -60,6 +62,7 @@ import {
   upgradeCohortLecturePinApi,
   upsertBlogPostApi,
   type BlogCommentItem,
+  type BlogEventSlugAggregate,
   type InstructorCockpitResponse,
   type InstructorCockpitSubmission,
   type InternalInstructorDocPayload,
@@ -104,6 +107,16 @@ export default function InstructorCockpit({
   const [cockpitMode, setCockpitMode] = useState<CockpitMode>("classroom");
   const [activeTab, setActiveTab] = useState<QueueTab>("submitted");
   const [selectedSub, setSelectedSub] = useState<InstructorCockpitSubmission | null>(null);
+  // 刷新（loadCockpit）期间读取最新的选中 id，避免闭包里拿到过期值。
+  const selectedSubIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    selectedSubIdRef.current = selectedSub?.id ?? null;
+  }, [selectedSub]);
+
+  // Queue filters
+  const [filterQuery, setFilterQuery] = useState("");
+  const [filterCohortId, setFilterCohortId] = useState<number | "">("");
+  const [filterModuleId, setFilterModuleId] = useState("");
 
   // Review composer
   const [feedbackMarkdown, setFeedbackMarkdown] = useState("");
@@ -115,6 +128,7 @@ export default function InstructorCockpit({
     InstructorSharedDiagnosticRecord[]
   >([]);
   const [blogComments, setBlogComments] = useState<BlogCommentItem[]>([]);
+  const [blogEventAggregates, setBlogEventAggregates] = useState<BlogEventSlugAggregate[]>([]);
   const [cockpitBlogPosts, setCockpitBlogPosts] = useState<BlogPostRecord[]>([]);
   const [kbCandidates, setKbCandidates] = useState<TeacherKbCandidateItem[]>([]);
   const [replyDraftById, setReplyDraftById] = useState<Record<number, string>>({});
@@ -224,11 +238,16 @@ export default function InstructorCockpit({
     setLoading(true);
     setError(null);
     try {
-      const [res, diagRes, commentsRes, candidatesRes, blogRes, propRes, guidRes, capRes] =
+      const [res, diagRes, commentsRes, eventsRes, candidatesRes, blogRes, propRes, guidRes, capRes] =
         await Promise.all([
           fetchInstructorCockpit(),
           fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
           fetchInstructorBlogCommentsApi().catch(() => ({ ok: true as const, comments: [] })),
+          fetchInstructorBlogEventsApi({ sinceDays: 90 }).catch(() => ({
+            ok: true as const,
+            sinceDays: 90,
+            aggregates: [],
+          })),
           fetchInstructorKbCandidatesApi().catch(() => ({ ok: true as const, items: [] })),
           fetchBlogPostsApi({ includeDrafts: true }).catch(() => ({ ok: true as const, posts: [] })),
           fetchInstructorProposalsApi().catch(() => ({ ok: true as const, proposals: [] })),
@@ -238,6 +257,7 @@ export default function InstructorCockpit({
       setData(res);
       setSharedDiagnostics(diagRes.records);
       setBlogComments(commentsRes.comments);
+      setBlogEventAggregates(eventsRes.aggregates);
       setKbCandidates(candidatesRes.items);
       setCockpitBlogPosts(blogRes.posts);
       setStaffProposals(propRes.proposals);
@@ -263,9 +283,21 @@ export default function InstructorCockpit({
         setSelectedGuidance(null);
       }
 
-      const firstSub = res.queues[activeTab];
-      if (activeTab !== "overdue" && Array.isArray(firstSub) && firstSub.length > 0) {
-        setSelectedSub(firstSub[0] as InstructorCockpitSubmission);
+      // 刷新后保留当前选中的作业（按 id 在最新队列中重新定位），避免打断批改中的评语草稿。
+      const refreshedQueue = activeTab === "overdue" ? [] : res.queues[activeTab];
+      if (Array.isArray(refreshedQueue) && refreshedQueue.length > 0) {
+        const keepId = selectedSubIdRef.current;
+        const kept = keepId
+          ? (refreshedQueue as InstructorCockpitSubmission[]).find((s) => s.id === keepId)
+          : undefined;
+        if (kept) {
+          setSelectedSub(kept);
+        } else {
+          // 原选中项已离开该队列（如已批改）：回退到第一条并清掉针对旧作业的草稿。
+          setSelectedSub(refreshedQueue[0] as InstructorCockpitSubmission);
+          setFeedbackMarkdown("");
+          setGrantSkillId("");
+        }
       } else {
         setSelectedSub(null);
       }
@@ -358,7 +390,7 @@ export default function InstructorCockpit({
 
   const handleReplyGuidance = async (requestId: number) => {
     if (guidanceReplyDraft.trim().length < 6) {
-      setGuidanceMsg({ ok: false, text: "请填写至少 6 个字的具体拆解与指导意见。" });
+      setGuidanceMsg({ ok: false, text: "请填写至少 6 个字的具体分析与指导意见。" });
       return;
     }
     setGuidanceBusy(true);
@@ -420,7 +452,16 @@ export default function InstructorCockpit({
       await reviewSubmission(selectedSub.id, {
         decision,
         feedbackMarkdown,
-        grantSkillId: decision === "approved" && grantSkillId ? grantSkillId : null,
+        // 锁 1 静态门禁未过时前端不发送认证技能（服务端同样会拒绝）。
+        grantSkillId:
+          decision === "approved" &&
+          grantSkillId &&
+          !(
+            selectedSub.latestAudit?.passed === false ||
+            (!selectedSub.latestAudit && selectedSub.staticAuditJson?.passed === false)
+          )
+            ? grantSkillId
+            : null,
       });
       setFeedbackMarkdown("");
       setGrantSkillId("");
@@ -492,8 +533,54 @@ export default function InstructorCockpit({
     { id: "approved", label: "已完成", count: data?.queues.approved.length ?? 0 },
   ];
 
-  const activeList =
+  const baseActiveList =
     activeTab === "overdue" ? [] : data?.queues[activeTab] || [];
+
+  // 队列筛选：关键字（学员/邮箱/作业/里程碑）、班期、模块。
+  const normalizedQuery = filterQuery.trim().toLowerCase();
+  const filterActive = Boolean(normalizedQuery || filterCohortId !== "" || filterModuleId);
+  const activeList = baseActiveList.filter((sub) => {
+    if (filterCohortId !== "" && sub.cohortId !== filterCohortId) return false;
+    if (filterModuleId && sub.moduleId !== filterModuleId) return false;
+    if (normalizedQuery) {
+      const hay = `${sub.learnerName} ${sub.learnerEmail} ${sub.artifactTitle} ${sub.milestoneTitle}`.toLowerCase();
+      if (!hay.includes(normalizedQuery)) return false;
+    }
+    return true;
+  });
+  const filteredOverdue = (data?.queues.overdue ?? []).filter((item) => {
+    if (filterCohortId !== "" && item.cohortId !== filterCohortId) return false;
+    if (filterModuleId && item.moduleId !== filterModuleId) return false;
+    if (normalizedQuery) {
+      const hay = `${item.learnerName} ${item.learnerEmail} ${item.milestoneTitle}`.toLowerCase();
+      if (!hay.includes(normalizedQuery)) return false;
+    }
+    return true;
+  });
+  const filterModuleOptions = Array.from(
+    new Set(
+      [
+        ...(data?.queues.submitted ?? []),
+        ...(data?.queues.changes_requested ?? []),
+        ...(data?.queues.approved ?? []),
+        ...(data?.queues.overdue ?? []),
+      ].map((x) => x.moduleId),
+    ),
+  ).sort();
+
+  // 内容待办只统计：尚无作者回复的可见顶层评论 + 待审 KB 候选；已回复/作者自己的回复/已隐藏的不算。
+  const repliedParentIds = new Set(
+    blogComments.filter((c) => c.isAuthorReply && c.parentId !== null).map((c) => c.parentId),
+  );
+  const unrepliedCommentCount = blogComments.filter(
+    (c) => !c.isAuthorReply && c.parentId === null && c.status === "visible" && !repliedParentIds.has(c.id),
+  ).length;
+  const pendingKbCount = kbCandidates.filter((c) => c.reviewStatus === "pending").length;
+  const contentTodoCount = unrepliedCommentCount + pendingKbCount;
+
+  const selectedSubLockBlocked =
+    selectedSub?.latestAudit?.passed === false ||
+    (!selectedSub?.latestAudit && selectedSub?.staticAuditJson?.passed === false);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 text-xs">
@@ -620,7 +707,7 @@ export default function InstructorCockpit({
           <MessageSquare className="w-3.5 h-3.5" />
           <span>专栏评论回复 & 教师库采集审校</span>
           <span className="font-mono tabular-nums text-[11px] opacity-85">
-            ({blogComments.length + kbCandidates.filter((c) => c.reviewStatus === "pending").length})
+            ({contentTodoCount})
           </span>
         </button>
 
@@ -795,6 +882,97 @@ export default function InstructorCockpit({
             </section>
           )}
 
+          <section className="p-5 rounded-2xl border border-white/12 bg-[#0b0f19] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="font-mono text-[11px] text-violet-300">
+                  BLOG ATTRIBUTION · LAST 90 DAYS
+                </div>
+                <h2 className="text-base font-bold text-white">专栏 slug 归因事件（轻量自托管）</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void downloadBlogSubscribersCsvApi().catch((err) =>
+                    setContentMsg(err instanceof Error ? err.message : "导出订阅 CSV 失败。")
+                  )
+                }
+                className="px-3 py-1.5 rounded-lg border border-white/15 text-xs text-slate-200 hover:text-white cursor-pointer"
+              >
+                导出邮件订阅 CSV
+              </button>
+            </div>
+            {blogEventAggregates.length === 0 ? (
+              <p className="text-sm text-slate-400">暂无归因事件；读者浏览、分享、存库与订阅会在此汇总。</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[11px] font-mono text-slate-300">
+                  <thead>
+                    <tr className="text-slate-500 border-b border-white/10">
+                      <th className="py-2 pr-3">slug</th>
+                      <th className="py-2 px-1">view</th>
+                      <th className="py-2 px-1">share</th>
+                      <th className="py-2 px-1">vault</th>
+                      <th className="py-2 px-1">project</th>
+                      <th className="py-2 px-1">sub</th>
+                      <th className="py-2 px-1">unsub</th>
+                      <th className="py-2 px-1">mod</th>
+                      <th className="py-2 pl-1">Σ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {blogEventAggregates.slice(0, 24).map((row) => (
+                      <tr key={row.slug} className="border-b border-white/5">
+                        <td className="py-1.5 pr-3 text-white max-w-[12rem] truncate">{row.slug}</td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.view}</td>
+                        <td
+                          className="py-1.5 px-1 tabular-nums"
+                          title={
+                            row.shareByUtm && Object.keys(row.shareByUtm).length > 0
+                              ? Object.entries(row.shareByUtm)
+                                  .map(([k, v]) => `${k}:${v}`)
+                                  .join(" · ")
+                              : undefined
+                          }
+                        >
+                          {row.counts.share_copy}
+                          {row.shareByUtm &&
+                            (row.shareByUtm.share ||
+                              row.shareByUtm.quote ||
+                              row.shareByUtm.citation) ? (
+                            <span className="ml-1 text-[10px] text-slate-500">
+                              (
+                              {[
+                                row.shareByUtm.share
+                                  ? `链${row.shareByUtm.share}`
+                                  : null,
+                                row.shareByUtm.quote
+                                  ? `句${row.shareByUtm.quote}`
+                                  : null,
+                                row.shareByUtm.citation
+                                  ? `引${row.shareByUtm.citation}`
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join("/")}
+                              )
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.vault_save}</td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.project_start}</td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.subscribe}</td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.unsubscribe}</td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.module_click}</td>
+                        <td className="py-1.5 pl-1 tabular-nums text-gemini-cyan">{row.total}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
           {contentMsg && (
             <div className="p-3 rounded-xl border border-gemini-cyan/35 bg-gemini-cyan/10 text-gemini-cyan">
               {contentMsg}
@@ -829,7 +1007,11 @@ export default function InstructorCockpit({
                         </span>
                         <span className="text-slate-400">
                           {c.postSlug} · {c.createdAt.slice(0, 10)} ·{" "}
-                          {c.status === "hidden" ? "已隐藏" : "公开可见"}
+                          {c.status === "hidden"
+                            ? "已隐藏"
+                            : c.status === "pending_federation"
+                              ? "联邦待审"
+                              : "公开可见"}
                         </span>
                       </div>
                       <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">
@@ -852,17 +1034,32 @@ export default function InstructorCockpit({
                         >
                           作者回复
                         </button>
+                        {c.status === "pending_federation" && (
+                          <button
+                            type="button"
+                            onClick={() => void handleModerateComment(c.id, "visible")}
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 cursor-pointer whitespace-nowrap"
+                          >
+                            通过联邦回复
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() =>
                             void handleModerateComment(
                               c.id,
-                              c.status === "hidden" ? "visible" : "hidden"
+                              c.status === "hidden" || c.status === "pending_federation"
+                                ? "visible"
+                                : "hidden"
                             )
                           }
                           className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 cursor-pointer whitespace-nowrap"
                         >
-                          {c.status === "hidden" ? "恢复展示" : "隐藏"}
+                          {c.status === "hidden"
+                            ? "恢复展示"
+                            : c.status === "pending_federation"
+                              ? "拒绝联邦"
+                              : "隐藏"}
                         </button>
                       </div>
                     </div>
@@ -981,13 +1178,69 @@ export default function InstructorCockpit({
             ))}
           </div>
 
+          {/* Queue filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              value={filterQuery}
+              onChange={(e) => setFilterQuery(e.target.value)}
+              placeholder="搜索学员 / 邮箱 / 作业标题 / 里程碑"
+              className="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-500"
+            />
+            <select
+              value={filterCohortId}
+              onChange={(e) => setFilterCohortId(e.target.value ? Number(e.target.value) : "")}
+              className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"
+              aria-label="按班期筛选"
+            >
+              <option value="">全部班期</option>
+              {data?.cohorts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.code}
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterModuleId}
+              onChange={(e) => setFilterModuleId(e.target.value)}
+              className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"
+              aria-label="按模块筛选"
+            >
+              <option value="">全部模块</option>
+              {filterModuleOptions.map((m) => (
+                <option key={m} value={m}>
+                  {m.toUpperCase()}
+                </option>
+              ))}
+            </select>
+            {filterActive && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterQuery("");
+                  setFilterCohortId("");
+                  setFilterModuleId("");
+                }}
+                className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                清除筛选
+              </button>
+            )}
+            <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+              {activeTab === "overdue" ? filteredOverdue.length : activeList.length}/
+              {activeTab === "overdue" ? data?.queues.overdue.length ?? 0 : baseActiveList.length}
+            </span>
+          </div>
+
           {activeTab === "overdue" ? (
             <div className="rounded-2xl border border-white/12 bg-[#0b0f19] overflow-hidden">
-              {data?.queues.overdue.length === 0 ? (
-                <div className="p-8 text-center text-slate-400">当前无已逾期未提交里程碑。</div>
+              {filteredOverdue.length === 0 ? (
+                <div className="p-8 text-center text-slate-400">
+                  {filterActive ? "没有符合筛选条件的逾期记录。" : "当前无已逾期未提交里程碑。"}
+                </div>
               ) : (
                 <div className="divide-y divide-white/10">
-                  {data?.queues.overdue.map((item) => (
+                  {filteredOverdue.map((item) => (
                     <div
                       key={`${item.cohortId}-${item.milestoneId}-${item.userId}`}
                       className="p-4 flex flex-wrap items-center justify-between gap-3"
@@ -1018,7 +1271,7 @@ export default function InstructorCockpit({
               <div className="lg:col-span-5 space-y-2">
                 {activeList.length === 0 ? (
                   <div className="p-6 rounded-2xl border border-white/10 bg-[#0b0f19] text-center text-slate-400">
-                    当前队列暂无作业记录。
+                    {filterActive ? "没有符合筛选条件的作业记录。" : "当前队列暂无作业记录。"}
                   </div>
                 ) : (
                   activeList.map((sub) => {
@@ -1467,10 +1720,16 @@ export default function InstructorCockpit({
                           </span>
                           <span className="text-gemini-cyan">锁 3 人工批复：当前导师决断</span>
                         </div>
+                        {selectedSubLockBlocked && (
+                          <div className="text-[11px] text-rose-300">
+                            锁 1 静态门禁未通过，已禁用技能认证；仍可审核通过或打回，但不会授予认证技能。
+                          </div>
+                        )}
                         <select
-                          value={grantSkillId}
+                          value={selectedSubLockBlocked ? "" : grantSkillId}
                           onChange={(e) => setGrantSkillId(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white"
+                          disabled={selectedSubLockBlocked}
+                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <option value="">不额外授予新技能</option>
                           {data?.skills.map((sk) => (

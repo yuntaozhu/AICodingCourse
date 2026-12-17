@@ -12,7 +12,7 @@ export default function V3() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             CHAPTER 8–11 · 数据层 ORM × 双轨状态管理 × ZOD 单源契约
           </div>
-          <h2 className="text-4xl font-bold text-white mb-5">
+          <h2 className="slide-title font-bold text-white mb-5">
             别让 AI 把代码搅成一锅粥：<span className="text-gemini-cyan">各司其职的现代中枢</span>
           </h2>
 
@@ -74,7 +74,7 @@ export default function V3() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             CURSOR ARCHITECTURAL GUARDRAIL · 防退化规则模板
           </div>
-          <h3 className="text-3xl font-bold text-white mb-5">
+          <h3 className="slide-section font-bold text-white mb-5">
             把 Handbook 第 8–11 章写成一条 Cursor 护栏规则
           </h3>
 

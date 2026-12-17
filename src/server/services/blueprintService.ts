@@ -77,40 +77,55 @@ export async function ensureSeededBlueprints(): Promise<void> {
 }
 
 export async function listPublishedBlueprints(isInstructorOrAdmin: boolean) {
-  await ensureSeededBlueprints();
-  const rows = await db.select().from(lessonBlueprints).orderBy(lessonBlueprints.id);
-  const versions = await db
-    .select()
-    .from(lessonBlueprintVersions)
-    .where(eq(lessonBlueprintVersions.status, "published"));
+  try {
+    await ensureSeededBlueprints();
+    const rows = await db.select().from(lessonBlueprints).orderBy(lessonBlueprints.id);
+    const versions = await db
+      .select()
+      .from(lessonBlueprintVersions)
+      .where(eq(lessonBlueprintVersions.status, "published"));
 
-  const versionMap = new Map(versions.map((v) => [v.id, v]));
+    const versionMap = new Map(versions.map((v) => [v.id, v]));
 
-  return rows.map((bp) => {
-    const pubVer = bp.publishedVersionId ? versionMap.get(bp.publishedVersionId) : undefined;
-    const rawPayload =
-      (pubVer?.payloadJson as unknown as LessonBlueprintPayload | undefined) ??
-      SERVER_SEED_LESSON_BLUEPRINTS.find((s) => s.moduleId === bp.moduleId);
-    const sanitized = rawPayload ? sanitizeBlueprintForRole(rawPayload, isInstructorOrAdmin) : null;
+    return rows.map((bp) => {
+      const pubVer = bp.publishedVersionId ? versionMap.get(bp.publishedVersionId) : undefined;
+      const rawPayload =
+        (pubVer?.payloadJson as unknown as LessonBlueprintPayload | undefined) ??
+        SERVER_SEED_LESSON_BLUEPRINTS.find((s) => s.moduleId === bp.moduleId);
+      const sanitized = rawPayload ? sanitizeBlueprintForRole(rawPayload, isInstructorOrAdmin) : null;
 
-    return {
-      id: bp.id,
-      moduleId: bp.moduleId,
-      archetype: bp.archetype,
-      title: bp.title,
-      publishedVersionId: bp.publishedVersionId,
-      versionLabel: pubVer?.versionLabel ?? "v1.0",
-      publishedAt: pubVer?.publishedAt ?? bp.updatedAt,
-      payload: sanitized,
-    };
-  });
+      return {
+        id: bp.id,
+        moduleId: bp.moduleId,
+        archetype: bp.archetype,
+        title: bp.title,
+        publishedVersionId: bp.publishedVersionId,
+        versionLabel: pubVer?.versionLabel ?? "v1.0",
+        publishedAt: pubVer?.publishedAt ?? bp.updatedAt,
+        payload: sanitized,
+      };
+    });
+  } catch (err) {
+    console.warn("[listPublishedBlueprints] DB unavailable, falling back to static seeds:", err instanceof Error ? err.message : err);
+    return SERVER_SEED_LESSON_BLUEPRINTS.map((seed, index) => ({
+      id: index + 1,
+      moduleId: seed.moduleId,
+      archetype: seed.archetype,
+      title: seed.title,
+      publishedVersionId: index + 1,
+      versionLabel: "v1.0",
+      publishedAt: null,
+      payload: sanitizeBlueprintForRole(seed, isInstructorOrAdmin),
+    }));
+  }
 }
 
 export async function getBlueprintDetailForModule(
   moduleId: string,
   isInstructorOrAdmin: boolean
 ) {
-  await ensureSeededBlueprints();
+  try {
+    await ensureSeededBlueprints();
   const bpRows = await db
     .select()
     .from(lessonBlueprints)
@@ -182,20 +197,46 @@ export async function getBlueprintDetailForModule(
     })
   );
 
-  return {
-    blueprint: bp,
-    publishedVersion: publishedVer
-      ? {
-          id: publishedVer.id,
-          versionLabel: publishedVer.versionLabel,
-          status: publishedVer.status,
-          publishedAt: publishedVer.publishedAt,
-          payload: publishedVer.payloadJson as unknown as LessonBlueprintPayload,
-        }
-      : null,
-    latestAudit: latestAuditRows[0] ?? null,
-    versions: enrichedVersions,
-  };
+    return {
+      blueprint: bp,
+      publishedVersion: publishedVer
+        ? {
+            id: publishedVer.id,
+            versionLabel: publishedVer.versionLabel,
+            status: publishedVer.status,
+            publishedAt: publishedVer.publishedAt,
+            payload: publishedVer.payloadJson as unknown as LessonBlueprintPayload,
+          }
+        : null,
+      latestAudit: latestAuditRows[0] ?? null,
+      versions: enrichedVersions,
+    };
+  } catch (err) {
+    console.warn("[getBlueprintDetailForModule] DB unavailable, falling back to static seed:", err instanceof Error ? err.message : err);
+    const seedIndex = SERVER_SEED_LESSON_BLUEPRINTS.findIndex((s) => s.moduleId === moduleId);
+    if (seedIndex < 0) {
+      return null;
+    }
+    const seed = SERVER_SEED_LESSON_BLUEPRINTS[seedIndex];
+    return {
+      blueprint: {
+        id: seedIndex + 1,
+        moduleId: seed.moduleId,
+        archetype: seed.archetype,
+        title: seed.title,
+        publishedVersionId: seedIndex + 1,
+      },
+      publishedVersion: {
+        id: seedIndex + 1,
+        versionLabel: "v1.0",
+        status: "published" as const,
+        publishedAt: null,
+        payload: sanitizeBlueprintForRole(seed, isInstructorOrAdmin),
+      },
+      latestAudit: null,
+      versions: [],
+    };
+  }
 }
 
 export async function createDraftBlueprintVersion(input: {

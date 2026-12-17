@@ -6,7 +6,7 @@ export default function P69() {
       {/* Main Slide */}
       <Slide backgroundColor="#020205" notes="我们要引入一套成熟的评估框架。RAGAS 针对检索增强生成，G-Eval 针对通用任务。在 2026 年，这些框架已经成为了研发流水线的标配。它们为 AI 的产出提供了可量化的、确定性的评分标准。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-          <h2 className="text-4xl md:text-5xl mb-10 font-black italic tracking-tighter text-white glow-text leading-tight">
+          <h2 className="slide-title mb-10 font-black italic tracking-tighter text-white glow-text leading-tight">
             评估框架：<span className="text-gemini-purple">确定性的标尺</span>
           </h2>
           <div className="grid grid-cols-3 gap-6">
@@ -42,7 +42,7 @@ export default function P69() {
       <Slide backgroundColor="#050505" notes="深入解析 RAGAS 的核心评估维度。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2 tracking-widest">RAGAS IN ACTION</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">RAGAS：量化检索增强的每一环</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">RAGAS：量化检索增强的每一环</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">Faithfulness</h4>
@@ -67,7 +67,7 @@ export default function P69() {
       <Slide backgroundColor="#050505" notes="展示 G-Eval 如何利用 CoT 进行评分。">
         <div className="flex flex-col justify-center h-full text-center max-w-5xl mx-auto px-8">
           <div className="text-[10px] font-mono text-gemini-purple mb-2 tracking-widest">G-EVAL WORKFLOW</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">G-Eval：基于思维链的深度裁判</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">G-Eval：基于思维链的深度裁判</h3>
           <div className="space-y-4 text-left">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="flex gap-4 items-center mb-2">

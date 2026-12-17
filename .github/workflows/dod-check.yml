@@ -1,12 +1,14 @@
-name: Coding Everything DoD & OIDC Attestation
+name: Coding Everything DoD Check
 
 on:
   push:
     branches: [main]
   pull_request:
 
+# Least privilege: this workflow only runs lint/typecheck/tests/build and does NOT mint or consume an OIDC token.
+# (The GitHub Actions OIDC attestation callback taught in M13-Eng is a course template, not wired into this repo CI.
+#  If you add it, re-add id-token: write on that job only and rename the job accordingly.)
 permissions:
-  id-token: write
   contents: read
 
 jobs:
@@ -24,8 +26,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: TypeScript typecheck
         run: npx tsc --noEmit
+
+      - name: Check copy / SSOT consistency
+        run: npm run check:copy
 
       - name: Run unit and 6-gate lecture tests
         run: npm test

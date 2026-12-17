@@ -4,7 +4,7 @@ export default function P84() {
   return (
     <Slide backgroundColor="#020205" notes="Cursor Background Agents 让你在云端隔离分支中同时派发多个任务：读代码、改模块、跑测试、开 PR，互不打断你当前本地正在开发的主线任务。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-white">
+        <h2 className="slide-title mb-8 font-bold text-white">
           Cursor Background Agents：云端异步“数字搭档”
         </h2>
         <div className="grid grid-cols-2 gap-10 items-center">

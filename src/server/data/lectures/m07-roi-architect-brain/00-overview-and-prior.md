@@ -40,6 +40,15 @@ anchors:
 
 # M7 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **②反馈与验真 · ③决策与审批**。换代减法 / 快慢变量：外脑与 ADR 才是资产，非代码行数。
+> - 人必须拍板：KPI 禁用虚荣 LOC；ADR 是否立项；换代减法保留/废弃规则
+> - 可跑验真：`MTTV / 返工率看板查询` · `git log 耦合热点`
+> - 外脑写回：`ADR-ROI-BASELINE.md`、`_source-kb/m7/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m7/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m7/official/extra-dora-metrics.md` · `m7/repos/aicodingresearch_aicoding.md` · `m7/repos/pinchbench_skill.md` · `m5/papers/paper-ai-coding-scientific-2410.pdf`
+
+
 > **模块核心问题**：怎样摆脱“写得飞快却返工不断”的 70% 困境，用真指标和规则资产打造研发复利？
 
 :::hook{id="m7-hook-loc-vanity" slideId="m7-loc-vanity-hook" kind="prediction"}

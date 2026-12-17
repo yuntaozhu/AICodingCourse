@@ -4,7 +4,7 @@ export default function P92() {
   return (
     <Slide backgroundColor="#020205" notes="对于独立开发者与产品经理，代码行数毫无意义；真正重要的指标是：从创意到可上线产品的时间（MTTV）、首次生成通过率以及返工耗时。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-purple">
+        <h2 className="slide-title mb-8 font-bold text-gemini-purple">
           效能度量新标准：从代码量到“上线确定性”
         </h2>
         <div className="grid grid-cols-2 gap-8">

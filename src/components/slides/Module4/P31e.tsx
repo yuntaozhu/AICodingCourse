@@ -110,15 +110,22 @@ export default function P31e() {
       eyebrow="RULES & MCP GOVERNANCE · 坏规则改写与最小特权审计"
       title="Rules 排雷改写 & 无害 MCP 最小特权安全演练"
       notes="针对过宽、冲突、不可验证的坏规则进行改写实战，并在无害教学配置中完成只读优先、最小权限的 MCP 安全审计。"
-      objective="能诊断并改写过宽/冲突/不可验证的 .mdc 规则，并按只读优先、${env:...} 占位与人工审批原则审计 .cursor/mcp.json。"
-      boundary="规则文件越精简越有效；严禁在 .mcp.json 写明文密钥，严禁把可写/删库权限在不设人工 Confirm 的情况下交给 Agent。"
+      objective="能诊断并改写过宽/冲突/不可验证的 .mdc 规则；能按只读优先、${env:...} 占位与人工 Confirm 原则审计 .cursor/mcp.json。"
+      boundary="规则越精简越有效；.mcp.json 禁止明文密钥；写/删库权限必须人工 Confirm，禁止 Agent 无人值守直连生产。"
       positiveCase={{
         title: "作用域清晰 + 可验证规则 + 只读优先 MCP",
-        scenario: "把「团队 API 规范与本地查表需求」沉淀为高精度工程规则与安全配置。",
+        scenario: "把「团队 API 规范 + 本地查表」沉淀成高精度 .mdc 与最小特权 MCP，上下文只在需要时注入。",
         steps: [
-          "API 安全规则绑定 globs: server/**/*.ts 且 alwaysApply: false，不污染前端上下文。",
-          "每条规则可执行、可校验（例：写接口必须经 Zod schema 解析，禁止字符串拼接 SQL）。",
-          "数据库 MCP 只配只读账号 ${env:DB_READONLY_URL}，且写操作强制人工审批。",
+          "作用域：API 规则 globs: server/**/*.ts 且 alwaysApply: false，不污染前端。",
+          "可验证：写接口必须 Zod 解析；禁止字符串拼接 SQL；错误返回结构化 JSON。",
+          "MCP：只用 ${env:DB_READONLY_URL}；list/query 可自动，migrate/delete 强制 Confirm。",
+          "体积：全局 alwaysApply 规则控制在短清单；目录规则按路径触发。",
+          "验收：改一条规则后用同一 Prompt 复跑，确认行为变化可观察。",
+        ],
+        checkpoints: [
+          "打开无关前端文件时，不应再塞满后端规则；",
+          "mcp.json 里搜不到明文密码；",
+          "删表类工具弹出人工确认，而非静默执行。",
         ],
         snippetLabel: "改写后的高质量 .mdc 规则",
         snippet: `---
@@ -128,21 +135,27 @@ alwaysApply: false
 ---
 - Validate req.body with Zod before DB access.
 - Return structured JSON errors; never leak stack traces.`,
-        verdict: "规则零冲突、仅按需注入，MCP 即使遭遇 Prompt 注入也无法越权删库。",
+        verdict: "规则零冲突、按需注入；MCP 遇 Prompt 注入也无法越权删库。",
       }}
       failureCase={{
         title: "过宽、冲突、空泛规则 + 过权 MCP 配置",
-        scenario: "常见工程治理失控：把所有团队习惯一股脑塞进 rules，顺手给了 MCP 全库读写。",
+        scenario: "把所有习惯塞进 rules，再给 MCP 全库读写——治理失控的标准配方。",
         steps: [
-          "范围过宽：每份规则都设 alwaysApply: true，10 份规则开局就占掉数千 Token。",
-          "规则打架与不可验证：A 文件写用 Redux、B 文件写用 Zustand，还要求“代码高雅高性能”。",
-          "MCP 过度授权：在 .cursor/mcp.json 明文写读写账号且开启自动免确认执行。",
+          "过宽：10 份规则全部 alwaysApply: true，开局吃掉数千 Token。",
+          "冲突：A 写 Redux、B 写 Zustand，再加「代码高雅高性能」空话。",
+          "不可验证：没有反例、没有门禁命令，AI 无法自检。",
+          "过权：mcp.json 明文生产连接串，且 autoApprove 写/删。",
+        ],
+        checkpoints: [
+          "上下文窗口被规则占满，业务文件反而进不去；",
+          "同一次生成里混用两套状态库；",
+          "误操作可直达生产库。",
         ],
         snippetLabel: "典型失控规则与风险配置",
         snippet: `alwaysApply: true # 10 份全开 -> 注意力稀释
 - "保持代码优雅，性能达到最优" # 无法自动化验收
-"DB_URL": "postgresql://root:secret@prod:5432/db" # 明文+高危权限`,
-        verdict: "AI 在互相打架的约束下无所适从，高权限 MCP 放大了误操作破坏半径。",
+"DB_URL": "postgresql://root:secret@prod:5432/db" # 明文+高危`,
+        verdict: "互相打架的约束让 AI 乱猜；高权限 MCP 放大破坏半径。",
       }}
       practiceTitle="课堂改写与审计练习：修复 2 类坏规则与 1 份过权 MCP 配置"
       practicePassedCount={passedCount}

@@ -5,7 +5,7 @@ export default function P77() {
     <section>
       <Slide backgroundColor="#020205" notes="2026 年独立开发者在 Cursor 中最实用的四大评估与防回归工具栈：终端自愈循环、Bugbot PR 审查、Playwright 视觉回归与 Cursor CLI 无头批量质检。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-bold text-white">
+          <h2 className="slide-title mb-8 font-bold text-white">
             Cursor 评估与防回归工具箱：<span className="text-gemini-purple">2026 实战标配</span>
           </h2>
           <div className="grid grid-cols-2 gap-6">
@@ -48,7 +48,7 @@ export default function P77() {
       <Slide backgroundColor="#020205" notes="Bugbot 如何像资深架构师一样审查每一次功能分支提交。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-purple mb-2">PR QUALITY GUARD</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">Bugbot：每个 Pull Request 的 24 小时守门员</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">Bugbot：每个 Pull Request 的 24 小时守门员</h3>
           <div className="grid grid-cols-2 gap-8 items-center">
             <div className="bg-[#0b0f19] p-5 rounded-2xl border border-white/10 font-mono text-xs text-slate-200 space-y-3">
               <div className="text-gemini-cyan"># Bugbot Review Comment on PR #42</div>
@@ -83,7 +83,7 @@ export default function P77() {
       <Slide backgroundColor="#020205" notes="结合 Cursor CLI 在命令行与 CI 中运行非交互式代码审计和基准评测。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">CURSOR CLI · AUTOMATED EVAL</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">Cursor CLI：把规则校验跑进终端与流水线</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">Cursor CLI：把规则校验跑进终端与流水线</h3>
           <div className="bg-[#0b0f19] p-6 rounded-2xl border border-white/10 space-y-4">
             <pre className="text-xs font-mono text-gemini-cyan leading-relaxed whitespace-pre-wrap">{`# 在 CI 或本地终端用 Cursor CLI 无头检查最新改动是否满足 AGENTS.md 与安全红线
 cursor-agent -p "对照 .cursor/rules/20-api-security.mdc 检查 git diff main，\\

@@ -116,3 +116,11 @@ export const billingGateway = {
 **非技术背景同学如何参与案例诊所**：不必陷入具体语法细节，只需抓住三件事——输入边界有哪些禁止字段、异常发生时用户看到什么明确提示、上线前由谁执行了哪一条客观检查。
 ::::
 :::
+
+:::concept{id="m9-concept-ce-whitebox" requiresPriorHookId="m9-hook-vanishing-state"}
+::::slot{type="narrative"}
+### Coding Everything · 三层白盒（CE_THICKEN）
+
+UI/API/DB 分权；CORS 反绕过；环境预检写回。`_source-kb/m9/links.md`
+::::
+:::

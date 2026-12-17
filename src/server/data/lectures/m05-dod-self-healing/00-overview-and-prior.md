@@ -40,6 +40,15 @@ anchors:
 
 # M5 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **②反馈与验真**。双半区测功机：新旧模型同题回归；冷却后脱 AI 口述边界。
+> - 人必须拍板：测试冻结只读；2–3 轮熔断后停机；双半区测功机是否换代回归
+> - 可跑验真：`npm test（断言不可被改）` · `独立 verify 脚本 exit code`
+> - 外脑写回：`kb-m5-dod-anti-cheat.md`、`_source-kb/m5/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m5/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m5/papers/sonarsource-7-habits-ai-coding.pdf` · `m5/papers/iasalut-ai-code-good-practice.pdf` · `m5/papers/paper-ai-coding-scientific-2410.pdf` · `m5/repos/mdayan8_everything-about-loop-engineering.md`
+
+
 > **模块核心问题**：如何看穿 AI“改断言凑绿灯”的自欺把戏，建立人类可控的有界自愈防线？
 
 :::hook{id="m5-hook-reward-hacking" slideId="m5-reward-hacking-hook" kind="prediction"}

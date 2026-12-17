@@ -77,6 +77,12 @@ export default function HarnessMigrationSlide() {
           "先拆模块（types + api client + UI 组件），在 Plan 阶段锁定禁止修改现有 auth.ts。",
           "再补 Zod 校验、ErrorBoundary 与 400/500 降级单元测试，跑通 tsc 与 build。",
           "最后替换 Mock 数组为受控 Express /api/* 接口，长会话压缩时保留架构红线锚点。",
+          "自愈失败满 3 次或触及 schema/鉴权 → 强制 HITL，禁止无人值守硬刚。",
+        ],
+        checkpoints: [
+          "Plan 写明「不改 auth.ts」；",
+          "生产路径无 MOCK_ 占位；",
+          "压缩后红线锚点仍在上下文。",
         ],
         snippetLabel: "Harness 任务控制卡示例",
         snippet: `maxRetries: 3 | keepAnchors: ["不改 server/auth.ts", "禁用 VITE_ 秘钥"]
@@ -90,6 +96,12 @@ humanApprovalRequired: ["schema_migration", "delete_file", "prod_write"]`,
           "Agent 直接删掉原有的权限守卫组件，把 Mock 假管理员状态保留在了生产页面里。",
           "长对话超过 30 轮后触发自动摘要截断，把最初“禁止引入外部重库”的约束压缩丢了。",
           "构建报错后无人监管继续循环修改了 12 轮，把无关测试也改写得面目全非。",
+          "整文件覆盖粘贴，Diff 无法审、回滚无锚点。",
+        ],
+        checkpoints: [
+          "鉴权被静默删除；",
+          "压缩丢红线；",
+          "无 maxRetries / HITL。",
         ],
         snippetLabel: "失控的原型硬搬症状",
         snippet: `// 常见灾难：覆盖写掉了原有鉴权，且 Mock 数据混入线上打包

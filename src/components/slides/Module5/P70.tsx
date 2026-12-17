@@ -7,7 +7,7 @@ export default function P70() {
       <Slide backgroundColor="#020205" notes="单元测试只能验证‘代码是否按预期运行’，但无法验证‘代码是否符合业务意图’。在 Cursor 时代，我们需要在 DoD 中引入语义验证，将 PRD 与合规规则作为校验基准。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-purple mb-2">SEMANTIC VALIDATION · 业务意图验收</div>
-          <h2 className="text-4xl mb-8 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-8 font-bold tracking-tight text-white">
             语义验证：<span className="text-gemini-purple">超越单元测试的意图门禁</span>
           </h2>
           <div className="grid grid-cols-2 gap-8 items-stretch">
@@ -48,7 +48,7 @@ export default function P70() {
       <Slide backgroundColor="#050814" notes="对比代码逻辑正确性与业务意图一致性的差异。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-purple mb-2">INTENT VS LOGIC</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">逻辑正确但业务错误：AI 交付中最隐蔽的盲区</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">逻辑正确但业务错误：AI 交付中最隐蔽的盲区</h3>
           <div className="grid grid-cols-2 gap-6">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-red-400">逻辑通过 (Unit Test Pass)</h4>
@@ -76,7 +76,7 @@ export default function P70() {
       <Slide backgroundColor="#050814" notes="如何在 Cursor 与 CI 流水线中落地语义验证。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-cyan mb-2">SEMANTIC GUARDRAILS</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">语义护栏：三步建立可验证闭环</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">语义护栏：三步建立可验证闭环</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xs font-mono text-gemini-cyan mb-2">01 · SPEC AS SOURCE</div>

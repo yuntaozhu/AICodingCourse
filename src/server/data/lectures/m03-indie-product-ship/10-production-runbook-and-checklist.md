@@ -34,6 +34,21 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/api/tickets/1002
 - 用同一 `event_id` 连续两次发送模拟 Webhook，库中仅保留 1 条流水且两次皆返 `200`。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：①意图与权限 · ②反馈与验真
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# 伪造 body 负向验真
+# 并发重试唯一锁
+# npx tsc --noEmit
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：人守信任边界；伪造请求必须红灯。
+- **外脑**：`WEBHOOK_LAUNCH_CHECKLIST.md`、`_source-kb/m3/links.md` · 链接库 `_source-kb/m3/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

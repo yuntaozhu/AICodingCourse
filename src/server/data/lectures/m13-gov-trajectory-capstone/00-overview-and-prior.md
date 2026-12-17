@@ -42,6 +42,15 @@ anchors:
 
 # M13-Gov 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **②反馈与验真 · ③决策与审批**。诚实边界：预制轨迹 ≠ 生产实测。
+> - 人必须拍板：No-Go 驳回权；评测集是否覆盖红队；绿 Demo≠达标
+> - 可跑验真：`promptfoo 退出码` · `Signoff 清单`
+> - 外脑写回：`gov-signoff-boundary.md`、`_source-kb/m13-gov/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m13-gov/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m13-gov/papers/paper-code-comprehension-auditing.pdf` · `m13-gov/papers/paper-sleeper-agents.pdf` · `m13-gov/papers/paper-llm-as-a-judge.pdf` · `m13-gov/official/extra-promptfoo-m13.md`
+
+
 > **模块核心问题**：不编写后端与检索代码，产品经理与非技术负责人如何基于预制轨迹与评测集完成严谨的上线治理评审？
 
 :::hook{id="m13-gov-hook-demo-trap" slideId="m13-gov-green-demo-trap" kind="prediction"}

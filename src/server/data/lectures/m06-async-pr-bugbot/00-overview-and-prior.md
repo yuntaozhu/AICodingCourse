@@ -40,6 +40,15 @@ anchors:
 
 # M6 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **③决策与审批 · ④追踪与理解**。自审自=黑盒；独立评审上下文才是闸④证据。
+> - 人必须拍板：合并权；真缺陷 vs 误报分诊；禁止巨型无人 PR 入主线
+> - 可跑验真：`git diff --shortstat` · `密钥扫描 rg` · `独立会话审查清单`
+> - 外脑写回：`BUGBOT_REVIEW_CHECKLIST.md`、`ASYNC_AGENT_PR_HANDOFF.md`、`_source-kb/m6/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m6/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m6/papers/paper-llm-as-a-judge.pdf` · `m6/papers/paper-sleeper-agents.pdf` · `m6/repos/Terry-Mao_AICodingFlow.md` · `m5/papers/sonarsource-7-habits-ai-coding.pdf`
+
+
 > **模块核心问题**：如何调度异步 Agent 并行干活，同时避免“自己审自己”和误采自动化评审把漏洞放进主干？
 
 :::hook{id="m6-hook-large-pr" slideId="m6-3000-loc-pr-hook" kind="prediction"}

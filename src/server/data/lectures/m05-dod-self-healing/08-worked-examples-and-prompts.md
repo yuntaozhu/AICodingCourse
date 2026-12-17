@@ -67,3 +67,23 @@ npx tsc --noEmit && npm test
 **课堂演练建议**：把上面的 `Bad Prompt` 与 `Good Blueprint` 在同一分支起点分别跑一次，记录两轮修改波及到的文件个数，是建立边界直觉最直接的方法。
 ::::
 :::
+
+:::concept{id="m5-concept-ce-dyno-half" requiresPriorHookId="m5-hook-reward-hacking"}
+::::slot{type="narrative"}
+### Coding Everything · 双半区测功机演练（CE_DYNO_HALF）
+
+同题分别用「旧模型配置」与「新模型配置」跑冻结测试套件：
+
+1. 半区 A：仅改 `src/`，`tests/` 只读，记录 exit code 与失败指纹
+2. 半区 B：换代后重复；对比是否靠改断言「作弊过关」
+3. 连续 2–3 轮同错 → 熔断，输出 Diff 摘要交人拍板
+
+```bash
+npx tsc --noEmit && npm test
+git diff --stat -- tests/ && test -z "$(git diff --name-only -- tests/)"
+```
+
+外脑：`kb-m5-dod-anti-cheat.md` · `_source-kb/m5/links.md`（含 HumanEval / Let's Verify OA PDF）
+::::
+:::
+

@@ -33,6 +33,20 @@ rg -n "Data PRD|Prompt PRD|HITL|maxSteps" docs/blueprints/ || echo "[WARN] 请�
 - 验证刻意输入注入指令时，Agent 仅停留在安全建议态，任何写操作绝不未经人手批准自动执行。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：③决策与审批
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# 签收表字段齐全
+# Pilot 决策树走通
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：无代码也守主权；预制蓝图诚实边界。
+- **外脑**：`agent-blueprint-signoff.md`、`_source-kb/m11/links.md` · 链接库 `_source-kb/m11/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

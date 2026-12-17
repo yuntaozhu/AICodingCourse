@@ -45,6 +45,15 @@ anchors:
 
 # M13-Eng 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **②反馈与验真 · ④追踪与理解**。双半区测功机结业；Demo→生产雪崩防控；冷却脱 AI 复测。
+> - 人必须拍板：OIDC/混沌降级策略；Failure-to-Replay 是否可复现；结业手册是否写回外脑
+> - 可跑验真：`混沌演练退出码` · `Replay 哈希链` · `Typst/手册导出`
+> - 外脑写回：`capstone-eng-handoff.md`、`_source-kb/m13-eng/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m13-eng/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m13-eng/official/extra-github-actions-oidc.md` · `m13-eng/official/official-anthropic-building-effective-agents.md` · `m13-eng/repos/decodingai-magazine_building-a-coding-agent-from-scratch-course.md` · `m13-eng/repos/walkinglabs_learn-harness-engineering.md`
+
+
 > **模块核心问题**：如何交付并客观验收一个绑定真实 ACL 过滤、Tombstone 淘汰、预算熔断与五类 Coding Harness 护栏的生产级 Agent 系统？
 
 :::hook{id="m13-eng-hook-avalanche" slideId="m13-eng-prod-avalanche" kind="prediction"}

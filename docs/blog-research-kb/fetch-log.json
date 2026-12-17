@@ -1,0 +1,139 @@
+{
+  "runs": [
+    {
+      "at": "2026-12-13T14:04:21.897Z",
+      "attempted": 17,
+      "ok": 15,
+      "skipped": 8,
+      "failed": [
+        {
+          "id": "doshi-hauser-creativity-2024",
+          "error": "fetch failed"
+        },
+        {
+          "id": "del-rio-chanona-so-2024",
+          "error": "HTTP 403"
+        }
+      ]
+    }
+  ],
+  "files": {
+    "chapekis-pew-ai-summaries-2026": {
+      "ok": true,
+      "file": "chapekis-pew-ai-summaries-2026.bin",
+      "bytes": 690765,
+      "url": "https://arxiv.org/pdf/2608.04831",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "geo-kdd-2024": {
+      "ok": true,
+      "file": "geo-kdd-2024.bin",
+      "bytes": 1416018,
+      "url": "https://arxiv.org/pdf/2311.09735",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "doshi-hauser-creativity-2024": {
+      "ok": false,
+      "url": "https://www.science.org/doi/pdf/10.1126/sciadv.adn5290",
+      "error": "fetch failed",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "shumailov-model-collapse-2024": {
+      "ok": true,
+      "file": "shumailov-model-collapse-2024.pdf",
+      "bytes": 1157018,
+      "url": "https://www.nature.com/articles/s41586-024-07566-y.pdf",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "li-banks-ai-slop-2026": {
+      "ok": true,
+      "file": "li-banks-ai-slop-2026.bin",
+      "bytes": 967951,
+      "url": "https://arxiv.org/pdf/2610.14231",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "del-rio-chanona-so-2024": {
+      "ok": false,
+      "url": "https://academic.oup.com/pnasnexus/article-pdf/3/9/pgae400/59357708/pgae400.pdf",
+      "error": "HTTP 403",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "manzoor-training-compensation-2026": {
+      "ok": true,
+      "file": "manzoor-training-compensation-2026.bin",
+      "bytes": 759789,
+      "url": "https://arxiv.org/pdf/2611.20204",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "genai-platform-regulation-2026": {
+      "ok": true,
+      "file": "genai-platform-regulation-2026.bin",
+      "bytes": 890519,
+      "url": "https://arxiv.org/pdf/2604.06194",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "hci-ai-rewrite-trust-2026": {
+      "ok": true,
+      "file": "hci-ai-rewrite-trust-2026.bin",
+      "bytes": 853638,
+      "url": "https://arxiv.org/pdf/2611.06660",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "full-disclosure-less-trust-2026": {
+      "ok": true,
+      "file": "full-disclosure-less-trust-2026.bin",
+      "bytes": 2705170,
+      "url": "https://arxiv.org/pdf/2601.09620",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "disclosure-bias-ai-reviewers-2026": {
+      "ok": true,
+      "file": "disclosure-bias-ai-reviewers-2026.bin",
+      "bytes": 281567,
+      "url": "https://arxiv.org/pdf/2611.30410",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "ax-new-aeo-2026": {
+      "ok": true,
+      "file": "ax-new-aeo-2026.bin",
+      "bytes": 656157,
+      "url": "https://arxiv.org/pdf/2609.34951",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "explorable-theorems-2026": {
+      "ok": true,
+      "file": "explorable-theorems-2026.bin",
+      "bytes": 1887913,
+      "url": "https://arxiv.org/pdf/2604.02598",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "evaluating-interactivity-2026": {
+      "ok": true,
+      "file": "evaluating-interactivity-2026.bin",
+      "bytes": 1541215,
+      "url": "https://arxiv.org/pdf/2606.31012",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "genui-tech-debt-2026": {
+      "ok": true,
+      "file": "genui-tech-debt-2026.bin",
+      "bytes": 435409,
+      "url": "https://arxiv.org/pdf/2604.16354",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "malleable-ai-probe-2026": {
+      "ok": true,
+      "file": "malleable-ai-probe-2026.bin",
+      "bytes": 21564699,
+      "url": "https://arxiv.org/pdf/2605.11149",
+      "at": "2026-12-13T14:04:21.897Z"
+    },
+    "so-roles-2026": {
+      "ok": true,
+      "file": "so-roles-2026.bin",
+      "bytes": 726589,
+      "url": "https://arxiv.org/pdf/2609.38563",
+      "at": "2026-12-13T14:04:21.897Z"
+    }
+  }
+}

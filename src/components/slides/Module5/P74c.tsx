@@ -4,7 +4,7 @@ export default function P74c() {
   return (
     <Slide backgroundColor="#020205" notes="如何用 Cursor Agent + Bugbot 建立自动验证与打回修复闭环。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-white">
+        <h2 className="slide-title mb-8 font-bold text-white">
           DoD 验证提示词与 Cursor 自愈闭环
         </h2>
         <div className="grid grid-cols-2 gap-10 items-center">

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { AUTHOR_PROFILE_CONFIG, BLOG_POSTS } from "../src/data/blogPosts.ts";
 import {
   annotateVaultItemWithDiff,
+  buildVaultAgentRulesMarkdown,
   buildVaultMarkdownBundle,
   convertLegacyCustomKbToVaultItem,
   detectVaultSourceUpdate,
@@ -446,8 +447,13 @@ test("SEO/GEO Machine Discovery & URL Importer: emits clean llms.txt, sitemap.xm
   assert.equal(llms.includes(draftSlug), false, "Draft post must never appear in /llms.txt");
   assert.equal(llmsFull.includes(draftSlug), false, "Draft post must never appear in /llms-full.txt");
   assert.ok(sitemap.includes("<loc>https://example.org/blog/why-ai-coding-stalls-at-70-percent</loc>"));
+  assert.ok(sitemap.includes("<loc>https://example.org/colophon</loc>"));
   assert.equal(sitemap.includes(draftSlug), false, "Draft post must never appear in /sitemap.xml");
   assert.ok(robots.includes("Sitemap: https://example.org/sitemap.xml"));
+  assert.ok(robots.includes("Allow: /colophon"));
+  assert.ok(robots.includes("Allow: /.well-known/webfinger"));
+  assert.ok(robots.includes("Allow: /api/ap/"));
+  assert.ok(robots.includes("Allow: /feed.json"));
   assert.ok(rss.includes("<rss version=\"2.0\""));
   assert.equal(rss.includes(draftSlug), false);
   assert.equal(jsonFeed.version, "https://jsonfeed.org/version/1.1");
@@ -471,5 +477,96 @@ test("SEO/GEO Machine Discovery & URL Importer: emits clean llms.txt, sitemap.xm
   assert.ok(extracted.bodyMarkdown.includes("## Heading One"));
   assert.ok(extracted.bodyMarkdown.includes("**World**"));
   assert.equal(extracted.bodyMarkdown.includes("Skip Nav"), false);
+});
+
+test("Personal Vault & Teacher KB: CLAUDE.md rules export, dynamic addition diff, and Tutor deep links", () => {
+  const sampleItems: PersonalVaultItem[] = [
+    {
+      id: "vault-rule-1",
+      title: "API 边界校验",
+      entryKind: "mistake",
+      moduleCode: "M4",
+      tags: ["边界", "Zod"],
+      wikilinks: [],
+      personalNotes: "所有外部请求必须先过 Zod schema，禁止信任原始 req.body。",
+      personalQuestions: "",
+      sourceType: "teacher_kb",
+      sourceId: "kb-add-42",
+      sourceTitle: "Zod 校验规范",
+      sourceUrl: "/app?view=knowledge&entry=kb-add-42",
+      sourceVersion: "v1.0",
+      sourceSnapshot: "v1.0 快照",
+      archived: false,
+      syncState: "synced",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:00:00.000Z",
+    },
+    {
+      id: "vault-archived-2",
+      title: "已归档旧笔记",
+      entryKind: "project_note",
+      moduleCode: "M1",
+      tags: [],
+      wikilinks: [],
+      personalNotes: "不应出现在规则导出中",
+      personalQuestions: "",
+      sourceType: "manual",
+      sourceId: "",
+      sourceTitle: "",
+      sourceUrl: "",
+      sourceVersion: "v1.0",
+      sourceSnapshot: "",
+      archived: true,
+      syncState: "local_only",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:00:00.000Z",
+    },
+  ];
+
+  const rulesMd = buildVaultAgentRulesMarkdown(sampleItems);
+  assert.ok(rulesMd.includes("## Guardrails & Pitfalls to Avoid"));
+  assert.ok(rulesMd.includes("**[M4] API 边界校验**"));
+  assert.ok(rulesMd.includes("## Module M4 Rules & Decisions"));
+  assert.equal(rulesMd.includes("已归档旧笔记"), false);
+
+  const dynamicDiff = annotateVaultItemWithDiff(sampleItems[0], [
+    {
+      id: 42,
+      title: "Zod 校验规范 v2",
+      extractedSummary: "补充文件上传 MIME 校验。",
+      sourceUrl: "https://zod.dev",
+      versionTag: "v2.0",
+    },
+  ]);
+  assert.equal(dynamicDiff.hasSourceUpdate, true);
+  assert.equal(dynamicDiff.latestSourceVersion, "v2.0");
+
+  const tutorRes = retrieveUnlockedTutorCitations({
+    question: "Zod 校验与边界规范",
+    hasPaidAccess: true,
+    personalVaultSnippets: [
+      {
+        id: "vault-rule-1",
+        title: "API 边界校验",
+        moduleCode: "M4",
+        personalNotes: "必须先过 Zod schema",
+        personalQuestions: "",
+      },
+    ],
+    approvedKbAdditions: [
+      {
+        id: 42,
+        title: "Zod 边界校验补充",
+        extractedSummary: "所有 API 入口使用 Zod 校验。",
+        targetTrack: "engineering",
+        proposedModulesJson: ["M4"],
+      },
+    ],
+  });
+  const addCit = tutorRes.citations.find((c) => c.sourceId === "kb-add-42");
+  const vaultCit = tutorRes.citations.find((c) => c.sourceId === "vault:vault-rule-1");
+  assert.ok(addCit, "Tutor should include approved KB additions when unlocked");
+  assert.equal(addCit?.sourceUrl, "/app?view=knowledge&entry=kb-add-42");
+  assert.equal(vaultCit?.sourceUrl, "/app?view=vault&item=vault-rule-1");
 });
 

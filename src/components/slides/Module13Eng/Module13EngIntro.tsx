@@ -11,7 +11,7 @@ export default function Module13EngIntro() {
         <div className="text-xs font-mono text-gemini-cyan tracking-widest mb-3">
           Module 13-Eng · 工程版 Capstone · 独立开发者 / 工程团队 / 高校学生终点
         </div>
-        <h1 className="text-4xl sm:text-5xl mb-4 leading-tight text-white font-bold">
+        <h1 className="slide-title mb-4 leading-tight text-white font-bold">
           生产级 Agent、{" "}
           <span className="text-gemini-purple">Harness 与运行时 KB 工程 Capstone</span>
         </h1>

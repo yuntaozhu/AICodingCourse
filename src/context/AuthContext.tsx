@@ -1,18 +1,16 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import {
-  onIdTokenChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from "firebase/auth";
+import { type User } from "firebase/auth";
 import {
   claimFirstAdminApi,
   fetchMySession,
+  loginWithPasswordApi,
+  registerWithPasswordApi,
   requestEmailOtpApi,
   requestPhoneOtpApi,
   verifyEmailOtpApi,
@@ -20,7 +18,11 @@ import {
   type AuthSessionData,
 } from "@/lib/apiClient";
 import { getMemoryIdToken, setMemoryIdToken } from "@/lib/authTokenStore";
-import { auth, googleAuthProvider } from "@/lib/firebase";
+import {
+  ensureFirebaseAuth,
+  peekFirebaseAuth,
+  probePersistedFirebaseSession,
+} from "@/lib/firebase";
 import { AuthContext } from "./authContextCore";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -51,6 +53,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const unsubscribeRef = useRef<(() => void) | null>(null);
+  const subscribeRef = useRef<Promise<void> | null>(null);
+  /** Bumped on unmount so stale async subscriptions (StrictMode) are discarded. */
+  const generationRef = useRef(0);
+
+  /** Loads the Firebase SDK (once) and starts listening to ID-token changes. */
+  const ensureFirebase = useCallback((): Promise<void> => {
+    if (!subscribeRef.current) {
+      const generation = generationRef.current;
+      subscribeRef.current = (async () => {
+        const { auth } = await ensureFirebaseAuth();
+        const { onIdTokenChanged } = await import("firebase/auth");
+        if (generation !== generationRef.current) return;
+        unsubscribeRef.current = onIdTokenChanged(auth, (user) => {
+          setFirebaseUser(user);
+          if (user) {
+            void loadBackendSession(user);
+          } else if (!getMemoryIdToken()) {
+            setSession(null);
+            setLoading(false);
+          }
+        });
+      })().catch((err) => {
+        subscribeRef.current = null;
+        throw err;
+      });
+    }
+    return subscribeRef.current;
+  }, [loadBackendSession]);
+
   useEffect(() => {
     let cancelled = false;
     const existingToken = getMemoryIdToken();
@@ -71,25 +103,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
     }
 
-    const unsubscribe = onIdTokenChanged(auth, (user) => {
-      setFirebaseUser(user);
-      if (user) {
-        void loadBackendSession(user);
-      } else if (!getMemoryIdToken()) {
-        setSession(null);
-        setLoading(false);
-      }
-    });
+    // Marketing pages must not initialize Firebase. Only load it on /app, or when a
+    // persisted Firebase session exists that needs restoring.
+    const onWorkspaceRoute =
+      typeof window !== "undefined" && window.location.pathname.startsWith("/app");
+    if (onWorkspaceRoute) {
+      void ensureFirebase().catch(() => {
+        if (!cancelled && !existingToken) setLoading(false);
+      });
+    } else {
+      void probePersistedFirebaseSession().then((persisted) => {
+        if (cancelled) return;
+        if (persisted) {
+          void ensureFirebase().catch(() => {
+            if (!cancelled) setLoading(false);
+          });
+        } else if (!existingToken) {
+          setLoading(false);
+        }
+      });
+    }
 
     return () => {
       cancelled = true;
-      unsubscribe();
+      generationRef.current += 1;
+      unsubscribeRef.current?.();
+      unsubscribeRef.current = null;
+      subscribeRef.current = null;
     };
-  }, [loadBackendSession]);
+  }, [ensureFirebase]);
 
   const refreshSession = useCallback(async () => {
-    if (auth.currentUser) {
-      return await loadBackendSession(auth.currentUser);
+    const currentUser = peekFirebaseAuth()?.currentUser;
+    if (currentUser) {
+      return await loadBackendSession(currentUser);
     }
     if (getMemoryIdToken()) {
       try {
@@ -112,6 +159,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
     setLoading(true);
     try {
+      const [{ auth, googleAuthProvider }, { signInWithPopup }] = await Promise.all([
+        ensureFirebaseAuth(),
+        import("firebase/auth"),
+      ]);
+      await ensureFirebase();
       const cred = await signInWithPopup(auth, googleAuthProvider);
       await loadBackendSession(cred.user);
     } catch (err) {
@@ -120,14 +172,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!msg.includes("popup-closed-by-user")) {
         setAuthError(msg);
       }
+      throw err instanceof Error ? err : new Error(msg);
     }
-  }, [loadBackendSession]);
+  }, [ensureFirebase, loadBackendSession]);
 
   const signOutUser = useCallback(async () => {
     setAuthError(null);
     setMemoryIdToken(null);
     setSession(null);
-    await signOut(auth);
+    const auth = peekFirebaseAuth();
+    if (auth) {
+      const { signOut } = await import("firebase/auth");
+      await signOut(auth);
+    }
   }, []);
 
   const claimInitialAdmin = useCallback(async (bootstrapToken?: string) => {
@@ -234,6 +291,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const registerWithPassword = useCallback(
+    async (payload: { username: string; password: string; displayName?: string }) => {
+      setAuthError(null);
+      setLoading(true);
+      try {
+        const res = await registerWithPasswordApi(payload);
+        setMemoryIdToken(res.token);
+        const data = await fetchMySession();
+        setSession(data);
+        setAuthError(null);
+        return { isNewUser: res.isNewUser };
+      } catch (err) {
+        setMemoryIdToken(null);
+        const msg = err instanceof Error ? err.message : "账号注册失败";
+        setAuthError(msg);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
+  const loginWithPassword = useCallback(
+    async (payload: { username: string; password: string }) => {
+      setAuthError(null);
+      setLoading(true);
+      try {
+        const res = await loginWithPasswordApi(payload);
+        setMemoryIdToken(res.token);
+        const data = await fetchMySession();
+        setSession(data);
+        setAuthError(null);
+        return { isNewUser: res.isNewUser };
+      } catch (err) {
+        setMemoryIdToken(null);
+        const msg = err instanceof Error ? err.message : "账号登录失败";
+        setAuthError(msg);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -245,11 +348,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithGoogle,
         signOutUser,
         refreshSession,
+        ensureFirebase,
         claimInitialAdmin,
         requestEmailOtp,
         verifyEmailOtp,
         requestPhoneOtp,
         verifyPhoneOtp,
+        registerWithPassword,
+        loginWithPassword,
       }}
     >
       {children}

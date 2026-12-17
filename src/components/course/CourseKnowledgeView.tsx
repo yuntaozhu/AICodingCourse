@@ -6,19 +6,21 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Cpu,
   Download,
   ExternalLink,
   FlaskConical,
-  Globe,
   NotebookPen,
   Search,
   ShieldCheck,
   Terminal,
-  XCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
+import { isSafeExternalHttpUrl } from "@/lib/safeMarkdownUrl";
+import StaffCrawlerReviewPanel from "@/components/course/kb/StaffCrawlerReviewPanel";
 import {
   AI_BOOKS_KNOWLEDGE_BASE,
   BOOK_CATEGORY_LIST,
@@ -29,13 +31,13 @@ import {
 import {
   buildKnowledgeBaseMarkdownExport,
   buildRuntimeWorkshopMarkdownExport,
-  type CustomKnowledgeDraft,
 } from "@/data/courseWorkspaceStore";
 import {
-  createVaultClientId,
-  upsertLocalVaultItem,
+  loadLocalPersonalVault,
   type PersonalVaultItem,
 } from "@/data/personalVaultStore";
+import { saveVaultReference, VAULT_UPDATED_EVENT } from "@/lib/vaultClipClient";
+import VaultQuickNotePopover from "@/components/course/VaultQuickNotePopover";
 import {
   ENGINEERING_MODULE_CODES,
   KB_GOVERNANCE_RULES,
@@ -58,11 +60,41 @@ import {
 import {
   fetchApprovedKbAdditionsApi,
   fetchInstructorKbCandidatesApi,
-  fetchUrlAsKbCandidateApi,
-  reviewKbCandidateApi,
-  upsertPersonalVaultItemApi,
+  fetchInstructorKbUsageStatsApi,
   type TeacherKbCandidateItem,
 } from "@/lib/apiClient";
+
+function HighlightText({ text, query }: { text: string; query: string }) {
+  const tokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
+  if (tokens.length === 0) return <>{text}</>;
+  const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+  const parts = text.split(regex);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        tokens.some((t) => part.toLowerCase() === t) ? (
+          <mark key={idx} className="bg-amber-200/80 text-slate-900 rounded px-0.5">
+            {part}
+          </mark>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
+function matchesAllTokens(haystack: string, query: string): boolean {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+  const lower = haystack.toLowerCase();
+  return tokens.every((tok) => lower.includes(tok));
+}
 
 export type KnowledgeSectionFilter = "all" | "rules" | "books";
 
@@ -71,10 +103,9 @@ interface CourseKnowledgeViewProps {
   initialModuleFilter?: string;
   initialSearchQuery?: string;
   initialSection?: KnowledgeSectionFilter;
-  customEntries: CustomKnowledgeDraft[];
-  onAddCustomEntry: (entry: Omit<CustomKnowledgeDraft, "id" | "updatedAt">) => void;
-  onDeleteCustomEntry: (id: string) => void;
-  onOpenPersonalVault?: () => void;
+  highlightEntryId?: string;
+  currentModuleCode?: string;
+  onOpenPersonalVault?: (itemId?: string) => void;
   onJumpToModule: (moduleId: string) => void;
   onOpenBookLab?: () => void;
   onOpenRuntimeLab?: (labId: string) => void;
@@ -100,6 +131,8 @@ export default function CourseKnowledgeView({
   initialModuleFilter = "ALL",
   initialSearchQuery = "",
   initialSection = "all",
+  highlightEntryId,
+  currentModuleCode,
   onOpenPersonalVault,
   onJumpToModule,
   onOpenBookLab,
@@ -107,18 +140,25 @@ export default function CourseKnowledgeView({
 }: CourseKnowledgeViewProps) {
   const { session } = useAuth();
   const isStaff = Boolean(session?.isAdmin || session?.isInstructorOrTa);
-  const resolvedInitialTrack = inferDefaultTrack(
-    initialTrack,
-    initialModuleFilter,
-    initialSection
+  const isHighlightInBook = Boolean(
+    highlightEntryId && AI_BOOKS_KNOWLEDGE_BASE.some((b) => b.id === highlightEntryId)
   );
+  const isHighlightInRuntime = Boolean(
+    highlightEntryId &&
+      RUNTIME_WORKSHOP_KNOWLEDGE_BASE.some((entry) => entry.id === highlightEntryId)
+  );
+  const resolvedInitialTrack = isHighlightInRuntime
+    ? "runtime-domain"
+    : isHighlightInBook
+    ? "engineering"
+    : inferDefaultTrack(initialTrack, initialModuleFilter, initialSection);
 
   const [activeTrack, setActiveTrack] = useState<KnowledgeBaseTrack>(resolvedInitialTrack);
 
-  // =========================================================================
   // 链路 A：教师权威工程知识库检索（TEAM_KNOWLEDGE_BASE + 已核验外链增补 + 78 册开源书库）
-  // =========================================================================
-  const [engSectionFilter, setEngSectionFilter] = useState<KnowledgeSectionFilter>(initialSection);
+  const [engSectionFilter, setEngSectionFilter] = useState<KnowledgeSectionFilter>(
+    isHighlightInBook ? "books" : initialSection
+  );
   const [engModuleFilter, setEngModuleFilter] = useState<string>(
     resolvedInitialTrack === "engineering" &&
       ENGINEERING_MODULE_CODES.includes(initialModuleFilter as KnowledgeModuleCode)
@@ -131,20 +171,32 @@ export default function CourseKnowledgeView({
   const [engSearchQuery, setEngSearchQuery] = useState(
     resolvedInitialTrack === "engineering" ? initialSearchQuery : ""
   );
-  const [showAllBooks, setShowAllBooks] = useState(false);
-  const [savedVaultKey, setSavedVaultKey] = useState<string | null>(null);
+  const [showAllBooks, setShowAllBooks] = useState(isHighlightInBook);
+  const [savedVaultMap, setSavedVaultMap] = useState<Map<string, PersonalVaultItem>>(() => {
+    const map = new Map<string, PersonalVaultItem>();
+    for (const item of loadLocalPersonalVault()) {
+      if (!item.archived && item.sourceType === "teacher_kb" && item.sourceId) {
+        map.set(item.sourceId, item);
+      }
+    }
+    return map;
+  });
+  const [quickNoteTarget, setQuickNoteTarget] = useState<{
+    item: PersonalVaultItem;
+    alreadyExisted: boolean;
+  } | null>(null);
+  const [activeHighlightId, setActiveHighlightId] = useState<string | null>(
+    highlightEntryId || null
+  );
   const [approvedAdditions, setApprovedAdditions] = useState<TeacherKbCandidateItem[]>([]);
-
-  // Staff-only URL crawler ingestion & review queue
-  const [crawlerOpen, setCrawlerOpen] = useState(false);
   const [candidates, setCandidates] = useState<TeacherKbCandidateItem[]>([]);
-  const [crawlUrl, setCrawlUrl] = useState("");
-  const [crawlTrack, setCrawlTrack] = useState<KnowledgeBaseTrack>("engineering");
-  const [crawlModulesText, setCrawlModulesText] = useState("M4, M8");
-  const [crawlManualTitle, setCrawlManualTitle] = useState("");
-  const [crawlManualSummary, setCrawlManualSummary] = useState("");
-  const [crawling, setCrawling] = useState(false);
-  const [crawlNotice, setCrawlNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [usageStats, setUsageStats] = useState<
+    Record<string, { saveCount: number; questionCount: number }>
+  >({});
+  const [expandedSnippets, setExpandedSnippets] = useState<Set<string>>(() => new Set());
+  const [debouncedEngQuery, setDebouncedEngQuery] = useState(
+    resolvedInitialTrack === "engineering" ? initialSearchQuery : ""
+  );
 
   // =========================================================================
   // 链路 B：Agent 运行时工作坊独立检索状态（RUNTIME_WORKSHOP_KNOWLEDGE_BASE 独占）
@@ -162,8 +214,52 @@ export default function CourseKnowledgeView({
   const [runtimeSearchQuery, setRuntimeSearchQuery] = useState(
     resolvedInitialTrack === "runtime-domain" ? initialSearchQuery : ""
   );
+  const [debouncedRuntimeQuery, setDebouncedRuntimeQuery] = useState(
+    resolvedInitialTrack === "runtime-domain" ? initialSearchQuery : ""
+  );
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedEngQuery(engSearchQuery), 150);
+    return () => window.clearTimeout(t);
+  }, [engSearchQuery]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedRuntimeQuery(runtimeSearchQuery), 150);
+    return () => window.clearTimeout(t);
+  }, [runtimeSearchQuery]);
+
+  useEffect(() => {
+    const refreshSavedMap = () => {
+      const map = new Map<string, PersonalVaultItem>();
+      for (const item of loadLocalPersonalVault()) {
+        if (!item.archived && item.sourceType === "teacher_kb" && item.sourceId) {
+          map.set(item.sourceId, item);
+        }
+      }
+      setSavedVaultMap(map);
+    };
+    window.addEventListener(VAULT_UPDATED_EVENT, refreshSavedMap);
+    return () => window.removeEventListener(VAULT_UPDATED_EVENT, refreshSavedMap);
+  }, []);
+
+  useEffect(() => {
+    if (!highlightEntryId) return;
+    const scrollTimer = window.setTimeout(() => {
+      const el = document.querySelector(`[data-kb-entry-id="${highlightEntryId}"]`);
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 120);
+    const clearTimer = window.setTimeout(() => {
+      setActiveHighlightId((prev) => (prev === highlightEntryId ? null : prev));
+    }, 2800);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [highlightEntryId]);
 
   useEffect(() => {
     void fetchApprovedKbAdditionsApi()
@@ -172,24 +268,27 @@ export default function CourseKnowledgeView({
   }, []);
 
   useEffect(() => {
-    if (!isStaff || !crawlerOpen) return;
+    if (!isStaff) return;
     void fetchInstructorKbCandidatesApi()
       .then((res) => setCandidates(res.items))
       .catch(() => {});
-  }, [isStaff, crawlerOpen]);
+    void fetchInstructorKbUsageStatsApi()
+      .then((res) => setUsageStats(res.stats))
+      .catch(() => {});
+  }, [isStaff]);
 
-  // 链路 A 独立检索管道（绝不混入 runtime-domain 条目）
-  const normalizedEngQuery = engSearchQuery.trim().toLowerCase();
+  // 独立检索管道（绝不混入 runtime-domain 条目）
+  const normalizedEngQuery = debouncedEngQuery.trim().toLowerCase();
 
   const filteredEngineeringEntries = useMemo(
     () =>
       searchEngineeringKnowledgeBase({
-        query: engSearchQuery,
+        query: debouncedEngQuery,
         moduleFilter: engModuleFilter,
         categoryFilter: engCategoryFilter,
         statusFilter: engStatusFilter,
       }),
-    [engSearchQuery, engModuleFilter, engCategoryFilter, engStatusFilter]
+    [debouncedEngQuery, engModuleFilter, engCategoryFilter, engStatusFilter]
   );
 
   const filteredApprovedEngAdditions = useMemo(() => {
@@ -199,8 +298,8 @@ export default function CourseKnowledgeView({
         return false;
       }
       if (normalizedEngQuery) {
-        const hay = `${item.title} ${item.extractedSummary} ${item.sourceUrl}`.toLowerCase();
-        if (!hay.includes(normalizedEngQuery)) return false;
+        const hay = `${item.title} ${item.extractedSummary} ${item.sourceUrl}`;
+        if (!matchesAllTokens(hay, normalizedEngQuery)) return false;
       }
       return true;
     });
@@ -212,14 +311,13 @@ export default function CourseKnowledgeView({
       if (runtimeModuleFilter !== "ALL" && !item.proposedModulesJson.includes(runtimeModuleFilter)) {
         return false;
       }
-      if (runtimeSearchQuery.trim()) {
-        const q = runtimeSearchQuery.trim().toLowerCase();
-        const hay = `${item.title} ${item.extractedSummary} ${item.sourceUrl}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+      if (debouncedRuntimeQuery.trim()) {
+        const hay = `${item.title} ${item.extractedSummary} ${item.sourceUrl}`;
+        if (!matchesAllTokens(hay, debouncedRuntimeQuery)) return false;
       }
       return true;
     });
-  }, [approvedAdditions, runtimeModuleFilter, runtimeSearchQuery]);
+  }, [approvedAdditions, runtimeModuleFilter, debouncedRuntimeQuery]);
 
   const filteredEngineeringBooks = useMemo(() => {
     return AI_BOOKS_KNOWLEDGE_BASE.filter((book) => {
@@ -233,25 +331,42 @@ export default function CourseKnowledgeView({
         return false;
       }
       if (normalizedEngQuery) {
-        const haystack =
-          `${book.title} ${book.authorOrSource} ${book.category} ${book.coreTakeaways} ${book.courseApplication} ${book.keywords.join(" ")} ${book.repoPath}`.toLowerCase();
-        if (!haystack.includes(normalizedEngQuery)) return false;
+        const haystack = `${book.title} ${book.authorOrSource} ${book.category} ${book.coreTakeaways} ${book.courseApplication} ${book.keywords.join(" ")} ${book.repoPath}`;
+        if (!matchesAllTokens(haystack, normalizedEngQuery)) return false;
       }
       return true;
     });
   }, [engModuleFilter, engBookCategoryFilter, normalizedEngQuery]);
 
-  // 链路 B 独立检索管道（绝不混入工程规范、个人草稿或 AI-pdf-books）
+  // 运行时工坊独立检索管道
   const filteredRuntimeEntries = useMemo(
     () =>
       searchRuntimeKnowledgeBase({
-        query: runtimeSearchQuery,
+        query: debouncedRuntimeQuery,
         moduleFilter: runtimeModuleFilter,
         stageFilter: runtimeStageFilter,
         statusFilter: runtimeStatusFilter,
       }),
-    [runtimeSearchQuery, runtimeModuleFilter, runtimeStageFilter, runtimeStatusFilter]
+    [debouncedRuntimeQuery, runtimeModuleFilter, runtimeStageFilter, runtimeStatusFilter]
   );
+
+  const recommendedForCurrentModule = useMemo(() => {
+    if (!currentModuleCode) return [];
+    const code = currentModuleCode.toUpperCase();
+    const engHits = searchEngineeringKnowledgeBase({ moduleFilter: code }).slice(0, 3);
+    if (engHits.length > 0) return engHits.map((e) => ({ id: e.id, title: e.title, track: "engineering" as const }));
+    const rtHits = searchRuntimeKnowledgeBase({ moduleFilter: code }).slice(0, 3);
+    return rtHits.map((e) => ({ id: e.id, title: e.title, track: "runtime-domain" as const }));
+  }, [currentModuleCode]);
+
+  const toggleSnippetExpand = (id: string) => {
+    setExpandedSnippets((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const handleCopyText = async (id: string, text: string) => {
     try {
@@ -290,113 +405,31 @@ export default function CourseKnowledgeView({
     sourceVersion: string;
     sourceSnapshot: string;
   }) => {
-    const now = new Date().toISOString();
-    const vaultItem: PersonalVaultItem = {
-      id: createVaultClientId("kb"),
-      title: params.title,
-      entryKind: "clip",
-      moduleCode: params.moduleCode || "M1",
-      tags: params.tags,
-      wikilinks: [],
-      personalNotes: "",
-      personalQuestions: "",
-      sourceType: "teacher_kb",
-      sourceId: params.sourceId,
-      sourceTitle: params.sourceTitle,
-      sourceUrl: params.sourceUrl,
-      sourceVersion: params.sourceVersion,
-      sourceSnapshot: params.sourceSnapshot,
-      archived: false,
-      syncState: "local_only",
-      createdAt: now,
-      updatedAt: now,
-    };
-    upsertLocalVaultItem(vaultItem);
-    setSavedVaultKey(params.key);
-    window.setTimeout(
-      () => setSavedVaultKey((prev) => (prev === params.key ? null : prev)),
-      2000
+    const existing = savedVaultMap.get(params.sourceId);
+    if (existing) {
+      onOpenPersonalVault?.(existing.id);
+      return;
+    }
+    const res = await saveVaultReference(
+      {
+        idPrefix: "kb",
+        title: params.title,
+        entryKind: "clip",
+        moduleCode: params.moduleCode || "M1",
+        tags: params.tags,
+        sourceType: "teacher_kb",
+        sourceId: params.sourceId,
+        sourceTitle: params.sourceTitle,
+        sourceUrl: params.sourceUrl,
+        sourceVersion: params.sourceVersion,
+        sourceSnapshot: params.sourceSnapshot,
+      },
+      { isSignedIn: Boolean(session) }
     );
-
-    if (session) {
-      try {
-        await upsertPersonalVaultItemApi({
-          id: vaultItem.id,
-          title: vaultItem.title,
-          entryKind: vaultItem.entryKind,
-          moduleCode: vaultItem.moduleCode,
-          tags: vaultItem.tags,
-          personalNotes: vaultItem.personalNotes,
-          personalQuestions: vaultItem.personalQuestions,
-          sourceType: "teacher_kb",
-          sourceId: vaultItem.sourceId,
-          sourceTitle: vaultItem.sourceTitle,
-          sourceUrl: vaultItem.sourceUrl,
-          sourceVersion: vaultItem.sourceVersion,
-          sourceSnapshot: vaultItem.sourceSnapshot,
-        });
-      } catch {
-        // local-first retention already complete
-      }
-    }
-  };
-
-  const handleCrawlSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!crawlUrl.trim()) return;
-    setCrawling(true);
-    setCrawlNotice(null);
-    try {
-      const proposedModules = crawlModulesText
-        .split(/[,，\s]+/)
-        .map((m) => m.trim().toUpperCase())
-        .filter(Boolean);
-      const res = await fetchUrlAsKbCandidateApi({
-        sourceUrl: crawlUrl.trim(),
-        targetTrack: crawlTrack,
-        proposedModules: proposedModules.length > 0 ? proposedModules : ["M1"],
-        manualTitle: crawlManualTitle.trim() || undefined,
-        manualSummary: crawlManualSummary.trim() || undefined,
-      });
-      setCandidates((prev) => [res.candidate, ...prev]);
-      setCrawlUrl("");
-      setCrawlManualTitle("");
-      setCrawlManualSummary("");
-      setCrawlNotice({
-        ok: true,
-        text: res.fetchedLive
-          ? "已安全抓取外链页面并入审校队列（需教师批准后才会进入只读教师知识库）。"
-          : "外链已入审校队列（外链正文拉取未完整命中，已按人工摘要入队供复核）。",
-      });
-    } catch (err) {
-      setCrawlNotice({
-        ok: false,
-        text: err instanceof Error ? err.message : "URL 采集校验失败。",
-      });
-    } finally {
-      setCrawling(false);
-    }
-  };
-
-  const handleReviewCandidate = async (
-    candidateId: number,
-    reviewStatus: "approved" | "rejected"
-  ) => {
-    try {
-      const res = await reviewKbCandidateApi(candidateId, { reviewStatus });
-      setCandidates((prev) =>
-        prev.map((c) => (c.id === candidateId ? res.candidate : c))
-      );
-      const approvedRes = await fetchApprovedKbAdditionsApi().catch(() => null);
-      if (approvedRes) {
-        setApprovedAdditions(approvedRes.items);
-      }
-    } catch (err) {
-      setCrawlNotice({
-        ok: false,
-        text: err instanceof Error ? err.message : "审校状态更新失败。",
-      });
-    }
+    setQuickNoteTarget({
+      item: res.item,
+      alreadyExisted: res.status === "already_exists",
+    });
   };
 
   return (
@@ -406,17 +439,17 @@ export default function CourseKnowledgeView({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="text-xs font-mono text-slate-500">
-              AUTHORITATIVE TEACHER KB (READ-ONLY) · 教师权威课程库 · 个人笔记与修改请前往「我的知识库」
+              教师权威课程库（只读参考源）· 个人笔记与批注请前往「我的知识库」
             </div>
             <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-              教师课程知识库（链路 A 工程规范 vs 链路 B 运行时工作坊）
+              教师课程知识库（工程协作规范 & Agent 运行规范）
             </h1>
           </div>
 
           <div
             className="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0"
             role="tablist"
-            aria-label="知识库独立检索链路切换"
+            aria-label="知识库分类切换"
           >
             <button
               type="button"
@@ -431,10 +464,10 @@ export default function CourseKnowledgeView({
             >
               <div className="flex items-center gap-1.5 text-xs font-semibold">
                 <Terminal className="w-3.5 h-3.5 text-violet-700" />
-                <span>链路 A：研发工程知识库</span>
+                <span>写代码与协作规范（M1–M10）</span>
               </div>
               <div className="text-[11px] font-mono text-slate-500 mt-0.5 tabular-nums">
-                教师核验发布 · 规范 + 已核验外链 + {AI_BOOKS_KNOWLEDGE_BASE.length} 册书库
+                工程规范 + 已核验外链 + {AI_BOOKS_KNOWLEDGE_BASE.length} 册开源书库
               </div>
             </button>
 
@@ -451,171 +484,53 @@ export default function CourseKnowledgeView({
             >
               <div className="flex items-center gap-1.5 text-xs font-semibold">
                 <Cpu className="w-3.5 h-3.5 text-emerald-700" />
-                <span>链路 B：Agent 运行时工作坊</span>
+                <span>Agent 与 RAG 运行规范（M11–M13）</span>
               </div>
               <div className="text-[11px] font-mono text-slate-500 mt-0.5 tabular-nums">
-                给运行中 Agent / RAG · 六步检索与评测 ({RUNTIME_WORKSHOP_KNOWLEDGE_BASE.length} 项契约)
+                运行时检索、引用溯源与评测 ({RUNTIME_WORKSHOP_KNOWLEDGE_BASE.length} 项契约)
               </div>
             </button>
           </div>
         </div>
 
+        {/* Current Module Quick-Start Recommendation */}
+        {recommendedForCurrentModule.length > 0 && (
+          <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-mono font-semibold text-sky-700 shrink-0">
+              当前正在学 {currentModuleCode} · 本模块必读：
+            </span>
+            {recommendedForCurrentModule.map((rec) => (
+              <button
+                key={rec.id}
+                type="button"
+                onClick={() => {
+                  setActiveTrack(rec.track);
+                  setActiveHighlightId(rec.id);
+                  window.setTimeout(() => {
+                    const el = document.querySelector(`[data-kb-entry-id="${rec.id}"]`);
+                    if (el instanceof HTMLElement) {
+                      el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }
+                  }, 80);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-medium cursor-pointer truncate max-w-xs"
+              >
+                {rec.title}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Staff-only KB Crawler Ingestion & Review Panel */}
         {isStaff && (
-          <div className="pt-3 border-t border-slate-200 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-slate-600 inline-flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-sky-700" />
-                <span>教师采集通道：通过受控 URL 采集外部技术资料，经人工审核后补充到只读教师库</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setCrawlerOpen((prev) => !prev)}
-                className="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-700 font-semibold cursor-pointer whitespace-nowrap"
-              >
-                {crawlerOpen ? "收起知识采集与审校" : "知识采集与审校"}
-              </button>
-            </div>
-
-            {crawlerOpen && (
-              <div className="p-4 rounded-xl bg-slate-50 border border-sky-200 space-y-4 text-xs">
-                <form onSubmit={handleCrawlSubmit} className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                    <input
-                      type="url"
-                      required
-                      value={crawlUrl}
-                      onChange={(e) => setCrawlUrl(e.target.value)}
-                      placeholder="https://...（仅允许公开 HTTPS/HTTP，自动拦截内网地址）"
-                      className="sm:col-span-2 px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
-                    />
-                    <select
-                      value={crawlTrack}
-                      onChange={(e) => setCrawlTrack(e.target.value as KnowledgeBaseTrack)}
-                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-800"
-                    >
-                      <option value="engineering">
-                        链路 A · 工程规范库
-                      </option>
-                      <option value="runtime-domain">
-                        链路 B · 运行时工作坊
-                      </option>
-                    </select>
-                    <input
-                      type="text"
-                      value={crawlModulesText}
-                      onChange={(e) => setCrawlModulesText(e.target.value)}
-                      placeholder="适用模块（如 M4, M12）"
-                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 font-mono text-slate-900"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input
-                      type="text"
-                      value={crawlManualTitle}
-                      onChange={(e) => setCrawlManualTitle(e.target.value)}
-                      placeholder="候选标题（可选，未填时自动提取页面标题）"
-                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
-                    />
-                    <input
-                      type="text"
-                      value={crawlManualSummary}
-                      onChange={(e) => setCrawlManualSummary(e.target.value)}
-                      placeholder="补充摘要或要点（可选，用于无法直接抓取正文时的兜底说明）"
-                      className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-500">
-                      防 SSRF 校验会拦截 localhost、127.0.0.1、169.254.* 与私有网段。
-                    </span>
-                    <button
-                      type="submit"
-                      disabled={crawling}
-                      className="px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                    >
-                      {crawling ? "安全抓取中..." : "采集并进入待审队列"}
-                    </button>
-                  </div>
-                </form>
-
-                {crawlNotice && (
-                  <div
-                    className={`p-2.5 rounded-lg border ${
-                      crawlNotice.ok
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                        : "border-rose-200 bg-rose-50 text-rose-900"
-                    }`}
-                  >
-                    {crawlNotice.text}
-                  </div>
-                )}
-
-                {candidates.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="font-mono text-[11px] text-slate-500">
-                      审校队列（共 {candidates.length} 条）
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {candidates.map((cand) => (
-                        <div
-                          key={cand.id}
-                          className="p-3 rounded-xl border border-slate-200 bg-white space-y-2"
-                        >
-                          <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                            <span className="text-sky-700 font-semibold">
-                              {cand.targetTrack === "runtime-domain" ? "链路 B" : "链路 A"} ·{" "}
-                              {cand.proposedModulesJson.join("/")} · {cand.versionTag}
-                            </span>
-                            <span
-                              className={
-                                cand.reviewStatus === "approved"
-                                  ? "text-emerald-700"
-                                  : cand.reviewStatus === "rejected"
-                                  ? "text-rose-700"
-                                  : "text-amber-700"
-                              }
-                            >
-                              {cand.reviewStatus === "approved"
-                                ? "已发布至教师库"
-                                : cand.reviewStatus === "rejected"
-                                ? "已拒绝"
-                                : "待审核"}
-                            </span>
-                          </div>
-                          <div className="font-semibold text-slate-900">{cand.title}</div>
-                          <div className="text-[11px] text-slate-500 truncate">{cand.sourceUrl}</div>
-                          <p className="text-slate-600 line-clamp-3 leading-relaxed">
-                            {cand.extractedSummary}
-                          </p>
-                          {cand.reviewStatus === "pending" && (
-                            <div className="flex justify-end gap-2 pt-1">
-                              <button
-                                type="button"
-                                onClick={() => void handleReviewCandidate(cand.id, "rejected")}
-                                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-rose-700 inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <XCircle className="w-3 h-3" />
-                                <span>拒绝</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void handleReviewCandidate(cand.id, "approved")}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <Check className="w-3 h-3" />
-                                <span>批准发布至教师库</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <StaffCrawlerReviewPanel
+            candidates={candidates}
+            onCandidatesChange={setCandidates}
+            onApprovedRefresh={async () => {
+              const approvedRes = await fetchApprovedKbAdditionsApi().catch(() => null);
+              if (approvedRes) setApprovedAdditions(approvedRes.items);
+            }}
+          />
         )}
       </div>
 
@@ -684,7 +599,7 @@ export default function CourseKnowledgeView({
               {onOpenPersonalVault && (
                 <button
                   type="button"
-                  onClick={onOpenPersonalVault}
+                  onClick={() => onOpenPersonalVault()}
                   className="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <NotebookPen className="w-4 h-4" />
@@ -857,10 +772,19 @@ export default function CourseKnowledgeView({
                 教师审校发布 · 外部工程参考增补（{filteredApprovedEngAdditions.length} 条）
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredApprovedEngAdditions.map((item) => (
+                {filteredApprovedEngAdditions.map((item) => {
+                  const sourceId = `kb-add-${item.id}`;
+                  const isSaved = savedVaultMap.has(sourceId);
+                  const isHighlighted = activeHighlightId === sourceId;
+                  return (
                   <article
                     key={item.id}
-                    className="p-4 rounded-2xl bg-white border border-sky-200 shadow-sm flex flex-col justify-between gap-3"
+                    data-kb-entry-id={sourceId}
+                    className={`p-4 rounded-2xl bg-white border shadow-sm flex flex-col justify-between gap-3 transition-all ${
+                      isHighlighted
+                        ? "border-sky-500 ring-2 ring-sky-200"
+                        : "border-sky-200"
+                    }`}
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-sky-700">
@@ -873,15 +797,21 @@ export default function CourseKnowledgeView({
                       <p className="text-xs text-slate-600 leading-relaxed">
                         {item.extractedSummary}
                       </p>
-                      <a
-                        href={item.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[11px] font-mono text-slate-500 hover:text-sky-700 inline-flex items-center gap-1"
-                      >
-                        <span className="truncate">{item.sourceUrl}</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
+                      {isSafeExternalHttpUrl(item.sourceUrl) ? (
+                        <a
+                          href={item.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-mono text-slate-500 hover:text-sky-700 inline-flex items-center gap-1"
+                        >
+                          <span className="truncate">{item.sourceUrl}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      ) : (
+                        <span className="text-[11px] font-mono text-slate-400 truncate">
+                          来源链接不可用
+                        </span>
+                      )}
                     </div>
                     <div className="pt-2 border-t border-slate-200 flex justify-end">
                       <button
@@ -899,12 +829,16 @@ export default function CourseKnowledgeView({
                             sourceSnapshot: `${item.extractedSummary}\n\n来源：${item.sourceUrl}`,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-700 cursor-pointer"
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs cursor-pointer ${
+                          isSaved
+                            ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 font-medium"
+                            : "bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-700"
+                        }`}
                       >
-                        {savedVaultKey === `add-${item.id}` ? (
+                        {isSaved ? (
                           <>
                             <Check className="w-3.5 h-3.5 text-emerald-700" />
-                            <span>已存入我的库</span>
+                            <span>已在我的知识库 · 查看</span>
                           </>
                         ) : (
                           <>
@@ -915,7 +849,8 @@ export default function CourseKnowledgeView({
                       </button>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}
@@ -937,11 +872,17 @@ export default function CourseKnowledgeView({
                       ? "text-amber-700"
                       : "text-emerald-700";
 
+                  const isSaved = savedVaultMap.has(entry.id);
+                  const isHighlighted = activeHighlightId === entry.id;
+
                   return (
                     <article
                       key={entry.id}
-                      className={`p-4 rounded-2xl border shadow-sm flex flex-col justify-between gap-3 ${
-                        entry.validationStatus === "deprecated"
+                      data-kb-entry-id={entry.id}
+                      className={`p-4 rounded-2xl border shadow-sm flex flex-col justify-between gap-3 transition-all ${
+                        isHighlighted
+                          ? "bg-sky-50/40 border-sky-500 ring-2 ring-sky-200"
+                          : entry.validationStatus === "deprecated"
                           ? "bg-rose-50 border-rose-200"
                           : "bg-white border-slate-200"
                       }`}
@@ -964,8 +905,23 @@ export default function CourseKnowledgeView({
                           </span>
                         </div>
 
-                        <h4 className="text-sm font-bold text-slate-900 leading-snug">{entry.title}</h4>
-                        <p className="text-xs text-slate-600 leading-relaxed">{entry.summary}</p>
+                        <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                          <HighlightText text={entry.title} query={debouncedEngQuery} />
+                        </h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          <HighlightText text={entry.summary} query={debouncedEngQuery} />
+                        </p>
+
+                        {isStaff && usageStats[entry.id] && (
+                          <div className="text-[11px] font-mono text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2 py-1 inline-flex items-center gap-2">
+                            <span>学情：{usageStats[entry.id].saveCount} 人收藏</span>
+                            {usageStats[entry.id].questionCount > 0 && (
+                              <span className="text-amber-700">
+                                · {usageStats[entry.id].questionCount} 条待解疑问
+                              </span>
+                            )}
+                          </div>
+                        )}
 
                         <div className="text-[11px] text-slate-500 space-y-1">
                           <div>
@@ -988,9 +944,30 @@ export default function CourseKnowledgeView({
                           </div>
                         </div>
 
-                        <pre className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed">
-                          {entry.copyableSnippet}
-                        </pre>
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => toggleSnippetExpand(entry.id)}
+                            className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-600 hover:text-sky-700 cursor-pointer"
+                          >
+                            {expandedSnippets.has(entry.id) ? (
+                              <>
+                                <ChevronUp className="w-3.5 h-3.5" />
+                                <span>收起代码/规则模板</span>
+                              </>
+                            ) : (
+                              <>
+                                <ChevronDown className="w-3.5 h-3.5" />
+                                <span>展开代码/规则模板</span>
+                              </>
+                            )}
+                          </button>
+                          {expandedSnippets.has(entry.id) && (
+                            <pre className="mt-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed">
+                              {entry.copyableSnippet}
+                            </pre>
+                          )}
+                        </div>
                       </div>
 
                       <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1022,12 +999,16 @@ export default function CourseKnowledgeView({
                                 sourceSnapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n避坑警告：${entry.antiPatternOrWarning}`,
                               })
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-700 cursor-pointer whitespace-nowrap"
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs cursor-pointer whitespace-nowrap ${
+                              isSaved
+                                ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 font-medium"
+                                : "bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-700"
+                            }`}
                           >
-                            {savedVaultKey === entry.id ? (
+                            {isSaved ? (
                               <>
                                 <Check className="w-3.5 h-3.5 text-emerald-700" />
-                                <span>已存入我的库</span>
+                                <span>已在我的知识库 · 查看</span>
                               </>
                             ) : (
                               <>
@@ -1122,10 +1103,18 @@ export default function CourseKnowledgeView({
                         !book.repoPath.startsWith("assets/") &&
                         !book.repoPath.startsWith("external/");
 
+                      const isSaved = savedVaultMap.has(book.id);
+                      const isHighlighted = activeHighlightId === book.id;
+
                       return (
                         <article
                           key={book.id}
-                          className="p-4 rounded-2xl bg-white border border-amber-200 hover:border-amber-300 shadow-sm transition-colors flex flex-col justify-between gap-3"
+                          data-kb-entry-id={book.id}
+                          className={`p-4 rounded-2xl bg-white border shadow-sm transition-all flex flex-col justify-between gap-3 ${
+                            isHighlighted
+                              ? "border-sky-500 ring-2 ring-sky-200"
+                              : "border-amber-200 hover:border-amber-300"
+                          }`}
                         >
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-mono tabular-nums">
@@ -1203,13 +1192,17 @@ export default function CourseKnowledgeView({
                                     ].join("\n"),
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] text-sky-700 cursor-pointer whitespace-nowrap"
-                                title="引用保存到我的知识库"
+                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] cursor-pointer whitespace-nowrap ${
+                                  isSaved
+                                    ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800 font-medium"
+                                    : "bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-700"
+                                }`}
+                                title={isSaved ? "点击在我的知识库中查看" : "引用保存到我的知识库"}
                               >
-                                {savedVaultKey === book.id ? (
+                                {isSaved ? (
                                   <>
                                     <Check className="w-3 h-3 text-emerald-700" />
-                                    <span>已存入我的库</span>
+                                    <span>已在我的库</span>
                                   </>
                                 ) : (
                                   <>
@@ -1219,15 +1212,17 @@ export default function CourseKnowledgeView({
                                 )}
                               </button>
 
-                              <a
-                                href={bookUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] text-amber-800"
-                              >
-                                <span>PDF</span>
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
+                              {isSafeExternalHttpUrl(bookUrl) ? (
+                                <a
+                                  href={bookUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] text-amber-800"
+                                >
+                                  <span>PDF</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              ) : null}
                             </div>
                           </div>
                         </article>
@@ -1464,10 +1459,18 @@ export default function CourseKnowledgeView({
           {/* Runtime Workshop Entries Grid */}
           {filteredRuntimeEntries.length > 0 ? (
             <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredRuntimeEntries.map((entry) => (
+              {filteredRuntimeEntries.map((entry) => {
+                const isSaved = savedVaultMap.has(entry.id);
+                const isHighlighted = activeHighlightId === entry.id;
+                return (
                 <article
                   key={entry.id}
-                  className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between gap-3"
+                  data-kb-entry-id={entry.id}
+                  className={`p-4 rounded-2xl bg-white border shadow-sm flex flex-col justify-between gap-3 transition-all ${
+                    isHighlighted
+                      ? "border-sky-500 ring-2 ring-sky-200"
+                      : "border-slate-200"
+                  }`}
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
@@ -1481,8 +1484,23 @@ export default function CourseKnowledgeView({
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-slate-900 leading-snug">{entry.title}</h3>
-                    <p className="text-xs text-slate-700 leading-relaxed">{entry.summary}</p>
+                    <h3 className="text-sm font-bold text-slate-900 leading-snug">
+                      <HighlightText text={entry.title} query={debouncedRuntimeQuery} />
+                    </h3>
+                    <p className="text-xs text-slate-700 leading-relaxed">
+                      <HighlightText text={entry.summary} query={debouncedRuntimeQuery} />
+                    </p>
+
+                    {isStaff && usageStats[entry.id] && (
+                      <div className="text-[11px] font-mono text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2 py-1 inline-flex items-center gap-2">
+                        <span>学情：{usageStats[entry.id].saveCount} 人收藏</span>
+                        {usageStats[entry.id].questionCount > 0 && (
+                          <span className="text-amber-700">
+                            · {usageStats[entry.id].questionCount} 条待解疑问
+                          </span>
+                        )}
+                      </div>
+                    )}
 
                     <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
                       <span className="font-semibold text-emerald-800">客观验收门禁：</span>
@@ -1505,9 +1523,30 @@ export default function CourseKnowledgeView({
                       </div>
                     </div>
 
-                    <pre className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed">
-                      {entry.copyableSnippet}
-                    </pre>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => toggleSnippetExpand(entry.id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-600 hover:text-emerald-700 cursor-pointer"
+                      >
+                        {expandedSnippets.has(entry.id) ? (
+                          <>
+                            <ChevronUp className="w-3.5 h-3.5" />
+                            <span>收起契约模板</span>
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="w-3.5 h-3.5" />
+                            <span>展开契约模板</span>
+                          </>
+                        )}
+                      </button>
+                      {expandedSnippets.has(entry.id) && (
+                        <pre className="mt-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap leading-relaxed">
+                          {entry.copyableSnippet}
+                        </pre>
+                      )}
+                    </div>
                   </div>
 
                   <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1540,12 +1579,16 @@ export default function CourseKnowledgeView({
                             sourceSnapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n验收门禁：${entry.evalGate}`,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-800 font-medium cursor-pointer whitespace-nowrap"
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer whitespace-nowrap ${
+                          isSaved
+                            ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800"
+                            : "bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-800"
+                        }`}
                       >
-                        {savedVaultKey === entry.id ? (
+                        {isSaved ? (
                           <>
                             <Check className="w-3.5 h-3.5 text-emerald-700" />
-                            <span>已存入我的库</span>
+                            <span>已在我的知识库 · 查看</span>
                           </>
                         ) : (
                           <>
@@ -1574,11 +1617,21 @@ export default function CourseKnowledgeView({
                     </div>
                   </div>
                 </article>
-              ))}
-              {filteredApprovedRuntimeAdditions.map((item) => (
+                );
+              })}
+              {filteredApprovedRuntimeAdditions.map((item) => {
+                const sourceId = `kb-add-${item.id}`;
+                const isSaved = savedVaultMap.has(sourceId);
+                const isHighlighted = activeHighlightId === sourceId;
+                return (
                 <article
                   key={`rt-add-${item.id}`}
-                  className="p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm flex flex-col justify-between gap-3"
+                  data-kb-entry-id={sourceId}
+                  className={`p-4 rounded-2xl bg-white border shadow-sm flex flex-col justify-between gap-3 transition-all ${
+                    isHighlighted
+                      ? "border-sky-500 ring-2 ring-sky-200"
+                      : "border-emerald-200"
+                  }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-emerald-700 font-semibold">
@@ -1589,15 +1642,21 @@ export default function CourseKnowledgeView({
                     </div>
                     <h3 className="text-sm font-bold text-slate-900 leading-snug">{item.title}</h3>
                     <p className="text-xs text-slate-700 leading-relaxed">{item.extractedSummary}</p>
-                    <a
-                      href={item.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-mono text-slate-600 hover:text-emerald-700 inline-flex items-center gap-1"
-                    >
-                      <span className="truncate">{item.sourceUrl}</span>
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                    </a>
+                    {isSafeExternalHttpUrl(item.sourceUrl) ? (
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-mono text-slate-600 hover:text-emerald-700 inline-flex items-center gap-1"
+                      >
+                        <span className="truncate">{item.sourceUrl}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    ) : (
+                      <span className="text-[11px] font-mono text-slate-400 truncate">
+                        来源链接不可用
+                      </span>
+                    )}
                   </div>
                   <div className="pt-2 border-t border-slate-200 flex justify-end">
                     <button
@@ -1615,12 +1674,16 @@ export default function CourseKnowledgeView({
                           sourceSnapshot: `${item.extractedSummary}\n\n来源：${item.sourceUrl}`,
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-sky-800 font-medium cursor-pointer whitespace-nowrap"
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer whitespace-nowrap ${
+                        isSaved
+                          ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800"
+                          : "bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-800"
+                      }`}
                     >
-                      {savedVaultKey === `rt-add-${item.id}` ? (
+                      {isSaved ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>已存入我的库</span>
+                          <span>已在我的知识库 · 查看</span>
                         </>
                       ) : (
                         <>
@@ -1631,7 +1694,8 @@ export default function CourseKnowledgeView({
                     </button>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </section>
           ) : (
             <div className="p-8 rounded-2xl bg-white border border-slate-200 shadow-sm text-center space-y-3">
@@ -1656,6 +1720,16 @@ export default function CourseKnowledgeView({
             </div>
           )}
         </div>
+      )}
+
+      {quickNoteTarget && (
+        <VaultQuickNotePopover
+          item={quickNoteTarget.item}
+          isSignedIn={Boolean(session)}
+          alreadyExisted={quickNoteTarget.alreadyExisted}
+          onClose={() => setQuickNoteTarget(null)}
+          onOpenVault={(itemId) => onOpenPersonalVault?.(itemId)}
+        />
       )}
     </div>
   );

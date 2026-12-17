@@ -73,3 +73,32 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m6-concept-source-kb" requiresPriorHookId="m6-hook-large-pr"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m6/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)**（paper/oa）：`m6/papers/paper-llm-as-a-judge.pdf` · https://arxiv.org/abs/2306.05685
+- **Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training (arXiv:2401.05566)**（paper/oa）：`m6/papers/paper-sleeper-agents.pdf` · https://arxiv.org/abs/2401.05566
+- **Terry-Mao/AICodingFlow**（repo/repo）：`m6/repos/Terry-Mao_AICodingFlow.md` · https://github.com/Terry-Mao/AICodingFlow
+- **7 Habits of Highly Effective AI Coding**（paper/oa）：`m5/papers/sonarsource-7-habits-ai-coding.pdf` · https://www.sonarsource.com/7-habits-of-highly-effective-ai-coding-ebook.pdf
+- **DORA / DevOps Research metrics overview**（official/official）：`m7/official/extra-dora-metrics.md` · https://dora.dev/research/
+- **GitHub Actions OIDC**（official/official）：`m13-eng/official/extra-github-actions-oidc.md` · https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

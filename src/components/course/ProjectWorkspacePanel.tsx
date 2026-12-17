@@ -25,7 +25,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import { COURSE_MODULES } from "@/data/courseCurriculum";
-import { createVaultClientId, upsertLocalVaultItem } from "@/data/personalVaultStore";
+import { AccessPolicy } from "@/lib/accessPolicy";
+import { loadLocalPersonalVault, type PersonalVaultItem } from "@/data/personalVaultStore";
+import { saveVaultReference } from "@/lib/vaultClipClient";
 import {
   buildStudioFlowReadiness,
   calculateSubmissionStats,
@@ -59,7 +61,6 @@ import {
   submitCohortWork,
   submitExamAnswerApi,
   updateProjectWorkspaceApi,
-  upsertPersonalVaultItemApi,
   type EvalRunRecord,
   type EvalSuiteReport,
   type ExamQuestionPrompt,
@@ -110,6 +111,12 @@ export default function ProjectWorkspacePanel({
 }: ProjectWorkspacePanelProps) {
   const { session } = useAuth();
   const hasPaidAccess = Boolean(session?.hasPaidAccess);
+  const accessPolicy = AccessPolicy.from({
+    hasPaidAccess,
+    unlockedModuleIds: session?.unlockedModuleIds,
+    accessTier: session?.accessTier,
+    isStaff: session?.accessTier === "staff",
+  });
   const [activeTab, setActiveTab] = useState<ProjectHubTab>(initialTab);
 
   // Templates & Workspaces state
@@ -136,6 +143,9 @@ export default function ProjectWorkspacePanel({
   const [wsSpec, setWsSpec] = useState("");
   const [wsRules, setWsRules] = useState("");
   const [wsHandoff, setWsHandoff] = useState("");
+  const [vaultRefOpen, setVaultRefOpen] = useState(false);
+  const [vaultRefQuery, setVaultRefQuery] = useState("");
+  const [vaultRefItems, setVaultRefItems] = useState<PersonalVaultItem[]>([]);
   const [firstHourChecked, setFirstHourChecked] = useState<string[]>([]);
   const [changedFilesInput, setChangedFilesInput] = useState(
     "src/sourceRegistry.ts, specs/SPEC.md, handoff/HANDOFF.md"
@@ -602,8 +612,6 @@ export default function ProjectWorkspacePanel({
 
   const handleSaveTutorToVault = () => {
     if (!tutorResponse) return;
-    const now = new Date().toISOString();
-    const id = createVaultClientId("tutor");
     const moduleCode = (tutorModuleId || tutorResponse.citations[0]?.moduleId || "M1").toUpperCase();
     const title = `助教答疑 · ${tutorQuestion.trim().slice(0, 48)}`;
     const citationText = tutorResponse.citations
@@ -617,29 +625,10 @@ export default function ProjectWorkspacePanel({
       .filter(Boolean)
       .join("\n\n");
 
-    upsertLocalVaultItem({
-      id,
-      title,
-      entryKind: "qa",
-      moduleCode,
-      tags: ["AI助教归档", moduleCode],
-      wikilinks: [],
-      personalNotes,
-      personalQuestions: "",
-      sourceType: "tutor",
-      sourceId: id,
-      sourceTitle: "Course-grounded 随学助教答疑归档",
-      sourceUrl: "/app",
-      sourceVersion: tutorResponse.usedAiModel ? "ai-grounded" : "retrieval-only",
-      sourceSnapshot: citationText || tutorResponse.answer.slice(0, 400),
-      archived: false,
-      syncState: "local_only",
-      createdAt: now,
-      updatedAt: now,
-    });
-    if (session) {
-      void upsertPersonalVaultItemApi({
-        id,
+    const sourceId = `tutor-${moduleCode}-${tutorQuestion.trim().slice(0, 32)}`;
+    void saveVaultReference(
+      {
+        idPrefix: "tutor",
         title,
         entryKind: "qa",
         moduleCode,
@@ -647,13 +636,14 @@ export default function ProjectWorkspacePanel({
         personalNotes,
         personalQuestions: "",
         sourceType: "tutor",
-        sourceId: id,
+        sourceId,
         sourceTitle: "Course-grounded 随学助教答疑归档",
-        sourceUrl: "/app",
+        sourceUrl: `/app?view=projects&tab=tutor&module=${moduleCode.toLowerCase()}`,
         sourceVersion: tutorResponse.usedAiModel ? "ai-grounded" : "retrieval-only",
         sourceSnapshot: citationText || tutorResponse.answer.slice(0, 400),
-      }).catch(() => {});
-    }
+      },
+      { isSignedIn: Boolean(session) }
+    );
     setTutorSavedToVault(true);
     window.setTimeout(() => setTutorSavedToVault(false), 2200);
   };
@@ -739,8 +729,7 @@ export default function ProjectWorkspacePanel({
 
   const handleAskTutorFromContext = (questionText: string, modId?: string) => {
     const resolvedModId = modId || activeTargetModuleId || "";
-    const unlockedSet = new Set(["m1", ...(session?.unlockedModuleIds ?? [])]);
-    setTutorModuleId(hasPaidAccess || unlockedSet.has(resolvedModId) ? resolvedModId : "");
+    setTutorModuleId(accessPolicy.canAccessModule(resolvedModId) ? resolvedModId : "");
     setTutorQuestion(questionText);
     setTutorError(null);
     setTutorResponse(null);
@@ -760,8 +749,7 @@ export default function ProjectWorkspacePanel({
       return;
     }
     if (step.targetAction === "tutor") {
-      const unlockedSet = new Set(["m1", ...(session?.unlockedModuleIds ?? [])]);
-      if (!tutorModuleId && (hasPaidAccess || unlockedSet.has(activeTargetModuleId))) {
+      if (!tutorModuleId && accessPolicy.canAccessModule(activeTargetModuleId)) {
         setTutorModuleId(activeTargetModuleId);
       }
     }
@@ -1477,6 +1465,114 @@ export default function ProjectWorkspacePanel({
                       </div>
                     </div>
 
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono text-slate-600">
+                          编写边界与约束规则时，可随时从个人知识库调取已整理的规范或避坑条款
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!vaultRefOpen) {
+                              setVaultRefItems(
+                                loadLocalPersonalVault().filter((i) => !i.archived)
+                              );
+                            }
+                            setVaultRefOpen((prev) => !prev);
+                          }}
+                          className="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <NotebookPen className="w-3.5 h-3.5" />
+                          <span>{vaultRefOpen ? "收起我的知识库速查" : "从我的知识库引用规则"}</span>
+                        </button>
+                      </div>
+
+                      {vaultRefOpen && (
+                        <div className="p-3 rounded-xl bg-slate-50 border border-sky-200 space-y-2.5 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <input
+                              type="search"
+                              value={vaultRefQuery}
+                              onChange={(e) => setVaultRefQuery(e.target.value)}
+                              placeholder="搜索我的知识库标题、模块（如 M4）或关键词..."
+                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900"
+                            />
+                            <span className="text-[11px] font-mono text-slate-500">
+                              共 {vaultRefItems.length} 条可用
+                            </span>
+                          </div>
+                          {vaultRefItems.length === 0 ? (
+                            <div className="text-slate-500 py-2">
+                              我的知识库暂无条目，可先在课程或教师库中收藏规范。
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-56 overflow-y-auto custom-scrollbar">
+                              {vaultRefItems
+                                .filter((item) => {
+                                  const q = vaultRefQuery.trim().toLowerCase();
+                                  if (!q) return true;
+                                  return `${item.title} ${item.moduleCode} ${item.personalNotes} ${item.tags.join(" ")}`
+                                    .toLowerCase()
+                                    .includes(q);
+                                })
+                                .slice(0, 12)
+                                .map((item) => {
+                                  const snippet = (item.personalNotes || item.sourceSnapshot || item.title)
+                                    .trim()
+                                    .slice(0, 240);
+                                  return (
+                                    <div
+                                      key={item.id}
+                                      className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5 flex flex-col justify-between"
+                                    >
+                                      <div>
+                                        <div className="font-mono text-[10px] text-sky-700">
+                                          {item.moduleCode} · {item.tags.slice(0, 2).join(" / ") || "个人笔记"}
+                                        </div>
+                                        <div className="font-semibold text-slate-900 line-clamp-1">
+                                          {item.title}
+                                        </div>
+                                        <div className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">
+                                          {snippet}
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center justify-end gap-1.5 pt-1">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setWsSpec((prev) =>
+                                              prev.trim()
+                                                ? `${prev.trim()}\n\n- [${item.moduleCode}] ${item.title}: ${snippet}`
+                                                : `- [${item.moduleCode}] ${item.title}: ${snippet}`
+                                            )
+                                          }
+                                          className="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[10px] text-sky-800 cursor-pointer"
+                                        >
+                                          插入 SPEC
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setWsRules((prev) =>
+                                              prev.trim()
+                                                ? `${prev.trim()}\n\n# ${item.title}\n- ${snippet}`
+                                                : `# ${item.title}\n- ${snippet}`
+                                            )
+                                          }
+                                          className="px-2 py-0.5 rounded bg-violet-50 hover:bg-violet-100 border border-violet-200 text-[10px] text-violet-800 cursor-pointer"
+                                        >
+                                          插入 Rules
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="block text-slate-700 font-medium">
@@ -1546,6 +1642,114 @@ export default function ProjectWorkspacePanel({
                       </div>
                     </div>
 
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono text-slate-600">
+                          编写边界与约束规则时，可随时从个人知识库调取已整理的规范或避坑条款
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!vaultRefOpen) {
+                              setVaultRefItems(
+                                loadLocalPersonalVault().filter((i) => !i.archived)
+                              );
+                            }
+                            setVaultRefOpen((prev) => !prev);
+                          }}
+                          className="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <NotebookPen className="w-3.5 h-3.5" />
+                          <span>{vaultRefOpen ? "收起我的知识库速查" : "从我的知识库引用规则"}</span>
+                        </button>
+                      </div>
+
+                      {vaultRefOpen && (
+                        <div className="p-3 rounded-xl bg-slate-50 border border-sky-200 space-y-2.5 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <input
+                              type="search"
+                              value={vaultRefQuery}
+                              onChange={(e) => setVaultRefQuery(e.target.value)}
+                              placeholder="搜索我的知识库标题、模块（如 M4）或关键词..."
+                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900"
+                            />
+                            <span className="text-[11px] font-mono text-slate-500">
+                              共 {vaultRefItems.length} 条可用
+                            </span>
+                          </div>
+                          {vaultRefItems.length === 0 ? (
+                            <div className="text-slate-500 py-2">
+                              我的知识库暂无条目，可先在课程或教师库中收藏规范。
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-56 overflow-y-auto custom-scrollbar">
+                              {vaultRefItems
+                                .filter((item) => {
+                                  const q = vaultRefQuery.trim().toLowerCase();
+                                  if (!q) return true;
+                                  return `${item.title} ${item.moduleCode} ${item.personalNotes} ${item.tags.join(" ")}`
+                                    .toLowerCase()
+                                    .includes(q);
+                                })
+                                .slice(0, 12)
+                                .map((item) => {
+                                  const snippet = (item.personalNotes || item.sourceSnapshot || item.title)
+                                    .trim()
+                                    .slice(0, 240);
+                                  return (
+                                    <div
+                                      key={item.id}
+                                      className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5 flex flex-col justify-between"
+                                    >
+                                      <div>
+                                        <div className="font-mono text-[10px] text-sky-700">
+                                          {item.moduleCode} · {item.tags.slice(0, 2).join(" / ") || "个人笔记"}
+                                        </div>
+                                        <div className="font-semibold text-slate-900 line-clamp-1">
+                                          {item.title}
+                                        </div>
+                                        <div className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">
+                                          {snippet}
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center justify-end gap-1.5 pt-1">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setWsSpec((prev) =>
+                                              prev.trim()
+                                                ? `${prev.trim()}\n\n- [${item.moduleCode}] ${item.title}: ${snippet}`
+                                                : `- [${item.moduleCode}] ${item.title}: ${snippet}`
+                                            )
+                                          }
+                                          className="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[10px] text-sky-800 cursor-pointer"
+                                        >
+                                          插入 SPEC
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setWsRules((prev) =>
+                                              prev.trim()
+                                                ? `${prev.trim()}\n\n# ${item.title}\n- ${snippet}`
+                                                : `# ${item.title}\n- ${snippet}`
+                                            )
+                                          }
+                                          className="px-2 py-0.5 rounded bg-violet-50 hover:bg-violet-100 border border-violet-200 text-[10px] text-violet-800 cursor-pointer"
+                                        >
+                                          插入 Rules
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="block text-slate-700 font-medium">
@@ -1569,6 +1773,114 @@ export default function ProjectWorkspacePanel({
                           className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 font-mono text-slate-900"
                         />
                       </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono text-slate-600">
+                          编写边界与约束规则时，可随时从个人知识库调取已整理的规范或避坑条款
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!vaultRefOpen) {
+                              setVaultRefItems(
+                                loadLocalPersonalVault().filter((i) => !i.archived)
+                              );
+                            }
+                            setVaultRefOpen((prev) => !prev);
+                          }}
+                          className="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <NotebookPen className="w-3.5 h-3.5" />
+                          <span>{vaultRefOpen ? "收起我的知识库速查" : "从我的知识库引用规则"}</span>
+                        </button>
+                      </div>
+
+                      {vaultRefOpen && (
+                        <div className="p-3 rounded-xl bg-slate-50 border border-sky-200 space-y-2.5 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <input
+                              type="search"
+                              value={vaultRefQuery}
+                              onChange={(e) => setVaultRefQuery(e.target.value)}
+                              placeholder="搜索我的知识库标题、模块（如 M4）或关键词..."
+                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900"
+                            />
+                            <span className="text-[11px] font-mono text-slate-500">
+                              共 {vaultRefItems.length} 条可用
+                            </span>
+                          </div>
+                          {vaultRefItems.length === 0 ? (
+                            <div className="text-slate-500 py-2">
+                              我的知识库暂无条目，可先在课程或教师库中收藏规范。
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-56 overflow-y-auto custom-scrollbar">
+                              {vaultRefItems
+                                .filter((item) => {
+                                  const q = vaultRefQuery.trim().toLowerCase();
+                                  if (!q) return true;
+                                  return `${item.title} ${item.moduleCode} ${item.personalNotes} ${item.tags.join(" ")}`
+                                    .toLowerCase()
+                                    .includes(q);
+                                })
+                                .slice(0, 12)
+                                .map((item) => {
+                                  const snippet = (item.personalNotes || item.sourceSnapshot || item.title)
+                                    .trim()
+                                    .slice(0, 240);
+                                  return (
+                                    <div
+                                      key={item.id}
+                                      className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5 flex flex-col justify-between"
+                                    >
+                                      <div>
+                                        <div className="font-mono text-[10px] text-sky-700">
+                                          {item.moduleCode} · {item.tags.slice(0, 2).join(" / ") || "个人笔记"}
+                                        </div>
+                                        <div className="font-semibold text-slate-900 line-clamp-1">
+                                          {item.title}
+                                        </div>
+                                        <div className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">
+                                          {snippet}
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center justify-end gap-1.5 pt-1">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setWsSpec((prev) =>
+                                              prev.trim()
+                                                ? `${prev.trim()}\n\n- [${item.moduleCode}] ${item.title}: ${snippet}`
+                                                : `- [${item.moduleCode}] ${item.title}: ${snippet}`
+                                            )
+                                          }
+                                          className="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[10px] text-sky-800 cursor-pointer"
+                                        >
+                                          插入 SPEC
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setWsRules((prev) =>
+                                              prev.trim()
+                                                ? `${prev.trim()}\n\n# ${item.title}\n- ${snippet}`
+                                                : `# ${item.title}\n- ${snippet}`
+                                            )
+                                          }
+                                          className="px-2 py-0.5 rounded bg-violet-50 hover:bg-violet-100 border border-violet-200 text-[10px] text-violet-800 cursor-pointer"
+                                        >
+                                          插入 Rules
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -2143,9 +2455,9 @@ export default function ProjectWorkspacePanel({
               >
                 <option value="">自动检索全部已解锁模块</option>
                 {COURSE_MODULES.map((m) => (
-                  <option key={m.id} value={m.id}>
+                  <option key={m.id} value={m.id} disabled={!accessPolicy.canAccessModule(m.id)}>
                     {m.code} · {m.title.replace(/^Module\s+[\w-]+:\s*/i, "")}
-                    {m.id !== "m1" && !hasPaidAccess ? " (需权益解锁)" : ""}
+                    {!accessPolicy.canAccessModule(m.id) ? " (需权益解锁)" : ""}
                   </option>
                 ))}
               </select>
@@ -2311,7 +2623,21 @@ export default function ProjectWorkspacePanel({
                                   })
                                 );
                               } else if (cit.sourceKind === "personal_vault") {
-                                window.dispatchEvent(new CustomEvent("app:open-vault"));
+                                const itemId = cit.sourceId.replace(/^vault:/, "");
+                                window.dispatchEvent(
+                                  new CustomEvent("app:open-vault", { detail: { itemId } })
+                                );
+                              } else if (cit.sourceUrl?.includes("view=knowledge")) {
+                                const queryPart = cit.sourceUrl.split("?")[1] || "";
+                                const params = new URLSearchParams(queryPart);
+                                window.dispatchEvent(
+                                  new CustomEvent("app:open-knowledge", {
+                                    detail: {
+                                      entryId: params.get("entry") || cit.sourceId,
+                                      moduleCode: cit.moduleId?.toUpperCase(),
+                                    },
+                                  })
+                                );
                               } else {
                                 onOpenModule(cit.moduleId, cit.unitId);
                               }
@@ -2390,9 +2716,9 @@ export default function ProjectWorkspacePanel({
                 className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-sky-600"
               >
                 {COURSE_MODULES.map((m) => (
-                  <option key={m.id} value={m.id}>
+                  <option key={m.id} value={m.id} disabled={!accessPolicy.canAccessModule(m.id)}>
                     {m.code} · {m.title.replace(/^Module\s+[\w-]+:\s*/i, "")}
-                    {m.id !== "m1" && !hasPaidAccess ? " (需权益)" : ""}
+                    {!accessPolicy.canAccessModule(m.id) ? " (需权益)" : ""}
                   </option>
                 ))}
               </select>

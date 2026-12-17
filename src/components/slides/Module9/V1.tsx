@@ -40,7 +40,7 @@ export default function V1() {
             </div>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+          <h1 className="slide-title font-bold text-white mb-4 leading-tight">
             看懂 Cursor 刚刚生成的每一行工具：<br />
             <span className="text-gemini-cyan">餐厅三层架构</span>与三大原生语言
           </h1>
@@ -94,7 +94,7 @@ export default function V1() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             CHAPTER 2 &amp; CHAPTER 5 · 为什么 AI 默认选这两件套？
           </div>
-          <h2 className="text-3xl font-bold text-white mb-6">
+          <h2 className="slide-section font-bold text-white mb-6">
             2026 工业共识：TypeScript（85%）× Tailwind CSS（55%）
           </h2>
 

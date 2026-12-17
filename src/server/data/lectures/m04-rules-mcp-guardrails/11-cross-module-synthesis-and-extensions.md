@@ -35,3 +35,21 @@ chapterTitle: "11 · 前后模块串讲与进阶扩展"
 **跨模块综合检验建议**：`M4` 将团队与个人在 `M1`、`M2` 踩坑形成的经验转化成工程持久化硬护栏，并与 `M5` 测试断言组成防越界双保险。
 ::::
 :::
+
+:::concept{id="m4-concept-ce-synthesis" requiresPriorHookId="m4-hook-rules-clash"}
+::::slot{type="narrative"}
+### Coding Everything · 串讲收口与源知识库（CE_SYNTHESIS_KB）
+
+- **下游衔接**：M5 DoD 验真
+- **外脑 artefact**：`SOCRATIC_PACK.md`
+- **源知识库**：`src/server/data/lectures/_source-kb/m4/links.md`（付费论文/商业书仅 URL；OA/官方/GitHub 可本地打开）
+- **冷却脱 AI**：合上提示词，口述本模块主攻闸门、一条可跑验真命令、一件必须人拍板事项
+
+刷新知识库：`node scripts/build-module-source-kb-seed.mjs && node scripts/fetch-module-source-kb.mjs`
+::::
+
+::::slot{type="extension" audience="all"}
+把本模块 `links.md` 里至少 1 条官方文或 OA 论文对照读完，在个人外脑记 3 条可迁移规则（禁止抄 CoT 进 `.mdc`）。
+::::
+:::
+

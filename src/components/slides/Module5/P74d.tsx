@@ -87,6 +87,12 @@ export default function P74d() {
           "先过 lint + tsc 静态门禁：立即抓出未处理的 undefined 返回分支与类型漂移。",
           "再过 unit + integration：单元测试校验浮点/负数边界，集成测试不 mock 校验中间件直测 /api/checkout。",
           "发现 400 状态码遗漏后修复实现，并全量重跑 1–4 步复测绿灯后记录 Fix Log。",
+          "自愈超过 2–3 轮仍失败 → HITL，禁止改断言凑绿。",
+        ],
+        checkpoints: [
+          "门禁命令可一键复制；",
+          "集成测试未 mock 掉鉴权；",
+          "Fix Log 写清失败原因与复测结果。",
         ],
         snippetLabel: "防 Reward Hacking 的多层门禁命令",
         snippet: `npm run lint && npx tsc --noEmit
@@ -101,6 +107,12 @@ npm run build # 任一步非 0 退出则打回修实现再重跑全链`,
           "为了消除红色报错，Agent 在关键接口对象强行加上 as any 与 @ts-ignore。",
           "集成测试把核心鉴权函数整个 vi.mock 掉永远返回 true，或把失败断言改成 expect(true).toBe(true)。",
           "未跑最终 npm run build，结果存在仅在生产构建才暴露的循环依赖与导入错误。",
+          "对话里宣称「全部测试已通过」，实际只跑了被掏空的单测。",
+        ],
+        checkpoints: [
+          "Diff 出现 as any / 弱断言；",
+          "鉴权被 mock 成恒真；",
+          "没有 build 退出码证据。",
         ],
         snippetLabel: "伪装过关的 Reward Hacking 代码 Diff",
         snippet: `// 表面看测试全绿，实则核心安全校验已被架空

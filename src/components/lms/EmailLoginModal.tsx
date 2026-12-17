@@ -13,9 +13,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import { ApiError } from "@/lib/apiClient";
+import NativeDialog from "@/shared/ui/NativeDialog";
 
 export type AuthModalMode = "login" | "register";
-type LoginChannel = "phone" | "email";
+type LoginChannel = "phone" | "email" | "password";
 
 interface EmailLoginModalProps {
   open: boolean;
@@ -33,7 +34,10 @@ export default function EmailLoginModal({
     verifyEmailOtp,
     requestPhoneOtp,
     verifyPhoneOtp,
+    registerWithPassword,
+    loginWithPassword,
     signInWithGoogle,
+    ensureFirebase,
     authError,
     clearAuthError,
   } = useAuth();
@@ -45,6 +49,8 @@ export default function EmailLoginModal({
   const [phoneInput, setPhoneInput] = useState("");
   const [maskedPhoneLabel, setMaskedPhoneLabel] = useState("");
   const [emailInput, setEmailInput] = useState("");
+  const [usernameInput, setUsernameInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
   const [codeInput, setCodeInput] = useState("");
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -65,6 +71,12 @@ export default function EmailLoginModal({
     setDevPreviewCode(null);
     clearAuthError();
   }, [open, initialMode, clearAuthError]);
+
+  // Prewarm Firebase while the login dialog is open so the Google popup is not delayed
+  // (and blocked) by a dynamic import after the click.
+  useEffect(() => {
+    if (open) void ensureFirebase().catch(() => undefined);
+  }, [open, ensureFirebase]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -140,6 +152,32 @@ export default function EmailLoginModal({
       ? { mode: "register" as const, displayName: cleanedName }
       : { mode: "login" as const };
 
+    if (channel === "password") {
+      const targetUsername = usernameInput.trim();
+      if (!targetUsername || !passwordInput) return;
+      setSubmitting(true);
+      try {
+        if (isRegister) {
+          await registerWithPassword({
+            username: targetUsername,
+            password: passwordInput,
+            displayName: cleanedName,
+          });
+        } else {
+          await loginWithPassword({
+            username: targetUsername,
+            password: passwordInput,
+          });
+        }
+        onClose();
+      } catch (err) {
+        setErrorCode(err instanceof ApiError ? (err.code ?? null) : null);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     if (channel === "phone") {
       const targetPhone = phoneInput.trim();
       if (!targetPhone) return;
@@ -202,6 +240,32 @@ export default function EmailLoginModal({
       ? { mode: "register" as const, displayName: cleanedName }
       : { mode: "login" as const };
 
+    if (channel === "password") {
+      const targetUsername = usernameInput.trim();
+      if (!targetUsername || !passwordInput) return;
+      setSubmitting(true);
+      try {
+        if (isRegister) {
+          await registerWithPassword({
+            username: targetUsername,
+            password: passwordInput,
+            displayName: cleanedName,
+          });
+        } else {
+          await loginWithPassword({
+            username: targetUsername,
+            password: passwordInput,
+          });
+        }
+        onClose();
+      } catch (err) {
+        setErrorCode(err instanceof ApiError ? (err.code ?? null) : null);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     try {
       if (channel === "phone") {
         const targetPhone = phoneInput.trim();
@@ -233,13 +297,13 @@ export default function EmailLoginModal({
     channel === "phone" ? maskedPhoneLabel || phoneInput.trim() : emailInput.trim();
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={isRegister ? "注册账号" : "账号登录"}
+    <NativeDialog
+      open={open}
+      onClose={handleClose}
+      ariaLabel={isRegister ? "注册账号" : "账号登录"}
+      className="max-w-md overflow-y-auto"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 space-y-5 text-xs text-slate-900 shadow-2xl">
+      <div className="p-6 space-y-5 text-xs text-slate-900">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-3.5">
           <div>
             <div className="text-[11px] font-mono text-sky-700 tracking-tight">
@@ -301,12 +365,12 @@ export default function EmailLoginModal({
           </button>
         </div>
 
-        {/* Channel Switcher: Phone vs Email */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-50 border border-slate-200">
+        {/* Channel Switcher: Phone vs Email vs Password */}
+        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-50 border border-slate-200">
           <button
             type="button"
             onClick={() => switchChannel("phone")}
-            className={`py-2 px-3 rounded-lg font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`py-2 px-2 rounded-lg font-medium inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
               channel === "phone"
                 ? "bg-sky-700 text-white font-semibold shadow-sm"
                 : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
@@ -318,7 +382,7 @@ export default function EmailLoginModal({
           <button
             type="button"
             onClick={() => switchChannel("email")}
-            className={`py-2 px-3 rounded-lg font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`py-2 px-2 rounded-lg font-medium inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
               channel === "email"
                 ? "bg-sky-700 text-white font-semibold shadow-sm"
                 : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
@@ -326,6 +390,18 @@ export default function EmailLoginModal({
           >
             <Mail className="w-3.5 h-3.5" />
             <span>邮箱验证码</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => switchChannel("password")}
+            className={`py-2 px-2 rounded-lg font-medium inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+              channel === "password"
+                ? "bg-sky-700 text-white font-semibold shadow-sm"
+                : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+            }`}
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>账号密码</span>
           </button>
         </div>
 
@@ -372,7 +448,7 @@ export default function EmailLoginModal({
                     : "输入已注册手机号获取 6 位短信验证码，登录后可恢复学习进度与定制项目记录。"}
                 </p>
               </div>
-            ) : (
+            ) : channel === "email" ? (
               <div className="space-y-1.5">
                 <label className="block text-slate-700 font-medium">电子邮箱地址 *</label>
                 <div className="relative">
@@ -392,6 +468,43 @@ export default function EmailLoginModal({
                     ? "系统将向该邮箱发送 6 位注册验证码，校验通过后立即开通工作台与个人知识库。"
                     : "输入已注册邮箱获取 6 位验证码，校验通过后签发当前会话并同步学习记录。"}
                 </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <label className="block text-slate-700 font-medium">用户名 *</label>
+                  <div className="relative">
+                    <UserRound className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      autoComplete="username"
+                      required
+                      minLength={3}
+                      maxLength={32}
+                      value={usernameInput}
+                      onChange={(e) => setUsernameInput(e.target.value)}
+                      placeholder="3 至 32 位字母、数字或下划线"
+                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-600"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-slate-700 font-medium">密码 *</label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="password"
+                      autoComplete={isRegister ? "new-password" : "current-password"}
+                      required
+                      minLength={6}
+                      maxLength={128}
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      placeholder="至少 6 位字符"
+                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-600"
+                    />
+                  </div>
+                </div>
               </div>
             )}
 
@@ -438,18 +551,32 @@ export default function EmailLoginModal({
                 type="submit"
                 disabled={
                   submitting ||
-                  (channel === "phone" ? !phoneInput.trim() : !emailInput.trim())
+                  (channel === "phone"
+                    ? !phoneInput.trim()
+                    : channel === "email"
+                    ? !emailInput.trim()
+                    : !usernameInput.trim() || !passwordInput)
                 }
                 className="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm transition-colors"
               >
                 {channel === "phone" ? (
                   <Smartphone className="w-4 h-4" />
-                ) : (
+                ) : channel === "email" ? (
                   <Mail className="w-4 h-4" />
+                ) : (
+                  <KeyRound className="w-4 h-4" />
                 )}
                 <span>
                   {submitting
-                    ? "正在发送验证码..."
+                    ? channel === "password"
+                      ? isRegister
+                        ? "正在注册..."
+                        : "正在登录..."
+                      : "正在发送验证码..."
+                    : channel === "password"
+                    ? isRegister
+                      ? "注册并登录"
+                      : "立即登录"
                     : isRegister
                     ? channel === "phone"
                       ? "获取 6 位注册短信验证码"
@@ -470,11 +597,25 @@ export default function EmailLoginModal({
 
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => {
-                  void signInWithGoogle();
-                  onClose();
+                  void (async () => {
+                    setLocalError(null);
+                    setSubmitting(true);
+                    try {
+                      await signInWithGoogle();
+                      onClose();
+                    } catch (err) {
+                      const msg = err instanceof Error ? err.message : "Google 登录失败，请重试。";
+                      if (!msg.includes("popup-closed-by-user")) {
+                        setLocalError(msg);
+                      }
+                    } finally {
+                      setSubmitting(false);
+                    }
+                  })();
                 }}
-                className="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
               >
                 <LogIn className="w-4 h-4 text-sky-700" />
                 <span>
@@ -577,6 +718,6 @@ export default function EmailLoginModal({
           </form>
         )}
       </div>
-    </div>
+    </NativeDialog>
   );
 }

@@ -1,9 +1,10 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express, { type Request, type Response } from "express";
 import { put } from "@vercel/blob";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "../db/index.ts";
+import { db, PostgresConfigError } from "../db/index.ts";
 import {
   cohortEnrollments,
   cohortInstructors,
@@ -34,7 +35,9 @@ import {
   requireAuth,
 } from "./auth.ts";
 import { resolveUserEntitlementSnapshot } from "./services/entitlementService.ts";
-import { AI_MODEL_ID, checkAndRunGuardedAiCall } from "./services/aiService.ts";
+import { getRequestAccessPolicy } from "./middleware/accessPolicy.ts";
+import { sendJsonWithEtag } from "./middleware/httpCache.ts";
+import { checkAndRunGuardedAiCall } from "./services/aiService.ts";
 import {
   requestEmailOtp,
   verifyEmailOtpAndLogin,
@@ -58,6 +61,11 @@ import {
   verifyWebhookSignature,
 } from "./services/billingService.ts";
 import { ensureCatalogSeeded } from "./services/catalogSeed.ts";
+import { getBlobReadWriteToken } from "./config/blob.ts";
+import { securityHeaders } from "./middleware/securityHeaders.ts";
+import { healthRouter } from "./routes/health.ts";
+import { blueprintsRouter } from "./routes/blueprints.ts";
+import { mcpRouter } from "./routes/mcp.ts";
 import {
   assignInstructorToCohort,
   createOrResubmitLearnerWork,
@@ -101,6 +109,7 @@ import {
   runDeterministicStaticAudit,
 } from "./services/staticAuditService.ts";
 import { askCourseGroundedTutor } from "./services/tutorService.ts";
+import { loginWithPassword, registerWithPassword } from "./services/passwordAuthService.ts";
 import {
   CASE_STUDY_RECORDS,
   CORE_TEACHING_FLOW_STEPS,
@@ -115,25 +124,12 @@ import {
   listInstructorConsentedDiagnostics,
   listUserDiagnosticAssessments,
   listUserPortfolioConsents,
+  confirmQuestionMastery,
   recordQuestionReassessment,
   updateDiagnosticConsent,
   upsertPortfolioConsent,
 } from "./services/diagnosisService.ts";
 import { caseShowcaseConsents } from "../db/schema.ts";
-import {
-  createDraftBlueprintVersion,
-  getBlueprintDetailForModule,
-  getBlueprintVersionForStaffExport,
-  getPublishedBlueprintForStaffExport,
-  listPublishedBlueprints,
-  publishBlueprintVersion,
-  runAndSaveBlueprintQualityAudit,
-  updateDraftBlueprintVersion,
-} from "./services/blueprintService.ts";
-import {
-  generateBlueprintPptxBuffer,
-  sanitizePptxFilename,
-} from "./services/pptxExportService.ts";
 import {
   getActiveClassroomSession,
   getClassroomLiveTelemetry,
@@ -144,14 +140,14 @@ import {
   submitLearnerPhaseCheckin,
   upsertLiveClassroomSession,
 } from "./services/classroomService.ts";
-import type { LessonBlueprintPayload } from "../data/lessonBlueprints.ts";
 import {
   auditBlogSeoAndGeo,
   parseImportedBlogBundle,
   parseMarkdownWithFrontmatter,
 } from "../data/blogSeoAndImport.ts";
 import {
-  buildBlogPostShareHtml,
+  buildBlogPostMarkdownTwin,
+  buildBlogPostServerHtml,
   buildJsonFeed,
   buildLlmsFullTxt,
   buildLlmsTxt,
@@ -175,11 +171,30 @@ import {
   upsertBlogPostToDb,
 } from "./services/blogService.ts";
 import {
+  BLOG_EVENT_TYPES,
+  exportBlogSubscribersCsv,
+  listBlogEventAggregates,
+  recordBlogEvent,
+  unsubscribeBlogByToken,
+  upsertBlogSubscriber,
+  type BlogSubscriberFrequency,
+} from "./services/blogEngagementService.ts";
+import {
+  buildBlogActorJson,
+  buildBlogNoteJson,
+  buildBlogOutboxJson,
+  buildWebfingerResource,
+  handleActivityPubInboxPayload,
+} from "./services/activityPubService.ts";
+import { checkSimpleRateLimit, getRequestRateLimitKey } from "./utils/simpleRateLimit.ts";
+import {
   applyVaultProposal,
   batchImportUserVaultItems,
   deleteUserVaultItem,
+  dismissVaultProposal,
   exportUserVaultBundle,
   generateVaultOrganizerProposals,
+  getTeacherKbUsageStats,
   listUserVaultItems,
   listUserVaultProposals,
   resolveVaultSourceUpdate,
@@ -213,6 +228,7 @@ import {
   runM1KernelTddInvariants,
 } from "../data/livingCourseware.ts";
 import {
+  COGNITIVE_DEBT_HIGH_RISK_THRESHOLD,
   getInstructorCognitiveFogOverview,
   getLearnerLivingStateBundle,
   recordSamplingStepAndEvaluateIaif,
@@ -226,7 +242,6 @@ import {
   commitLecturePrior,
   exportLectureArtifactForViewer,
   getAuthorizedLectureMd,
-  getCoursewareMcpCatalog,
   ingestBookIndexEntry,
   listAndSeedEvidencePatches,
   markBookTombstoneAndScanImpact,
@@ -258,6 +273,14 @@ interface RawBodyRequest extends Request {
 
 export const app = express();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+/** OA / official mirrors under lectures/_source-kb — classroom browser links. */
+const sourceKbStaticDir = path.resolve(__dirname, "data/lectures/_source-kb");
+
+// Security headers (CSP enforce in production, report-only elsewhere; see middleware/securityHeaders.ts).
+app.use(securityHeaders());
+
 app.use(
   express.json({
     limit: "6mb",
@@ -267,38 +290,34 @@ app.use(
   })
 );
 
-function getBlobReadWriteToken(): string | undefined {
-  return process.env.AICODING_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN;
-}
+// Health + CSP report routes live in ./routes/health.ts
+app.use(healthRouter);
 
-app.get("/api/health", async (req: Request, res: Response) => {
-  let dbOk: boolean | undefined;
-  if (req.query.db === "1") {
-    try {
-      await db.execute(sql`select 1`);
-      dbOk = true;
-    } catch (err) {
-      console.error("[/api/health] DB probe failed:", err);
-      dbOk = false;
-    }
-  }
-  res.json({
-    ok: true,
-    ...(dbOk !== undefined ? { dbOk } : {}),
-    model: AI_MODEL_ID,
-    hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
-    blobUploadEnabled: Boolean(getBlobReadWriteToken()),
-    curriculumVersion: CURRICULUM_VERSION,
-  });
-});
+// Local source-KB PDFs / markdown snapshots (OA + public docs only; no paid books).
+app.use(
+  "/source-kb",
+  express.static(sourceKbStaticDir, {
+    index: false,
+    fallthrough: true,
+    maxAge: process.env.NODE_ENV === "production" ? "1d" : 0,
+  })
+);
 
 // Public catalog & pricing endpoint
 app.get("/api/catalog", optionalAuth, async (req: AuthedRequest, res: Response) => {
   try {
-    const [catalog, accessSnapshot] = await Promise.all([
-      getPublicCatalogProducts(),
-      resolveUserEntitlementSnapshot(req.authContext),
-    ]);
+    let catalog: Awaited<ReturnType<typeof getPublicCatalogProducts>> & { dbAvailable?: boolean };
+    try {
+      catalog = { ...(await getPublicCatalogProducts()), dbAvailable: true };
+    } catch (dbErr) {
+      if (dbErr instanceof PostgresConfigError) {
+        console.warn("[/api/catalog] Postgres not configured, returning static curriculum only.");
+      } else {
+        console.warn("[/api/catalog] DB unavailable, returning static curriculum only:", dbErr instanceof Error ? dbErr.message : dbErr);
+      }
+      catalog = { products: [], activeCohorts: [], dbAvailable: false };
+    }
+    const accessSnapshot = await getRequestAccessPolicy(req);
     const overview = getPublicCurriculumOverview((moduleId) =>
       accessSnapshot.hasModuleAccess(moduleId)
     );
@@ -493,6 +512,50 @@ app.post("/api/auth/login-email", (_req: Request, res: Response) => {
   res.status(410).json({
     error: "邮箱直连登录已升级为 6 位验证码校验，请通过 /api/auth/email/request-otp 或手机验证码完成登录。",
   });
+});
+
+const passwordAuthSchema = z.object({
+  username: z.string().trim().min(3, "用户名至少 3 个字符").max(32, "用户名最多 32 个字符"),
+  password: z.string().min(6, "密码至少 6 个字符").max(128, "密码最多 128 个字符"),
+  displayName: z.string().trim().max(40).optional(),
+});
+
+app.post("/api/auth/password/register", async (req: Request, res: Response) => {
+  const parsed = passwordAuthSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "账号或密码格式无效。" });
+    return;
+  }
+  try {
+    const result = await registerWithPassword(parsed.data);
+    if (result.ok === false) {
+      res.status(result.status).json({ error: result.error, code: result.code });
+      return;
+    }
+    res.status(201).json(result);
+  } catch (err) {
+    console.error("[/api/auth/password/register] error:", err);
+    res.status(500).json({ error: "账号注册失败，请确认数据库已配置并执行迁移。" });
+  }
+});
+
+app.post("/api/auth/password/login", async (req: Request, res: Response) => {
+  const parsed = passwordAuthSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "请输入有效的用户名和密码。" });
+    return;
+  }
+  try {
+    const result = await loginWithPassword(parsed.data);
+    if (result.ok === false) {
+      res.status(result.status).json({ error: result.error, code: result.code });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error("[/api/auth/password/login] error:", err);
+    res.status(500).json({ error: "账号登录失败，请确认数据库已配置并执行迁移。" });
+  }
 });
 
 // Current authenticated user session, roles, scoped entitlements & initial admin claim eligibility
@@ -1335,7 +1398,7 @@ app.post("/api/submissions", requireAuth, async (req: AuthedRequest, res: Respon
     return;
   }
   try {
-    const snapshot = await resolveUserEntitlementSnapshot(req.authContext);
+    const snapshot = await getRequestAccessPolicy(req);
     const hasModuleAccess = snapshot.hasModuleAccess(parsed.data.moduleId);
     const cohortPolicy = snapshot.canSubmitToCohort(parsed.data.cohortId);
     const result = await createOrResubmitLearnerWork({
@@ -1415,7 +1478,7 @@ app.post("/api/projects/workspaces", requireAuth, async (req: AuthedRequest, res
   }
   try {
     if (parsed.data.cohortId) {
-      const snapshot = await resolveUserEntitlementSnapshot(req.authContext);
+      const snapshot = await getRequestAccessPolicy(req);
       const cohortPolicy = snapshot.canSubmitToCohort(parsed.data.cohortId);
       if (!cohortPolicy.allowed) {
         res.status(403).json({
@@ -1637,7 +1700,7 @@ app.post("/api/tutor/ask", optionalAuth, async (req: AuthedRequest, res: Respons
     return;
   }
   try {
-    const snapshot = await resolveUserEntitlementSnapshot(req.authContext);
+    const snapshot = await getRequestAccessPolicy(req);
     const result = await askCourseGroundedTutor({
       userId: req.authContext?.user.id ?? null,
       question: parsed.data.question,
@@ -1712,7 +1775,7 @@ app.post(
       return;
     }
     try {
-      const snapshot = await resolveUserEntitlementSnapshot(req.authContext);
+      const snapshot = await getRequestAccessPolicy(req);
       const result = await submitExamStepAnswer({
         userId: req.authContext!.user.id,
         sessionId,
@@ -1944,6 +2007,16 @@ app.post(
           })
           .onConflictDoNothing();
       } else {
+        if (parsed.data.role === "admin") {
+          const [{ count: adminCount }] = await db
+            .select({ count: sql<number>`count(*)::int` })
+            .from(userRoles)
+            .where(eq(userRoles.role, "admin"));
+          if (adminCount <= 1) {
+            res.status(400).json({ error: "不能移除系统中的最后一位管理员。" });
+            return;
+          }
+        }
         await db
           .delete(userRoles)
           .where(
@@ -2544,20 +2617,20 @@ ${constraintsText}`;
 
 // Public Case Library & Consented Showcase Boundary (never leaks workspace files or private exam records)
 app.get("/api/cases", async (_req: Request, res: Response) => {
+  let publicHighlights: Awaited<ReturnType<typeof listApprovedPublicPortfolioHighlights>> = [];
   try {
-    const publicHighlights = await listApprovedPublicPortfolioHighlights();
-    res.json({
-      ok: true,
-      cases: CASE_STUDY_RECORDS,
-      designPatterns: DESIGN_PATTERN_LINES,
-      patternReflectionQuestions: PATTERN_REFLECTION_QUESTIONS,
-      teachingFlowSteps: CORE_TEACHING_FLOW_STEPS,
-      publicPortfolioHighlights: publicHighlights,
-    });
+    publicHighlights = await listApprovedPublicPortfolioHighlights();
   } catch (err) {
-    console.error("[/api/cases GET] error:", err);
-    res.status(500).json({ error: "加载公开案例库失败。" });
+    console.warn("[/api/cases GET] DB unavailable, returning static cases only:", err instanceof Error ? err.message : err);
   }
+  res.json({
+    ok: true,
+    cases: CASE_STUDY_RECORDS,
+    designPatterns: DESIGN_PATTERN_LINES,
+    patternReflectionQuestions: PATTERN_REFLECTION_QUESTIONS,
+    teachingFlowSteps: CORE_TEACHING_FLOW_STEPS,
+    publicPortfolioHighlights: publicHighlights,
+  });
 });
 
 // KeyMaster Learning Diagnosis & Exam Archive (strictly separated from quiz_attempts / exam_sessions)
@@ -2677,6 +2750,38 @@ app.post(
 const consentToggleSchema = z.object({
   consentSharedWithInstructor: z.boolean(),
 });
+
+const confirmMasterySchema = z.object({
+  note: z.string().trim().max(1000).optional(),
+});
+
+app.post(
+  "/api/diagnosis/questions/:questionId/confirm-mastery",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const questionId = Number(req.params.questionId);
+    const parsed = confirmMasterySchema.safeParse(req.body || {});
+    if (!Number.isInteger(questionId) || questionId <= 0 || !parsed.success) {
+      res.status(400).json({ error: "确认掌握参数无效。" });
+      return;
+    }
+    try {
+      const result = await confirmQuestionMastery({
+        userId: req.authContext!.user.id,
+        questionId,
+        note: parsed.data.note,
+      });
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
+        return;
+      }
+      res.json(result);
+    } catch (err) {
+      console.error("[/api/diagnosis/questions/:id/confirm-mastery] error:", err);
+      res.status(500).json({ error: "确认掌握失败。" });
+    }
+  }
+);
 
 app.patch(
   "/api/diagnosis/assessments/:assessmentId/consent",
@@ -2829,252 +2934,8 @@ app.patch(
   }
 );
 
-// Unified LessonBlueprint Read Endpoints (role-sanitized: strips instructorPrompt, speakerNotes & answerIndex for learners)
-app.get("/api/blueprints", optionalAuth, async (req: AuthedRequest, res: Response) => {
-  try {
-    const isStaff = canViewInstructorMaterials(req.authContext);
-    const items = await listPublishedBlueprints(isStaff);
-    res.json({ ok: true, blueprints: items });
-  } catch (err) {
-    console.error("[/api/blueprints GET] error:", err);
-    res.status(500).json({ error: "加载统一课程蓝图列表失败。" });
-  }
-});
-
-app.get("/api/blueprints/:moduleId", optionalAuth, async (req: AuthedRequest, res: Response) => {
-  const moduleId = String(req.params.moduleId || "").trim();
-  if (!moduleId) {
-    res.status(400).json({ error: "缺少模块 ID。" });
-    return;
-  }
-  try {
-    const isStaff = canViewInstructorMaterials(req.authContext);
-    const detail = await getBlueprintDetailForModule(moduleId, isStaff);
-    if (!detail) {
-      res.status(404).json({ error: "未找到对应模块的课程蓝图。" });
-      return;
-    }
-    res.json({ ok: true, ...detail });
-  } catch (err) {
-    console.error("[/api/blueprints/:moduleId GET] error:", err);
-    res.status(500).json({ error: "加载模块课程蓝图失败。" });
-  }
-});
-
-// Teacher-Controlled AI Content Production Pipeline (Draft -> Human Review -> 5-Gate Audit -> Publish / Rollback)
-const createDraftBlueprintSchema = z.object({
-  sourceNotes: z.string().max(4000).optional().default(""),
-  targetFocus: z.string().max(300).optional().default(""),
-  targetPhaseId: z.string().max(80).optional(),
-  useAiDraft: z.boolean().default(true),
-});
-
-app.post(
-  "/api/staff/blueprints/:moduleId/draft",
-  requireAuth,
-  async (req: AuthedRequest, res: Response) => {
-    if (!canViewInstructorMaterials(req.authContext)) {
-      res.status(403).json({ error: "仅授权讲师或教务管理员可创建课程蓝图草案。" });
-      return;
-    }
-    const parsed = createDraftBlueprintSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message || "草案参数无效。" });
-      return;
-    }
-    try {
-      const result = await createDraftBlueprintVersion({
-        moduleId: String(req.params.moduleId || "").trim(),
-        userId: req.authContext!.user.id,
-        ...parsed.data,
-      });
-      if (!result.ok) {
-        res.status(result.status).json({ error: result.error });
-        return;
-      }
-      res.status(201).json(result);
-    } catch (err) {
-      console.error("[/api/staff/blueprints/:moduleId/draft POST] error:", err);
-      res.status(500).json({ error: "创建蓝图草案版本失败。" });
-    }
-  }
-);
-
-const updateDraftBlueprintSchema = z.object({
-  payload: z.record(z.string(), z.unknown()).optional(),
-  lockedSections: z.array(z.string().max(80)).optional(),
-  changeSummary: z.string().max(400).optional(),
-  status: z.enum(["draft", "in_review"]).optional(),
-});
-
-app.patch(
-  "/api/staff/blueprint-versions/:versionId",
-  requireAuth,
-  async (req: AuthedRequest, res: Response) => {
-    if (!canViewInstructorMaterials(req.authContext)) {
-      res.status(403).json({ error: "仅授权讲师或教务管理员可审修蓝图草案。" });
-      return;
-    }
-    const versionId = Number(req.params.versionId);
-    const parsed = updateDraftBlueprintSchema.safeParse(req.body);
-    if (!Number.isInteger(versionId) || versionId <= 0 || !parsed.success) {
-      res.status(400).json({ error: "蓝图版本 ID 或修订参数无效。" });
-      return;
-    }
-    try {
-      const result = await updateDraftBlueprintVersion({
-        versionId,
-        userId: req.authContext!.user.id,
-        payload: parsed.data.payload as unknown as LessonBlueprintPayload | undefined,
-        lockedSections: parsed.data.lockedSections,
-        changeSummary: parsed.data.changeSummary,
-        status: parsed.data.status,
-      });
-      if (!result.ok) {
-        res.status(result.status).json({ error: result.error });
-        return;
-      }
-      res.json(result);
-    } catch (err) {
-      console.error("[/api/staff/blueprint-versions/:id PATCH] error:", err);
-      res.status(500).json({ error: "保存蓝图修订失败。" });
-    }
-  }
-);
-
-app.post(
-  "/api/staff/blueprint-versions/:versionId/audit",
-  requireAuth,
-  async (req: AuthedRequest, res: Response) => {
-    if (!canViewInstructorMaterials(req.authContext)) {
-      res.status(403).json({ error: "仅授权讲师或教务管理员可运行蓝图质量门禁。" });
-      return;
-    }
-    const versionId = Number(req.params.versionId);
-    if (!Number.isInteger(versionId) || versionId <= 0) {
-      res.status(400).json({ error: "蓝图版本 ID 无效。" });
-      return;
-    }
-    try {
-      const result = await runAndSaveBlueprintQualityAudit(versionId, req.authContext!.user.id);
-      if (!result.ok) {
-        res.status(result.status).json({ error: result.error });
-        return;
-      }
-      res.json(result);
-    } catch (err) {
-      console.error("[/api/staff/blueprint-versions/:id/audit POST] error:", err);
-      res.status(500).json({ error: "执行质量门禁检查失败。" });
-    }
-  }
-);
-
-app.post(
-  "/api/staff/blueprint-versions/:versionId/publish",
-  requireAuth,
-  async (req: AuthedRequest, res: Response) => {
-    if (!canViewInstructorMaterials(req.authContext)) {
-      res.status(403).json({ error: "仅授权讲师或教务管理员可发布或回滚课程蓝图。" });
-      return;
-    }
-    const versionId = Number(req.params.versionId);
-    if (!Number.isInteger(versionId) || versionId <= 0) {
-      res.status(400).json({ error: "蓝图版本 ID 无效。" });
-      return;
-    }
-    try {
-      const result = await publishBlueprintVersion(versionId, req.authContext!.user.id);
-      if (!result.ok) {
-        res.status(result.status).json({ error: result.error, report: result.report });
-        return;
-      }
-      res.json(result);
-    } catch (err) {
-      console.error("[/api/staff/blueprint-versions/:id/publish POST] error:", err);
-      res.status(500).json({ error: "发布蓝图版本失败。" });
-    }
-  }
-);
-
-app.get(
-  "/api/staff/blueprint-versions/:versionId/export-pptx",
-  requireAuth,
-  async (req: AuthedRequest, res: Response) => {
-    if (!canViewInstructorMaterials(req.authContext)) {
-      res.status(403).json({ error: "仅授权讲师或教务管理员可导出课程 PPTX 讲义包。" });
-      return;
-    }
-    const versionId = Number(req.params.versionId);
-    if (!Number.isInteger(versionId) || versionId <= 0) {
-      res.status(400).json({ error: "蓝图版本 ID 无效。" });
-      return;
-    }
-    try {
-      const record = await getBlueprintVersionForStaffExport(versionId);
-      if (!record) {
-        res.status(404).json({ error: "未找到对应的蓝图版本。" });
-        return;
-      }
-      const buffer = await generateBlueprintPptxBuffer({
-        payload: record.payload,
-        versionLabel: record.version.versionLabel,
-        auditSummary: record.auditSummary,
-        includeInstructorNotes: true,
-      });
-      const filename = sanitizePptxFilename(
-        record.payload.moduleId,
-        record.version.versionLabel
-      );
-      res.setHeader(
-        "Content-Type",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-      );
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      res.send(buffer);
-    } catch (err) {
-      console.error("[/api/staff/blueprint-versions/:id/export-pptx GET] error:", err);
-      res.status(500).json({ error: "导出可编辑 PPTX 失败。" });
-    }
-  }
-);
-
-app.get(
-  "/api/staff/blueprints/:moduleId/export-pptx",
-  requireAuth,
-  async (req: AuthedRequest, res: Response) => {
-    if (!canViewInstructorMaterials(req.authContext)) {
-      res.status(403).json({ error: "仅授权讲师或教务管理员可导出课程 PPTX 讲义包。" });
-      return;
-    }
-    const moduleId = String(req.params.moduleId || "").trim();
-    try {
-      const record = await getPublishedBlueprintForStaffExport(moduleId);
-      if (!record) {
-        res.status(404).json({ error: "未找到对应模块的已发布课程蓝图。" });
-        return;
-      }
-      const buffer = await generateBlueprintPptxBuffer({
-        payload: record.payload,
-        versionLabel: record.version.versionLabel,
-        auditSummary: record.auditSummary,
-        includeInstructorNotes: true,
-      });
-      const filename = sanitizePptxFilename(
-        record.payload.moduleId,
-        record.version.versionLabel
-      );
-      res.setHeader(
-        "Content-Type",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-      );
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      res.send(buffer);
-    } catch (err) {
-      console.error("[/api/staff/blueprints/:moduleId/export-pptx GET] error:", err);
-      res.status(500).json({ error: "导出模块 PPTX 失败。" });
-    }
-  }
-);
+// Lesson blueprint read + staff authoring/export routes live in ./routes/blueprints.ts
+app.use(blueprintsRouter);
 
 // Single Source of Truth: 3-State Orthogonal Progress, Stage Report & Participation Logging
 app.get("/api/progress/three-state", requireAuth, async (req: AuthedRequest, res: Response) => {
@@ -3093,7 +2954,7 @@ app.get("/api/progress/three-state", requireAuth, async (req: AuthedRequest, res
 
 app.get("/api/progress/stage-report", requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
-    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    const snapshot = await getRequestAccessPolicy(req);
     const data = await getUserStageProgressReport({
       userId: req.authContext!.user.id,
       learnerName: req.authContext!.user.displayName,
@@ -3287,7 +3148,7 @@ app.post("/api/classroom/checkin", requireAuth, async (req: AuthedRequest, res: 
     return;
   }
   try {
-    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    const snapshot = await getRequestAccessPolicy(req);
     if (!snapshot.hasModuleAccess(parsed.data.moduleId)) {
       res.status(403).json({
         error: "当前模块属于付费解锁课程（M1 可免费体验），请先开通会员或指导班权益后再提交课堂预测。",
@@ -3319,7 +3180,7 @@ app.post("/api/classroom/hint", requireAuth, async (req: AuthedRequest, res: Res
     return;
   }
   try {
-    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    const snapshot = await getRequestAccessPolicy(req);
     if (!snapshot.hasModuleAccess(parsed.data.moduleId)) {
       res.status(403).json({
         error: "当前模块属于付费解锁课程（M1 可免费体验），请先开通对应订阅或班期权益后再使用带出处 AI 提示。",
@@ -3403,14 +3264,263 @@ app.get("/rss.xml", async (req: Request, res: Response) => {
   }
 });
 
-app.get("/api/blog/feed.json", async (req: Request, res: Response) => {
+async function sendBlogJsonFeed(req: Request, res: Response) {
   try {
     const posts = await getAllBlogPostsMerged();
     res.setHeader("Content-Type", "application/feed+json; charset=utf-8");
     res.json(buildJsonFeed(resolveRequestBaseUrl(req), posts));
   } catch (err) {
-    console.error("[/api/blog/feed.json] error:", err);
+    console.error("[feed.json] error:", err);
     res.status(500).json({ error: "生成 JSON Feed 失败。" });
+  }
+}
+
+app.get("/feed.json", sendBlogJsonFeed);
+app.get("/api/blog/feed.json", sendBlogJsonFeed);
+
+// Blog subscribe, events & lightweight ActivityPub (P3)
+const blogSubscribeSchema = z.object({
+  email: z.string().trim().email("请填写有效邮箱").max(120),
+  frequency: z.enum(["weekly", "monthly", "breaking"]).optional().default("weekly"),
+  sourceSlug: z.string().trim().max(160).optional().default(""),
+});
+
+app.post("/api/blog/subscribe", async (req: Request, res: Response) => {
+  const rl = checkSimpleRateLimit(getRequestRateLimitKey(req, "blog-subscribe"), {
+    windowMs: 15 * 60 * 1000,
+    max: 12,
+  });
+  if (!rl.allowed) {
+    res.status(429).json({
+      error: "订阅请求过于频繁，请稍后再试。",
+      retryAfterSeconds: "retryAfterSeconds" in rl ? rl.retryAfterSeconds : 60,
+    });
+    return;
+  }
+  const parsed = blogSubscribeSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "订阅参数无效。" });
+    return;
+  }
+  try {
+    const sub = await upsertBlogSubscriber({
+      email: parsed.data.email,
+      frequency: parsed.data.frequency as BlogSubscriberFrequency,
+      sourceSlug: parsed.data.sourceSlug,
+    });
+    if (parsed.data.sourceSlug) {
+      await recordBlogEvent({
+        slug: parsed.data.sourceSlug,
+        eventType: "subscribe",
+      }).catch(() => null);
+    }
+    res.status(201).json({
+      ok: true,
+      subscriber: sub,
+      message:
+        "已登记订阅意向与频率。当前为名单登记（尚未开通自动发信）；开通后将按所选频率推送，并可一键退订。",
+    });
+  } catch (err) {
+    console.error("[/api/blog/subscribe POST] error:", err);
+    res.status(500).json({ error: "订阅失败，请稍后重试。" });
+  }
+});
+
+app.get("/api/blog/unsubscribe", async (req: Request, res: Response) => {
+  const token = typeof req.query.token === "string" ? req.query.token : "";
+  try {
+    const result = await unsubscribeBlogByToken(token);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    if (!result.ok) {
+      res.status(404).send(
+        "<!doctype html><html lang=\"zh-CN\"><body><p>退订链接无效或已过期。</p></body></html>"
+      );
+      return;
+    }
+    if (!result.already) {
+      await recordBlogEvent({
+        slug: (result.sourceSlug || "").trim() || "_newsletter",
+        eventType: "unsubscribe",
+      }).catch(() => null);
+    }
+    const msg = result.already ? "你此前已成功退订本专栏邮件。" : "已成功退订本专栏邮件更新。";
+    res.send(
+      `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><title>专栏退订</title></head><body><p>${msg}</p><p><a href="/blog">返回专栏首页</a></p></body></html>`
+    );
+  } catch (err) {
+    console.error("[/api/blog/unsubscribe GET] error:", err);
+    res.status(500).send("退订处理失败，请稍后重试。");
+  }
+});
+
+app.get("/api/blog/subscribers/export", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅主讲人或助教可导出订阅列表。" });
+    return;
+  }
+  try {
+    const csv = await exportBlogSubscribersCsv();
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="blog-subscribers-${new Date().toISOString().slice(0, 10)}.csv"`
+    );
+    res.send(csv);
+  } catch (err) {
+    console.error("[/api/blog/subscribers/export GET] error:", err);
+    res.status(500).json({ error: "导出订阅列表失败。" });
+  }
+});
+
+const blogEventSchema = z.object({
+  slug: z.string().trim().min(1).max(160),
+  eventType: z.enum(BLOG_EVENT_TYPES),
+  utmSource: z.string().trim().max(120).optional().default(""),
+});
+
+app.post("/api/blog/events", async (req: Request, res: Response) => {
+  const rl = checkSimpleRateLimit(getRequestRateLimitKey(req, "blog-events"), {
+    windowMs: 60 * 1000,
+    max: 120,
+  });
+  if (!rl.allowed) {
+    res.status(429).json({
+      error: "事件上报过于频繁。",
+      retryAfterSeconds: "retryAfterSeconds" in rl ? rl.retryAfterSeconds : 60,
+    });
+    return;
+  }
+  const parsed = blogEventSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "事件参数无效。" });
+    return;
+  }
+  try {
+    await recordBlogEvent(parsed.data);
+    res.status(202).json({ ok: true });
+  } catch (err) {
+    console.error("[/api/blog/events POST] error:", err);
+    res.status(500).json({ error: "记录事件失败。" });
+  }
+});
+
+app.get("/api/instructor/blog-events", requireAuth, async (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅教师端可查看专栏归因统计。" });
+    return;
+  }
+  const slug = typeof req.query.slug === "string" ? req.query.slug : undefined;
+  const sinceDays = Number(req.query.sinceDays);
+  try {
+    const aggregates = await listBlogEventAggregates({
+      slug,
+      sinceDays: Number.isFinite(sinceDays) && sinceDays > 0 ? sinceDays : 90,
+    });
+    res.json({ ok: true, sinceDays: Number.isFinite(sinceDays) && sinceDays > 0 ? sinceDays : 90, aggregates });
+  } catch (err) {
+    console.error("[/api/instructor/blog-events GET] error:", err);
+    res.status(500).json({ error: "加载专栏事件统计失败。" });
+  }
+});
+
+app.get("/.well-known/webfinger", (req: Request, res: Response) => {
+  const baseUrl = resolveRequestBaseUrl(req);
+  const host = (req.get("host") || "localhost").split(":")[0];
+  const resource = typeof req.query.resource === "string" ? req.query.resource.trim() : "";
+  const expected = `acct:blog@${host}`;
+  if (resource && resource !== expected) {
+    res.status(404).json({ error: "未找到该 ActivityPub 账号。" });
+    return;
+  }
+  res.setHeader("Content-Type", "application/jrd+json; charset=utf-8");
+  res.json(buildWebfingerResource(baseUrl, host));
+});
+
+app.get("/api/ap/actor", (req: Request, res: Response) => {
+  const baseUrl = resolveRequestBaseUrl(req);
+  res.setHeader("Content-Type", "application/activity+json; charset=utf-8");
+  res.json(buildBlogActorJson(baseUrl));
+});
+
+app.get("/api/ap/actor/followers", (req: Request, res: Response) => {
+  const baseUrl = resolveRequestBaseUrl(req).replace(/\/+$/, "");
+  res.setHeader("Content-Type", "application/activity+json; charset=utf-8");
+  res.json({
+    "@context": "https://www.w3.org/ns/activitystreams",
+    id: `${baseUrl}/api/ap/actor/followers`,
+    type: "OrderedCollection",
+    totalItems: 0,
+    orderedItems: [],
+    summary: "Followers collection is accepted but not publicly enumerated yet.",
+  });
+});
+
+app.get("/api/ap/actor/following", (req: Request, res: Response) => {
+  const baseUrl = resolveRequestBaseUrl(req).replace(/\/+$/, "");
+  res.setHeader("Content-Type", "application/activity+json; charset=utf-8");
+  res.json({
+    "@context": "https://www.w3.org/ns/activitystreams",
+    id: `${baseUrl}/api/ap/actor/following`,
+    type: "OrderedCollection",
+    totalItems: 0,
+    orderedItems: [],
+    summary: "Following collection is empty (outbound follow not enabled).",
+  });
+});
+
+app.get("/api/ap/outbox", async (req: Request, res: Response) => {
+  try {
+    const posts = await getAllBlogPostsMerged();
+    const baseUrl = resolveRequestBaseUrl(req);
+    res.setHeader("Content-Type", "application/activity+json; charset=utf-8");
+    res.json(buildBlogOutboxJson(baseUrl, posts));
+  } catch (err) {
+    console.error("[/api/ap/outbox GET] error:", err);
+    res.status(500).json({ error: "生成 ActivityPub outbox 失败。" });
+  }
+});
+
+app.get("/api/ap/notes/:slug", async (req: Request, res: Response) => {
+  const slug = String(req.params.slug || "").trim();
+  try {
+    const result = await getMergedBlogPostDetailForViewer({
+      slug,
+      isStaff: false,
+      previewRequested: false,
+    });
+    if (!result.found || result.forbidden || !result.post) {
+      res.status(404).json({ error: "未找到已发布的专栏活动对象。" });
+      return;
+    }
+    const baseUrl = resolveRequestBaseUrl(req);
+    res.setHeader("Content-Type", "application/activity+json; charset=utf-8");
+    res.json(buildBlogNoteJson(baseUrl, result.post));
+  } catch (err) {
+    console.error("[/api/ap/notes/:slug GET] error:", err);
+    res.status(500).json({ error: "生成 ActivityPub Note 失败。" });
+  }
+});
+
+app.post("/api/ap/inbox", async (req: Request, res: Response) => {
+  const rl = checkSimpleRateLimit(getRequestRateLimitKey(req, "ap-inbox"), {
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+  });
+  if (!rl.allowed) {
+    res.status(429).json({
+      ok: false,
+      accepted: false,
+      error: "ActivityPub inbox rate limited.",
+      retryAfterSeconds: "retryAfterSeconds" in rl ? rl.retryAfterSeconds : 60,
+    });
+    return;
+  }
+  try {
+    const result = await handleActivityPubInboxPayload(req.body);
+    res.status(202).json({ ok: true, ...result });
+  } catch (err) {
+    console.error("[/api/ap/inbox POST] error:", err);
+    res.status(202).json({ ok: true, accepted: true, reason: "inbox_error_kept_202" });
   }
 });
 
@@ -3426,12 +3536,124 @@ app.get("/api/blog/share/:slug", async (req: Request, res: Response) => {
       res.status(404).send("未找到已发布的专栏文章。");
       return;
     }
+    const base = resolveRequestBaseUrl(req);
+    const mdPath = `/blog/${encodeURIComponent(slug)}.md`;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
-    res.send(buildBlogPostShareHtml(resolveRequestBaseUrl(req), result.post));
+    res.setHeader("Link", `<${mdPath}>; rel="alternate"; type="text/markdown"`);
+    res.send(buildBlogPostServerHtml(base, result.post));
   } catch (err) {
     console.error("[/api/blog/share/:slug] error:", err);
     res.status(500).send("生成专栏分享元数据页面失败。");
+  }
+});
+
+async function sendBlogMarkdownTwin(req: Request, res: Response, slugRaw: string) {
+  const slug = String(slugRaw || "").replace(/\.md$/i, "").trim();
+  const result = await getMergedBlogPostDetailForViewer({
+    slug,
+    isStaff: false,
+    previewRequested: false,
+  });
+  if (!result.found || result.forbidden || !result.post) {
+    res.status(404).type("text/plain").send("Post not found");
+    return;
+  }
+  const base = resolveRequestBaseUrl(req);
+  const mdPath = `/blog/${encodeURIComponent(slug)}.md`;
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+  res.setHeader("Link", `<${mdPath}>; rel="alternate"; type="text/markdown"`);
+  res.send(buildBlogPostMarkdownTwin(base, result.post));
+}
+
+app.get("/api/blog/markdown/:slug", async (req: Request, res: Response) => {
+  try {
+    await sendBlogMarkdownTwin(req, res, String(req.params.slug || ""));
+  } catch (err) {
+    console.error("[/api/blog/markdown/:slug] error:", err);
+    res.status(500).type("text/plain").send("Markdown twin failed");
+  }
+});
+
+app.get("/api/blog/posts/:slug.md", async (req: Request, res: Response) => {
+  try {
+    await sendBlogMarkdownTwin(req, res, String(req.params.slug || ""));
+  } catch (err) {
+    console.error("[/api/blog/posts/:slug.md] error:", err);
+    res.status(500).type("text/plain").send("Markdown twin failed");
+  }
+});
+
+app.get("/blog/:slug.md", async (req: Request, res: Response) => {
+  try {
+    await sendBlogMarkdownTwin(req, res, String(req.params.slug || ""));
+  } catch (err) {
+    console.error("[/blog/:slug.md] error:", err);
+    res.status(500).type("text/plain").send("Markdown twin failed");
+  }
+});
+
+const BLOG_AX_BOT_UA =
+  /(MicroMessenger|WeChat|Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|TelegramBot|Discordbot|Lark|Feishu|Baiduspider|Googlebot|bingbot|Applebot|ChatGPT-User|Claude-User|Perplexity-User|OAI-SearchBot|GPTBot|ClaudeBot|anthropic-ai|curl|wget|python-requests|Go-http-client)/i;
+
+/** AX dual-track for `/blog/:slug`: markdown / bot-or-?ax=1 HTML; otherwise fall through to SPA. */
+app.get("/blog/:slug", async (req: Request, res: Response, next) => {
+  const slug = String(req.params.slug || "").trim();
+  if (!slug || slug.toLowerCase().endsWith(".md")) {
+    next();
+    return;
+  }
+  const accept = String(req.headers.accept || "");
+  const ua = String(req.headers["user-agent"] || "");
+  const forceAx = req.query.ax === "1" || req.query.ax === "html";
+  const wantsMarkdown = /\btext\/markdown\b/i.test(accept);
+  const wantsActivity = /\bapplication\/(activity|ld)\+json\b/i.test(accept);
+  const isBot = BLOG_AX_BOT_UA.test(ua);
+
+  if (!forceAx && !wantsMarkdown && !wantsActivity && !isBot) {
+    next();
+    return;
+  }
+
+  try {
+    if (wantsMarkdown) {
+      await sendBlogMarkdownTwin(req, res, slug);
+      return;
+    }
+    if (wantsActivity) {
+      const result = await getMergedBlogPostDetailForViewer({
+        slug,
+        isStaff: false,
+        previewRequested: false,
+      });
+      if (!result.found || result.forbidden || !result.post) {
+        res.status(404).json({ error: "未找到已发布的专栏活动对象。" });
+        return;
+      }
+      res.setHeader("Content-Type", "application/activity+json; charset=utf-8");
+      res.json(buildBlogNoteJson(resolveRequestBaseUrl(req), result.post));
+      return;
+    }
+
+    const result = await getMergedBlogPostDetailForViewer({
+      slug,
+      isStaff: false,
+      previewRequested: false,
+    });
+    if (!result.found || result.forbidden || !result.post) {
+      res.status(404).send("未找到已发布的专栏文章。");
+      return;
+    }
+    const base = resolveRequestBaseUrl(req);
+    const mdPath = `/blog/${encodeURIComponent(slug)}.md`;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    res.setHeader("Link", `<${mdPath}>; rel="alternate"; type="text/markdown"`);
+    res.send(buildBlogPostServerHtml(base, result.post));
+  } catch (err) {
+    console.error("[/blog/:slug AX] error:", err);
+    res.status(500).send("生成专栏 AX 页面失败。");
   }
 });
 
@@ -3450,6 +3672,12 @@ app.get("/api/blog/posts", optionalAuth, async (req: AuthedRequest, res: Respons
     const series = typeof req.query.series === "string" ? req.query.series : undefined;
     const tag = typeof req.query.tag === "string" ? req.query.tag : undefined;
     const query = typeof req.query.q === "string" ? req.query.q : undefined;
+    const editorialKind =
+      req.query.editorialKind === "empirical" ||
+      req.query.editorialKind === "curated_til" ||
+      req.query.editorialKind === "evergreen_synthesis"
+        ? req.query.editorialKind
+        : undefined;
 
     const posts = await listMergedBlogPostsForViewer({
       isStaff,
@@ -3458,6 +3686,7 @@ app.get("/api/blog/posts", optionalAuth, async (req: AuthedRequest, res: Respons
       series,
       tag,
       query,
+      editorialKind,
     });
 
     res.json({
@@ -3553,6 +3782,20 @@ const blogPostUpsertSchema = z.object({
   wikilinks: z.array(z.string().trim().max(120)).max(24).optional(),
   sourceOrigin: z.enum(["seed", "imported_md", "imported_url", "manual"]).default("manual"),
   sourceExternalUrl: z.string().trim().max(600).optional(),
+  editorialKind: z.enum(["empirical", "curated_til", "evergreen_synthesis"]).default("empirical"),
+  maturityStage: z.enum(["seedling", "growing", "evergreen"]).default("evergreen"),
+  evidenceChain: z
+    .array(
+      z.object({
+        type: z.enum(["data", "repo", "screenshot", "failure_log", "paper"]),
+        label: z.string().trim().min(1).max(160),
+        url: z.string().trim().max(600).optional(),
+        note: z.string().trim().max(400).default(""),
+      })
+    )
+    .max(20)
+    .optional(),
+  explorableModelId: z.string().trim().max(120).optional(),
   bodyMarkdown: z.string().trim().min(10, "文章正文至少需要 10 个字符").max(120_000),
 });
 
@@ -3568,19 +3811,38 @@ app.post("/api/blog/posts", requireAuth, async (req: AuthedRequest, res: Respons
   }
   try {
     const today = new Date().toISOString().slice(0, 10);
-    const saved = await upsertBlogPostToDb(
-      {
-        ...parsed.data,
-        publishedAt: parsed.data.publishedAt || today,
-        updatedAt: parsed.data.updatedAt || today,
-        readingMinutes: parsed.data.readingMinutes || 5,
-      },
-      req.authContext!.user.id
-    );
+    const candidate = {
+      ...parsed.data,
+      publishedAt: parsed.data.publishedAt || today,
+      updatedAt: parsed.data.updatedAt || today,
+      readingMinutes: parsed.data.readingMinutes || 5,
+    };
+    if (candidate.status === "published") {
+      const seoAudit = auditBlogSeoAndGeo(candidate);
+      if (!seoAudit.readyForPublish) {
+        const failed = seoAudit.checks.filter((c) => !c.passed).map((c) => c.label);
+        res.status(400).json({
+          error: `发布被内容契约门禁阻断：${failed.slice(0, 3).join("；")}`,
+          seoAudit,
+        });
+        return;
+      }
+    }
+    const saved = await upsertBlogPostToDb(candidate, req.authContext!.user.id);
+    const baseUrl = resolveRequestBaseUrl(req);
     res.status(201).json({
       ok: true,
       post: saved,
       seoAudit: auditBlogSeoAndGeo(saved),
+      ...(saved.status === "published"
+        ? {
+            activityPub: {
+              noteId: `${baseUrl}/api/ap/notes/${encodeURIComponent(saved.slug)}`,
+              outbox: `${baseUrl}/api/ap/outbox`,
+              actor: `${baseUrl}/api/ap/actor`,
+            },
+          }
+        : {}),
     });
   } catch (err) {
     console.error("[/api/blog/posts POST] error:", err);
@@ -3814,7 +4076,7 @@ app.get(
 );
 
 const commentModerationSchema = z.object({
-  status: z.enum(["visible", "hidden"]),
+  status: z.enum(["visible", "hidden", "pending_federation"]),
 });
 
 app.patch(
@@ -3855,10 +4117,28 @@ app.get("/api/kb/approved-additions", optionalAuth, async (_req: Request, res: R
     const items = await listKbCandidates("approved");
     res.json({ ok: true, items });
   } catch (err) {
-    console.error("[/api/kb/approved-additions GET] error:", err);
-    res.status(500).json({ error: "加载已审校补充条目失败。" });
+    console.warn("[/api/kb/approved-additions GET] DB unavailable, returning empty list:", err instanceof Error ? err.message : err);
+    res.json({ ok: true, items: [] });
   }
 });
+
+app.get(
+  "/api/instructor/kb-usage-stats",
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    if (!canViewInstructorMaterials(req.authContext)) {
+      res.status(403).json({ error: "仅主讲人或助教可查看知识库学情统计。" });
+      return;
+    }
+    try {
+      const stats = await getTeacherKbUsageStats();
+      res.json({ ok: true, stats });
+    } catch (err) {
+      console.error("[/api/instructor/kb-usage-stats GET] error:", err);
+      res.status(500).json({ error: "加载知识库学情统计失败。" });
+    }
+  }
+);
 
 app.get(
   "/api/instructor/kb-candidates",
@@ -4141,9 +4421,18 @@ app.get("/api/vault/proposals", requireAuth, async (req: AuthedRequest, res: Res
   }
 });
 
+const generateProposalSchema = z
+  .object({
+    targetClientItemId: z.string().trim().max(120).optional(),
+    mode: z.enum(["single", "batch"]).optional(),
+  })
+  .optional();
+
 app.post("/api/vault/proposals/generate", requireAuth, async (req: AuthedRequest, res: Response) => {
   try {
-    const snapshot = await resolveUserEntitlementSnapshot(req.authContext!);
+    const parsed = generateProposalSchema.safeParse(req.body);
+    const body = parsed.success ? parsed.data : undefined;
+    const snapshot = await getRequestAccessPolicy(req);
     const dailyLimitOverride =
       snapshot.accessTier === "free"
         ? 5
@@ -4153,6 +4442,8 @@ app.post("/api/vault/proposals/generate", requireAuth, async (req: AuthedRequest
     const result = await generateVaultOrganizerProposals({
       userId: req.authContext!.user.id,
       dailyLimitOverride,
+      targetClientItemId: body?.targetClientItemId,
+      mode: body?.mode,
     });
     res.status(201).json({ ok: true, ...result });
   } catch (err) {
@@ -4196,6 +4487,25 @@ app.post("/api/vault/proposals/:id/revert", requireAuth, async (req: AuthedReque
   } catch (err) {
     console.error("[/api/vault/proposals/:id/revert POST] error:", err);
     res.status(500).json({ error: "撤销梳理建议失败。" });
+  }
+});
+
+app.post("/api/vault/proposals/:id/dismiss", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "建议 ID 无效。" });
+    return;
+  }
+  try {
+    const proposal = await dismissVaultProposal(req.authContext!.user.id, id);
+    if (!proposal) {
+      res.status(404).json({ error: "建议不存在或已处理。" });
+      return;
+    }
+    res.json({ ok: true, proposal });
+  } catch (err) {
+    console.error("[/api/vault/proposals/:id/dismiss POST] error:", err);
+    res.status(500).json({ error: "忽略梳理建议失败。" });
   }
 });
 
@@ -4411,7 +4721,7 @@ app.post("/api/guidance", requireAuth, async (req: AuthedRequest, res: Response)
     return;
   }
   try {
-    const entitlement = await resolveUserEntitlementSnapshot(req.authContext);
+    const entitlement = await getRequestAccessPolicy(req);
     const result = await createAsyncGuidanceRequest(
       req.authContext!.user.id,
       parsed.data,
@@ -4846,7 +5156,28 @@ app.get(
       return;
     }
     try {
-      const overview = await getInstructorCognitiveFogOverview();
+      const cohortIdRaw =
+        typeof req.query.cohortId === "string" ? Number(req.query.cohortId) : undefined;
+      const cohortId =
+        Number.isInteger(cohortIdRaw) && (cohortIdRaw as number) > 0
+          ? (cohortIdRaw as number)
+          : undefined;
+      // Non-admin staff may only see learners in their assigned cohorts.
+      const scopedCohortIds = ctx.isAdmin
+        ? cohortId
+          ? [cohortId]
+          : undefined
+        : (ctx.assignedCohortIds || []).filter((id) =>
+            cohortId ? id === cohortId : true
+          );
+      if (!ctx.isAdmin && (!scopedCohortIds || scopedCohortIds.length === 0)) {
+        res.status(403).json({ error: "当前账号未分配可查看的班级，无法加载认知迷雾。" });
+        return;
+      }
+      const overview = await getInstructorCognitiveFogOverview({
+        cohortIds: scopedCohortIds,
+        highRiskThreshold: COGNITIVE_DEBT_HIGH_RISK_THRESHOLD,
+      });
       res.json({ ok: true, overview });
     } catch (err) {
       console.error("[/api/instructor/cognitive-fog GET] error:", err);
@@ -4867,7 +5198,7 @@ app.get(
     const mode = req.query.mode === "instructor" ? "instructor" : "student";
     const cohortId = req.query.cohortId ? Number(req.query.cohortId) : null;
     try {
-      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      const access = await getRequestAccessPolicy(req);
       const result = await getAuthorizedLectureMd({
         moduleId,
         authContext: req.authContext,
@@ -4879,7 +5210,14 @@ app.get(
         res.status(404).json({ error: "未找到该模块的详细 MD 讲义。" });
         return;
       }
-      res.json({ ok: true, ...result });
+      // Response is per-viewer (access, notes, prior commitments) => private + short TTL; ETag lets
+      // the client revalidate cheaply with If-None-Match (304).
+      sendJsonWithEtag(
+        req,
+        res,
+        { ok: true, ...result },
+        { cacheControl: "private, max-age=5, must-revalidate", vary: "Authorization" }
+      );
     } catch (err) {
       console.error("[/api/curriculum/modules/:moduleId/lecture-md GET] error:", err);
       res.status(500).json({ error: "加载模块化详讲讲义失败。" });
@@ -4904,7 +5242,7 @@ app.post(
       return;
     }
     try {
-      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      const access = await getRequestAccessPolicy(req);
       if (!isFreeTrialModule(moduleId) && !access.hasModuleAccess(moduleId)) {
         res.status(403).json({ error: "请先解锁该模块后再提交先验预测。" });
         return;
@@ -4942,7 +5280,7 @@ app.post(
       return;
     }
     try {
-      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      const access = await getRequestAccessPolicy(req);
       if (!isFreeTrialModule(moduleId) && !access.hasModuleAccess(moduleId)) {
         res.status(403).json({ error: "请先解锁该模块后再校验重排练习。" });
         return;
@@ -5078,7 +5416,7 @@ app.get(
         ? formatRaw
         : "md";
     try {
-      const access = await resolveUserEntitlementSnapshot(req.authContext);
+      const access = await getRequestAccessPolicy(req);
       const isStaff = canViewInstructorMaterials(req.authContext);
       const result = await exportLectureArtifactForViewer({
         moduleId,
@@ -5101,39 +5439,8 @@ app.get(
   }
 );
 
-app.all("/api/mcp/courseware", optionalAuth, async (req: AuthedRequest, res: Response) => {
-  try {
-    const moduleId =
-      typeof req.query.moduleId === "string"
-        ? req.query.moduleId
-        : typeof req.body?.moduleId === "string"
-        ? req.body.moduleId
-        : undefined;
-    if (moduleId) {
-      const access = await resolveUserEntitlementSnapshot(req.authContext);
-      const isStaff = canViewInstructorMaterials(req.authContext);
-      if (!isFreeTrialModule(moduleId) && !access.hasModuleAccess(moduleId) && !isStaff) {
-        res.status(403).json({ error: "当前账号未解锁该模块 MCP 规则契约。" });
-        return;
-      }
-      const payload = getCoursewareMcpCatalog(moduleId);
-      if (!payload) {
-        res.status(404).json({ error: "未找到目标模块 MCP 契约。" });
-        return;
-      }
-      res.json({ ok: true, mode: "read_only_anti_injection", ...payload });
-      return;
-    }
-    res.json({
-      ok: true,
-      mode: "read_only_anti_injection",
-      modules: getCoursewareMcpCatalog(),
-    });
-  } catch (err) {
-    console.error("[/api/mcp/courseware] error:", err);
-    res.status(500).json({ error: "读取只读防注入 MCP 契约失败。" });
-  }
-});
+// MCP courseware contract routes live in ./routes/mcp.ts
+app.use(mcpRouter);
 
 app.post("/api/staff/books/ingest", requireAuth, async (req: AuthedRequest, res: Response) => {
   if (!canViewInstructorMaterials(req.authContext)) {
@@ -5421,4 +5728,8 @@ app.post(
     res.json(result);
   }
 );
+
+app.use("/api", (_req: Request, res: Response) => {
+  res.status(404).json({ error: "API 路由不存在。" });
+});
 

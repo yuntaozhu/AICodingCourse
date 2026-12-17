@@ -43,7 +43,31 @@ body,
   background-color: #020205;
   color: #e2e8f0;
   font-family: var(--font-display);
-  font-size: 16px;
+
+  /* Reveal 官方主题变量：密信息课件尺度（覆盖 black 默认 ~42px / h1 2.5em） */
+  --r-main-font-size: 19px;
+  --r-heading1-size: 1.55em;
+  --r-heading2-size: 1.35em;
+  --r-heading3-size: 1.15em;
+  --r-heading4-size: 1em;
+  --r-heading-line-height: 1.2;
+  --r-heading-text-transform: none;
+  --r-block-margin: 0.75rem;
+
+  /* 本仓语义 Token（M10 层级 ≤3 / Lab08 高信噪比；密信息但仍需投影可读） */
+  --slide-fs-eyebrow: 0.8125rem;    /* 13px */
+  --slide-fs-title: 1.85rem;        /* ~30px */
+  --slide-fs-section: 1.35rem;      /* ~22px */
+  --slide-fs-card-title: 1.125rem;  /* 18px */
+  --slide-fs-body: 1.0625rem;       /* 17px */
+  --slide-fs-meta: 0.875rem;        /* 14px */
+  --slide-gap: 0.85rem;
+  --slide-card-pad: 1.05rem;
+  --slide-safe-top: 3.1rem;
+  --slide-pad-x: 1.75rem;
+  --slide-pad-bottom: 1.1rem;
+
+  font-size: var(--r-main-font-size);
 }
 
 .reveal h1,
@@ -51,42 +75,343 @@ body,
 .reveal h3,
 .reveal h4 {
   font-family: var(--font-display);
-  text-transform: none;
+  text-transform: var(--r-heading-text-transform);
   letter-spacing: -0.02em;
   text-wrap: balance;
   text-shadow: none;
   margin-top: 0;
+  margin-bottom: 0.55em;
+  font-weight: 700;
+  line-height: var(--r-heading-line-height);
+}
+
+.reveal h1 {
+  font-size: var(--r-heading1-size);
+}
+.reveal h2 {
+  font-size: var(--r-heading2-size);
+}
+.reveal h3 {
+  font-size: var(--r-heading3-size);
+}
+.reveal h4 {
+  font-size: var(--r-heading4-size);
+}
+
+/* ---------- 语义字号类 ---------- */
+.reveal .slide-eyebrow {
+  font-size: var(--slide-fs-eyebrow);
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.reveal .slide-title {
+  font-size: var(--slide-fs-title) !important;
+  line-height: 1.2 !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0 0 0.5rem;
+  color: #f8fafc;
+}
+
+.reveal .slide-section {
+  font-size: var(--slide-fs-section) !important;
+  line-height: 1.25 !important;
+  font-weight: 650;
+  margin: 0 0 0.4rem;
+  color: #f1f5f9;
+}
+
+.reveal .slide-card-title {
+  font-size: var(--slide-fs-card-title) !important;
+  line-height: 1.3 !important;
+  font-weight: 650;
+  margin: 0 0 0.35rem;
+  color: #f1f5f9;
+}
+
+.reveal .slide-body {
+  font-size: var(--slide-fs-body) !important;
+  line-height: 1.5 !important;
+  color: #d8e0ea;
+}
+
+.reveal .slide-meta {
+  font-size: var(--slide-fs-meta) !important;
+  line-height: 1.4 !important;
+  color: #94a3b8;
+}
+
+.reveal .slide-code {
+  font-family: var(--font-mono);
+  font-size: var(--slide-fs-meta);
+  line-height: 1.45;
+}
+
+/*
+ * 过渡封顶：未改完的页仍用 text-4xl~7xl 时不炸版。
+ * 迁移完成后可逐步删除。
+ */
+.reveal .text-7xl {
+  font-size: 2.15rem !important;
+  line-height: 1.15 !important;
+}
+.reveal .text-6xl {
+  font-size: 1.95rem !important;
+  line-height: 1.15 !important;
+}
+.reveal .text-5xl {
+  font-size: 1.7rem !important;
+  line-height: 1.18 !important;
+}
+.reveal .text-4xl {
+  font-size: 1.45rem !important;
+  line-height: 1.22 !important;
+}
+.reveal .text-3xl {
+  font-size: 1.28rem !important;
+  line-height: 1.28 !important;
+}
+.reveal .md\:text-6xl {
+  font-size: 1.95rem !important;
+  line-height: 1.15 !important;
+}
+.reveal .md\:text-5xl {
+  font-size: 1.7rem !important;
+  line-height: 1.18 !important;
+}
+.reveal .sm\:text-5xl {
+  font-size: 1.7rem !important;
+  line-height: 1.18 !important;
+}
+
+/* 过小字号抬升：幻灯片里大量 text-xs / text-[8px|10px|11px] 在投影上不可读 */
+.reveal .text-\[8px\],
+.reveal .text-\[9px\],
+.reveal .text-\[10px\] {
+  font-size: 0.8125rem !important; /* 13px */
+  line-height: 1.4 !important;
+}
+.reveal .text-\[11px\] {
+  font-size: 0.875rem !important; /* 14px */
+  line-height: 1.45 !important;
+}
+.reveal .text-xs {
+  font-size: 0.9375rem !important; /* 15px */
+  line-height: 1.5 !important;
+}
+.reveal .text-sm {
+  font-size: 1rem !important; /* 16px */
+  line-height: 1.5 !important;
 }
 
 .reveal p,
 .reveal li {
-  line-height: 1.5;
+  line-height: 1.55;
+}
+
+.reveal strong {
+  color: #f8fafc;
+  font-weight: 650;
+}
+
+.reveal code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: #7dd3fc;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
 }
 
 .reveal pre {
   width: 100%;
   box-shadow: none;
   margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+.reveal pre,
+.reveal pre code,
+.reveal .slide-code {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #e2e8f0;
 }
 
 .reveal pre code {
-  font-family: var(--font-mono);
-  max-height: 440px;
+  max-height: 420px;
+  background: transparent;
+  padding: 0;
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 过淡次要文字抬升对比度（大量 opacity-40/60 装饰文） */
+.reveal .opacity-40 {
+  opacity: 0.72 !important;
+}
+.reveal .opacity-60 {
+  opacity: 0.82 !important;
 }
 
 .reveal .slides {
   text-align: left;
 }
 
+/* 顶栏安全区 + 统一内边距（对齐 xkiwilabs section padding 思路） */
 .reveal .slides section:not(.stack) {
   text-align: left;
-  padding: 1.5rem 2.25rem;
+  padding: var(--slide-safe-top) var(--slide-pad-x) var(--slide-pad-bottom);
   box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
 }
 
 .reveal .slides section.stack {
   padding: 0;
   height: 100%;
+  overflow: visible;
+}
+
+/* 页码更易读 */
+.reveal .slide-number {
+  font-family: var(--font-mono);
+  font-size: 13px !important;
+  color: #94a3b8 !important;
+  background: transparent !important;
+  right: 14px;
+  bottom: 10px;
+}
+
+/* ---------- 版面组件 ---------- */
+.reveal .slide-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: var(--slide-gap);
+  box-sizing: border-box;
+  justify-content: flex-start;
+}
+
+.reveal .slide-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--slide-gap);
+  min-height: 0;
+}
+
+.reveal .slide-card {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.45);
+  padding: var(--slide-card-pad);
+  box-sizing: border-box;
+}
+
+.reveal .slide-card > .slide-card-title:first-child,
+.reveal .slide-card > .slide-section:first-child {
+  margin-top: 0;
+}
+
+.reveal .slide-callout {
+  border-radius: 0.75rem;
+  border-left: 4px solid #38bdf8;
+  background: rgba(14, 165, 233, 0.08);
+  padding: 0.85rem 1rem;
+  box-sizing: border-box;
+}
+
+.reveal .slide-callout.slide-callout-warn {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.reveal .slide-callout.slide-callout-good {
+  border-left-color: #34d399;
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.reveal .slide-callout.slide-callout-danger {
+  border-left-color: #f87171;
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.reveal .slide-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--slide-gap);
+  align-items: stretch;
+  min-height: 0;
+}
+
+.reveal .slide-grid-2.slide-wide-left {
+  grid-template-columns: 2fr 1fr;
+}
+
+.reveal .slide-grid-2.slide-wide-right {
+  grid-template-columns: 1fr 2fr;
+}
+
+.reveal .slide-grid-2.slide-col-40 {
+  grid-template-columns: 2fr 3fr;
+}
+
+.reveal .slide-grid-2.slide-col-60 {
+  grid-template-columns: 3fr 2fr;
+}
+
+.reveal .slide-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--slide-gap);
+  align-items: stretch;
+  min-height: 0;
+}
+
+.reveal .slide-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--slide-gap);
+  align-items: stretch;
+  min-height: 0;
+  /* 默认不抢垂直空间；需要吃满剩余高度时用 .slide-compare-fill */
+}
+
+.reveal .slide-compare.slide-compare-fill {
+  flex: 1;
+  min-height: 0;
+}
+
+.reveal .slide-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: 100%;
+  min-height: 0;
+  gap: 0.75rem;
+}
+
+.reveal .slide-section-break {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: 100%;
+  min-height: 0;
+  gap: 0.5rem;
 }
 
 .reveal .controls {
@@ -138,15 +463,76 @@ body,
   from { width: 0%; }
 }
 
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+/* Standard scrollbar styling (Firefox, Chrome 121+, Safari 18.2+) */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(2, 132, 199, 0.25) rgba(15, 23, 42, 0.04);
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.04);
+/* WebKit-only fallback for engines without the standard properties */
+@supports not (scrollbar-width: thin) {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.04);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(2, 132, 199, 0.25);
+    border-radius: 3px;
+  }
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(2, 132, 199, 0.25);
-  border-radius: 3px;
+/* Native <dialog> modal scroll containment (progressive enhancement) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+/* Below-the-fold deferred rendering (progressive enhancement) */
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 640px;
+}
+
+.deferred-canvas {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 360px;
+}
+
+/* Scroll-driven reading progress bar with JS width fallback */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-reading-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .reading-progress-scroll {
+      width: 100% !important;
+      transform-origin: 0 50%;
+      animation: grow-reading-progress auto linear;
+      animation-timeline: scroll();
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

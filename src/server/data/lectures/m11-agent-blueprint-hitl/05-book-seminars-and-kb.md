@@ -70,3 +70,32 @@ chapterTitle: "05 · 原典精读与团队工程规范"
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m11-concept-source-kb" requiresPriorHookId="m11-hook-over-agentic"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m11/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **Promptfoo（LLM Red-Teaming & Regression Eval）**（official/official）：`m11/official/res-promptfoo.md` · https://www.promptfoo.dev/docs/intro/
+- **AI Agents for Beginners (18 课版)**（repo/repo）：`m11/repos/microsoft_ai-agents-for-beginners.md` · https://github.com/microsoft/ai-agents-for-beginners
+- **AI Engineering from Scratch (20 阶段 · 542 课)**（repo/repo）：`m11/repos/rohitg00_ai-engineering-from-scratch.md` · https://github.com/rohitg00/ai-engineering-from-scratch
+- **GeneArnold: AI-Agent-Engineering-Course**（repo/repo）：`m11/repos/GeneArnold_AI-Agent-Engineering-Course.md` · https://github.com/GeneArnold/AI-Agent-Engineering-Course
+- **OWASP Top 10 for Large Language Model Applications**（official/official）：`m3/official/res-owasp-llm-top10.md` · https://owasp.org/www-project-top-10-for-large-language-model-applications/
+- **Anthropic: Building effective agents**（official/official）：`m8/official/official-anthropic-building-effective-agents.md` · https://www.anthropic.com/engineering/building-effective-agents
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

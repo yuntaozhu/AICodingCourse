@@ -9,7 +9,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 
 const SCAN_DIRS = [
-  "src/components/website",
+  "src/website",
   "src/components/course",
   "src/data",
 ];

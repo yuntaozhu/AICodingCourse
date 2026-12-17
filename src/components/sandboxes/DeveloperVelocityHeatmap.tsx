@@ -220,7 +220,7 @@ export default function DeveloperVelocityHeatmap() {
         (c) => c.stackId === selectedCell.stackId && c.stageId === selectedCell.stageId
       ) ?? cells[cells.length - 1];
 
-    const bestCell = [...cells].sort((a, b) => b.speedup - a.speedup)[0];
+    const bestCell = cells.toSorted((a, b) => b.speedup - a.speedup)[0];
 
     return { cells, stackAverages, activeCell, bestCell };
   }, [adoptionDepth, codebaseComplexity, selectedCell]);

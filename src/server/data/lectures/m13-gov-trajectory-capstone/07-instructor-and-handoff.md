@@ -65,6 +65,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：报告里什么时候必须签发 `No-Go` 而不是 `Conditional`？** 答：只要发现越权读取其他租户信息、高危写操作缺乏人工确认，或存在将固定测试集夸大为“线上零风险”的表述，必须立刻签 `No-Go`。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`No-Go 驳回权`、`评测集是否覆盖红队`、`绿 Demo≠达标`
+- **本模块外脑/artefact 文件名**：`gov-signoff-boundary.md`、`_source-kb/m13-gov/links.md`
+- **源知识库**：见 `_source-kb/m13-gov/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

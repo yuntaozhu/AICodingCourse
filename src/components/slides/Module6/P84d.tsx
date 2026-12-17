@@ -11,7 +11,7 @@ export default function P84d() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             ISSUE-TO-PR LOOP · GITHUB + CURSOR BACKGROUND AGENTS
           </div>
-          <h2 className="text-4xl mb-8 font-bold text-white">
+          <h2 className="slide-title mb-8 font-bold text-white">
             实战案例：GitHub Issues 驱动的多 Agent 异步闭环
           </h2>
           <div className="grid grid-cols-12 gap-8 items-center">
@@ -44,7 +44,7 @@ export default function P84d() {
             </div>
 
             <div className="col-span-5 flex flex-col justify-center items-center p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-              <div className="text-5xl font-bold font-mono tabular-nums text-gemini-cyan mb-2">
+              <div className="text-2xl font-bold font-mono tabular-nums text-gemini-cyan mb-2">
                 4x–10x
               </div>
               <div className="text-xs font-mono text-slate-400 uppercase tracking-widest mb-4">
@@ -70,7 +70,7 @@ export default function P84d() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             LONG-RUNNING TASKS GUARDRAILS
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             长时自主编码三大安全护栏（Cursor CLI / 自动化脚本）
           </h3>
           <div className="grid grid-cols-3 gap-5">

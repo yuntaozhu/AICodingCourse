@@ -1,9 +1,16 @@
-import Module13GovIntro from "./Module13GovIntro";
+import GreenDemoTrapSlide from "./GreenDemoTrapSlide";
+import PromptfooYamlSlide from "./PromptfooYamlSlide";
 import GovEvalSlide from "./GovEvalSlide";
+import SignoffReverseSlide from "./SignoffReverseSlide";
+import Module13GovLoopSlide from "./Module13GovLoopSlide";
 import { Module13GovQuiz } from "@/components/ModuleQuizSlides";
 
+/** 0 hook · 1 promptfoo · 2 lab20 · 3 signoff · 4 loop · 5 quiz */
 export const Module13GovSlides = [
-  Module13GovIntro,
+  GreenDemoTrapSlide,
+  PromptfooYamlSlide,
   GovEvalSlide,
+  SignoffReverseSlide,
+  Module13GovLoopSlide,
   Module13GovQuiz,
 ];

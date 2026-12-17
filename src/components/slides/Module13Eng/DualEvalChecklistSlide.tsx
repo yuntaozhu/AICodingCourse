@@ -25,7 +25,7 @@ export default function DualEvalChecklistSlide() {
         <div className="text-xs font-mono text-gemini-purple mb-2">
           01. DUAL EVAL ARCHITECTURE · 检索侧与端到端双层验收检查表
         </div>
-        <h2 className="text-3xl font-bold text-white mb-5">
+        <h2 className="slide-section font-bold text-white mb-5">
           用 <span className="text-gemini-cyan">Dual Eval</span> 拆清“检索出错”与“推理出错”
         </h2>
 

@@ -1,5 +1,3 @@
-import dns from "node:dns/promises";
-import net from "node:net";
 import { and, desc, eq } from "drizzle-orm";
 import {
   AUTHOR_PROFILE_CONFIG,
@@ -7,7 +5,10 @@ import {
   getBlogPostBySlug,
   getPublishedBlogPosts,
   type BlogContentType,
+  type BlogEditorialKind,
+  type BlogEvidenceChainItem,
   type BlogFaqItem,
+  type BlogMaturityStage,
   type BlogPostRecord,
   type BlogPostStatus,
   type BlogSocialLinks,
@@ -18,12 +19,35 @@ import {
   autoEnrichPostSeoAndGeo,
   computeBlogBacklinks,
   extractBlogToc,
-  parseMarkdownWithFrontmatter,
   type BlogSeoAuditReport,
 } from "../../data/blogSeoAndImport.ts";
 import { db, withDbRetry } from "../../db/index.ts";
 import { blogComments, blogPosts, teacherKbCandidates } from "../../db/schema.ts";
 import { checkAndRunGuardedAiCall } from "./aiService.ts";
+import {
+  extractPlainTextFromHtml,
+  validateSafeExternalHttpUrl,
+} from "./blogCrawlerService.ts";
+
+export {
+  extractMarkdownFromHtmlDocument,
+  importBlogPostFromExternalUrl,
+  isPrivateOrReservedIp,
+  validateSafeExternalHttpUrl,
+} from "./blogCrawlerService.ts";
+
+export {
+  buildBlogPostMarkdownTwin,
+  buildBlogPostServerHtml,
+  buildBlogPostShareHtml,
+  buildJsonFeed,
+  buildLlmsFullTxt,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildRssXml,
+  buildSitemapXml,
+  markdownToSafeHtml,
+} from "./blogDiscoveryService.ts";
 
 function mapDbRowToBlogPostRecord(row: typeof blogPosts.$inferSelect): BlogPostRecord {
   const contentType: BlogContentType =
@@ -36,6 +60,14 @@ function mapDbRowToBlogPostRecord(row: typeof blogPosts.$inferSelect): BlogPostR
     row.sourceOrigin === "imported_url"
       ? row.sourceOrigin
       : "manual";
+  const editorialKind: BlogEditorialKind =
+    row.editorialKind === "curated_til" || row.editorialKind === "evergreen_synthesis"
+      ? row.editorialKind
+      : "empirical";
+  const maturityStage: BlogMaturityStage =
+    row.maturityStage === "seedling" || row.maturityStage === "growing"
+      ? row.maturityStage
+      : "evergreen";
 
   const record: BlogPostRecord = {
     slug: row.slug,
@@ -65,29 +97,60 @@ function mapDbRowToBlogPostRecord(row: typeof blogPosts.$inferSelect): BlogPostR
     wikilinks: row.wikilinksJson?.length ? row.wikilinksJson : undefined,
     sourceOrigin,
     sourceExternalUrl: row.sourceExternalUrl || undefined,
+    editorialKind,
+    maturityStage,
+    evidenceChain: (row.evidenceChainJson as BlogEvidenceChainItem[] | null)?.length
+      ? (row.evidenceChainJson as BlogEvidenceChainItem[])
+      : undefined,
+    explorableModelId: row.explorableModelId || undefined,
     bodyMarkdown: row.bodyMarkdown,
   };
   return autoEnrichPostSeoAndGeo(record);
 }
 
+const MERGED_BLOG_CACHE_TTL_MS = 15_000;
+let mergedBlogCache: { posts: BlogPostRecord[]; expiresAt: number } | null = null;
+let inflightMergedPromise: Promise<BlogPostRecord[]> | null = null;
+
+export function invalidateBlogPostsCache(): void {
+  mergedBlogCache = null;
+}
+
 export async function getAllBlogPostsMerged(): Promise<BlogPostRecord[]> {
-  try {
-    const dbRows = await withDbRetry(() =>
-      db.select().from(blogPosts).orderBy(desc(blogPosts.updatedAt), desc(blogPosts.id))
-    );
-    const bySlug = new Map<string, BlogPostRecord>();
-    for (const seed of BLOG_POSTS) {
-      bySlug.set(seed.slug, autoEnrichPostSeoAndGeo(seed));
-    }
-    for (const row of dbRows) {
-      bySlug.set(row.slug, mapDbRowToBlogPostRecord(row));
-    }
-    return Array.from(bySlug.values()).sort((a, b) =>
-      b.updatedAt.localeCompare(a.updatedAt)
-    );
-  } catch {
-    return BLOG_POSTS.map((p) => autoEnrichPostSeoAndGeo(p));
+  const now = Date.now();
+  if (mergedBlogCache && now < mergedBlogCache.expiresAt) {
+    return mergedBlogCache.posts;
   }
+  if (inflightMergedPromise) {
+    return inflightMergedPromise;
+  }
+
+  inflightMergedPromise = (async () => {
+    try {
+      const dbRows = await withDbRetry(() =>
+        db.select().from(blogPosts).orderBy(desc(blogPosts.updatedAt), desc(blogPosts.id))
+      );
+      const bySlug = new Map<string, BlogPostRecord>();
+      for (const seed of BLOG_POSTS) {
+        bySlug.set(seed.slug, autoEnrichPostSeoAndGeo(seed));
+      }
+      for (const row of dbRows) {
+        bySlug.set(row.slug, mapDbRowToBlogPostRecord(row));
+      }
+      const posts = Array.from(bySlug.values()).sort((a, b) =>
+        b.updatedAt.localeCompare(a.updatedAt)
+      );
+      mergedBlogCache = { posts, expiresAt: Date.now() + MERGED_BLOG_CACHE_TTL_MS };
+      return posts;
+    } catch (err) {
+      console.warn("[blogService] getAllBlogPostsMerged DB fallback:", err);
+      return BLOG_POSTS.map((p) => autoEnrichPostSeoAndGeo(p));
+    } finally {
+      inflightMergedPromise = null;
+    }
+  })();
+
+  return inflightMergedPromise;
 }
 
 export function listBlogPostsForViewer(options: {
@@ -97,6 +160,7 @@ export function listBlogPostsForViewer(options: {
   series?: string;
   tag?: string;
   query?: string;
+  editorialKind?: BlogEditorialKind;
   sourcePosts?: BlogPostRecord[];
 }): BlogPostRecord[] {
   const pool = options.sourcePosts ?? BLOG_POSTS;
@@ -128,6 +192,9 @@ export function listBlogPostsForViewer(options: {
         .includes(q)
     );
   }
+  if (options.editorialKind) {
+    list = list.filter((p) => (p.editorialKind || "empirical") === options.editorialKind);
+  }
   return list;
 }
 
@@ -138,6 +205,7 @@ export async function listMergedBlogPostsForViewer(options: {
   series?: string;
   tag?: string;
   query?: string;
+  editorialKind?: BlogEditorialKind;
 }): Promise<BlogPostRecord[]> {
   const allPosts = await getAllBlogPostsMerged();
   return listBlogPostsForViewer({
@@ -241,6 +309,10 @@ export async function upsertBlogPostToDb(
         bodyMarkdown: enriched.bodyMarkdown,
         sourceOrigin: enriched.sourceOrigin || "manual",
         sourceExternalUrl: (enriched.sourceExternalUrl || "").slice(0, 600),
+        editorialKind: enriched.editorialKind || "empirical",
+        maturityStage: enriched.maturityStage || "evergreen",
+        evidenceChainJson: (enriched.evidenceChain || []).slice(0, 20),
+        explorableModelId: (enriched.explorableModelId || "").slice(0, 120),
         createdByUserId,
         updatedAtTs: new Date(),
       })
@@ -274,12 +346,17 @@ export async function upsertBlogPostToDb(
           bodyMarkdown: enriched.bodyMarkdown,
           sourceOrigin: enriched.sourceOrigin || "manual",
           sourceExternalUrl: (enriched.sourceExternalUrl || "").slice(0, 600),
+          editorialKind: enriched.editorialKind || "empirical",
+          maturityStage: enriched.maturityStage || "evergreen",
+          evidenceChainJson: (enriched.evidenceChain || []).slice(0, 20),
+          explorableModelId: (enriched.explorableModelId || "").slice(0, 120),
           updatedAtTs: new Date(),
         },
       })
       .returning()
   );
 
+  invalidateBlogPostsCache();
   return mapDbRowToBlogPostRecord(saved);
 }
 
@@ -287,198 +364,10 @@ export async function deleteBlogPostFromDb(slug: string): Promise<boolean> {
   const deleted = await withDbRetry(() =>
     db.delete(blogPosts).where(eq(blogPosts.slug, slug)).returning({ id: blogPosts.id })
   );
+  if (deleted.length > 0) {
+    invalidateBlogPostsCache();
+  }
   return deleted.length > 0;
-}
-
-function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'");
-}
-
-export function extractMarkdownFromHtmlDocument(
-  html: string,
-  sourceUrl: string
-): {
-  title: string;
-  description: string;
-  coverImageUrl?: string;
-  bodyMarkdown: string;
-} {
-  const titleMatch =
-    html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ||
-    html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const descMatch =
-    html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i) ||
-    html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i);
-  const imgMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
-
-  const rawTitle = decodeHtmlEntities((titleMatch?.[1] || "").replace(/<[^>]+>/g, " ").trim());
-  const rawDesc = decodeHtmlEntities((descMatch?.[1] || "").replace(/<[^>]+>/g, " ").trim());
-  const coverImageUrl = imgMatch?.[1]?.trim();
-
-  const articleMatch =
-    html.match(/<article[^>]*>([\s\S]*?)<\/article>/i) ||
-    html.match(/<main[^>]*>([\s\S]*?)<\/main>/i) ||
-    html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-
-  let section = articleMatch ? articleMatch[1] : html;
-  section = section
-    .replace(/<(script|style|noscript|svg|nav|footer|aside|header|form)[^>]*>[\s\S]*?<\/\1>/gi, "\n")
-    .replace(/<pre[^>]*><code[^>]*>([\s\S]*?)<\/code><\/pre>/gi, (_m, code: string) => {
-      const cleanCode = decodeHtmlEntities(code.replace(/<[^>]+>/g, ""));
-      return `\n\n\`\`\`\n${cleanCode.trim()}\n\`\`\`\n\n`;
-    })
-    .replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_m, code: string) => {
-      const cleanCode = decodeHtmlEntities(code.replace(/<[^>]+>/g, ""));
-      return `\n\n\`\`\`\n${cleanCode.trim()}\n\`\`\`\n\n`;
-    })
-    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, (_m, t: string) => `\n\n# ${decodeHtmlEntities(t.replace(/<[^>]+>/g, "")).trim()}\n\n`)
-    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, (_m, t: string) => `\n\n## ${decodeHtmlEntities(t.replace(/<[^>]+>/g, "")).trim()}\n\n`)
-    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, (_m, t: string) => `\n\n### ${decodeHtmlEntities(t.replace(/<[^>]+>/g, "")).trim()}\n\n`)
-    .replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, (_m, t: string) => `\n\n#### ${decodeHtmlEntities(t.replace(/<[^>]+>/g, "")).trim()}\n\n`)
-    .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, (_m, t: string) => {
-      const inner = decodeHtmlEntities(t.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
-      return inner ? `\n\n> ${inner}\n\n` : "";
-    })
-    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_m, t: string) => {
-      const inner = decodeHtmlEntities(t.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
-      return inner ? `\n- ${inner}` : "";
-    })
-    .replace(/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, t: string) => {
-      const label = decodeHtmlEntities(t.replace(/<[^>]+>/g, "")).trim();
-      if (!label) return "";
-      if (href.startsWith("http://") || href.startsWith("https://")) {
-        return `[${label}](${href})`;
-      }
-      return label;
-    })
-    .replace(/<(strong|b)[^>]*>([\s\S]*?)<\/\1>/gi, (_m, _tag: string, t: string) => `**${decodeHtmlEntities(t.replace(/<[^>]+>/g, "")).trim()}**`)
-    .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_m, t: string) => `\`${decodeHtmlEntities(t.replace(/<[^>]+>/g, "")).trim()}\``)
-    .replace(/<\/?(p|div|section|br|tr|ul|ol)[^>]*>/gi, "\n")
-    .replace(/<[^>]+>/g, "");
-
-  const markdown = decodeHtmlEntities(section)
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .slice(0, 28_000);
-
-  return {
-    title: rawTitle || `导入文章 (${new URL(sourceUrl).hostname})`,
-    description: rawDesc,
-    coverImageUrl:
-      coverImageUrl && (coverImageUrl.startsWith("https://") || coverImageUrl.startsWith("http://"))
-        ? coverImageUrl
-        : undefined,
-    bodyMarkdown:
-      markdown.length >= 20
-        ? markdown
-        : `${rawDesc || "外部网页导入内容"}\n\n来源地址：${sourceUrl}`,
-  };
-}
-
-export async function importBlogPostFromExternalUrl(input: {
-  url: string;
-  status?: BlogPostStatus;
-  series?: string;
-  attemptLiveFetch?: boolean;
-}): Promise<
-  | { ok: true; post: BlogPostRecord; fetchedLive: boolean }
-  | { ok: false; status: number; error: string }
-> {
-  const urlCheck = await validateSafeExternalHttpUrl(input.url);
-  if (!urlCheck.safe || !urlCheck.normalizedUrl) {
-    return { ok: false, status: 400, error: urlCheck.reason || "URL 安全校验未通过。" };
-  }
-
-  let fetchedLive = false;
-  let parsedPost: BlogPostRecord | null = null;
-
-  if (input.attemptLiveFetch !== false) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
-      const response = await fetch(urlCheck.normalizedUrl, {
-        method: "GET",
-        redirect: "manual",
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "CodingEverything-Blog-Importer/1.0",
-          Accept: "text/markdown, text/plain, text/html;q=0.9",
-        },
-      });
-      clearTimeout(timer);
-
-      if (response.ok) {
-        const contentType = response.headers.get("content-type") || "";
-        const rawBody = (await response.text()).slice(0, 300_000);
-        if (contentType.includes("markdown") || contentType.includes("text/plain")) {
-          parsedPost = parseMarkdownWithFrontmatter(rawBody, {
-            fallbackFilename: new URL(urlCheck.normalizedUrl).pathname.split("/").pop() || "imported",
-            defaultStatus: input.status || "draft",
-            sourceOrigin: "imported_url",
-            sourceExternalUrl: urlCheck.normalizedUrl,
-          });
-        } else {
-          const extracted = extractMarkdownFromHtmlDocument(rawBody, urlCheck.normalizedUrl);
-          parsedPost = parseMarkdownWithFrontmatter(
-            `---\ntitle: "${extracted.title.replace(/"/g, "'")}"\nsubtitle: "导入自 ${
-              new URL(urlCheck.normalizedUrl).hostname
-            }"\nsummary: "${(extracted.description || extracted.title).replace(/"/g, "'").slice(0, 200)}"\n${
-              input.series ? `series: "${input.series.replace(/"/g, "'")}"\n` : ""
-            }${
-              extracted.coverImageUrl ? `coverImageUrl: "${extracted.coverImageUrl}"\n` : ""
-            }status: ${input.status || "draft"}\nsourceExternalUrl: "${urlCheck.normalizedUrl}"\n---\n\n${extracted.bodyMarkdown}`,
-            {
-              defaultStatus: input.status || "draft",
-              sourceOrigin: "imported_url",
-              sourceExternalUrl: urlCheck.normalizedUrl,
-            }
-          );
-        }
-        fetchedLive = true;
-      }
-    } catch {
-      // Fall back cleanly if remote host rejects bots or times out
-    }
-  }
-
-  if (!parsedPost) {
-    const hostname = new URL(urlCheck.normalizedUrl).hostname;
-    parsedPost = autoEnrichPostSeoAndGeo({
-      slug: `url-import-${hostname.replace(/[^a-z0-9-]/gi, "-")}-${Date.now().toString(36)}`,
-      title: `待补充正文：导入自 ${hostname}`,
-      subtitle: `来源链接：${urlCheck.normalizedUrl}`,
-      summary: "当前环境未能直接抓取远端 HTML 正文（可能因目标站防爬或网络不可达），请粘贴正文 Markdown 后再优化发布。",
-      contentType: "article",
-      status: input.status || "draft",
-      version: "v1.0",
-      publishedAt: new Date().toISOString().slice(0, 10),
-      updatedAt: new Date().toISOString().slice(0, 10),
-      readingMinutes: 2,
-      series: input.series || undefined,
-      changelog: ["v1.0：登记外部 URL 导入占位草稿，等待补充正文。"],
-      tags: ["外部导入", hostname],
-      relatedModuleIds: ["m1"],
-      relatedCaseIds: [],
-      sourceOrigin: "imported_url",
-      sourceExternalUrl: urlCheck.normalizedUrl,
-      bodyMarkdown: `## 导入来源说明\n\n目标地址：${urlCheck.normalizedUrl}\n\n> 目标站点暂未返回可读 HTML，请将文章 Markdown 粘贴至编辑区后点击「自动补全 SEO/GEO」并发布。`,
-    });
-  } else if (input.series && !parsedPost.series) {
-    parsedPost.series = input.series;
-  }
-
-  return {
-    ok: true,
-    post: autoEnrichPostSeoAndGeo(parsedPost),
-    fetchedLive,
-  };
 }
 
 export async function enrichBlogSeoGeoWithAi(input: {
@@ -581,290 +470,34 @@ export async function enrichBlogSeoGeoWithAi(input: {
   }
 }
 
-// ============================================================
-// GEO & SEO Machine Discovery Endpoints (/llms.txt, /sitemap.xml, /robots.txt, /rss.xml, JSON Feed)
-// Strictly exposes ONLY published posts — drafts & previews are never leaked!
-// ============================================================
-
-function escapeXml(raw: string): string {
-  return raw
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-export function buildRobotsTxt(baseUrl: string): string {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  return [
-    "User-agent: *",
-    "Allow: /",
-    "Allow: /blog",
-    "Allow: /cases",
-    "Allow: /teens",
-    "Allow: /teams",
-    "Allow: /llms.txt",
-    "Allow: /llms-full.txt",
-    "Disallow: /api/",
-    "Disallow: /app",
-    "",
-    `Sitemap: ${cleanBase}/sitemap.xml`,
-    "",
-  ].join("\n");
-}
-
-export function buildLlmsTxt(baseUrl: string, posts: BlogPostRecord[]): string {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const published = posts
-    .filter((p) => p.status === "published")
-    .map((p) => autoEnrichPostSeoAndGeo(p));
-
-  const lines = [
-    `# ${AUTHOR_PROFILE_CONFIG.displayName} — 个人教学品牌与 AI 学习工作台`,
-    "",
-    `> ${AUTHOR_PROFILE_CONFIG.tagline}`,
-    "",
-    "## 核心入口",
-    `- [官网首页](${cleanBase}/): 课程体系、AI Coding 方法论与工作台介绍`,
-    `- [公开专栏 Blog](${cleanBase}/blog): 工程长文、视频实录与专题答疑`,
-    `- [实证案例库](${cleanBase}/cases): KeyMaster、HiMCM、ECE-Brain、GEO 与 Case 07 壁球 AI 教练`,
-    `- [RSS 订阅源](${cleanBase}/rss.xml): 专栏 RSS 2.0 更新流`,
-    `- [JSON Feed 订阅源](${cleanBase}/api/blog/feed.json): 含 GEO Direct Answer 的结构化文章流`,
-    `- [完整全文索引 llms-full.txt](${cleanBase}/llms-full.txt): 全部公开专栏正文与 FAQ 结构化全文`,
-    "",
-    "## 公开专栏文章与 GEO 直答摘要",
-  ];
-
-  for (const post of published) {
-    lines.push(
-      `- [${post.title}](${cleanBase}/blog/${encodeURIComponent(post.slug)}) (${post.version}, ${post.updatedAt}): ${
-        post.geoDirectAnswer || post.summary
-      }`
-    );
-  }
-  lines.push("");
-  return lines.join("\n");
-}
-
-export function buildLlmsFullTxt(baseUrl: string, posts: BlogPostRecord[]): string {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const published = posts
-    .filter((p) => p.status === "published")
-    .map((p) => autoEnrichPostSeoAndGeo(p));
-
-  const sections: string[] = [
-    `# ${AUTHOR_PROFILE_CONFIG.displayName} · 公开专栏全量知识索引`,
-    `Canonical Base: ${cleanBase}`,
-    `Author Role: ${AUTHOR_PROFILE_CONFIG.roleTitle}`,
-    "",
-  ];
-
-  for (const post of published) {
-    sections.push("---");
-    sections.push(`# ${post.title}`);
-    sections.push(`URL: ${cleanBase}/blog/${encodeURIComponent(post.slug)}`);
-    sections.push(`Series: ${post.series || "专栏合集"} | Type: ${post.contentType} | Version: ${post.version} | Updated: ${post.updatedAt}`);
-    sections.push(`Tags: ${post.tags.join(", ")}`);
-    if (post.geoDirectAnswer) {
-      sections.push(`\n## Direct Answer (GEO 速览)\n${post.geoDirectAnswer}`);
-    }
-    if (post.geoKeyTakeaways && post.geoKeyTakeaways.length > 0) {
-      sections.push(`\n## 关键要点\n${post.geoKeyTakeaways.map((t) => `- ${t}`).join("\n")}`);
-    }
-    sections.push(`\n${post.bodyMarkdown}`);
-    if (post.faqItems && post.faqItems.length > 0) {
-      sections.push("\n## FAQ 常见问题");
-      for (const faq of post.faqItems) {
-        sections.push(`- **Q: ${faq.question}**\n  A: ${faq.answer}`);
-      }
-    }
-    sections.push("");
-  }
-  return sections.join("\n");
-}
-
-export function buildSitemapXml(baseUrl: string, posts: BlogPostRecord[]): string {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const today = new Date().toISOString().slice(0, 10);
-  const staticUrls = [
-    { loc: `${cleanBase}/`, lastmod: today, changefreq: "weekly", priority: "1.0" },
-    { loc: `${cleanBase}/blog`, lastmod: today, changefreq: "daily", priority: "0.9" },
-    { loc: `${cleanBase}/cases`, lastmod: today, changefreq: "weekly", priority: "0.8" },
-    { loc: `${cleanBase}/teens`, lastmod: today, changefreq: "monthly", priority: "0.7" },
-    { loc: `${cleanBase}/teams`, lastmod: today, changefreq: "monthly", priority: "0.7" },
-    { loc: `${cleanBase}/llms.txt`, lastmod: today, changefreq: "weekly", priority: "0.6" },
-  ];
-
-  const published = posts.filter((p) => p.status === "published");
-  const postUrls = published.map((post) => ({
-    loc: `${cleanBase}/blog/${encodeURIComponent(post.slug)}`,
-    lastmod: post.updatedAt || post.publishedAt || today,
-    changefreq: "weekly",
-    priority: "0.85",
-  }));
-
-  const entries = [...staticUrls, ...postUrls]
-    .map(
-      (u) =>
-        `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${escapeXml(u.lastmod)}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
-    )
-    .join("\n");
-
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    entries,
-    "</urlset>",
-    "",
-  ].join("\n");
-}
-
-export function buildRssXml(baseUrl: string, posts: BlogPostRecord[]): string {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const published = posts
-    .filter((p) => p.status === "published")
-    .map((p) => autoEnrichPostSeoAndGeo(p));
-
-  const items = published
-    .map((post) => {
-      const link = `${cleanBase}/blog/${encodeURIComponent(post.slug)}`;
-      return [
-        "    <item>",
-        `      <title>${escapeXml(post.title)}</title>`,
-        `      <link>${escapeXml(link)}</link>`,
-        `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
-        `      <pubDate>${new Date(post.publishedAt || Date.now()).toUTCString()}</pubDate>`,
-        `      <description>${escapeXml(post.geoDirectAnswer || post.summary)}</description>`,
-        ...post.tags.map((t) => `      <category>${escapeXml(t)}</category>`),
-        "    </item>",
-      ].join("\n");
-    })
-    .join("\n");
-
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
-    "  <channel>",
-    `    <title>${escapeXml(AUTHOR_PROFILE_CONFIG.displayName)} · 公开专栏</title>`,
-    `    <link>${escapeXml(`${cleanBase}/blog`)}</link>`,
-    `    <description>${escapeXml(AUTHOR_PROFILE_CONFIG.tagline)}</description>`,
-    `    <language>zh-CN</language>`,
-    `    <atom:link href="${escapeXml(`${cleanBase}/rss.xml`)}" rel="self" type="application/rss+xml" />`,
-    items,
-    "  </channel>",
-    "</rss>",
-    "",
-  ].join("\n");
-}
-
-export function buildJsonFeed(baseUrl: string, posts: BlogPostRecord[]) {
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const published = posts
-    .filter((p) => p.status === "published")
-    .map((p) => autoEnrichPostSeoAndGeo(p));
-
-  return {
-    version: "https://jsonfeed.org/version/1.1",
-    title: `${AUTHOR_PROFILE_CONFIG.displayName} · 公开专栏`,
-    home_page_url: `${cleanBase}/blog`,
-    feed_url: `${cleanBase}/api/blog/feed.json`,
-    description: AUTHOR_PROFILE_CONFIG.tagline,
-    language: "zh-CN",
-    authors: [{ name: AUTHOR_PROFILE_CONFIG.displayName, url: cleanBase }],
-    items: published.map((post) => ({
-      id: `${cleanBase}/blog/${encodeURIComponent(post.slug)}`,
-      url: `${cleanBase}/blog/${encodeURIComponent(post.slug)}`,
-      title: post.title,
-      summary: post.geoDirectAnswer || post.summary,
-      content_text: post.bodyMarkdown,
-      date_published: post.publishedAt,
-      date_modified: post.updatedAt,
-      tags: post.tags,
-      _geo: {
-        series: post.series || null,
-        version: post.version,
-        directAnswer: post.geoDirectAnswer || post.summary,
-        keyTakeaways: post.geoKeyTakeaways || [],
-        faqItems: post.faqItems || [],
-        relatedModuleIds: post.relatedModuleIds,
-        relatedCaseIds: post.relatedCaseIds,
-      },
-    })),
-  };
-}
-
-export function buildBlogPostShareHtml(baseUrl: string, rawPost: BlogPostRecord): string {
-  const post = autoEnrichPostSeoAndGeo(rawPost);
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(post.slug)}`;
-  const titleText = `${post.title} · Coding Everything 公开专栏`;
-  const descText = (post.geoDirectAnswer || post.summary || AUTHOR_PROFILE_CONFIG.tagline).slice(0, 260);
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: descText,
-    datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
-    author: {
-      "@type": "Person",
-      name: AUTHOR_PROFILE_CONFIG.displayName,
-    },
-    mainEntityOfPage: canonicalUrl,
-  };
-  const safeJsonLd = JSON.stringify(articleSchema).replace(/</g, "\\u003c");
-
-  return [
-    "<!doctype html>",
-    '<html lang="zh-CN">',
-    "<head>",
-    '  <meta charset="UTF-8" />',
-    '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-    `  <title>${escapeXml(titleText)}</title>`,
-    `  <meta name="description" content="${escapeXml(descText)}" />`,
-    `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />`,
-    '  <meta property="og:type" content="article" />',
-    `  <meta property="og:title" content="${escapeXml(titleText)}" />`,
-    `  <meta property="og:description" content="${escapeXml(descText)}" />`,
-    `  <meta property="og:url" content="${escapeXml(canonicalUrl)}" />`,
-    '  <meta name="twitter:card" content="summary_large_image" />',
-    `  <meta name="twitter:title" content="${escapeXml(titleText)}" />`,
-    `  <meta name="twitter:description" content="${escapeXml(descText)}" />`,
-    `  <script type="application/ld+json">${safeJsonLd}</script>`,
-    "</head>",
-    '<body style="font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.7;">',
-    `  <h1>${escapeXml(post.title)}</h1>`,
-    `  <p>${escapeXml(descText)}</p>`,
-    `  <p><a href="${escapeXml(canonicalUrl)}">阅读专栏全文 · Coding Everything</a></p>`,
-    "</body>",
-    "</html>",
-  ].join("\n");
-}
-
 export async function listCommentsForPost(postSlug: string, includeHidden = false) {
   const conditions = includeHidden
     ? eq(blogComments.postSlug, postSlug)
     : and(eq(blogComments.postSlug, postSlug), eq(blogComments.status, "visible"));
 
-  return withDbRetry(() =>
-    db
-      .select({
-        id: blogComments.id,
-        postSlug: blogComments.postSlug,
-        userId: blogComments.userId,
-        authorName: blogComments.authorName,
-        parentId: blogComments.parentId,
-        content: blogComments.content,
-        isAuthorReply: blogComments.isAuthorReply,
-        status: blogComments.status,
-        createdAt: blogComments.createdAt,
-      })
-      .from(blogComments)
-      .where(conditions)
-      .orderBy(desc(blogComments.createdAt))
-      .limit(100)
-  );
+  try {
+    return await withDbRetry(() =>
+      db
+        .select({
+          id: blogComments.id,
+          postSlug: blogComments.postSlug,
+          userId: blogComments.userId,
+          authorName: blogComments.authorName,
+          parentId: blogComments.parentId,
+          content: blogComments.content,
+          isAuthorReply: blogComments.isAuthorReply,
+          status: blogComments.status,
+          createdAt: blogComments.createdAt,
+        })
+        .from(blogComments)
+        .where(conditions)
+        .orderBy(desc(blogComments.createdAt))
+        .limit(100)
+    );
+  } catch (err) {
+    console.warn("[blogService] listCommentsForPost DB fallback:", err);
+    return [];
+  }
 }
 
 export async function listRecentBlogCommentsForStaff(limit = 50) {
@@ -916,7 +549,7 @@ export async function createBlogComment(input: {
 
 export async function setBlogCommentModerationStatus(
   commentId: number,
-  status: "visible" | "hidden"
+  status: "visible" | "hidden" | "pending_federation"
 ) {
   const [updated] = await withDbRetry(() =>
     db
@@ -926,116 +559,6 @@ export async function setBlogCommentModerationStatus(
       .returning()
   );
   return updated ?? null;
-}
-
-// ============================================================
-// Controlled Teacher KB Ingestion / Crawler Candidate Queue
-// Strictly validates URLs against SSRF (no localhost/private/link-local IPs)
-// and requires instructor review before becoming visible to learners.
-// ============================================================
-
-export function isPrivateOrReservedIp(ip: string): boolean {
-  const cleaned = ip.trim().toLowerCase();
-  if (!cleaned) return true;
-  if (cleaned === "::1" || cleaned === "::" || cleaned.startsWith("fe80:") || cleaned.startsWith("fc") || cleaned.startsWith("fd")) {
-    return true;
-  }
-  const v4Match = cleaned.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  const ipv4 = v4Match ? v4Match[1] : cleaned;
-  if (net.isIPv4(ipv4)) {
-    const parts = ipv4.split(".").map((n) => Number(n));
-    if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
-      return true;
-    }
-    const [a, b] = parts;
-    if (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127)
-    ) {
-      return true;
-    }
-    return false;
-  }
-  return false;
-}
-
-export async function validateSafeExternalHttpUrl(rawUrl: string): Promise<{
-  safe: boolean;
-  normalizedUrl?: string;
-  reason?: string;
-}> {
-  let parsed: URL;
-  try {
-    parsed = new URL(rawUrl.trim());
-  } catch {
-    return { safe: false, reason: "请输入合法的 http(s) URL 地址。" };
-  }
-
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    return { safe: false, reason: "仅允许采集 http:// 或 https:// 协议的公开资料。" };
-  }
-  if (parsed.username || parsed.password) {
-    return { safe: false, reason: "URL 中不得包含认证凭据。" };
-  }
-
-  const hostname = parsed.hostname.toLowerCase();
-  if (
-    hostname === "localhost" ||
-    hostname.endsWith(".localhost") ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".internal") ||
-    hostname.endsWith(".lan")
-  ) {
-    return { safe: false, reason: "安全拦截：禁止抓取内网域名或本机地址。" };
-  }
-
-  if (net.isIP(hostname) && isPrivateOrReservedIp(hostname)) {
-    return { safe: false, reason: "安全拦截：禁止抓取私有网段、回环地址或云元数据 IP。" };
-  }
-
-  try {
-    const records = await dns.lookup(hostname, { all: true });
-    if (records.some((r) => isPrivateOrReservedIp(r.address))) {
-      return { safe: false, reason: "安全拦截：目标域名解析到内网或保留 IP 地址。" };
-    }
-  } catch {
-    // Allow offline unit tests with valid domain syntax unless it resolves private
-  }
-
-  return { safe: true, normalizedUrl: parsed.toString() };
-}
-
-function extractPlainTextFromHtml(html: string): { title: string; summary: string } {
-  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const rawTitle = titleMatch ? titleMatch[1] : "";
-  const title = rawTitle
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
-
-  const withoutScripts = html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ");
-  const text = withoutScripts
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  return {
-    title: title || "外部采集资料候选",
-    summary: text.slice(0, 600),
-  };
 }
 
 export async function ingestKbCandidateFromUrl(input: {

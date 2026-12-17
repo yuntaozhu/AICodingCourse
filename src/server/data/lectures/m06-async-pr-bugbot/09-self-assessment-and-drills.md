@@ -77,3 +77,16 @@ await db.updateStockUnsafe(itemId, -1); // 删掉了事务锁检查
 - 阶段自测仅用于帮助你查漏补缺，正式模块掌握度评定仍以实操提交的 `git diff`、沙盒结果与服务端检验为准。
 ::::
 :::
+:::concept{id="m6-concept-ce-drill-cooldown" requiresPriorHookId="m6-hook-self-check"}
+::::slot{type="narrative"}
+### Coding Everything · 冷却口述卡（CE_DRILL_09）
+
+合上 AI，60 秒口述：
+1. 为何自审自是黑盒？
+2. 真高危 / 建议 / 有害误报各举一例
+3. 一条禁止合入 main 的命令级检查
+
+通过标准：能点名 `ASYNC_AGENT_PR_HANDOFF.md` 与 `_source-kb/m6/links.md` 各一处用途。
+::::
+:::
+

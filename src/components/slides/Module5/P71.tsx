@@ -5,20 +5,20 @@ export default function P71() {
     <section>
       <Slide backgroundColor="#020205" notes="我们要构建的是一个‘确定性引擎’。这个引擎的核心是：将不确定性转化为确定性。通过多层自动化评估，剔除不确定性，修正逻辑偏差，最终输出高置信度的软件资产。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-cyan italic">构建“确定性引擎”</h2>
+        <h2 className="slide-title mb-8 font-bold text-gemini-cyan italic">构建“确定性引擎”</h2>
         <div className="flex justify-between items-center gap-8">
           <div className="flex-1 text-center p-6 bg-white/5 rounded-3xl border border-white/10 hover:bg-white/10 transition-all duration-300">
-            <div className="text-3xl mb-2">AI 生成</div>
+            <div className="slide-section mb-2">AI 生成</div>
             <div className="text-xs opacity-50">不确定性 (Uncertainty)</div>
           </div>
-          <div className="text-gemini-purple text-4xl animate-pulse">→</div>
+          <div className="text-gemini-purple slide-title animate-pulse">→</div>
           <div className="flex-1 text-center p-6 bg-gemini-purple/20 rounded-3xl border border-gemini-purple/40 hover:scale-105 transition-transform duration-300">
-            <div className="text-3xl mb-2 text-gemini-cyan font-bold">确定性引擎</div>
+            <div className="slide-section mb-2 text-gemini-cyan font-bold">确定性引擎</div>
             <div className="text-xs opacity-70">规则 + 评估 + 反馈</div>
           </div>
-          <div className="text-gemini-purple text-4xl animate-pulse">→</div>
+          <div className="text-gemini-purple slide-title animate-pulse">→</div>
           <div className="flex-1 text-center p-6 bg-white/5 rounded-3xl border border-white/10 hover:bg-white/10 transition-all duration-300">
-            <div className="text-3xl mb-2">可信资产</div>
+            <div className="slide-section mb-2">可信资产</div>
             <div className="text-xs opacity-50">确定性 (Certainty)</div>
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function P71() {
       {/* Vertical Slide 1: Engine Components */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-purple">引擎核心组件：三层过滤</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-purple">引擎核心组件：三层过滤</h3>
         <div className="grid grid-cols-3 gap-6">
           <div className="p-6 bg-white/5 rounded-2xl border border-white/10 hover:border-gemini-cyan/50 transition-colors">
             <div className="text-2xl mb-3 text-gemini-cyan font-bold">L1: 语法与合规</div>
@@ -81,7 +81,7 @@ export default function P71() {
       {/* Vertical Slide 2: The Transformation Process */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-5xl mx-auto px-8">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-cyan">从“概率生成”到“工程交付”</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-cyan">从“概率生成”到“工程交付”</h3>
         <div className="relative p-8 bg-white/5 rounded-3xl border border-white/10">
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-5">

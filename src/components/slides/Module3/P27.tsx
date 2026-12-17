@@ -9,7 +9,7 @@ export default function P27() {
           <div className="text-xs font-mono text-emerald-400 mb-2">
             MONETIZATION &amp; SHIPPING · 支付闭环与上线发布
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white">
             实战：Stripe <span className="text-gemini-cyan">最小可行收费链路</span>与云端部署
           </h2>
           <div className="grid grid-cols-2 gap-8 items-stretch">
@@ -60,7 +60,7 @@ export default function P27() {
       >
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-cyan mb-2">STRIPE WEBHOOK + SHIP DOD</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             让 Cursor 帮你接通本地 Webhook 联调与发布门禁
           </h3>
           <div className="grid grid-cols-2 gap-6">
@@ -100,7 +100,7 @@ export default function P27() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             PROGRESSIVE AGENT BUILD · 五步 SaaS 递进搭建法 &amp; DB 类型契约
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             独立开发者 5 步提示词流水线：不靠一句超大 Prompt 赌运气
           </h3>
           <div className="grid grid-cols-12 gap-5 text-xs">

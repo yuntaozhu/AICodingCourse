@@ -31,9 +31,8 @@ export function normalizeDeterministicAnswer(value: string): string {
 
 export function mapTopicToCourseModule(topicTag: string, subject: string): string {
   const haystack = `${topicTag} ${subject}`.toLowerCase();
-  if (haystack.includes("状态") || haystack.includes("边界") || haystack.includes("架构")) {
-    return "m11";
-  }
+  // Priority: specific subject terms first; generic "状态/边界/架构" (m11) is the last fallback
+  // so e.g. "函数边界条件" maps to math modelling rather than the architecture module.
   if (
     haystack.includes("函数") ||
     haystack.includes("导数") ||
@@ -52,6 +51,9 @@ export function mapTopicToCourseModule(topicTag: string, subject: string): strin
   }
   if (haystack.includes("代码") || haystack.includes("测试") || haystack.includes("报错")) {
     return "m9";
+  }
+  if (haystack.includes("状态") || haystack.includes("架构") || haystack.includes("边界")) {
+    return "m11";
   }
   return "m1";
 }
@@ -391,6 +393,56 @@ export async function recordQuestionReassessment(input: {
         ? "复测答案与标准答案确定性匹配通过！"
         : "复测答案与标准答案仍不一致，请继续核对推导过程。"
       : "该题无标准答案，已保存你的复测作答，状态标记为待复核。",
+  };
+}
+
+/** Learner confirms mastery on a subjective / no-key question after self-review. */
+export async function confirmQuestionMastery(input: {
+  userId: number;
+  questionId: number;
+  note?: string;
+}) {
+  const qRows = await db
+    .select()
+    .from(diagnosticQuestionAttempts)
+    .where(
+      and(
+        eq(diagnosticQuestionAttempts.id, input.questionId),
+        eq(diagnosticQuestionAttempts.userId, input.userId)
+      )
+    )
+    .limit(1);
+
+  const q = qRows[0];
+  if (!q) {
+    return { ok: false as const, status: 404, error: "未找到对应错题记录。" };
+  }
+
+  const hasStandardKey = q.standardAnswer.trim().length > 0;
+  if (hasStandardKey) {
+    return {
+      ok: false as const,
+      status: 400,
+      error: "该题有标准答案，请使用「提交复测验证」做确定性核对，而非自行确认掌握。",
+    };
+  }
+
+  const note = (input.note || "").trim();
+  const [updated] = await db
+    .update(diagnosticQuestionAttempts)
+    .set({
+      reassessedAnswer: note || q.reassessedAnswer || "已确认掌握（主观自评）",
+      reassessedCorrect: true,
+      remediationStatus: "reassessed_passed",
+      reassessedAt: new Date(),
+    })
+    .where(eq(diagnosticQuestionAttempts.id, q.id))
+    .returning();
+
+  return {
+    ok: true as const,
+    question: updated,
+    scoringNote: "已记录你对该主观题的掌握确认；这不等于标准答案判分，仅供个人复测闭环。",
   };
 }
 

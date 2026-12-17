@@ -9,7 +9,7 @@ export default function P26() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             FULL-STACK &amp; SUPABASE · 契约驱动后端开发
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white">
             实战：Supabase 全栈底座与 <span className="text-gemini-purple">OpenAPI 契约驱动</span>
           </h2>
           <div className="grid grid-cols-2 gap-8 items-stretch">
@@ -53,7 +53,7 @@ export default function P26() {
       >
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-cyan mb-2">BACKEND SECURITY CHECKLIST</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             独立开发者后端三条不可逾越的安全底线
           </h3>
           <div className="grid grid-cols-3 gap-5">

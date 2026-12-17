@@ -103,3 +103,32 @@ interface GroundedClaim {
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m13eng-concept-source-kb" requiresPriorHookId="m13-eng-hook-avalanche"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m13-eng/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **GitHub Actions OIDC**（official/official）：`m13-eng/official/extra-github-actions-oidc.md` · https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect
+- **Anthropic Building effective agents (local copy)**（official/official）：`m13-eng/official/official-anthropic-building-effective-agents.md` · https://www.anthropic.com/engineering/building-effective-agents
+- **Decoding AI: Building a Coding Agent from Scratch**（repo/repo）：`m13-eng/repos/decodingai-magazine_building-a-coding-agent-from-scratch-course.md` · https://github.com/decodingai-magazine/building-a-coding-agent-from-scratch-course
+- **walkinglabs/learn-harness-engineering**（repo/repo）：`m13-eng/repos/walkinglabs_learn-harness-engineering.md` · https://github.com/walkinglabs/learn-harness-engineering
+- **Building Effective AI Coding Agents for the Terminal: Scaffolding, Harness & Context Engineering (arXiv:2603.05344)**（paper/oa）：`m2/papers/paper-opendev-terminal-agents.pdf` · https://arxiv.org/abs/2603.05344
+- **7 Habits of Highly Effective AI Coding**（paper/oa）：`m5/papers/sonarsource-7-habits-ai-coding.pdf` · https://www.sonarsource.com/7-habits-of-highly-effective-ai-coding-ebook.pdf
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

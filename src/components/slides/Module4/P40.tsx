@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 export default function P40() {
   return (
@@ -6,7 +7,7 @@ export default function P40() {
       {/* Main Slide */}
       <Slide notes="总结 Cursor 工程底座的三大核心支柱，并展示个人开发者效率演进的四级阶梯。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <h2 className="text-4xl mb-8 font-bold tracking-tight text-gemini-purple text-center">
+          <h2 className="slide-title mb-8 font-bold tracking-tight text-gemini-purple text-center">
             Cursor Agent 工程底座总结
           </h2>
           <div className="grid grid-cols-3 gap-6">
@@ -42,7 +43,7 @@ export default function P40() {
       <Slide backgroundColor="#050505" notes="从 L1 Tab 补全到 L4 Background Agents & Bugbot 的四级跃迁。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-[11px] font-mono text-gemini-purple mb-2">CURSOR MATURITY LADDER</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">个人开发者的 Cursor 能力四级跃迁</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">个人开发者的 Cursor 能力四级跃迁</h3>
           <div className="grid grid-cols-4 gap-4">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xs font-mono text-slate-400 mb-2">L1 · TAB 预测</div>
@@ -75,9 +76,9 @@ export default function P40() {
       >
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-xs font-mono text-gemini-purple mb-2">
-            KNOWLEDGE BASE BACKING · 多智能体与设计模式底座
+            KNOWLEDGE BASE BACKING · 多智能体与设计模式底座 · _source-kb/m4/links.md
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             从书库理论到 Cursor 工程：三本必读架构基石
           </h3>
           <div className="grid grid-cols-3 gap-5">
@@ -103,6 +104,7 @@ export default function P40() {
               </p>
             </div>
           </div>
+          <SourceKbCallout moduleCode="M4" />
         </div>
       </Slide>
     </section>

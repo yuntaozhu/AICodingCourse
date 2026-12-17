@@ -12,7 +12,7 @@ export default function V2() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             CHAPTER 3, 4, 6, 7 &amp; 12 · 运行时、元框架与后端架构
           </div>
-          <h2 className="text-4xl font-bold text-white mb-5">
+          <h2 className="slide-title font-bold text-white mb-5">
             破除三大认知迷思：<span className="text-gemini-purple">元框架 ≠ 替代框架</span>
           </h2>
 
@@ -72,7 +72,7 @@ export default function V2() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             CHAPTER 19 · PROJECT STRUCTURE ANATOMY
           </div>
-          <h3 className="text-3xl font-bold text-white mb-5">
+          <h3 className="slide-section font-bold text-white mb-5">
             打开 AI 生成的仓库不发怵：关键配置与目录一览表
           </h3>
 

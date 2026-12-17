@@ -1,11 +1,12 @@
 import Slide from "@/components/Slide";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 export default function P85b() {
   return (
     <section>
       <Slide backgroundColor="#020205" notes="依赖升级不再需要人肉试错：通过 Background Agent + Cursor CLI + Playwright MCP，自动更新版本、修复 Breaking Changes 并跑通 E2E 回归后提 PR。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-bold text-gemini-cyan">
+          <h2 className="slide-title mb-8 font-bold text-gemini-cyan">
             异步依赖升级：Background Agent + CLI 零风险演进
           </h2>
 
@@ -68,6 +69,7 @@ npx tsc --noEmit && npm run build 与 Playwright 冒烟检查，\\
             </span>
             <span className="font-mono text-gemini-cyan shrink-0">↓ 终端 Agent 四重安全闸门</span>
           </div>
+          <SourceKbCallout moduleCode="M6" />
         </div>
       </Slide>
 
@@ -80,7 +82,7 @@ npx tsc --noEmit && npm run build 与 Playwright 冒烟检查，\\
           <div className="text-xs font-mono text-gemini-purple mb-2">
             ARXIV:2603.05344 · SAFETY THROUGH ARCHITECTURAL CONSTRAINTS
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             终端自主 Agent 四重架构级护栏（CLI 与 Background Agent 铁律）
           </h3>
           <div className="grid grid-cols-2 gap-5 text-xs">
@@ -124,7 +126,7 @@ npx tsc --noEmit && npm run build 与 Playwright 冒烟检查，\\
           <div className="text-xs font-mono text-emerald-400 mb-2">
             3-LAYER SECRET &amp; SAST PIPELINE · GITLEAKS × TRUFFLEHOG × CODEQL
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             Vibe Coding 防泄密三道闸门 × 特性分支标准合入闭环
           </h3>
 

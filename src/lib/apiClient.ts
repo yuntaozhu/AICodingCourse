@@ -18,18 +18,22 @@ export class ApiError extends Error {
   status: number;
   code?: string;
   audit?: StaticAuditResultPayload;
+  /** 完整的错误响应体（如发布被拦截时附带的 report），供调用方读取附加字段。 */
+  body?: Record<string, unknown>;
 
   constructor(
     message: string,
     status: number,
     code?: string,
-    audit?: StaticAuditResultPayload
+    audit?: StaticAuditResultPayload,
+    body?: Record<string, unknown>
   ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.audit = audit;
+    this.body = body;
   }
 }
 
@@ -58,7 +62,8 @@ async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
       payload.error || `请求失败 (HTTP ${res.status})`,
       res.status,
       payload.code,
-      payload.audit
+      payload.audit,
+      payload as unknown as Record<string, unknown>
     );
   }
   return payload as T;
@@ -396,6 +401,47 @@ export function verifyPhoneOtpApi(phone: string, code: string, options: AuthOtpO
       ...(options.mode ? { mode: options.mode } : {}),
       ...(options.displayName ? { displayName: options.displayName } : {}),
     }),
+  });
+}
+
+export function registerWithPasswordApi(payload: {
+  username: string;
+  password: string;
+  displayName?: string;
+}) {
+  return apiFetch<{
+    ok: true;
+    token: string;
+    isNewUser?: boolean;
+    user: {
+      id: number;
+      email: string;
+      displayName: string;
+      avatarUrl: string;
+    };
+  }>("/api/auth/password/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function loginWithPasswordApi(payload: {
+  username: string;
+  password: string;
+}) {
+  return apiFetch<{
+    ok: true;
+    token: string;
+    isNewUser?: boolean;
+    user: {
+      id: number;
+      email: string;
+      displayName: string;
+      avatarUrl: string;
+    };
+  }>("/api/auth/password/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }
 
@@ -1605,6 +1651,17 @@ export function reassessDiagnosticQuestionApi(questionId: number, reassessedAnsw
   });
 }
 
+export function confirmDiagnosticMasteryApi(questionId: number, note?: string) {
+  return apiFetch<{
+    ok: true;
+    question: DiagnosticQuestionRecord;
+    scoringNote: string;
+  }>(`/api/diagnosis/questions/${questionId}/confirm-mastery`, {
+    method: "POST",
+    body: JSON.stringify({ note }),
+  });
+}
+
 export function toggleDiagnosticConsentApi(
   assessmentId: number,
   consentSharedWithInstructor: boolean
@@ -1963,6 +2020,35 @@ export function downloadStaffModulePptxApi(moduleId: string, fallbackName?: stri
   );
 }
 
+export async function downloadLectureMdExportApi(
+  moduleId: string,
+  format: "md" | "typst" | "socratic-pack" | "promptfoo"
+) {
+  const authHeaders = await getAuthHeaders({});
+  const url = `/api/curriculum/modules/${encodeURIComponent(moduleId)}/lecture-md/export?format=${format}`;
+  const res = await fetch(url, { method: "GET", headers: authHeaders });
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(errBody.error || `导出讲义资产失败 (HTTP ${res.status})`, res.status);
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const matched = disposition.match(/filename="([^"]+)"/i);
+  const ext =
+    format === "typst" ? "typ" : format === "promptfoo" ? "yaml" : "md";
+  const filename =
+    matched?.[1] || `coding-everything-${moduleId}-${format}.${ext}`;
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(objectUrl);
+  return filename;
+}
+
 export interface StageProgressReportResponse {
   ok: true;
   report: {
@@ -2019,7 +2105,7 @@ export interface BlogCommentItem {
   parentId: number | null;
   content: string;
   isAuthorReply: boolean;
-  status: "visible" | "hidden";
+  status: "visible" | "hidden" | "pending_federation";
   createdAt: string;
 }
 
@@ -2183,9 +2269,90 @@ export function fetchInstructorBlogCommentsApi() {
   );
 }
 
+export type BlogSubscriberFrequency = "weekly" | "monthly" | "breaking";
+
+export type BlogEventType =
+  | "view"
+  | "share_copy"
+  | "vault_save"
+  | "project_start"
+  | "subscribe"
+  | "unsubscribe"
+  | "module_click";
+
+export function subscribeBlogApi(payload: {
+  email: string;
+  frequency?: BlogSubscriberFrequency;
+  sourceSlug?: string;
+}) {
+  return apiFetch<{
+    ok: true;
+    subscriber: { email: string; frequency: BlogSubscriberFrequency; status: "active" };
+    message: string;
+  }>("/api/blog/subscribe", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function postBlogEventApi(payload: {
+  slug: string;
+  eventType: BlogEventType;
+  utmSource?: string;
+}) {
+  return apiFetch<{ ok: true }>("/api/blog/events", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface BlogEventSlugAggregate {
+  slug: string;
+  counts: Record<BlogEventType, number>;
+  shareByUtm?: Record<string, number>;
+  total: number;
+}
+
+export function fetchInstructorBlogEventsApi(params?: { slug?: string; sinceDays?: number }) {
+  const sp = new URLSearchParams();
+  if (params?.slug) sp.set("slug", params.slug);
+  if (params?.sinceDays) sp.set("sinceDays", String(params.sinceDays));
+  const qs = sp.toString();
+  return apiFetch<{
+    ok: true;
+    sinceDays: number;
+    aggregates: BlogEventSlugAggregate[];
+  }>(`/api/instructor/blog-events${qs ? `?${qs}` : ""}`);
+}
+
+export async function downloadBlogSubscribersCsvApi() {
+  const authHeaders = await getAuthHeaders({});
+  const res = await fetch("/api/blog/subscribers/export", {
+    method: "GET",
+    headers: authHeaders,
+  });
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(errBody.error || `导出失败 (HTTP ${res.status})`, res.status);
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const matched = disposition.match(/filename="([^"]+)"/i);
+  const filename = matched?.[1] || `blog-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(objectUrl);
+  return filename;
+}
+
 export function moderateInstructorBlogCommentApi(
   commentId: number,
-  status: "visible" | "hidden"
+  status: "visible" | "hidden" | "pending_federation"
 ) {
   return apiFetch<{ ok: true; comment: BlogCommentItem }>(
     `/api/instructor/blog-comments/${commentId}`,
@@ -2200,6 +2367,13 @@ export function fetchApprovedKbAdditionsApi() {
   return apiFetch<{ ok: true; items: TeacherKbCandidateItem[] }>(
     "/api/kb/approved-additions"
   );
+}
+
+export function fetchInstructorKbUsageStatsApi() {
+  return apiFetch<{
+    ok: true;
+    stats: Record<string, { saveCount: number; questionCount: number }>;
+  }>("/api/instructor/kb-usage-stats");
 }
 
 export function fetchInstructorKbCandidatesApi(status?: "pending" | "approved" | "rejected") {
@@ -2329,7 +2503,10 @@ export function fetchVaultProposalsApi() {
   );
 }
 
-export function generateVaultProposalsApi() {
+export function generateVaultProposalsApi(options?: {
+  targetClientItemId?: string;
+  mode?: "single" | "batch";
+}) {
   return apiFetch<{
     ok: true;
     proposals: AiVaultProposalRecord[];
@@ -2337,7 +2514,7 @@ export function generateVaultProposalsApi() {
     unavailableReason?: string;
   }>("/api/vault/proposals/generate", {
     method: "POST",
-    body: JSON.stringify({}),
+    body: JSON.stringify(options || {}),
   });
 }
 
@@ -2358,6 +2535,16 @@ export function revertVaultProposalApi(proposalId: number) {
     proposal: AiVaultProposalRecord;
     item: PersonalVaultItem;
   }>(`/api/vault/proposals/${proposalId}/revert`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function dismissVaultProposalApi(proposalId: number) {
+  return apiFetch<{
+    ok: true;
+    proposal: AiVaultProposalRecord;
+  }>(`/api/vault/proposals/${proposalId}/dismiss`, {
     method: "POST",
     body: JSON.stringify({}),
   });
@@ -2884,9 +3071,13 @@ export interface InstructorCognitiveFogOverview {
   }>;
 }
 
-export function fetchInstructorCognitiveFogApi() {
+export function fetchInstructorCognitiveFogApi(options?: { cohortId?: number }) {
+  const qs =
+    options?.cohortId && Number.isInteger(options.cohortId) && options.cohortId > 0
+      ? `?cohortId=${options.cohortId}`
+      : "";
   return apiFetch<{ ok: true; overview: InstructorCognitiveFogOverview }>(
-    "/api/instructor/cognitive-fog"
+    `/api/instructor/cognitive-fog${qs}`
   );
 }
 

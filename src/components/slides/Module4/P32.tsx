@@ -7,7 +7,7 @@ export default function P32() {
       {/* Main Slide: Cursor MCP Integration */}
       <Slide notes="通过 .cursor/mcp.json 接入 MCP Server，Cursor Agent 不再只是改本地文本，而是能直连 Figma 设计稿、数据库表结构、GitHub Issue 与 Playwright 浏览器。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-gemini-cyan">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-gemini-cyan">
             Cursor MCP 生态：连接设计稿、数据库与浏览器
           </h2>
           <div className="grid grid-cols-2 gap-8 items-center">
@@ -56,7 +56,7 @@ export default function P32() {
       <Slide backgroundColor="#050505" notes="使用 MCP 时务必遵守最小特权原则：默认只读查询，写库/建 PR 操作需人工点击确认。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">MCP SECURITY &amp; VISUAL VERIFICATION</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">浏览器视觉自检与 MCP 最小特权边界</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">浏览器视觉自检与 MCP 最小特权边界</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-2 text-gemini-cyan">Playwright MCP：替代人工点点点</h4>
@@ -96,7 +96,7 @@ export default function P32() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             CUSTOM MCP SERVER &amp; TASK-BASED MODEL ROUTING
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             进阶实战：搭建私有项目 MCP Server × 按任务复杂度动态选模型
           </h3>
           <div className="grid grid-cols-2 gap-6 text-xs">
@@ -136,7 +136,7 @@ npx @modelcontextprotocol/inspector dist/index.js`}</pre>
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             STARTER 4-MCP WORKFLOW · CONTEXT7 × MEMORY × TASKMASTER × GITHUB
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             生产级开箱四联 MCP 闭环：PRD 唯一真相 × 零过时文档
           </h3>
 

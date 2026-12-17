@@ -6,7 +6,7 @@ export default function P34() {
       {/* Main Slide */}
       <Slide notes="Security Agent 是 Agent 的核心能力。Agent 可以自动进行安全审计。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center px-8">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-purple glow-text text-center">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-purple glow-text text-center">
             Security Agent: Agent 的安全盾牌
           </h2>
           <div className="grid grid-cols-2 gap-10">
@@ -52,7 +52,7 @@ export default function P34() {
       <Slide backgroundColor="#050505" notes="AI 可以自动识别潜在的攻击向量。">
         <div className="max-w-5xl mx-auto h-full flex flex-col justify-center px-8">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">THREAT MODELING</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">威胁建模：预判攻击</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">威胁建模：预判攻击</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-purple">攻击面分析</h4>
@@ -74,7 +74,7 @@ export default function P34() {
       <Slide backgroundColor="#050505" notes="AI 可以确保系统始终符合安全合规标准。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center text-center px-8">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">COMPLIANCE AS CODE</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">合规即代码：持续审计</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">合规即代码：持续审计</h3>
           <div className="grid grid-cols-2 gap-8 text-left">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-purple">自动化合规检查</h4>

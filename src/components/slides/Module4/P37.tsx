@@ -6,7 +6,7 @@ export default function P37() {
       {/* Main Slide */}
       <Slide notes="Agent 编排是 Agent 的核心能力。Agent 可以自动管理研发流程。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text text-center">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text text-center">
             Agent 编排：研发流程的自动化
           </h2>
           <div className="grid grid-cols-2 gap-10">
@@ -28,7 +28,7 @@ export default function P37() {
               <div className="w-full h-72 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
                 <div className="relative w-full h-full flex items-center justify-center text-center p-8">
                   <div className="space-y-4">
-                    <div className="text-4xl animate-pulse">🚀</div>
+                    <div className="text-2xl animate-pulse">🚀</div>
                     <div className="text-xl font-mono text-gemini-cyan">CI/CD Orchestrator</div>
                     <div className="text-xs opacity-40">"Managing deployment pipelines and release cycles..."</div>
                   </div>
@@ -46,7 +46,7 @@ export default function P37() {
       <Slide backgroundColor="#050505" notes="AI 可以优化流水线执行效率并自动分析失败原因。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">INTELLIGENT PIPELINE</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">智能流水线：提效与自愈</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">智能流水线：提效与自愈</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">执行路径优化</h4>
@@ -68,7 +68,7 @@ export default function P37() {
       <Slide backgroundColor="#050505" notes="AI 能够自主管理灰度发布过程。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center text-center">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">CANARY DEPLOYMENT</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">灰度发布：数据驱动的决策</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">灰度发布：数据驱动的决策</h3>
           <div className="grid grid-cols-2 gap-8 text-left">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">实时指标监控</h4>

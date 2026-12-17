@@ -6,7 +6,7 @@ export default function P16() {
       {/* Main Slide */}
       <Slide notes="全量代码库理解让安全审计变得自动化。AI 可以识别漏洞。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-red-500 glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-red-500 glow-text">
             安全审计：AI 的扫描
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -51,7 +51,7 @@ export default function P16() {
       <Slide backgroundColor="#050505" notes="AI 不仅看代码，还看数据流。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-red-500 mb-2">VULNERABILITY DETECTION</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">深度数据流分析</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">深度数据流分析</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-4">
               <p className="text-base opacity-70">
@@ -64,7 +64,7 @@ export default function P16() {
             </div>
             <div className="bg-white/5 p-6 rounded-2xl border border-white/10 flex items-center justify-center">
               <div className="text-center space-y-3">
-                <div className="text-5xl">🕵️‍♂️</div>
+                <div className="text-2xl">🕵️‍♂️</div>
                 <div className="text-lg font-bold text-red-400">AI Security Researcher</div>
                 <div className="text-[10px] opacity-40">"Found 3 potential injection points in /api/orders"</div>
               </div>
@@ -77,7 +77,7 @@ export default function P16() {
       <Slide backgroundColor="#050505" notes="安全是开发者的责任，AI 是最好的导师。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-red-500 mb-2">SECURE CODING ASSISTANT</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">实时安全编码指导</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">实时安全编码指导</h3>
           <div className="max-w-4xl mx-auto grid grid-cols-2 gap-8 text-left">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-red-400">即时反馈</h4>

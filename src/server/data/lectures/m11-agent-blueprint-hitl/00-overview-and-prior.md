@@ -42,6 +42,15 @@ anchors:
 
 # M11 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **③决策与审批**。无代码也守主权；预制蓝图诚实边界。
+> - 人必须拍板：选型阶梯（勿过度 Agent）；HITL / EU Art.14 签收；蓝图≠已上线系统
+> - 可跑验真：`签收表字段齐全` · `Pilot 决策树走通`
+> - 外脑写回：`agent-blueprint-signoff.md`、`_source-kb/m11/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m11/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m11/official/res-promptfoo.md` · `m11/repos/microsoft_ai-agents-for-beginners.md` · `m11/repos/rohitg00_ai-engineering-from-scratch.md` · `m11/repos/GeneArnold_AI-Agent-Engineering-Course.md`
+
+
 > **模块核心问题**：不提前编写复杂 Agent 代码，如何输出一份让业务、风控与研发共同签收的 Agent 产品蓝图？
 
 :::hook{id="m11-hook-over-agentic" slideId="m11-over-agentic-hook" kind="prediction"}

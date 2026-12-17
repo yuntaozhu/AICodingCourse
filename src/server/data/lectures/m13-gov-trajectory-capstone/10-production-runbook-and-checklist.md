@@ -33,6 +33,20 @@ rg -n "模拟治理评审，不构成对生产运行系统的实测验证" GOV_C
 - 核对审签单同时包含 `Go/Conditional/No-Go` 明确结论、`Promptfoo` 检查项与不可篡改边界声明。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：②反馈与验真 · ③决策与审批
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# promptfoo 退出码
+# Signoff 清单
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：诚实边界：预制轨迹 ≠ 生产实测。
+- **外脑**：`gov-signoff-boundary.md`、`_source-kb/m13-gov/links.md` · 链接库 `_source-kb/m13-gov/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

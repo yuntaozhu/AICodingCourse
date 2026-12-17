@@ -35,8 +35,13 @@ import type { AuthContext } from "../auth.ts";
 export const CURRICULUM_VERSION = "2026.11";
 export const QUIZ_VERSION = "2026.11";
 
+export function normalizeModuleId(moduleId: string): string {
+  const lower = moduleId.trim().toLowerCase();
+  return /^m0([1-9])$/.test(lower) ? `m${lower.slice(2)}` : lower;
+}
+
 export function isFreeTrialModule(moduleId: string): boolean {
-  return moduleId === "m1";
+  return normalizeModuleId(moduleId) === "m1";
 }
 
 export function canViewInstructorMaterials(authContext?: AuthContext): boolean {

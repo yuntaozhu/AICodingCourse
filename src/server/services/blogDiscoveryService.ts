@@ -1,0 +1,578 @@
+import { getLabModel } from "../../content/lab/registry.ts";
+import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "../../data/blogPosts.ts";
+import { autoEnrichPostSeoAndGeo } from "../../data/blogSeoAndImport.ts";
+
+// ============================================================
+// GEO & SEO Machine Discovery Endpoints (/llms.txt, /sitemap.xml, /robots.txt, /rss.xml, JSON Feed)
+// Strictly exposes ONLY published posts — drafts & previews are never leaked!
+// ============================================================
+
+function appendBlogFeedUtm(link: string, source: "rss" | "jsonfeed"): string {
+  try {
+    const url = new URL(link);
+    url.searchParams.set("utm_source", source);
+    url.searchParams.set("utm_medium", "feed");
+    return url.toString();
+  } catch {
+    const sep = link.includes("?") ? "&" : "?";
+    return `${link}${sep}utm_source=${source}&utm_medium=feed`;
+  }
+}
+
+function escapeXml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function tryExplorableSnapshotMarkdown(modelId?: string): string {
+  if (!modelId) return "";
+  try {
+    const model = getLabModel(modelId);
+    const snap = model?.renderStaticSnapshotMarkdown?.();
+    return typeof snap === "string" ? snap : "";
+  } catch {
+    return "";
+  }
+}
+
+export function buildRobotsTxt(baseUrl: string): string {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  return [
+    "User-agent: *",
+    "Allow: /",
+    "Allow: /blog",
+    "Allow: /colophon",
+    "Allow: /cases",
+    "Allow: /teens",
+    "Allow: /teams",
+    "Allow: /llms.txt",
+    "Allow: /llms-full.txt",
+    "Allow: /.well-known/webfinger",
+    "Allow: /api/ap/",
+    "Allow: /api/blog/feed.json",
+    "Allow: /feed.json",
+    "Allow: /rss.xml",
+    "Disallow: /api/",
+    "Disallow: /app",
+    "",
+    `Sitemap: ${cleanBase}/sitemap.xml`,
+    "",
+  ].join("\n");
+}
+
+export function buildLlmsTxt(baseUrl: string, posts: BlogPostRecord[]): string {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const published = posts
+    .filter((p) => p.status === "published")
+    .map((p) => autoEnrichPostSeoAndGeo(p));
+
+  // Maintain-only lightweight index (not a growth KPI). Prefer .md twins for agent drill-down.
+  const lines = [
+    `# ${AUTHOR_PROFILE_CONFIG.displayName}`,
+    `> ${AUTHOR_PROFILE_CONFIG.tagline}`,
+    "",
+    `- [专栏](${cleanBase}/blog)`,
+    `- [方法与溯源](${cleanBase}/colophon)`,
+    `- [RSS](${cleanBase}/rss.xml)`,
+    "",
+    "## Posts (markdown twins)",
+  ];
+
+  for (const post of published) {
+    const summary = (post.geoDirectAnswer || post.summary || "").replace(/\s+/g, " ").slice(0, 140);
+    lines.push(
+      `- [${post.title}](${cleanBase}/blog/${encodeURIComponent(post.slug)}.md): ${summary}`
+    );
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+
+export function buildLlmsFullTxt(baseUrl: string, posts: BlogPostRecord[]): string {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const published = posts
+    .filter((p) => p.status === "published")
+    .map((p) => autoEnrichPostSeoAndGeo(p));
+
+  const sections: string[] = [
+    `# ${AUTHOR_PROFILE_CONFIG.displayName} · 公开专栏全量知识索引`,
+    `Canonical Base: ${cleanBase}`,
+    `Author Role: ${AUTHOR_PROFILE_CONFIG.roleTitle}`,
+    "",
+  ];
+
+  for (const post of published) {
+    sections.push("---");
+    sections.push(`# ${post.title}`);
+    sections.push(`URL: ${cleanBase}/blog/${encodeURIComponent(post.slug)}`);
+    sections.push(
+      `Series: ${post.series || "专栏合集"} | Type: ${post.contentType} | Version: ${post.version} | Updated: ${post.updatedAt}`
+    );
+    sections.push(`Tags: ${post.tags.join(", ")}`);
+    if (post.geoDirectAnswer) {
+      sections.push(`\n## Direct Answer (GEO 速览)\n${post.geoDirectAnswer}`);
+    }
+    if (post.geoKeyTakeaways && post.geoKeyTakeaways.length > 0) {
+      sections.push(`\n## 关键要点\n${post.geoKeyTakeaways.map((t) => `- ${t}`).join("\n")}`);
+    }
+    sections.push(`\n${post.bodyMarkdown}`);
+    if (post.faqItems && post.faqItems.length > 0) {
+      sections.push("\n## FAQ 常见问题");
+      for (const faq of post.faqItems) {
+        sections.push(`- **Q: ${faq.question}**\n  A: ${faq.answer}`);
+      }
+    }
+    sections.push("");
+  }
+  return sections.join("\n");
+}
+
+export function buildSitemapXml(baseUrl: string, posts: BlogPostRecord[]): string {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const today = new Date().toISOString().slice(0, 10);
+  const staticUrls = [
+    { loc: `${cleanBase}/`, lastmod: today, changefreq: "weekly", priority: "1.0" },
+    { loc: `${cleanBase}/blog`, lastmod: today, changefreq: "daily", priority: "0.9" },
+    { loc: `${cleanBase}/cases`, lastmod: today, changefreq: "weekly", priority: "0.8" },
+    { loc: `${cleanBase}/teens`, lastmod: today, changefreq: "monthly", priority: "0.7" },
+    { loc: `${cleanBase}/teams`, lastmod: today, changefreq: "monthly", priority: "0.7" },
+    { loc: `${cleanBase}/colophon`, lastmod: today, changefreq: "monthly", priority: "0.65" },
+    { loc: `${cleanBase}/llms.txt`, lastmod: today, changefreq: "weekly", priority: "0.6" },
+  ];
+
+  const published = posts.filter((p) => p.status === "published");
+  const postUrls = published.map((post) => ({
+    loc: `${cleanBase}/blog/${encodeURIComponent(post.slug)}`,
+    lastmod: post.updatedAt || post.publishedAt || today,
+    changefreq: "weekly",
+    priority: "0.85",
+  }));
+
+  const entries = [...staticUrls, ...postUrls]
+    .map(
+      (u) =>
+        `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${escapeXml(u.lastmod)}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+    )
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    entries,
+    "</urlset>",
+    "",
+  ].join("\n");
+}
+
+export function buildRssXml(baseUrl: string, posts: BlogPostRecord[]): string {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const published = posts
+    .filter((p) => p.status === "published")
+    .map((p) => autoEnrichPostSeoAndGeo(p));
+
+  const items = published
+    .map((post) => {
+      const link = appendBlogFeedUtm(
+        `${cleanBase}/blog/${encodeURIComponent(post.slug)}`,
+        "rss"
+      );
+      const snapshot = tryExplorableSnapshotMarkdown(post.explorableModelId);
+      const encoded = [
+        `<p><strong>核心结论：</strong>${escapeXml(post.geoDirectAnswer || post.summary)}</p>`,
+        snapshot ? `<pre>${escapeXml(snapshot)}</pre>` : "",
+        `<p><a href="${escapeXml(link)}">阅读全文</a> · <a href="${escapeXml(
+          `${cleanBase}/blog/${encodeURIComponent(post.slug)}.md`
+        )}">Markdown</a></p>`,
+      ]
+        .filter(Boolean)
+        .join("");
+      return [
+        "    <item>",
+        `      <title>${escapeXml(post.title)}</title>`,
+        `      <link>${escapeXml(link)}</link>`,
+        `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
+        `      <pubDate>${new Date(post.publishedAt || Date.now()).toUTCString()}</pubDate>`,
+        `      <description>${escapeXml(post.geoDirectAnswer || post.summary)}</description>`,
+        `      <content:encoded><![CDATA[${encoded}]]></content:encoded>`,
+        ...post.tags.map((t) => `      <category>${escapeXml(t)}</category>`),
+        "    </item>",
+      ].join("\n");
+    })
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
+    "  <channel>",
+    `    <title>${escapeXml(AUTHOR_PROFILE_CONFIG.displayName)} · 公开专栏</title>`,
+    `    <link>${escapeXml(`${cleanBase}/blog`)}</link>`,
+    `    <description>${escapeXml(AUTHOR_PROFILE_CONFIG.tagline)}</description>`,
+    `    <language>zh-CN</language>`,
+    `    <atom:link href="${escapeXml(`${cleanBase}/rss.xml`)}" rel="self" type="application/rss+xml" />`,
+    items,
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
+}
+
+export function buildJsonFeed(baseUrl: string, posts: BlogPostRecord[]) {
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const published = posts
+    .filter((p) => p.status === "published")
+    .map((p) => autoEnrichPostSeoAndGeo(p));
+
+  return {
+    version: "https://jsonfeed.org/version/1.1",
+    title: `${AUTHOR_PROFILE_CONFIG.displayName} · 公开专栏`,
+    home_page_url: `${cleanBase}/blog`,
+    feed_url: `${cleanBase}/feed.json`,
+    description: AUTHOR_PROFILE_CONFIG.tagline,
+    language: "zh-CN",
+    authors: [{ name: AUTHOR_PROFILE_CONFIG.displayName, url: cleanBase }],
+    items: published.map((post) => {
+      const itemUrl = appendBlogFeedUtm(
+        `${cleanBase}/blog/${encodeURIComponent(post.slug)}`,
+        "jsonfeed"
+      );
+      return {
+        id: itemUrl,
+        url: itemUrl,
+        title: post.title,
+        summary: post.geoDirectAnswer || post.summary,
+        content_text: post.bodyMarkdown,
+        date_published: post.publishedAt,
+        date_modified: post.updatedAt,
+        tags: post.tags,
+        _geo: {
+          series: post.series || null,
+          version: post.version,
+          directAnswer: post.geoDirectAnswer || post.summary,
+          keyTakeaways: post.geoKeyTakeaways || [],
+          faqItems: post.faqItems || [],
+          relatedModuleIds: post.relatedModuleIds,
+          relatedCaseIds: post.relatedCaseIds,
+        },
+      };
+    }),
+  };
+}
+
+/** Minimal safe Markdown → HTML for AX / bot readers (no JS, no raw HTML passthrough). */
+export function markdownToSafeHtml(markdown: string): string {
+  const escaped = escapeXml(markdown);
+  const lines = escaped.split(/\r?\n/);
+  const out: string[] = [];
+  let inCode = false;
+  let inUl = false;
+  let inOl = false;
+  let inBlockquote = false;
+  const closeLists = () => {
+    if (inUl) {
+      out.push("</ul>");
+      inUl = false;
+    }
+    if (inOl) {
+      out.push("</ol>");
+      inOl = false;
+    }
+  };
+  const closeBlockquote = () => {
+    if (inBlockquote) {
+      out.push("</blockquote>");
+      inBlockquote = false;
+    }
+  };
+  const inlineFormat = (text: string) =>
+    text
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(
+        /\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
+        '<a href="$2" rel="noopener noreferrer">$1</a>'
+      )
+      .replace(/\[([^\]]+)\]\((\/(?:blog|courses|cases)[^)\s]*)\)/g, '<a href="$2">$1</a>');
+
+  const splitTableRow = (line: string): string[] =>
+    line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+
+  const isTableSeparator = (line: string): boolean =>
+    /^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$/.test(line);
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (line.startsWith("```")) {
+      if (inCode) {
+        out.push("</code></pre>");
+        inCode = false;
+      } else {
+        closeLists();
+        closeBlockquote();
+        out.push("<pre><code>");
+        inCode = true;
+      }
+      continue;
+    }
+    if (inCode) {
+      out.push(`${line}\n`);
+      continue;
+    }
+    if (/^\s*(?:---|___|\*\*\*)\s*$/.test(line)) {
+      closeLists();
+      closeBlockquote();
+      out.push("<hr />");
+      continue;
+    }
+    const h = line.match(/^(#{1,4})\s+(.+)$/);
+    if (h) {
+      closeLists();
+      closeBlockquote();
+      const level = h[1].length;
+      out.push(`<h${level}>${inlineFormat(h[2])}</h${level}>`);
+      continue;
+    }
+    if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      closeLists();
+      closeBlockquote();
+      const headers = splitTableRow(line);
+      out.push("<table><thead><tr>");
+      for (const cell of headers) {
+        out.push(`<th>${inlineFormat(cell)}</th>`);
+      }
+      out.push("</tr></thead><tbody>");
+      i += 1;
+      while (i + 1 < lines.length && lines[i + 1].includes("|") && lines[i + 1].trim() !== "") {
+        i += 1;
+        const cells = splitTableRow(lines[i]);
+        out.push("<tr>");
+        for (let c = 0; c < headers.length; c += 1) {
+          out.push(`<td>${inlineFormat(cells[c] ?? "")}</td>`);
+        }
+        out.push("</tr>");
+      }
+      out.push("</tbody></table>");
+      continue;
+    }
+    if (/^&gt;\s?/.test(line)) {
+      closeLists();
+      if (!inBlockquote) {
+        out.push("<blockquote>");
+        inBlockquote = true;
+      }
+      const quoteText = line.replace(/^&gt;\s?/, "").trim();
+      if (quoteText) {
+        out.push(`<p>${inlineFormat(quoteText)}</p>`);
+      }
+      continue;
+    }
+    closeBlockquote();
+    if (/^[-*]\s+/.test(line)) {
+      if (!inUl) {
+        closeLists();
+        out.push("<ul>");
+        inUl = true;
+      }
+      out.push(`<li>${inlineFormat(line.replace(/^[-*]\s+/, ""))}</li>`);
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      if (!inOl) {
+        closeLists();
+        out.push("<ol>");
+        inOl = true;
+      }
+      out.push(`<li>${inlineFormat(line.replace(/^\d+\.\s+/, ""))}</li>`);
+      continue;
+    }
+    if (!line.trim()) {
+      closeLists();
+      continue;
+    }
+    closeLists();
+    out.push(`<p>${inlineFormat(line)}</p>`);
+  }
+  closeLists();
+  closeBlockquote();
+  if (inCode) out.push("</code></pre>");
+  return out.join("\n");
+}
+
+/** AX Read layer: full no-JS semantic HTML for bots / agents. */
+export function buildBlogPostServerHtml(baseUrl: string, rawPost: BlogPostRecord): string {
+  const post = autoEnrichPostSeoAndGeo(rawPost);
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(post.slug)}`;
+  const mdUrl = `${canonicalUrl}.md`;
+  const titleText = `${post.title} · Coding Everything 公开专栏`;
+  const descText = (post.geoDirectAnswer || post.summary || AUTHOR_PROFILE_CONFIG.tagline).slice(
+    0,
+    260
+  );
+  const rawCover = (post.coverImageUrl || "").trim();
+  const ogImageUrl = rawCover
+    ? /^https?:\/\//i.test(rawCover)
+      ? rawCover
+      : `${cleanBase}${rawCover.startsWith("/") ? "" : "/"}${rawCover}`
+    : `${cleanBase}/assets/og-cover.png`;
+  const snapshot = tryExplorableSnapshotMarkdown(post.explorableModelId);
+  const evidenceHtml = (post.evidenceChain || [])
+    .map(
+      (e) =>
+        `<li><strong>${escapeXml(e.type)}</strong> — ${escapeXml(e.label)}${
+          e.url ? ` · <a href="${escapeXml(e.url)}">${escapeXml(e.url)}</a>` : ""
+        }${e.note ? `：${escapeXml(e.note)}` : ""}</li>`
+    )
+    .join("\n");
+  const faqHtml = (post.faqItems || [])
+    .map(
+      (f) =>
+        `<div class="faq"><h3>${escapeXml(f.question)}</h3><p>${escapeXml(f.answer)}</p></div>`
+    )
+    .join("\n");
+
+  const blogPosting = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: descText,
+    image: ogImageUrl,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    author: {
+      "@type": "Person",
+      name: AUTHOR_PROFILE_CONFIG.displayName,
+      url: cleanBase,
+    },
+    mainEntityOfPage: canonicalUrl,
+    keywords: (post.seoKeywords || post.tags || []).join(", "),
+  };
+  const faqPage =
+    (post.faqItems || []).length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: (post.faqItems || []).map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+          })),
+        }
+      : null;
+  const graph = faqPage
+    ? { "@context": "https://schema.org", "@graph": [blogPosting, faqPage] }
+    : blogPosting;
+  const safeJsonLd = JSON.stringify(graph).replace(/</g, "\\u003c");
+  const bodyHtml = markdownToSafeHtml(post.bodyMarkdown || "");
+
+  return [
+    "<!doctype html>",
+    '<html lang="zh-CN">',
+    "<head>",
+    '  <meta charset="UTF-8" />',
+    '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+    `  <title>${escapeXml(titleText)}</title>`,
+    `  <meta name="description" content="${escapeXml(descText)}" />`,
+    `  <link rel="canonical" href="${escapeXml(canonicalUrl)}" />`,
+    `  <link rel="alternate" type="text/markdown" href="${escapeXml(mdUrl)}" />`,
+    '  <meta property="og:type" content="article" />',
+    '  <meta property="og:site_name" content="Coding Everything 公开专栏" />',
+    '  <meta property="og:locale" content="zh_CN" />',
+    `  <meta property="og:title" content="${escapeXml(titleText)}" />`,
+    `  <meta property="og:description" content="${escapeXml(descText)}" />`,
+    `  <meta property="og:url" content="${escapeXml(canonicalUrl)}" />`,
+    `  <meta property="og:image" content="${escapeXml(ogImageUrl)}" />`,
+    '  <meta property="og:image:width" content="1200" />',
+    '  <meta property="og:image:height" content="630" />',
+    `  <meta property="og:image:alt" content="${escapeXml(post.title)}" />`,
+    '  <meta name="twitter:card" content="summary_large_image" />',
+    `  <meta name="twitter:title" content="${escapeXml(titleText)}" />`,
+    `  <meta name="twitter:description" content="${escapeXml(descText)}" />`,
+    `  <meta name="twitter:image" content="${escapeXml(ogImageUrl)}" />`,
+    `  <script type="application/ld+json">${safeJsonLd}</script>`,
+    "  <style>body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Georgia,serif;max-width:760px;margin:32px auto;padding:0 18px;color:#0f172a;line-height:1.75}img{max-width:100%;height:auto}pre{overflow:auto;background:#f8fafc;padding:12px;border:1px solid #e2e8f0}code{font-family:ui-monospace,monospace;font-size:0.9em}section{margin:1.5rem 0}.meta{color:#64748b;font-size:0.85rem}</style>",
+    "</head>",
+    "<body>",
+    `  <article>`,
+    `  <p class="meta"><a href="${escapeXml(cleanBase)}/colophon">方法与溯源</a> · ${escapeXml(
+      post.editorialKind || "empirical"
+    )} · ${escapeXml(post.maturityStage || "evergreen")} · ${escapeXml(post.version)}</p>`,
+    `  <h1>${escapeXml(post.title)}</h1>`,
+    post.subtitle ? `  <p><em>${escapeXml(post.subtitle)}</em></p>` : "",
+    `  <section aria-label="核心结论"><h2>核心结论</h2><p>${escapeXml(descText)}</p></section>`,
+    `  <section aria-label="正文">${bodyHtml}</section>`,
+    snapshot
+      ? `  <section aria-label="可探索模型静态快照"><h2>可探索模型 · 默认参数结论</h2>${markdownToSafeHtml(
+          snapshot
+        )}</section>`
+      : "",
+    evidenceHtml
+      ? `  <section aria-label="作者在场证据链"><h2>作者在场 · 证据链</h2><ul>${evidenceHtml}</ul></section>`
+      : "",
+    faqHtml ? `  <section aria-label="FAQ"><h2>FAQ</h2>${faqHtml}</section>` : "",
+    `  <p><a href="${escapeXml(canonicalUrl)}">在浏览器中打开交互版</a> · <a href="${escapeXml(
+      mdUrl
+    )}">Markdown 镜像</a> · <a href="${escapeXml(`${canonicalUrl}?ax=1`)}">无脚本可读版 (?ax=1)</a></p>`,
+    `  </article>`,
+    "</body>",
+    "</html>",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** @deprecated alias — prefer buildBlogPostServerHtml */
+export function buildBlogPostShareHtml(baseUrl: string, rawPost: BlogPostRecord): string {
+  return buildBlogPostServerHtml(baseUrl, rawPost);
+}
+
+/** Pure markdown twin for Accept negotiation / .md URLs */
+export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostRecord): string {
+  const post = autoEnrichPostSeoAndGeo(rawPost);
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(post.slug)}`;
+  const snapshot = tryExplorableSnapshotMarkdown(post.explorableModelId);
+  const evidence = (post.evidenceChain || [])
+    .map(
+      (e) =>
+        `- **${e.type}** ${e.label}${e.url ? ` — ${e.url}` : ""}${e.note ? `：${e.note}` : ""}`
+    )
+    .join("\n");
+  return [
+    `---`,
+    `title: ${JSON.stringify(post.title)}`,
+    `slug: ${post.slug}`,
+    `version: ${post.version}`,
+    `canonical: ${canonicalUrl}`,
+    `editorialKind: ${post.editorialKind || "empirical"}`,
+    `maturityStage: ${post.maturityStage || "evergreen"}`,
+    `geoDirectAnswer: ${JSON.stringify(post.geoDirectAnswer || post.summary)}`,
+    `---`,
+    "",
+    `# ${post.title}`,
+    "",
+    post.subtitle ? `> ${post.subtitle}\n` : "",
+    `## 核心结论`,
+    "",
+    post.geoDirectAnswer || post.summary,
+    "",
+    post.bodyMarkdown,
+    "",
+    snapshot ? `## 可探索模型 · 默认参数结论\n\n${snapshot}\n` : "",
+    evidence ? `## 作者在场 · 证据链\n\n${evidence}\n` : "",
+    `---`,
+    `方法与溯源：${cleanBase}/colophon`,
+    `交互版：${canonicalUrl}`,
+    "",
+  ]
+    .filter((line) => line !== undefined)
+    .join("\n");
+}

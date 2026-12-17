@@ -34,6 +34,20 @@ npx tsc --noEmit && npm run lint && npm test
 - `git diff tests/` 为零非授权放宽，完整类型检查与自动化用例全部以退出码 0 结束。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：②反馈与验真
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# npm test（断言不可被改）
+# 独立 verify 脚本 exit code
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：双半区测功机：新旧模型同题回归；冷却后脱 AI 口述边界。
+- **外脑**：`kb-m5-dod-anti-cheat.md`、`_source-kb/m5/links.md` · 链接库 `_source-kb/m5/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

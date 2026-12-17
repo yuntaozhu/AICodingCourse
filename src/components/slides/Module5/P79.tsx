@@ -5,7 +5,7 @@ export default function P79() {
     <section>
       <Slide backgroundColor="#020205" notes="总结第五模块：在 Cursor 中用确定性验证环替代人工当 QA。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-bold text-gemini-cyan">模块 5 总结：Cursor 评估闭环</h2>
+          <h2 className="slide-title mb-8 font-bold text-gemini-cyan">模块 5 总结：Cursor 评估闭环</h2>
           <div className="grid grid-cols-2 gap-10">
             <div className="space-y-5">
               <div className="flex gap-4 items-start">
@@ -45,7 +45,7 @@ export default function P79() {
       {/* Vertical Slide 1: Action Items */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h3 className="text-3xl mb-8 font-bold text-gemini-cyan">今日落地建议（个人项目 15 分钟生效）</h3>
+          <h3 className="slide-section mb-8 font-bold text-gemini-cyan">今日落地建议（个人项目 15 分钟生效）</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-4 text-gemini-purple">立刻做：建基线</h4>

@@ -5,7 +5,7 @@ export default function P31() {
     <Slide backgroundColor="#050510" notes="Module 4: Cursor 工程底座——Plan 模式 SDD、.cursor/rules (.mdc) 与 AGENTS.md 治理、MCP 外部工具链与安全边界。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
         <div className="text-gemini-cyan text-xs font-mono uppercase tracking-widest mb-3">Module 4</div>
-        <h1 className="text-5xl md:text-6xl mb-4 leading-tight text-white font-bold">
+        <h1 className="slide-title mb-4 leading-tight text-white font-bold">
           Cursor Agent 工程架构：<br />
           <span className="text-gemini-purple">Rules · MCP · 自主协同</span>
         </h1>

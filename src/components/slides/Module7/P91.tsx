@@ -10,7 +10,7 @@ export default function P91() {
         <div className="text-gemini-purple text-xs font-mono mb-3 tracking-widest uppercase">
           Module 7 · ROI &amp; Architecture Brain
         </div>
-        <h1 className="text-5xl md:text-6xl mb-5 leading-tight font-bold text-white">
+        <h1 className="slide-title mb-5 leading-tight font-bold text-white">
           ROI 与进化：<br />
           <span className="text-gemini-cyan">从试错成本到架构资产</span>
         </h1>

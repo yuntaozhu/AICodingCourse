@@ -32,7 +32,7 @@ export default function V4() {
             <span>M9 V4 · 先验错误预测 × 真实安全 Diff（45% AI 代码含漏洞）</span>
             <span className="text-slate-400 tabular-nums">1,645 应用检出 170 高危漏洞</span>
           </div>
-          <h2 className="text-3xl font-bold text-white mb-4">
+          <h2 className="slide-section font-bold text-white mb-4">
             先诊断再放行：功能能跑 ≠ 生产安全
           </h2>
 
@@ -157,7 +157,7 @@ const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_KEY });`}
           <div className="text-xs font-mono text-sky-300 mb-2">
             CHAPTER 15 &amp; 17 · AUTH ARCHITECTURE &amp; TOOLING BOUNDARY
           </div>
-          <h3 className="text-3xl font-bold text-white mb-5">
+          <h3 className="slide-section font-bold text-white mb-5">
             认证选型矩阵 &amp; 2026 AI 编程工具定位
           </h3>
 

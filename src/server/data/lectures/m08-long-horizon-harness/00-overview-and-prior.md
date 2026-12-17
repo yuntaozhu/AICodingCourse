@@ -41,6 +41,15 @@ anchors:
 
 # M8 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **④追踪与理解**。跨会话状态机；失忆删待办=无追踪。执行介质跃迁须声明边界。
+> - 人必须拍板：feature_list 单项推进；worktree 隔离；handoff 哈希链是否完整
+> - 可跑验真：`feature_list.json 校验` · `init.sh 可复跑` · `worktree 冲突检查`
+> - 外脑写回：`init.sh`、`feature_list.json`、`_source-kb/m8/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m8/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m8/official/official-anthropic-building-effective-agents.md` · `m8/official/extra-openai-agents-guide.md` · `m8/repos/walkinglabs_learn-harness-engineering.md` · `m8/repos/anthropics_skills.md`
+
+
 > **模块核心问题**：如何用五类长程 Coding Harness（init.sh、feature_list.json、Worktree、ACC 交接与客观验证）驾驭跨会话多 Coding Agent 协作？
 
 :::hook{id="m8-hook-round15" slideId="m8-round15-amnesia-hook" kind="prediction"}

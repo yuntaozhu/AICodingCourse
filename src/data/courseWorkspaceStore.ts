@@ -38,6 +38,8 @@ export interface PracticeNoteRecord {
   reflectionNote: string;
   selectedTransferTier?: string;
   updatedAt: string;
+  /** Imported from legacy localStorage; never counts toward skill verification. */
+  untrustedLegacy?: boolean;
 }
 
 export interface CustomKnowledgeDraft {

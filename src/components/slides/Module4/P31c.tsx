@@ -7,7 +7,7 @@ export default function P31c() {
       {/* Main Slide: .cursor/rules (.mdc) & AGENTS.md Governance */}
       <Slide backgroundColor="#020205" notes="介绍 Cursor .cursor/rules/*.mdc 的三种触发机制（alwaysApply、globs 按路径匹配、description 智能触发）与 AGENTS.md 协作规范。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-6 font-bold text-white">
+          <h2 className="slide-title mb-6 font-bold text-white">
             上下文治理：<span className="text-gemini-cyan">.cursor/rules (.mdc)</span> &amp; AGENTS.md
           </h2>
           <div className="grid grid-cols-2 gap-8 items-center">
@@ -70,7 +70,7 @@ alwaysApply: false
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             TEMPLATE BOOTSTRAP &amp; SELF-IMPROVING .MDC META-RULES
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             工程化冷启动：<span className="text-gemini-cyan">一句话初始化模板</span> × 自我进化规则底座
           </h3>
 

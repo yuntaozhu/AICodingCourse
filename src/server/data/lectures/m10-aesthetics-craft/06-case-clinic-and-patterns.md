@@ -56,3 +56,20 @@ export const CONTRAST_MIN = 4.5;
 **非技术背景同学如何参与案例诊所**：不必陷入具体语法细节，只需抓住三件事——输入边界有哪些禁止字段、异常发生时用户看到什么明确提示、上线前由谁执行了哪一条客观检查。
 ::::
 :::
+
+:::concept{id="m10-concept-ce-anti-slop" requiresPriorHookId="m10-hook-ai-slop"}
+::::slot{type="narrative"}
+### CASE · 紫蓝 Bento 低对比「AI Slop」翻车（CE_THICKEN）
+
+- **起点**：Agent 默认紫靛渐变 + slate-400 小字；缺 empty/error 态。
+- **产物**：Token 表（正文对比 ≥4.5:1）+ 三态 DoD + 反 Slop `.mdc` 导出外脑。
+- **验真**：
+
+```bash
+# 课堂以清单勾选 + 截图对照（axe / 对比度工具）
+echo "contrast>=4.5 focus-visible loading/empty/error"
+```
+
+- **诚实边界**：审美终裁在人；规则锁边界不锁创意路径。外脑：`anti-ai-slop.mdc` · `_source-kb/m10/links.md`
+::::
+:::

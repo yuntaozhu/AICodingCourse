@@ -56,3 +56,13 @@ disclaimer: "本验收基于预制轨迹与固定评测集，不代表生产环�
 **课堂演练建议**：把上面的 `Bad Prompt` 与 `Good Blueprint` 在同一分支起点分别跑一次，记录两轮修改波及到的文件个数，是建立边界直觉最直接的方法。
 ::::
 :::
+
+:::concept{id="m13gov-concept-ce-nogo" requiresPriorHookId="m13-gov-hook-demo-trap"}
+::::slot{type="narrative"}
+### Coding Everything · No-Go 与诚实边界（CE_THICKEN）
+
+绿 Demo ≠ 达标。评测集须含红队；人保留 No-Go。声明：**预制轨迹 ≠ 生产实测**。
+
+外脑：`gov-signoff-boundary.md` · `_source-kb/m13-gov/links.md`
+::::
+:::

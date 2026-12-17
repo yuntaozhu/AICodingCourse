@@ -33,3 +33,21 @@ chapterTitle: "11 · 前后模块串讲与进阶扩展"
 **跨模块综合检验建议**：`M13-Gov` 总结了全课程从 `M1` 蓝图约束、`M4` 权限分层到 `M12` 知识库隔离的完整治理法则，形成非技术背景也可直接掌控系统的判断框架。
 ::::
 :::
+
+:::concept{id="m13gov-concept-ce-synthesis" requiresPriorHookId="m13-gov-hook-demo-trap"}
+::::slot{type="narrative"}
+### Coding Everything · 串讲收口与源知识库（CE_SYNTHESIS_KB）
+
+- **下游衔接**：M13-Eng 生产结业
+- **外脑 artefact**：`gov-signoff-boundary.md`
+- **源知识库**：`src/server/data/lectures/_source-kb/m13-gov/links.md`（付费论文/商业书仅 URL；OA/官方/GitHub 可本地打开）
+- **冷却脱 AI**：合上提示词，口述本模块主攻闸门、一条可跑验真命令、一件必须人拍板事项
+
+刷新知识库：`node scripts/build-module-source-kb-seed.mjs && node scripts/fetch-module-source-kb.mjs`
+::::
+
+::::slot{type="extension" audience="all"}
+把本模块 `links.md` 里至少 1 条官方文或 OA 论文对照读完，在个人外脑记 3 条可迁移规则（禁止抄 CoT 进 `.mdc`）。
+::::
+:::
+

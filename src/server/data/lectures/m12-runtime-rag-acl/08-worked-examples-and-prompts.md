@@ -61,3 +61,15 @@ LIMIT 5;
 **课堂演练建议**：把上面的 `Bad Prompt` 与 `Good Blueprint` 在同一分支起点分别跑一次，记录两轮修改波及到的文件个数，是建立边界直觉最直接的方法。
 ::::
 :::
+
+:::concept{id="m12-concept-ce-acl-loop" requiresPriorHookId="m12-hook-acl-leak"}
+::::slot{type="narrative"}
+### Coding Everything · ACL→生成→引用三环（CE_THICKEN）
+
+**Bad**：`先全库召回再过滤租户。`
+
+**Good**：`set_config 租户 → RESTRICTIVE RLS → 再生成；无证据则拒答；Citation 可点回片段。`
+
+外脑：`kb-m12-acl-prefilter-contract.md` · `_source-kb/m12/links.md`
+::::
+:::

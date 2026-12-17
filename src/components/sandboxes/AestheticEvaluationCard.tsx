@@ -325,7 +325,7 @@ export default function AestheticEvaluationCard() {
       { label: "动效交互", avg: avgMotion },
     ].sort((a, b) => b.avg - a.avg);
 
-    const topRatedTarget = [...entries].sort((a, b) => {
+    const topRatedTarget = entries.toSorted((a, b) => {
       const aTotal = a.eval.scores.layout + a.eval.scores.color + a.eval.scores.motion;
       const bTotal = b.eval.scores.layout + b.eval.scores.color + b.eval.scores.motion;
       return bTotal - aTotal;

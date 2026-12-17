@@ -2,6 +2,9 @@ import { execSync } from "node:child_process";
 import process from "node:process";
 import { build } from "esbuild";
 
+console.log("[vercel-build] Building courses index SSOT...");
+execSync("node scripts/build-courses-index.mjs", { stdio: "inherit" });
+
 execSync("npx vite build", { stdio: "inherit" });
 
 console.log("[vercel-build] Bundling Express API server for Vercel Functions...");

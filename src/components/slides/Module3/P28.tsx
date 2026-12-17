@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 export default function P28() {
   return (
@@ -9,7 +10,7 @@ export default function P28() {
           <div className="text-xs font-mono text-amber-400 mb-2">
             VIBE DEBUGGING PLAYBOOK · 遇到报错怎么办
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white">
             实战：Cursor <span className="text-gemini-cyan">Debug 三步排障法</span>与安全回滚
           </h2>
           <div className="grid grid-cols-3 gap-5">
@@ -59,7 +60,7 @@ export default function P28() {
       >
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-purple mb-2">COMMON ERRORS MATRIX</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             独立开发最常见的四大故障现场与精准喂料话术
           </h3>
           <div className="grid grid-cols-2 gap-4">
@@ -100,6 +101,7 @@ export default function P28() {
               打开 Lab 07 报错解码器 →
             </button>
           </div>
+          <SourceKbCallout moduleCode="M3" />
         </div>
       </Slide>
     </section>

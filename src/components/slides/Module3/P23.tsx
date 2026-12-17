@@ -6,7 +6,7 @@ export default function P23() {
       {/* Main Slide */}
       <Slide notes="性能手术是优化系统的关键。AI 可以辅助性能手术。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
             性能手术：AI 的精准优化
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -24,7 +24,7 @@ export default function P23() {
               <div className="w-full h-64 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
                  <div className="relative w-full h-full flex items-center justify-center text-center p-6">
                    <div className="space-y-3">
-                     <div className="text-3xl animate-pulse">🔪</div>
+                     <div className="slide-section animate-pulse">🔪</div>
                      <div className="text-lg font-mono text-gemini-cyan">Performance Surgery</div>
                      <div className="text-[10px] opacity-40">"Refining critical paths for maximum throughput..."</div>
                    </div>
@@ -42,7 +42,7 @@ export default function P23() {
       <Slide backgroundColor="#050505" notes="AI 能够识别并优化系统中最繁忙的代码路径。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">HOT PATH OPTIMIZATION</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">热点路径优化：毫秒必争</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">热点路径优化：毫秒必争</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">循环展开与矢量化</h4>
@@ -64,7 +64,7 @@ export default function P23() {
       <Slide backgroundColor="#050505" notes="AI 能够优化系统对各项资源的使用效率。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">RESOURCE MANAGEMENT</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">资源管理：极致效率</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">资源管理：极致效率</h3>
           <div className="max-w-5xl mx-auto grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xl mb-3">🧠</div>

@@ -34,6 +34,20 @@ node -e "const fs=require('fs'),p=require('path'); const files=fs.readdirSync('.
 - 确认写操作 MCP 均带有显式人工确认开关，且安全基线 `.mdc` 在版本库锁定受保护。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：①意图与权限 · ③决策与审批
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# 规则冲突审计
+# MCP 最小特权核对
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：换代减法：不把 CoT 话术写进 .mdc；经验固化为边界与验收。
+- **外脑**：`SOCRATIC_PACK.md`、`_source-kb/m4/links.md` · 链接库 `_source-kb/m4/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

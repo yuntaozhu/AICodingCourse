@@ -194,7 +194,7 @@ export default function RuntimeKbRagSandbox() {
   const caller = activeCallers[callerIdx] ?? activeCallers[0];
 
   const evaluation = useMemo(() => {
-    const sorted = [...activeCorpus].sort((a, b) => b.score - a.score);
+    const sorted = activeCorpus.toSorted((a, b) => b.score - a.score);
     if (strategy === "post-prompt") {
       // Unfiltered Top-3 leaks deprecated and unauthorized/cross-tenant chunks into LLM context
       const recalled = sorted.slice(0, 3);

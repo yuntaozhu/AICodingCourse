@@ -4,7 +4,7 @@ export default function P21b() {
   return (
     <Slide backgroundColor="#020205" notes="跨模态理解是 AI Native 研发的杀手锏。AI 不再只是读代码，它能‘看’懂 UI 设计。通过视觉模型，AI 能够识别设计稿中的组件、布局、间距和交互逻辑，并直接生成高质量的前端代码。这彻底消除了 UI 还原度的痛点。">
       <div className="flex flex-col justify-center h-full">
-        <h2 className="text-5xl mb-12 font-bold text-gemini-cyan italic">跨模态理解：从设计稿到代码</h2>
+        <h2 className="slide-title mb-12 font-bold text-gemini-cyan italic">跨模态理解：从设计稿到代码</h2>
         <div className="grid grid-cols-2 gap-12">
           <div className="space-y-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
@@ -19,12 +19,12 @@ export default function P21b() {
           </div>
           <div className="flex flex-col justify-center space-y-6">
             <div className="p-6 bg-gemini-cyan/10 rounded-2xl border border-gemini-cyan/30 text-center">
-              <div className="text-4xl mb-2">🎨</div>
+              <div className="text-2xl mb-2">🎨</div>
               <div className="text-sm font-bold">Figma / Image</div>
             </div>
             <div className="flex justify-center text-gemini-cyan animate-bounce">↓</div>
             <div className="p-6 bg-gemini-purple/10 rounded-2xl border border-gemini-purple/30 text-center">
-              <div className="text-4xl mb-2">💻</div>
+              <div className="text-2xl mb-2">💻</div>
               <div className="text-sm font-bold">React + Tailwind</div>
             </div>
           </div>

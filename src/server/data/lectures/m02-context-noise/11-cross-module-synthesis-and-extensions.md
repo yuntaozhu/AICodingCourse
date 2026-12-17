@@ -35,3 +35,21 @@ chapterTitle: "11 · 前后模块串讲与进阶扩展"
 **跨模块综合检验建议**：`M2` 为 `M4` 规则挂载与 `M8` 长程记忆交接清除了上下文污染。以后遇到上下文过载先减噪，不要继续堆字。
 ::::
 :::
+
+:::concept{id="m2-concept-ce-synthesis" requiresPriorHookId="m2-hook-context-rot"}
+::::slot{type="narrative"}
+### Coding Everything · 串讲收口与源知识库（CE_SYNTHESIS_KB）
+
+- **下游衔接**：M3 信任边界 / M4 Rules
+- **外脑 artefact**：`CONTEXT_HANDOFF_SUMMARY.md`
+- **源知识库**：`src/server/data/lectures/_source-kb/m2/links.md`（付费论文/商业书仅 URL；OA/官方/GitHub 可本地打开）
+- **冷却脱 AI**：合上提示词，口述本模块主攻闸门、一条可跑验真命令、一件必须人拍板事项
+
+刷新知识库：`node scripts/build-module-source-kb-seed.mjs && node scripts/fetch-module-source-kb.mjs`
+::::
+
+::::slot{type="extension" audience="all"}
+把本模块 `links.md` 里至少 1 条官方文或 OA 论文对照读完，在个人外脑记 3 条可迁移规则（禁止抄 CoT 进 `.mdc`）。
+::::
+:::
+

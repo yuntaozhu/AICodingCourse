@@ -5,9 +5,9 @@ export default function P74() {
     <section>
       <Slide backgroundColor="#020205" notes="在评估中，最重要的不是‘代码长什么样’，而是‘代码是否实现了意图’。AI Coding 的长期价值在于通过语义验证确保意图对齐。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-purple italic">评估的核心：意图 (Intent)</h2>
+        <h2 className="slide-title mb-8 font-bold text-gemini-purple italic">评估的核心：意图 (Intent)</h2>
         <div className="relative p-8 bg-gemini-purple/10 rounded-3xl border border-gemini-purple/30 overflow-hidden group hover:bg-gemini-purple/20 transition-all duration-500">
-          <div className="absolute top-0 right-0 p-4 opacity-10 text-6xl font-bold group-hover:scale-110 transition-transform">INTENT</div>
+          <div className="absolute top-0 right-0 p-4 opacity-10 slide-title font-bold group-hover:scale-110 transition-transform">INTENT</div>
           <div className="grid grid-cols-2 gap-8 relative z-10">
             <div>
               <h3 className="text-xl font-bold mb-4 text-gemini-cyan">我们要验证什么？</h3>
@@ -41,7 +41,7 @@ export default function P74() {
       {/* Vertical Slide 1: Intent Extraction */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-cyan">意图提取：从非结构化到结构化</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-cyan">意图提取：从非结构化到结构化</h3>
         <div className="grid grid-cols-3 gap-6">
           <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
             <div className="text-lg font-bold mb-2 text-gemini-purple">1. 需求解析</div>
@@ -57,7 +57,7 @@ export default function P74() {
           </div>
         </div>
         <div className="mt-8 p-6 bg-gemini-cyan/5 rounded-2xl border border-gemini-cyan/20 flex items-center gap-6">
-          <div className="text-3xl">🔍</div>
+          <div className="slide-section">🔍</div>
           <div>
             <div className="text-base font-bold mb-0.5 text-gemini-cyan">意图指纹 (Intent Fingerprint)</div>
             <p className="text-xs opacity-70">为每一个功能模块生成唯一的“意图指纹”，作为后续所有评估的基准。任何代码变更都必须通过指纹校验。</p>
@@ -69,7 +69,7 @@ export default function P74() {
       {/* Vertical Slide 2: Intent vs. Implementation */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-purple">意图 vs. 实现：为什么单元测试不够？</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-purple">意图 vs. 实现：为什么单元测试不够？</h3>
         <div className="grid grid-cols-2 gap-6">
           <div className="p-6 bg-red-500/5 rounded-2xl border border-red-500/20">
             <div className="text-lg font-bold mb-3 text-red-400">实现正确 (Implementation OK)</div>

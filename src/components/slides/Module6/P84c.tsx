@@ -4,7 +4,7 @@ export default function P84c() {
   return (
     <Slide backgroundColor="#020205" notes="面向独立开发者的 Cursor 全链路角色编排：Plan 定规格、Agent 写代码、Background Agent 异步测试、Bugbot 把关 PR。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-cyan">
+        <h2 className="slide-title mb-8 font-bold text-gemini-cyan">
           Cursor 全链路协同：独立开发者的“四重数字角色”
         </h2>
         <div className="grid grid-cols-4 gap-4">

@@ -276,8 +276,31 @@ export function autoEnrichPostSeoAndGeo(post: BlogPostRecord): BlogPostRecord {
     new Set([...(post.wikilinks || []), ...extractWikilinksFromMarkdown(body)])
   ).slice(0, 20);
 
+  const editorialKind = post.editorialKind || "empirical";
+  const maturityStage = post.maturityStage || "evergreen";
+  const changelog = Array.isArray(post.changelog) ? post.changelog : [];
+  let evidenceChain = (post.evidenceChain || []).filter((e) => e.label.trim().length >= 1);
+  if (evidenceChain.length === 0 && (post.sourceOrigin === "seed" || changelog.length > 0)) {
+    evidenceChain = [
+      {
+        type: "failure_log",
+        label: "版本修改日志与作者修订记录",
+        note: (changelog[0] || `${post.version} · ${post.updatedAt}`).slice(0, 200),
+      },
+    ];
+    if (post.sourceExternalUrl) {
+      evidenceChain.push({
+        type: "repo",
+        label: "可核验外部来源",
+        url: post.sourceExternalUrl,
+        note: "原文外链",
+      });
+    }
+  }
+
   return {
     ...post,
+    changelog,
     readingMinutes: post.readingMinutes > 0 ? post.readingMinutes : estimateReadingMinutes(body),
     seoTitle,
     seoDescription,
@@ -286,6 +309,9 @@ export function autoEnrichPostSeoAndGeo(post: BlogPostRecord): BlogPostRecord {
     geoKeyTakeaways,
     faqItems,
     wikilinks,
+    editorialKind,
+    maturityStage,
+    evidenceChain,
   };
 }
 
@@ -704,6 +730,15 @@ export function computeBlogBacklinks(
     .map((r) => r.item);
 }
 
+const HOWTO_PATTERN =
+  /(什么是|入门教程|从零开始|手把手|保姆级|完整指南|how\s*to\s+get\s+started|beginner'?s\s+guide)/i;
+const STANCE_PATTERN = /(我认为|我们主张|结论是|关键判断|不建议|明确反对|立场是)/;
+
+export function detectHowToEncyclopediaRisk(post: BlogPostRecord): boolean {
+  const haystack = `${post.title}\n${post.subtitle}\n${post.summary}\n${post.bodyMarkdown.slice(0, 1200)}`;
+  return HOWTO_PATTERN.test(haystack);
+}
+
 export function auditBlogSeoAndGeo(post: BlogPostRecord): BlogSeoAuditReport {
   const seoTitle = (post.seoTitle || post.title || "").trim();
   const seoDesc = (post.seoDescription || post.summary || "").trim();
@@ -716,6 +751,11 @@ export function auditBlogSeoAndGeo(post: BlogPostRecord): BlogSeoAuditReport {
   const internalCount = post.relatedModuleIds.length + post.relatedCaseIds.length;
   const keywordsCount = (post.seoKeywords && post.seoKeywords.length > 0 ? post.seoKeywords : post.tags)
     .length;
+  const editorialKind = post.editorialKind || "empirical";
+  const evidenceCount = (post.evidenceChain || []).filter((e) => e.label.trim().length >= 2).length;
+  const hasStance = STANCE_PATTERN.test(`${post.geoDirectAnswer || ""}\n${post.bodyMarkdown.slice(0, 2000)}`);
+  const howToRisk = detectHowToEncyclopediaRisk(post);
+  const geoLenOk = geoAnswer.length >= 25 && geoAnswer.length <= 220;
 
   const checks: BlogSeoAuditCheck[] = [
     {
@@ -741,10 +781,10 @@ export function auditBlogSeoAndGeo(post: BlogPostRecord): BlogSeoAuditReport {
     },
     {
       key: "geo_direct_answer",
-      label: "GEO 直答摘要（Direct Answer ≥ 35 字符）",
-      passed: geoAnswer.length >= 35,
+      label: "GEO 直答摘要（独立可引用结论 25–120 字）",
+      passed: geoLenOk,
       detail: geoAnswer.length > 0 ? `已填写 ${geoAnswer.length} 字符` : "尚未填写",
-      suggestion: "写一段 40–220 字的核心结论速览，便于搜索与 AI 引擎直接引用。",
+      suggestion: "写一段 25–120 字的核心结论，便于搜索与推理 Agent 直接引用。",
     },
     {
       key: "geo_takeaways",
@@ -762,10 +802,10 @@ export function auditBlogSeoAndGeo(post: BlogPostRecord): BlogSeoAuditReport {
     },
     {
       key: "internal_links",
-      label: "站内闭环关联（关联课程模块或案例）",
-      passed: internalCount >= 1,
+      label: "站内闭环关联（关联课程模块或案例/专题）",
+      passed: internalCount >= 1 || Boolean(post.series?.trim()),
       detail: `已关联 ${post.relatedModuleIds.length} 个模块、${post.relatedCaseIds.length} 个案例`,
-      suggestion: "绑定至少 1 个课程模块（如 m1/m12）或实证案例，形成阅读到实操闭环。",
+      suggestion: "绑定至少 1 个课程模块（如 m1）或专题归属，形成阅读到实操闭环。",
     },
     {
       key: "slug_keywords",
@@ -774,13 +814,46 @@ export function auditBlogSeoAndGeo(post: BlogPostRecord): BlogSeoAuditReport {
       detail: `/${post.slug} · ${keywordsCount} 个关键词`,
       suggestion: "保持短连字符 slug 并设置至少 2 个精准关键词。",
     },
+    {
+      key: "editorial_contract",
+      label: "内容契约（实证证据链 / 策展立场句）",
+      passed:
+        editorialKind === "curated_til"
+          ? hasStance || evidenceCount >= 1
+          : evidenceCount >= 1 || Boolean(post.sourceExternalUrl?.trim()),
+      detail:
+        editorialKind === "curated_til"
+          ? hasStance
+            ? "已识别明确立场句"
+            : evidenceCount >= 1
+              ? `证据链 ${evidenceCount} 条`
+              : "缺少立场句或证据"
+          : evidenceCount >= 1
+            ? `证据链 ${evidenceCount} 条`
+            : post.sourceExternalUrl
+              ? "已提供可核验外部来源"
+              : "缺少证据链",
+      suggestion:
+        editorialKind === "curated_til"
+          ? "策展 TIL 需写明鲜明立场，或附至少 1 条证据链。"
+          : "实证文至少 1 条 evidenceChain（数据/仓库/截图/失败日志/论文）或可核验外链。",
+    },
+    {
+      key: "howto_ban",
+      label: "写作红线：禁止纯科普 How-to 百科",
+      passed: !howToRisk,
+      detail: howToRisk ? "检测到入门教程/是什么模板特征" : "未触发 How-to 红线",
+      suggestion: "转为「一手实验复盘」或「策展 TIL」结构，附数据/失败记录或鲜明立场。",
+    },
   ];
 
+  const hardFailKeys = new Set(["geo_direct_answer", "editorial_contract", "howto_ban", "internal_links"]);
   const passedCount = checks.filter((c) => c.passed).length;
+  const hardOk = checks.filter((c) => hardFailKeys.has(c.key)).every((c) => c.passed);
   return {
     passedCount,
     totalCount: checks.length,
-    readyForPublish: passedCount >= 6,
+    readyForPublish: hardOk && passedCount >= 7,
     checks,
   };
 }

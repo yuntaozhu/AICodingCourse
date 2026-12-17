@@ -6,7 +6,7 @@ export default function P67() {
       {/* Main Slide */}
       <Slide backgroundColor="#020205" notes="传统的开发模式是：人写代码，机器跑测试。AI Native 模式下，AI 写代码，如果还是人去测试，那你就成了 AI 的‘保姆’。这种‘人肉 QA’模式不可持续。我们需要的是将评估逻辑前置，让 AI 产出的每一行代码都经过确定性的验证。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
-          <h2 className="text-4xl md:text-5xl mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
             “人肉 QA”的陷阱
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -55,7 +55,7 @@ export default function P67() {
       <Slide backgroundColor="#050505" notes="展示人工审核在 AI 时代面临的挑战。">
         <div className="flex flex-col justify-center h-full text-center max-w-5xl mx-auto px-8">
           <div className="text-[10px] font-mono text-gemini-purple mb-2 tracking-widest">MANUAL BOTTLENECK</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">人工审核：AI 时代的效能杀手</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">人工审核：AI 时代的效能杀手</h3>
           <div className="grid grid-cols-2 gap-8 text-left">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-red-400">速度失配</h4>
@@ -77,7 +77,7 @@ export default function P67() {
       <Slide backgroundColor="#050505" notes="如何通过自动化手段建立质量防线。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto px-8">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2 tracking-widest">AUTOMATED GUARDRAILS</div>
-          <h3 className="text-3xl mb-10 font-bold text-white text-center">自动化护栏：构建确定性的质量体系</h3>
+          <h3 className="slide-section mb-10 font-bold text-white text-center">自动化护栏：构建确定性的质量体系</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10 text-center hover:border-gemini-cyan transition-colors">
               <div className="text-2xl mb-3">🛡️</div>

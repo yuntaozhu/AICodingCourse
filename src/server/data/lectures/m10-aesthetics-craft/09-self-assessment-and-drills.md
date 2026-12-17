@@ -77,3 +77,11 @@ chapterTitle: "09 · 诊断测验、故障演练与术语词典"
 - 阶段自测仅用于帮助你查漏补缺，正式模块掌握度评定仍以实操提交的 `git diff`、沙盒结果与服务端检验为准。
 ::::
 :::
+:::concept{id="m10-concept-ce-drill-cooldown" requiresPriorHookId="m10-hook-self-check"}
+::::slot{type="narrative"}
+### Coding Everything · 冷却口述卡（CE_DRILL_09）
+
+脱 AI 口述：反 Slop 三条禁令、三态清单、审美终裁为何不能委派。打开 `_source-kb/m10/links.md` 点名白皮书用途一句。
+::::
+:::
+

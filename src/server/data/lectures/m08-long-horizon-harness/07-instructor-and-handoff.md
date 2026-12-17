@@ -68,6 +68,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：ACC 压缩触发在 60%–80% 之间怎么取舍？** 答：规则约束特别多的仓库建议在 60%–70% 之间提前提炼交接摘要并保留核心不变量，避免接近极限才仓促截断。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`feature_list 单项推进`、`worktree 隔离`、`handoff 哈希链是否完整`
+- **本模块外脑/artefact 文件名**：`init.sh`、`feature_list.json`、`_source-kb/m8/links.md`
+- **源知识库**：见 `_source-kb/m8/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

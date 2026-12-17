@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 export default function P10() {
   return (
@@ -6,7 +7,7 @@ export default function P10() {
       {/* Main Slide */}
       <Slide notes="AI Coding 工具从被动补全进化到 Cursor 原生代理工作流，彻底释放了独立开发者和产品经理的创造力。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-8 tracking-tight text-white">
             AI Coding 演进路径：从补全插件到 Cursor 研发工厂
           </h2>
           <div className="grid grid-cols-3 gap-6">
@@ -42,7 +43,7 @@ export default function P10() {
       <Slide backgroundColor="#050505" notes="对比传统局部补全与 Cursor Agent 任务级交付的本质区别。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-purple mb-2">PARADIGM SHIFT</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">从“写几行代码”到“交付一个完整产品能力”</h3>
+          <h3 className="slide-title mb-6 text-white">从“写几行代码”到“交付一个完整产品能力”</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xs font-mono text-slate-400 uppercase mb-2">PASSIVE AUTOCOMPLETE</div>
@@ -69,13 +70,13 @@ export default function P10() {
       {/* Sub Slide 2: Grounded in Classic Books & Papers */}
       <Slide
         backgroundColor="#040711"
-        notes="结合知识库中的 O'Reilly《Beyond Vibe Coding》、Chip Huyen《AI Engineering》与 OpenAI《Let's Verify Step by Step》，说明为什么结构化研发一定会战胜盲写。"
+        notes="结合知识库中的 O'Reilly《Beyond Vibe Coding》、Chip Huyen《AI Engineering》与 OpenAI《Let's Verify Step by Step》，说明为什么结构化研发一定会战胜盲写。本地 OA：src/server/data/lectures/_source-kb/m1/papers/paper-lets-verify-step-by-step.pdf；索引 links.md。"
       >
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-cyan mb-2">
-            KNOWLEDGE BASE BACKING · 经典专著与论文理论支撑
+            KNOWLEDGE BASE BACKING · 经典专著与论文理论支撑 · _source-kb/m1/links.md
           </div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-title mb-6 text-white">
             为什么“Beyond Vibe Coding”成为 Cursor 时代的必然？
           </h3>
           <div className="grid grid-cols-3 gap-5">
@@ -99,9 +100,25 @@ export default function P10() {
               <p className="text-xs text-slate-300 leading-relaxed">
                 过程监督显著优于只看最终结果！这正是 Cursor 强调「Plan 分步审核 ➔ 逐文件小步运行验证」的数学与实证依据。
               </p>
+              <p className="text-[10px] font-mono text-emerald-300/80 mt-2 mb-0 truncate">
+                OA ·{" "}
+                <a
+                  href="/source-kb/m1/papers/paper-lets-verify-step-by-step.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  /source-kb/m1/papers/paper-lets-verify-step-by-step.pdf
+                </a>
+              </p>
             </div>
           </div>
-          <div className="mt-5 text-xs font-mono text-gemini-cyan text-right">
+          <SourceKbCallout moduleCode="M1" className="mt-4 mb-0" maxItems={3} />
+          <div className="mt-3 text-xs font-mono text-slate-400 text-left">
+            商业书仅外链登记于 links.md；OA/官方快照见 lectures/_source-kb/m1/
+          </div>
+          <div className="mt-2 text-xs font-mono text-gemini-cyan text-right">
             ↓ 向下继续拆解《Beyond Vibe Coding》70% 困境与 arXiv:2410.02156 五步流
           </div>
         </div>
@@ -116,7 +133,7 @@ export default function P10() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             ADDY OSMANI · BEYOND VIBE CODING（O&apos;REILLY）
           </div>
-          <h3 className="text-3xl mb-5 font-bold text-white">
+          <h3 className="slide-title mb-5 text-white">
             警惕“70% 困境”与“知识悖论”：从代码搬运工升级为总编
           </h3>
           <div className="grid grid-cols-12 gap-4 text-xs">
@@ -169,7 +186,7 @@ export default function P10() {
           <div className="text-xs font-mono text-emerald-400 mb-2">
             ARXIV:2410.02156 · THE WHY, WHAT &amp; HOW OF AI-BASED CODING
           </div>
-          <h3 className="text-3xl mb-5 font-bold text-white">
+          <h3 className="slide-title mb-5 text-white">
             跨领域构建者的标准作业图：6 类 AI 编程辅助 × 5 步闭环流
           </h3>
           <div className="grid grid-cols-12 gap-5 text-xs">

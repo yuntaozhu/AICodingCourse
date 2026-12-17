@@ -6,7 +6,7 @@ export default function P22() {
       {/* Main Slide */}
       <Slide notes="逆向工程是理解复杂系统的捷径。AI 可以辅助逆向工程。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
             逆向工程：AI 的透视
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -52,7 +52,7 @@ export default function P22() {
       <Slide backgroundColor="#050505" notes="AI 可以将难以阅读的代码还原为清晰的逻辑。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">DE-OBFUSCATION</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">代码去混淆：还原真相</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">代码去混淆：还原真相</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">语义化重命名</h4>
@@ -74,7 +74,7 @@ export default function P22() {
       <Slide backgroundColor="#050505" notes="AI 能够快速推断出未公开的通信协议。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">PROTOCOL ANALYSIS</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">协议推断：破解黑盒</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">协议推断：破解黑盒</h3>
           <div className="max-w-4xl mx-auto grid grid-cols-2 gap-10 text-left">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">报文结构识别</h4>

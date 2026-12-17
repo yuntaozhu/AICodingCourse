@@ -40,6 +40,15 @@ anchors:
 
 # M4 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **①意图与权限 · ③决策与审批**。换代减法：不把 CoT 话术写进 .mdc；经验固化为边界与验收。
+> - 人必须拍板：alwaysApply 规则是否投毒；MCP 写操作 HITL；换代时可删的拐杖规则
+> - 可跑验真：`规则冲突审计` · `MCP 最小特权核对`
+> - 外脑写回：`SOCRATIC_PACK.md`、`_source-kb/m4/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m4/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m4/official/res-mcp-spec.md` · `m4/repos/modelcontextprotocol_servers.md` · `m4/repos/anthropics_skills.md` · `m4/repos/lili-luo_aicoding-cookbook.md`
+
+
 > **模块核心问题**：怎样把经验固定为按路径触发的团队规则（.mdc）与最小特权 MCP 工具链？
 
 :::hook{id="m4-hook-rules-clash" slideId="m4-always-apply-clash" kind="prediction"}

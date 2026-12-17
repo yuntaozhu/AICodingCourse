@@ -144,3 +144,32 @@ def assert_sqlite_scalar_and_physics(conn, max_speed_mps=9.0):
 **双线知识库隔离守则**：开发规范库（`teamKnowledgeBase`）服务本地 IDE 编写与审查，运行时知识库（`runtimeKnowledgeBase`）服务线上 Agent 检索与权限控制，二者检索源与导出产物必须严格分离。
 ::::
 :::
+
+
+:::concept{id="m8-concept-source-kb" requiresPriorHookId="m8-hook-round15"}
+::::slot{type="narrative"}
+### 本模块源知识库（CE_SOURCE_KB_LINKS）
+
+路径：`src/server/data/lectures/_source-kb/m8/`
+
+- `links.md`：文章/白皮书/GitHub/商业书 **外链总表**（付费论文与商业书只登记 URL，不落全文）
+- `official/` · `papers/` · `repos/`：可本地打开的公开抓取件与 OA PDF
+- 总索引：`_source-kb/MANIFEST.json`
+
+#### 精选条目（摘自 MANIFEST / links.md）
+
+- **Anthropic: Building effective agents**（official/official）：`m8/official/official-anthropic-building-effective-agents.md` · https://www.anthropic.com/engineering/building-effective-agents
+- **OpenAI Agents / orchestration docs hub**（official/official）：`m8/official/extra-openai-agents-guide.md` · https://platform.openai.com/docs/guides/agents
+- **walkinglabs/learn-harness-engineering**（repo/repo）：`m8/repos/walkinglabs_learn-harness-engineering.md` · https://github.com/walkinglabs/learn-harness-engineering
+- **anthropics/skills**（repo/repo）：`m8/repos/anthropics_skills.md` · https://github.com/anthropics/skills
+- **Building Effective AI Coding Agents for the Terminal: Scaffolding, Harness & Context Engineering (arXiv:2603.05344)**（paper/oa）：`m2/papers/paper-opendev-terminal-agents.pdf` · https://arxiv.org/abs/2603.05344
+- **Anthropic Claude Cookbooks**（repo/repo）：`m2/repos/anthropics_claude-cookbooks.md` · https://github.com/anthropics/claude-cookbooks
+
+
+::::
+
+::::slot{type="primer" audience="all"}
+课堂用法：先打开 `links.md` 选 1 篇官方文或 OA 论文对照本节研讨；商业书用外链翻页码，勿要求仓库内嵌 PDF。
+::::
+:::
+

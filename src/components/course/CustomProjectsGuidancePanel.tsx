@@ -15,9 +15,11 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
-import ProjectIntakeWidget from "@/components/website/ProjectIntakeWidget";
+import ProjectIntakeWidget from "@/website/shared/widgets/ProjectIntakeWidget";
 import { useAuth } from "@/context/authContextCore";
-import { createVaultClientId, upsertLocalVaultItem } from "@/data/personalVaultStore";
+import { AccessPolicy } from "@/lib/accessPolicy";
+import NativeDialog from "@/shared/ui/NativeDialog";
+import { saveVaultReference } from "@/lib/vaultClipClient";
 import {
   ANALYSIS_SOURCE_LABELS,
   GUIDANCE_MODE_LABELS,
@@ -36,7 +38,6 @@ import {
   markCustomAlertsReadApi,
   patchGuidanceRequestApi,
   submitProposalReviewApi,
-  upsertPersonalVaultItemApi,
   withdrawProposalApi,
   type PracticeGuidanceRequestRecord,
   type StudentProjectProposalRecord,
@@ -60,7 +61,12 @@ export default function CustomProjectsGuidancePanel({
     accessTier === "cohort_mentored" ||
     accessTier === "enterprise_training" ||
     accessTier === "staff";
-  const unlockedSet = new Set(["m1", ...(session?.unlockedModuleIds ?? [])]);
+  const accessPolicy = AccessPolicy.from({
+    hasPaidAccess,
+    unlockedModuleIds: session?.unlockedModuleIds,
+    accessTier,
+    isStaff: accessTier === "staff",
+  });
 
   const [proposals, setProposals] = useState<StudentProjectProposalRecord[]>([]);
   const [guidanceList, setGuidanceList] = useState<PracticeGuidanceRequestRecord[]>([]);
@@ -208,7 +214,6 @@ export default function CustomProjectsGuidancePanel({
 
   const handleSaveProposalToVault = async (p: StudentProjectProposalRecord) => {
     const pkg = p.confirmedPackageJson || p.draftPackageJson;
-    const itemId = createVaultClientId("proposal");
     const firstMod = pkg.recommendedModules[0]?.moduleCode || "M1";
     const snapshot = [
       `教师确认版本号：v${p.confirmedVersion}`,
@@ -219,36 +224,30 @@ export default function CustomProjectsGuidancePanel({
       .filter(Boolean)
       .join("\n\n");
 
-    const payload = {
-      id: itemId,
-      title: `定制项目指导 · ${p.title}`,
-      entryKind: "clip" as const,
-      moduleCode: firstMod,
-      tags: ["教师推送方案", firstMod],
-      personalNotes: "",
-      personalQuestions: "",
-      sourceType: "teacher_pushed_proposal" as const,
-      sourceId: `proposal:${p.id}`,
-      sourceTitle: p.title,
-      sourceUrl: "/app",
-      sourceVersion: `v${p.confirmedVersion}`,
-      sourceSnapshot: snapshot,
-    };
-
-    upsertLocalVaultItem({
-      ...payload,
-      wikilinks: [],
-      archived: false,
-      syncState: "local_only",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-    if (session) {
-      await upsertPersonalVaultItemApi(payload).catch(() => null);
-    }
+    const res = await saveVaultReference(
+      {
+        idPrefix: "proposal",
+        title: `定制项目指导 · ${p.title}`,
+        entryKind: "clip",
+        moduleCode: firstMod,
+        tags: ["教师推送方案", firstMod],
+        personalNotes: "",
+        personalQuestions: "",
+        sourceType: "teacher_pushed_proposal",
+        sourceId: `proposal:${p.id}`,
+        sourceTitle: p.title,
+        sourceUrl: "/app?view=projects&tab=custom",
+        sourceVersion: `v${p.confirmedVersion}`,
+        sourceSnapshot: snapshot,
+      },
+      { isSignedIn: Boolean(session) }
+    );
     setNotice({
       ok: true,
-      text: "已显式保存到「我的知识库」（标记为教师资料只读快照，可随时写个人笔记或独立删除）。",
+      text:
+        res.status === "already_exists"
+          ? "该定制项目指导已在「我的知识库」中，可随时前往补充笔记。"
+          : "已保存到「我的知识库」（标记为教师资料只读快照，可随时写个人笔记或独立删除）。",
     });
   };
 
@@ -376,36 +375,31 @@ export default function CustomProjectsGuidancePanel({
   };
 
   const handleSaveGuidanceReplyToVault = async (req: PracticeGuidanceRequestRecord) => {
-    const itemId = createVaultClientId("guidance");
-    const payload = {
-      id: itemId,
-      title: `老师异步点评 · ${req.title}`,
-      entryKind: "qa" as const,
-      moduleCode: (req.moduleId || "M1").toUpperCase(),
-      tags: ["异步指导点评", (req.moduleId || "M1").toUpperCase()],
-      personalNotes: "",
-      personalQuestions: req.blockerQuestion,
-      sourceType: "guidance_review" as const,
-      sourceId: `guidance:${req.id}`,
-      sourceTitle: req.title,
-      sourceUrl: "/app",
-      sourceVersion: req.firstRespondedAt ? req.firstRespondedAt.slice(0, 10) : "v1",
-      sourceSnapshot: `我的卡点：${req.blockerQuestion}\n\n老师点评：\n${req.teacherReplyMarkdown}`,
-    };
-    upsertLocalVaultItem({
-      ...payload,
-      wikilinks: [],
-      archived: false,
-      syncState: "local_only",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-    if (session) {
-      await upsertPersonalVaultItemApi(payload).catch(() => null);
-    }
+    const modCode = (req.moduleId || "M1").toUpperCase();
+    const res = await saveVaultReference(
+      {
+        idPrefix: "guidance",
+        title: `老师异步点评 · ${req.title}`,
+        entryKind: "qa",
+        moduleCode: modCode,
+        tags: ["异步指导点评", modCode],
+        personalNotes: "",
+        personalQuestions: req.blockerQuestion,
+        sourceType: "guidance_review",
+        sourceId: `guidance:${req.id}`,
+        sourceTitle: req.title,
+        sourceUrl: "/app?view=projects&tab=custom",
+        sourceVersion: req.firstRespondedAt ? req.firstRespondedAt.slice(0, 10) : "v1",
+        sourceSnapshot: `我的卡点：${req.blockerQuestion}\n\n老师点评：\n${req.teacherReplyMarkdown}`,
+      },
+      { isSignedIn: Boolean(session) }
+    );
     setNotice({
       ok: true,
-      text: "已将本次老师点评保存到「我的知识库」（标记为教师点评快照，不影响个人笔记）。",
+      text:
+        res.status === "already_exists"
+          ? "该条老师点评已在「我的知识库」中。"
+          : "已将本次老师点评保存到「我的知识库」（标记为教师点评快照，不影响个人笔记）。",
     });
   };
 
@@ -693,8 +687,7 @@ export default function CustomProjectsGuidancePanel({
                   {/* Recommended Modules */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     {pkg.recommendedModules.map((mod) => {
-                      const unlocked =
-                        mod.moduleId === "m1" || hasPaidAccess || unlockedSet.has(mod.moduleId);
+                      const unlocked = accessPolicy.canAccessModule(mod.moduleId);
                       return (
                         <div
                           key={mod.moduleId}
@@ -719,10 +712,16 @@ export default function CustomProjectsGuidancePanel({
                           </div>
                           <button
                             type="button"
-                            onClick={() => onOpenModule(mod.moduleId)}
+                            onClick={() => {
+                              if (unlocked) {
+                                onOpenModule(mod.moduleId);
+                                return;
+                              }
+                              window.dispatchEvent(new CustomEvent("app:open-billing"));
+                            }}
                             className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:underline cursor-pointer self-start"
                           >
-                            <span>前往学习</span>
+                            <span>{unlocked ? "前往学习" : "开通权益后学习"}</span>
                             <ArrowRight className="w-3 h-3" />
                           </button>
                         </div>
@@ -1145,9 +1144,14 @@ export default function CustomProjectsGuidancePanel({
       </section>
 
       {/* Non-overwrite Version Diff Modal */}
-      {diffModalProposal && diffModalProposal.confirmedPackageJson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl p-6 space-y-4 text-xs max-h-[85vh] overflow-y-auto">
+      <NativeDialog
+        open={Boolean(diffModalProposal?.confirmedPackageJson)}
+        onClose={() => setDiffModalProposal(null)}
+        ariaLabel="老师方案版本差异对照"
+        className="max-w-2xl overflow-y-auto"
+      >
+        {diffModalProposal?.confirmedPackageJson && (
+          <div className="p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <div className="font-mono text-[11px] text-sky-700 font-semibold">
@@ -1205,8 +1209,8 @@ export default function CustomProjectsGuidancePanel({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </NativeDialog>
     </div>
   );
 }

@@ -4,7 +4,7 @@ export default function P85() {
   return (
     <Slide backgroundColor="#020205" notes="在 Cursor 中，代码评审不再只是等人类同事抽空看 PR。Bugbot 在每次提交后对照仓库规则自动给出漏洞与性能隐患注释，并支持一键拉回 Cursor 修复。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-gemini-cyan">
+        <h2 className="slide-title mb-8 font-bold text-gemini-cyan">
           Bugbot 驱动的 PR 自动审查（Code Review）
         </h2>
         <div className="bg-[#0b0f19] p-7 rounded-2xl border border-white/10 space-y-5">

@@ -20,6 +20,7 @@ import {
   VERIFICATION_MODES,
 } from "../../data/projectTemplatesPublic.ts";
 import { computePilotMetricsSummary } from "../../data/pilotMetrics.ts";
+import { SEED_PROJECT_TEMPLATES } from "../data/projectTemplates.ts";
 import type { AuthContext } from "../auth.ts";
 import { checkAndRunGuardedAiCall } from "./aiService.ts";
 import { ensureCatalogSeeded } from "./catalogSeed.ts";
@@ -27,12 +28,31 @@ import { CURRICULUM_VERSION } from "./curriculumService.ts";
 import { runDeterministicStaticAudit } from "./staticAuditService.ts";
 
 export async function getPublicProjectTemplates() {
-  await ensureCatalogSeeded();
-  return await db
-    .select()
-    .from(projectTemplates)
-    .where(eq(projectTemplates.active, true))
-    .orderBy(projectTemplates.id);
+  try {
+    await ensureCatalogSeeded();
+    return await db
+      .select()
+      .from(projectTemplates)
+      .where(eq(projectTemplates.active, true))
+      .orderBy(projectTemplates.id);
+  } catch (err) {
+    console.warn("[getPublicProjectTemplates] DB unavailable, falling back to static seed:", err instanceof Error ? err.message : err);
+    return SEED_PROJECT_TEMPLATES.map((tpl, index) => ({
+      id: index + 1,
+      slug: tpl.slug,
+      title: tpl.title,
+      subtitle: tpl.subtitle,
+      trackType: tpl.trackType,
+      targetModuleId: tpl.targetModuleId,
+      allowedGlobs: tpl.allowedGlobs,
+      blockedPaths: tpl.blockedPaths,
+      starterSpecMarkdown: tpl.starterSpecMarkdown,
+      starterRulesContent: tpl.starterRulesContent,
+      firstHourChecklist: tpl.firstHourChecklist,
+      boundaryDisclaimer: tpl.boundaryDisclaimer,
+      active: true,
+    }));
+  }
 }
 
 export async function getUserProjectWorkspaces(userId: number) {

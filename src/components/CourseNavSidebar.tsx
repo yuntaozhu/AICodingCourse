@@ -13,13 +13,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type { ModuleNavItem } from "@/components/Presentation";
-import SidebarPerformanceMonitor from "@/components/SidebarPerformanceMonitor";
 import { stopRevealKey, stopRevealWheel } from "@/components/sandboxes/revealEvents";
 import {
   COURSE_LABS,
   COURSE_MODULES,
   LEARNER_PATHS,
-  type LearnerPersonaId,
   type ModuleShortCode,
 } from "@/data/courseCurriculum";
 import {
@@ -28,6 +26,11 @@ import {
   loadAllLabDodProgress,
   loadLabArtifacts,
 } from "@/data/labPracticeEngine";
+import {
+  loadLearnerPathPreference,
+  saveLearnerPathPreference,
+  type LearnerPathFilter,
+} from "@/lib/learnerPathPreference";
 import { getModuleTeachingPackage } from "@/data/moduleTeachingPackages";
 import { getKnowledgeEntriesForModule } from "@/data/teamKnowledgeBase";
 import { getRuntimeKnowledgeEntriesForModule } from "@/data/runtimeKnowledgeBase";
@@ -44,37 +47,7 @@ interface CourseNavSidebarProps {
   onResetProgress: () => void;
 }
 
-type PathFilter = "all" | LearnerPersonaId;
-
-const PATH_STORAGE_KEY = "cursor_course_learner_path_v1";
-
-function loadSavedPath(): PathFilter {
-  if (typeof window === "undefined") return "all";
-  try {
-    const val = window.localStorage.getItem(PATH_STORAGE_KEY);
-    if (
-      val === "all" ||
-      val === "indie-dev" ||
-      val === "eng-team" ||
-      val === "non-tech" ||
-      val === "cs-student"
-    ) {
-      return val;
-    }
-    return "all";
-  } catch {
-    return "all";
-  }
-}
-
-function savePath(val: PathFilter) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(PATH_STORAGE_KEY, val);
-  } catch {
-    // Ignore storage errors
-  }
-}
+type PathFilter = LearnerPathFilter;
 
 export default function CourseNavSidebar({
   isOpen,
@@ -87,7 +60,7 @@ export default function CourseNavSidebar({
   onSelectModule,
   onResetProgress,
 }: CourseNavSidebarProps) {
-  const [selectedPath, setSelectedPath] = useState<PathFilter>(() => loadSavedPath());
+  const [selectedPath, setSelectedPath] = useState<PathFilter>(() => loadLearnerPathPreference());
   const [expandedModuleId, setExpandedModuleId] = useState<string | null>(null);
   const [completedLabIds, setCompletedLabIds] = useState<string[]>(() =>
     getCompletedLabIds(loadAllLabDodProgress())
@@ -119,7 +92,7 @@ export default function CourseNavSidebar({
 
   const handleSelectPath = (path: PathFilter) => {
     setSelectedPath(path);
-    savePath(path);
+    saveLearnerPathPreference(path);
   };
 
   const handleJumpLab = (labId: string) => {
@@ -621,13 +594,6 @@ export default function CourseNavSidebar({
               );
             })}
           </nav>
-
-          {/* Floating Performance & Efficiency Monitor */}
-          <SidebarPerformanceMonitor
-            completedModulesCount={completedCount}
-            totalModulesCount={totalModules}
-            sidebarOpen={true}
-          />
 
           {/* Footer */}
           <div className="px-4 py-2.5 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 shrink-0 bg-white">

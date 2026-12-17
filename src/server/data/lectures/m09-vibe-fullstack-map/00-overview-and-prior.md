@@ -40,6 +40,15 @@ anchors:
 
 # M9 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **①意图与权限 · ④追踪与理解**。盲修报错=让渡理解；白盒三层分权。
+> - 人必须拍板：UI/API/DB 责任切分；CORS 反绕过；环境预检是否通过
+> - 可跑验真：`SET LOCAL 事务回滚验证` · `五步报错解码` · `环境预检脚本`
+> - 外脑写回：`WHITEBOX_ENV_PREFLIGHT.md`、`_source-kb/m9/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m9/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m9/papers/paper-google-kaggle-prompt-pdf.pdf` · `m9/papers/the-vibe-coders-handbook-2026.pdf` · `m9/official/res-cs50-ai.md` · `m9/repos/datawhalechina_easy-vibe.md`
+
+
 > **模块核心问题**：面对全栈架构与琳琅满目的工具栈，如何保持清醒选型并用五步解码终结盲修报错？
 
 :::hook{id="m9-hook-vanishing-state" slideId="m9-vanishing-state-hook" kind="prediction"}

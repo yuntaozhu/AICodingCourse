@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { db, withDbRetry } from "../../db/index.ts";
+import {
+  assertPostgresCredentials,
+  db,
+  withDbRetry,
+} from "../../db/index.ts";
 import {
   cohortEnrollments,
   cohorts,
@@ -29,6 +33,7 @@ export function formatBillingIntervalLabel(interval: string, durationDays: numbe
 }
 
 export async function getPublicCatalogProducts() {
+  assertPostgresCredentials();
   await ensureCatalogSeeded();
   const [productRows, priceRows, cohortRows] = await withDbRetry(() =>
     Promise.all([

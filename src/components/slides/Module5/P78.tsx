@@ -6,7 +6,7 @@ export default function P78() {
       <Slide backgroundColor="#020205" notes="最后，我们要明确一点：拒绝给 AI 当 QA，本质上是拒绝低效的重复劳动。AI Native 架构师应该关注的是‘如何定义规则’，而不是‘如何检查错误’。我们要从‘代码清洁工’进化为‘架构设计师’。">
         {/* Main Slide */}
         <div className="flex flex-col justify-center h-full">
-        <h2 className="text-5xl mb-12 font-bold text-gemini-purple italic">拒绝成为“代码清洁工”</h2>
+        <h2 className="slide-title mb-12 font-bold text-gemini-purple italic">拒绝成为“代码清洁工”</h2>
         <div className="flex gap-12 items-center">
           <div className="flex-1">
             <div className="p-8 bg-red-500/10 rounded-3xl border border-red-500/30 hover:bg-red-500/20 transition-colors cursor-pointer group">
@@ -19,7 +19,7 @@ export default function P78() {
               </ul>
             </div>
           </div>
-          <div className="text-3xl opacity-30 font-mono">VS</div>
+          <div className="slide-section opacity-30 font-mono">VS</div>
           <div className="flex-1">
             <div className="p-8 bg-gemini-cyan/10 rounded-3xl border border-gemini-cyan/30 hover:bg-gemini-cyan/20 transition-colors cursor-pointer group">
               <h3 className="text-2xl font-bold mb-4 text-gemini-cyan">未来：架构设计师</h3>
@@ -44,20 +44,20 @@ export default function P78() {
       {/* Vertical Slide 1: The Architect's Focus */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full">
-        <h3 className="text-4xl mb-12 font-bold text-gemini-purple">架构师的新战场：确定性工程</h3>
+        <h3 className="slide-title mb-12 font-bold text-gemini-purple">架构师的新战场：确定性工程</h3>
         <div className="grid grid-cols-3 gap-8">
           <div className="p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <div className="text-4xl mb-6">🎯</div>
+            <div className="text-2xl mb-6">🎯</div>
             <h4 className="text-xl font-bold mb-4 text-gemini-cyan">意图建模</h4>
             <p className="text-sm opacity-60">将模糊的业务需求转化为 AI 可理解、可验证的结构化意图。</p>
           </div>
           <div className="p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <div className="text-4xl mb-6">🛡️</div>
+            <div className="text-2xl mb-6">🛡️</div>
             <h4 className="text-xl font-bold mb-4 text-gemini-purple">边界设计</h4>
             <p className="text-sm opacity-60">设计自愈流水线的触发条件、回滚策略和人工介入点。</p>
           </div>
           <div className="p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <div className="text-4xl mb-6">📈</div>
+            <div className="text-2xl mb-6">📈</div>
             <h4 className="text-xl font-bold mb-4 text-green-400">质量治理</h4>
             <p className="text-sm opacity-60">定义评估指标，监控模型漂移，确保持续交付的确定性。</p>
           </div>
@@ -68,7 +68,7 @@ export default function P78() {
       {/* Vertical Slide 2: Skillset Evolution */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full">
-        <h3 className="text-4xl mb-12 font-bold text-white">技能树的进化</h3>
+        <h3 className="slide-title mb-12 font-bold text-white">技能树的进化</h3>
         <div className="bg-white/5 p-10 rounded-3xl border border-white/10 relative overflow-hidden">
           <div className="grid grid-cols-2 gap-16 relative z-10">
             <div>

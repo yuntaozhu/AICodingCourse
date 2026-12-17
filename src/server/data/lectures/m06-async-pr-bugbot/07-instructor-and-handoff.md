@@ -62,6 +62,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：异步 Bugbot 误报了怎么办？** 答：先核对是否真存在边界盲区。确属规则过严时，补充一条精确的规则例外说明与对应单测，避免直接关闭全仓扫描。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`合并权`、`真缺陷 vs 误报分诊`、`禁止巨型无人 PR 入主线`
+- **本模块外脑/artefact 文件名**：`BUGBOT_REVIEW_CHECKLIST.md`、`ASYNC_AGENT_PR_HANDOFF.md`、`_source-kb/m6/links.md`
+- **源知识库**：见 `_source-kb/m6/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

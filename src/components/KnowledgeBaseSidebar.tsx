@@ -9,11 +9,16 @@ import {
   Copy,
   ExternalLink,
   FlaskConical,
+  NotebookPen,
   Search,
   ShieldAlert,
   Sparkles,
   X,
 } from "lucide-react";
+import { useAuth } from "@/context/authContextCore";
+import { loadLocalPersonalVault } from "@/data/personalVaultStore";
+import { fetchApprovedKbAdditionsApi, type TeacherKbCandidateItem } from "@/lib/apiClient";
+import { saveVaultReference, VAULT_UPDATED_EVENT } from "@/lib/vaultClipClient";
 import {
   AI_BOOKS_KNOWLEDGE_BASE,
   AUTO_TAXONOMY_DEFINITIONS,
@@ -198,6 +203,61 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
     [searchQuery, runtimeStageFilter, kbStatusFilter, moduleFilter]
   );
 
+  const { session } = useAuth();
+  const [savedSourceIds, setSavedSourceIds] = useState<Set<string>>(() => {
+    const ids = new Set<string>();
+    for (const item of loadLocalPersonalVault()) {
+      if (!item.archived && item.sourceType === "teacher_kb" && item.sourceId) {
+        ids.add(item.sourceId);
+      }
+    }
+    return ids;
+  });
+  const [approvedAdditions, setApprovedAdditions] = useState<TeacherKbCandidateItem[]>([]);
+
+  useEffect(() => {
+    void fetchApprovedKbAdditionsApi()
+      .then((res) => setApprovedAdditions(res.items))
+      .catch(() => {});
+    const onVaultUpdated = () => {
+      const ids = new Set<string>();
+      for (const item of loadLocalPersonalVault()) {
+        if (!item.archived && item.sourceType === "teacher_kb" && item.sourceId) {
+          ids.add(item.sourceId);
+        }
+      }
+      setSavedSourceIds(ids);
+    };
+    window.addEventListener(VAULT_UPDATED_EVENT, onVaultUpdated);
+    return () => window.removeEventListener(VAULT_UPDATED_EVENT, onVaultUpdated);
+  }, []);
+
+  const handleSaveEntryToVault = (params: {
+    sourceId: string;
+    title: string;
+    moduleCode: string;
+    tags: string[];
+    version: string;
+    snapshot: string;
+  }) => {
+    void saveVaultReference(
+      {
+        idPrefix: "kb",
+        title: params.title,
+        entryKind: "clip",
+        moduleCode: params.moduleCode || "M1",
+        tags: params.tags,
+        sourceType: "teacher_kb",
+        sourceId: params.sourceId,
+        sourceTitle: params.title,
+        sourceUrl: `/app?view=knowledge&entry=${params.sourceId}`,
+        sourceVersion: params.version,
+        sourceSnapshot: params.snapshot,
+      },
+      { isSignedIn: Boolean(session) }
+    );
+  };
+
   const handleResetFilters = () => {
     setSearchQuery("");
     setCategoryFilter("ALL");
@@ -257,7 +317,9 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
             {activeTab === "books"
               ? `书库 ${AI_BOOKS_KNOWLEDGE_BASE.length} 册 · 显示 ${filteredBooks.length} 册`
               : activeTab === "team-kb"
-              ? `链路 A 工程 KB ${TEAM_KNOWLEDGE_BASE.length} 条 · 显示 ${filteredTeamKb.length} 条`
+              ? `工程规范 ${TEAM_KNOWLEDGE_BASE.length} 条${
+                  approvedAdditions.length > 0 ? ` + ${approvedAdditions.length} 条增补` : ""
+                } · 显示 ${filteredTeamKb.length} 条`
               : activeTab === "runtime-kb"
               ? `链路 B 运行时工作坊 ${RUNTIME_WORKSHOP_KNOWLEDGE_BASE.length} 项 · 显示 ${filteredRuntimeKb.length} 项`
               : `官方与开源来源 ${COURSE_RESOURCES.length} 项 · 显示 ${filteredResources.length} 项`}
@@ -892,24 +954,57 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                           <span className="font-mono text-[10px] text-slate-500 truncate">
                             仓库文件：{entry.repoPath}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => void handleCopyKbSnippet(entry)}
-                            onKeyDown={stopRevealKey}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            {copiedKbId === entry.id ? (
-                              <>
-                                <Check className="w-3 h-3 text-emerald-600" />
-                                <span>已复制</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3 text-sky-600" />
-                                <span>复制片段</span>
-                              </>
-                            )}
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleSaveEntryToVault({
+                                  sourceId: entry.id,
+                                  title: entry.title,
+                                  moduleCode: entry.modules[0] || "M1",
+                                  tags: [KNOWLEDGE_CATEGORY_LABELS[entry.category], ...entry.modules.slice(0, 2)],
+                                  version: entry.version,
+                                  snapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n避坑警告：${entry.antiPatternOrWarning}`,
+                                })
+                              }
+                              onKeyDown={stopRevealKey}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono text-[10px] cursor-pointer whitespace-nowrap ${
+                                savedSourceIds.has(entry.id)
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-700"
+                              }`}
+                            >
+                              {savedSourceIds.has(entry.id) ? (
+                                <>
+                                  <Check className="w-3 h-3" />
+                                  <span>已收藏</span>
+                                </>
+                              ) : (
+                                <>
+                                  <NotebookPen className="w-3 h-3" />
+                                  <span>存入我的库</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyKbSnippet(entry)}
+                              onKeyDown={stopRevealKey}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              {copiedKbId === entry.id ? (
+                                <>
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                  <span>已复制</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3 text-sky-600" />
+                                  <span>复制片段</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </div>
                         <pre className="font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
                           {entry.copyableSnippet}
@@ -1017,24 +1112,57 @@ export default function KnowledgeBaseSidebar({ isOpen, onClose }: KnowledgeBaseS
                           <span className="font-mono text-[10px] text-slate-500 truncate">
                             参考实现：{entry.repoPath}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => void handleCopyKbSnippet(entry)}
-                            onKeyDown={stopRevealKey}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            {copiedKbId === entry.id ? (
-                              <>
-                                <Check className="w-3 h-3 text-emerald-600" />
-                                <span>已复制</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3 text-emerald-600" />
-                                <span>复制契约</span>
-                              </>
-                            )}
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleSaveEntryToVault({
+                                  sourceId: entry.id,
+                                  title: entry.title,
+                                  moduleCode: entry.modules[0] || "M11",
+                                  tags: ["运行时工作坊", RUNTIME_PIPELINE_STAGE_LABELS[entry.pipelineStage]],
+                                  version: entry.version,
+                                  snapshot: `${entry.summary}\n\n适用场景：${entry.whenToUse}\n验收门禁：${entry.evalGate}`,
+                                })
+                              }
+                              onKeyDown={stopRevealKey}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono text-[10px] cursor-pointer whitespace-nowrap ${
+                                savedSourceIds.has(entry.id)
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-700"
+                              }`}
+                            >
+                              {savedSourceIds.has(entry.id) ? (
+                                <>
+                                  <Check className="w-3 h-3" />
+                                  <span>已收藏</span>
+                                </>
+                              ) : (
+                                <>
+                                  <NotebookPen className="w-3 h-3" />
+                                  <span>存入我的库</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyKbSnippet(entry)}
+                              onKeyDown={stopRevealKey}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-mono text-[10px] cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              {copiedKbId === entry.id ? (
+                                <>
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                  <span>已复制</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3 text-emerald-600" />
+                                  <span>复制契约</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </div>
                         <pre className="font-mono text-[10px] text-slate-800 whitespace-pre-wrap leading-relaxed">
                           {entry.copyableSnippet}

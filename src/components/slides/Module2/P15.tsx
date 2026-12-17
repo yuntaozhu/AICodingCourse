@@ -6,7 +6,7 @@ export default function P15() {
       {/* Main Slide */}
       <Slide notes="全量代码库理解让新员工入职变得简单。AI 可以解释整个系统。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-white glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-white glow-text">
             AI 辅助入职：系统全解
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -24,7 +24,7 @@ export default function P15() {
               <div className="w-full h-64 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
                  <div className="relative w-full h-full flex items-center justify-center text-center p-6">
                    <div className="space-y-3">
-                     <div className="text-3xl animate-bounce">👨‍💻</div>
+                     <div className="slide-section animate-bounce">👨‍💻</div>
                      <div className="text-lg font-mono text-gemini-cyan">AI Onboarding Assistant</div>
                      <div className="text-[10px] opacity-40">"Ask me anything about the codebase..."</div>
                    </div>
@@ -42,7 +42,7 @@ export default function P15() {
       <Slide backgroundColor="#050505" notes="新员工可以随时随地向 AI 提问，不再需要频繁打扰老员工。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">INTERACTIVE Q&A</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">交互式知识探索</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">交互式知识探索</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="space-y-4">
               <div className="p-5 bg-white/5 rounded-2xl border border-white/10 italic text-xs opacity-70 leading-relaxed">
@@ -77,7 +77,7 @@ export default function P15() {
       <Slide backgroundColor="#050505" notes="AI 成为了团队的“活字典”，保留了那些没有写在文档里的知识。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">KNOWLEDGE TRANSFER</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">永不流失的组织记忆</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">永不流失的组织记忆</h3>
           <div className="max-w-4xl mx-auto p-8 bg-gradient-to-br from-gemini-cyan/10 to-gemini-purple/10 rounded-3xl border border-white/10">
             <div className="grid grid-cols-2 gap-8 text-left">
               <div className="space-y-3">

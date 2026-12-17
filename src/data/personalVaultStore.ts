@@ -42,6 +42,8 @@ export interface PersonalVaultItem {
 }
 
 export interface PendingVaultClipPayload {
+  /** Client item id of the local copy; carried so post-login merge stays idempotent. */
+  id?: string;
   title: string;
   entryKind: VaultEntryKind;
   moduleCode: string;
@@ -95,9 +97,18 @@ export function createVaultClientId(prefix = "vault"): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+export interface DynamicKbAdditionRef {
+  id: number;
+  title: string;
+  extractedSummary: string;
+  sourceUrl: string;
+  versionTag: string;
+}
+
 export function resolveLatestSourceInfo(
   sourceType: VaultSourceType,
-  sourceId: string
+  sourceId: string,
+  dynamicAdditions?: DynamicKbAdditionRef[]
 ): {
   version: string;
   title: string;
@@ -120,6 +131,19 @@ export function resolveLatestSourceInfo(
   }
 
   if (sourceType === "teacher_kb") {
+    if (sourceId.startsWith("kb-add-") && dynamicAdditions?.length) {
+      const addId = Number(sourceId.slice("kb-add-".length));
+      const matched = dynamicAdditions.find((a) => a.id === addId);
+      if (matched) {
+        return {
+          version: matched.versionTag,
+          title: matched.title,
+          snapshot: `${matched.extractedSummary}\n\n来源：${matched.sourceUrl}`,
+          url: matched.sourceUrl,
+          changelog: [`教师审校增补已更新至 ${matched.versionTag}`],
+        };
+      }
+    }
     const teamEntry = TEAM_KNOWLEDGE_BASE.find((entry) => entry.id === sourceId);
     if (teamEntry) {
       return {
@@ -146,7 +170,10 @@ export function resolveLatestSourceInfo(
   return null;
 }
 
-export function detectVaultSourceUpdate(item: PersonalVaultItem): {
+export function detectVaultSourceUpdate(
+  item: PersonalVaultItem,
+  dynamicAdditions?: DynamicKbAdditionRef[]
+): {
   hasUpdate: boolean;
   latestVersion?: string;
   latestTitle?: string;
@@ -156,7 +183,7 @@ export function detectVaultSourceUpdate(item: PersonalVaultItem): {
   if (item.sourceType === "manual" || !item.sourceId) {
     return { hasUpdate: false };
   }
-  const latest = resolveLatestSourceInfo(item.sourceType, item.sourceId);
+  const latest = resolveLatestSourceInfo(item.sourceType, item.sourceId, dynamicAdditions);
   if (!latest) return { hasUpdate: false };
 
   const normalizedSaved = (item.sourceVersion || "").trim().toLowerCase();
@@ -172,8 +199,11 @@ export function detectVaultSourceUpdate(item: PersonalVaultItem): {
   };
 }
 
-export function annotateVaultItemWithDiff(item: PersonalVaultItem): PersonalVaultItem {
-  const diff = detectVaultSourceUpdate(item);
+export function annotateVaultItemWithDiff(
+  item: PersonalVaultItem,
+  dynamicAdditions?: DynamicKbAdditionRef[]
+): PersonalVaultItem {
+  const diff = detectVaultSourceUpdate(item, dynamicAdditions);
   return {
     ...item,
     wikilinks: item.wikilinks.length
@@ -246,7 +276,7 @@ export function loadLocalPersonalVault(): PersonalVaultItem[] {
       window.localStorage.setItem(PERSONAL_VAULT_MIGRATED_FLAG_KEY, "1");
     }
 
-    return items.map(annotateVaultItemWithDiff);
+    return items.map((item) => annotateVaultItemWithDiff(item));
   } catch {
     return [];
   }
@@ -322,16 +352,31 @@ export function savePendingVaultClip(clip: PendingVaultClipPayload): void {
   }
 }
 
-export function consumePendingVaultClip(): PendingVaultClipPayload | null {
+export function loadPendingVaultClip(): PendingVaultClipPayload | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.sessionStorage.getItem(PENDING_VAULT_CLIP_STORAGE_KEY);
     if (!raw) return null;
-    window.sessionStorage.removeItem(PENDING_VAULT_CLIP_STORAGE_KEY);
     return JSON.parse(raw) as PendingVaultClipPayload;
   } catch {
     return null;
   }
+}
+
+export function clearPendingVaultClip(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(PENDING_VAULT_CLIP_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/** @deprecated Prefer loadPendingVaultClip + clearPendingVaultClip after write success. */
+export function consumePendingVaultClip(): PendingVaultClipPayload | null {
+  const existing = loadPendingVaultClip();
+  clearPendingVaultClip();
+  return existing;
 }
 
 export function formatVaultItemToObsidianMarkdown(item: PersonalVaultItem): string {
@@ -380,16 +425,27 @@ export function formatVaultItemToObsidianMarkdown(item: PersonalVaultItem): stri
   ].join("\n");
 }
 
+/** Deterministic short id (FNV-1a 32-bit, base36) safe for Mermaid node ids. */
+function shortStableHash(input: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36).padStart(6, "0");
+}
+
 export function buildVaultMarkdownBundle(items: PersonalVaultItem[]): string {
   const active = items.filter((i) => !i.archived);
   const mermaidEdges: string[] = [];
   for (const item of active.slice(0, 15)) {
     const safeSrc = item.moduleCode.replace(/[^a-zA-Z0-9_-]/g, "_");
     const safeTitle = item.title.replace(/["[\]()]/g, "").slice(0, 20);
-    mermaidEdges.push(`  ${safeSrc}[${item.moduleCode}] --> N_${item.id.slice(-6)}["${safeTitle}"]`);
+    const nodeId = `N_${shortStableHash(item.id)}`;
+    mermaidEdges.push(`  ${safeSrc}[${item.moduleCode}] --> ${nodeId}["${safeTitle}"]`);
     for (const w of item.wikilinks.slice(0, 3)) {
       const target = w.replace(/["[\]()]/g, "").slice(0, 18);
-      mermaidEdges.push(`  N_${item.id.slice(-6)} -.-> W_${Math.abs(target.length)}["${target}"]`);
+      mermaidEdges.push(`  ${nodeId} -.-> W_${shortStableHash(w)}["${target}"]`);
     }
   }
 
@@ -428,6 +484,74 @@ export function buildVaultMarkdownBundle(items: PersonalVaultItem[]): string {
     header +
     items.map((item) => formatVaultItemToObsidianMarkdown(item)).join("\n\n================================================================================\n\n")
   );
+}
+
+/**
+ * Compile learner's active vault items into a concise, repo-ready AI coding rules
+ * file (suitable for CLAUDE.md or .agent/rules/*.md).
+ */
+export function buildVaultAgentRulesMarkdown(
+  items: PersonalVaultItem[],
+  options?: { moduleFilter?: string }
+): string {
+  const active = items.filter((item) => {
+    if (item.archived) return false;
+    if (options?.moduleFilter && options.moduleFilter !== "ALL") {
+      return item.moduleCode === options.moduleFilter;
+    }
+    return true;
+  });
+
+  const grouped = new Map<string, PersonalVaultItem[]>();
+  for (const item of active) {
+    const mod = item.moduleCode || "General";
+    const list = grouped.get(mod) || [];
+    list.push(item);
+    grouped.set(mod, list);
+  }
+
+  const lines: string[] = [
+    "# Project AI Engineering Rules",
+    "",
+    `> Exported from Personal Knowledge Vault (${new Date().toISOString().slice(0, 10)})`,
+    "> Usage: Place this file in your repository root as `CLAUDE.md` or under `.agent/rules/`.",
+    "",
+  ];
+
+  if (active.length === 0) {
+    lines.push("- No active rules or notes matched the selected filter.");
+    return lines.join("\n");
+  }
+
+  const mistakes = active.filter((i) => i.entryKind === "mistake");
+  if (mistakes.length > 0) {
+    lines.push("## Guardrails & Pitfalls to Avoid", "");
+    for (const m of mistakes.slice(0, 15)) {
+      const summary = (m.personalNotes || m.sourceSnapshot || m.title)
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 220);
+      lines.push(`- **[${m.moduleCode}] ${m.title}**: ${summary}`);
+    }
+    lines.push("");
+  }
+
+  for (const [mod, modItems] of Array.from(grouped.entries()).sort(([a], [b]) =>
+    a.localeCompare(b)
+  )) {
+    lines.push(`## Module ${mod} Rules & Decisions`, "");
+    for (const item of modItems) {
+      const body = (item.personalNotes || item.sourceSnapshot)
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 280);
+      const tagSuffix = item.tags.length > 0 ? ` (${item.tags.slice(0, 4).join(", ")})` : "";
+      lines.push(`- **${item.title}**${tagSuffix}: ${body || "Follow course contract."}`);
+    }
+    lines.push("");
+  }
+
+  return lines.join("\n");
 }
 
 export function parseImportedVaultFile(filename: string, rawContent: string): PersonalVaultItem[] {

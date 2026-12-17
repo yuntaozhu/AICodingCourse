@@ -128,3 +128,11 @@ domainEvents.on("slice.verified", appendHandoffCheckpoint);
 **非技术背景同学如何参与案例诊所**：不必陷入具体语法细节，只需抓住三件事——输入边界有哪些禁止字段、异常发生时用户看到什么明确提示、上线前由谁执行了哪一条客观检查。
 ::::
 :::
+
+:::concept{id="m5-concept-ce-dyno" requiresPriorHookId="m5-hook-reward-hacking"}
+::::slot{type="narrative"}
+### Coding Everything · 双半区测功机（CE_THICKEN）
+
+tests 只读；2–3 轮熔断；新旧模型同题回归。外脑：`kb-m5-dod-anti-cheat.md` · `_source-kb/m5/links.md`
+::::
+:::

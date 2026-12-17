@@ -64,3 +64,13 @@ steps:
 **课堂演练建议**：把上面的 `Bad Prompt` 与 `Good Blueprint` 在同一分支起点分别跑一次，记录两轮修改波及到的文件个数，是建立边界直觉最直接的方法。
 ::::
 :::
+
+:::concept{id="m13eng-concept-ce-replay" requiresPriorHookId="m13-eng-hook-avalanche"}
+::::slot{type="narrative"}
+### Coding Everything · Failure-to-Replay 与测功机结业（CE_THICKEN）
+
+命令退出码验收 OIDC/混沌/Replay；手册写回 `capstone-eng-handoff.md`。冷却脱 AI 口述降级路径。
+
+外脑：`_source-kb/m13-eng/links.md`
+::::
+:::

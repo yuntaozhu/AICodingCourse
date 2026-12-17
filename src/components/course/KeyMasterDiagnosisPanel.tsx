@@ -16,14 +16,17 @@ import {
   createDiagnosticAssessmentApi,
   deleteDiagnosticAssessmentApi,
   fetchDiagnosticAssessmentsApi,
+  confirmDiagnosticMasteryApi,
   reassessDiagnosticQuestionApi,
   toggleDiagnosticConsentApi,
   type DiagnosticAssessmentRecord,
   type DiagnosticErrorCategory,
 } from "@/lib/apiClient";
+import { useModuleAccessGate } from "@/lib/useModuleAccessGate";
 
 interface KeyMasterDiagnosisPanelProps {
   onOpenModule: (moduleId: string, unitId?: string) => void;
+  onOpenBilling?: () => void;
 }
 
 interface DraftQuestionItem {
@@ -52,8 +55,12 @@ const EMPTY_QUESTION: DraftQuestionItem = {
   errorCategory: "concept_gap",
 };
 
-export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagnosisPanelProps) {
+export default function KeyMasterDiagnosisPanel({
+  onOpenModule,
+  onOpenBilling,
+}: KeyMasterDiagnosisPanelProps) {
   const { session } = useAuth();
+  const { accessPolicy, openModuleOrBilling } = useModuleAccessGate(onOpenBilling);
   const [assessments, setAssessments] = useState<DiagnosticAssessmentRecord[]>([]);
   const [summary, setSummary] = useState({
     totalAssessments: 0,
@@ -231,6 +238,25 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
       setBanner({
         ok: false,
         text: err instanceof Error ? err.message : "提交复测作答失败。",
+      });
+    } finally {
+      setReassessingQId(null);
+    }
+  };
+
+  const handleConfirmMastery = async (questionId: number) => {
+    setReassessingQId(questionId);
+    setBanner(null);
+    try {
+      const note = (reassessInputs[questionId] || "").trim();
+      const res = await confirmDiagnosticMasteryApi(questionId, note || undefined);
+      setBanner({ ok: true, text: res.scoringNote });
+      setReassessInputs((prev) => ({ ...prev, [questionId]: "" }));
+      await loadAssessments();
+    } catch (err) {
+      setBanner({
+        ok: false,
+        text: err instanceof Error ? err.message : "确认掌握失败。",
       });
     } finally {
       setReassessingQId(null);
@@ -690,12 +716,22 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    onOpenModule(q.aiSuggestionJson!.mappedModuleId!)
+                                    openModuleOrBilling(
+                                      q.aiSuggestionJson!.mappedModuleId!,
+                                      (id) => onOpenModule(id)
+                                    )
                                   }
                                   className="text-sky-700 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1 font-mono"
                                 >
+                                  {!accessPolicy.canAccessModule(
+                                    q.aiSuggestionJson.mappedModuleId
+                                  ) && <Lock className="w-3 h-3 text-amber-600" />}
                                   <span>
-                                    补修课程 {q.aiSuggestionJson.mappedModuleId.toUpperCase()}
+                                    {accessPolicy.canAccessModule(
+                                      q.aiSuggestionJson.mappedModuleId
+                                    )
+                                      ? `补修课程 ${q.aiSuggestionJson.mappedModuleId.toUpperCase()}`
+                                      : `开通后补修 ${q.aiSuggestionJson.mappedModuleId.toUpperCase()}`}
                                   </span>
                                   <ArrowRight className="w-3 h-3" />
                                 </button>
@@ -715,23 +751,53 @@ export default function KeyMasterDiagnosisPanel({ onOpenModule }: KeyMasterDiagn
                                   [q.id]: e.target.value,
                                 }))
                               }
-                              placeholder="独立重做后在此提交复测作答..."
+                              placeholder={
+                                q.standardAnswer?.trim()
+                                  ? "独立重做后在此提交复测作答..."
+                                  : "可选：写下你已掌握的要点，或直接确认掌握"
+                              }
                               className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400"
                             />
-                            <button
-                              type="button"
-                              disabled={reassessingQId === q.id}
-                              onClick={() => void handleReassess(q.id)}
-                              className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
-                            >
-                              {reassessingQId === q.id ? "核验中..." : "提交复测验证"}
-                            </button>
+                            {q.standardAnswer?.trim() ? (
+                              <button
+                                type="button"
+                                disabled={
+                                  reassessingQId === q.id ||
+                                  !(reassessInputs[q.id] || "").trim()
+                                }
+                                onClick={() => void handleReassess(q.id)}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                              >
+                                {reassessingQId === q.id ? "核验中..." : "提交复测验证"}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={reassessingQId === q.id}
+                                onClick={() => void handleConfirmMastery(q.id)}
+                                className="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                              >
+                                {reassessingQId === q.id ? "提交中..." : "确认已掌握"}
+                              </button>
+                            )}
                           </div>
                         )}
 
                         {q.reassessedAnswer && (
-                          <div className="text-[11px] text-emerald-700 font-medium flex items-center gap-1.5">
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                          <div
+                            className={`text-[11px] font-medium flex items-center gap-1.5 ${
+                              q.reassessedCorrect === true
+                                ? "text-emerald-700"
+                                : q.reassessedCorrect === false
+                                ? "text-rose-700"
+                                : "text-amber-700"
+                            }`}
+                          >
+                            {q.reassessedCorrect === true ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                            ) : (
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                            )}
                             <span>
                               最近复测作答：{q.reassessedAnswer}
                               {q.reassessedCorrect === true

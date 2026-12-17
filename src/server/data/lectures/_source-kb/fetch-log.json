@@ -1,0 +1,417 @@
+{
+  "runs": [
+    {
+      "at": "2026-12-14T09:44:08.820Z",
+      "attempted": 47,
+      "ok": 45,
+      "skipped": 1,
+      "linkOnly": 19,
+      "failed": [
+        {
+          "id": "res-anthropic-cookbooks",
+          "error": "HTTP 404 for https://raw.githubusercontent.com/anthropics/anthropic-cookbooks/main/README.md"
+        },
+        {
+          "id": "res-google-kaggle-prompt",
+          "error": "HTTP 404 for https://www.kaggle.com/whitepaper-series/prompt-engineering"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-14T09:59:41.823Z",
+      "attempted": 2,
+      "ok": 2,
+      "skipped": 46,
+      "linkOnly": 19,
+      "failed": []
+    },
+    {
+      "at": "2026-12-14T10:06:53.918Z",
+      "attempted": 7,
+      "ok": 7,
+      "skipped": 49,
+      "linkOnly": 19,
+      "failed": []
+    }
+  ],
+  "files": {
+    "res-anthropic-prompt-eng": {
+      "ok": true,
+      "file": "m1/official/res-anthropic-prompt-eng.md",
+      "bytes": 4376,
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-cursor-docs": {
+      "ok": true,
+      "file": "m1/official/res-cursor-docs.md",
+      "bytes": 6365,
+      "url": "https://docs.cursor.com/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-easy-vibe": {
+      "ok": true,
+      "file": "m1/repos/datawhalechina_easy-vibe.md",
+      "bytes": 37062,
+      "url": "https://github.com/datawhalechina/easy-vibe",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-openai-prompt-guide": {
+      "ok": true,
+      "file": "m2/official/res-openai-prompt-guide.md",
+      "bytes": 64043,
+      "url": "https://platform.openai.com/docs/guides/prompt-engineering",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-learn-ai-coding": {
+      "ok": true,
+      "file": "m2/repos/DavidDingXu_learn-ai-coding.md",
+      "bytes": 15745,
+      "url": "https://github.com/DavidDingXu/learn-ai-coding",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-vibe-vibe": {
+      "ok": true,
+      "file": "m3/repos/datawhalechina_vibe-vibe.md",
+      "bytes": 11056,
+      "url": "https://github.com/datawhalechina/vibe-vibe",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-aicg-sec-eval": {
+      "ok": true,
+      "file": "m3/repos/Tencent_AICGSecEval.md",
+      "bytes": 16754,
+      "url": "https://github.com/Tencent/AICGSecEval",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-owasp-llm-top10": {
+      "ok": true,
+      "file": "m3/official/res-owasp-llm-top10.md",
+      "bytes": 4962,
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-mcp-spec": {
+      "ok": true,
+      "file": "m4/official/res-mcp-spec.md",
+      "bytes": 46859,
+      "url": "https://modelcontextprotocol.io/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-mcp-servers-repo": {
+      "ok": true,
+      "file": "m4/repos/modelcontextprotocol_servers.md",
+      "bytes": 10983,
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-anthropics-skills": {
+      "ok": true,
+      "file": "m4/repos/anthropics_skills.md",
+      "bytes": 5664,
+      "url": "https://github.com/anthropics/skills",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-aicoding-cookbook": {
+      "ok": true,
+      "file": "m4/repos/lili-luo_aicoding-cookbook.md",
+      "bytes": 11230,
+      "url": "https://github.com/lili-luo/aicoding-cookbook",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-loop-engineering": {
+      "ok": true,
+      "file": "m5/repos/mdayan8_everything-about-loop-engineering.md",
+      "bytes": 20221,
+      "url": "https://github.com/mdayan8/everything-about-loop-engineering",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-vibe-coding-guide": {
+      "ok": true,
+      "file": "m5/repos/Lling0000_Vibe_coding_guide.md",
+      "bytes": 9503,
+      "url": "https://github.com/Lling0000/Vibe_coding_guide",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-aicoding-flow": {
+      "ok": true,
+      "file": "m6/repos/Terry-Mao_AICodingFlow.md",
+      "bytes": 8207,
+      "url": "https://github.com/Terry-Mao/AICodingFlow",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-aicoding-research": {
+      "ok": true,
+      "file": "m7/repos/aicodingresearch_aicoding.md",
+      "bytes": 6997,
+      "url": "https://github.com/aicodingresearch/aicoding",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-pinchbench-skill": {
+      "ok": true,
+      "file": "m7/repos/pinchbench_skill.md",
+      "bytes": 8197,
+      "url": "https://github.com/pinchbench/skill",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-learn-harness-engineering": {
+      "ok": true,
+      "file": "m8/repos/walkinglabs_learn-harness-engineering.md",
+      "bytes": 44723,
+      "url": "https://github.com/walkinglabs/learn-harness-engineering",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-openai-cookbook": {
+      "ok": true,
+      "file": "m10/repos/openai_openai-cookbook.md",
+      "bytes": 1297,
+      "url": "https://github.com/openai/openai-cookbook",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-ms-ai-agents": {
+      "ok": true,
+      "file": "m11/repos/microsoft_ai-agents-for-beginners.md",
+      "bytes": 21033,
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-promptfoo": {
+      "ok": true,
+      "file": "m11/official/res-promptfoo.md",
+      "bytes": 4604,
+      "url": "https://www.promptfoo.dev/docs/intro/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-rohitg00-ai-eng-scratch": {
+      "ok": true,
+      "file": "m11/repos/rohitg00_ai-engineering-from-scratch.md",
+      "bytes": 123787,
+      "url": "https://github.com/rohitg00/ai-engineering-from-scratch",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-genearnold-ai-agent-eng": {
+      "ok": true,
+      "file": "m11/repos/GeneArnold_AI-Agent-Engineering-Course.md",
+      "bytes": 8635,
+      "url": "https://github.com/GeneArnold/AI-Agent-Engineering-Course",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-haystack-tutorials": {
+      "ok": true,
+      "file": "m12/official/res-haystack-tutorials.md",
+      "bytes": 8359,
+      "url": "https://haystack.deepset.ai/tutorials",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-rag-from-scratch": {
+      "ok": true,
+      "file": "m12/repos/langchain-ai_rag-from-scratch.md",
+      "bytes": 1231,
+      "url": "https://github.com/langchain-ai/rag-from-scratch",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-ragas": {
+      "ok": true,
+      "file": "m12/official/res-ragas.md",
+      "bytes": 6729,
+      "url": "https://docs.ragas.io/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-decodingai-llm-wiki": {
+      "ok": true,
+      "file": "m12/repos/decodingai-magazine_llm-wiki-workshop.md",
+      "bytes": 20349,
+      "url": "https://github.com/decodingai-magazine/llm-wiki-workshop",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-decodingai-coding-agent": {
+      "ok": true,
+      "file": "m13-eng/repos/decodingai-magazine_building-a-coding-agent-from-scratch-course.md",
+      "bytes": 35706,
+      "url": "https://github.com/decodingai-magazine/building-a-coding-agent-from-scratch-course",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "official-anthropic-building-effective-agents": {
+      "ok": true,
+      "file": "m8/official/official-anthropic-building-effective-agents.md",
+      "bytes": 19701,
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "official-anthropic-prompt-eng": {
+      "ok": true,
+      "file": "m1/official/official-anthropic-prompt-eng.md",
+      "bytes": 4376,
+      "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "official-openai-prompt-eng": {
+      "ok": true,
+      "file": "m2/official/official-openai-prompt-eng.md",
+      "bytes": 64043,
+      "url": "https://platform.openai.com/docs/guides/prompt-engineering",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "official-mcp-spec": {
+      "ok": true,
+      "file": "m4/official/official-mcp-spec.md",
+      "bytes": 46859,
+      "url": "https://modelcontextprotocol.io/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "official-owasp-llm-top10": {
+      "ok": true,
+      "file": "m3/official/official-owasp-llm-top10.md",
+      "bytes": 4972,
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "official-promptfoo-docs": {
+      "ok": true,
+      "file": "m11/official/official-promptfoo-docs.md",
+      "bytes": 4604,
+      "url": "https://www.promptfoo.dev/docs/intro/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "official-ragas-docs": {
+      "ok": true,
+      "file": "m12/official/official-ragas-docs.md",
+      "bytes": 6729,
+      "url": "https://docs.ragas.io/",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-lets-verify-step-by-step": {
+      "ok": true,
+      "file": "m1/papers/paper-lets-verify-step-by-step.pdf",
+      "bytes": 4384742,
+      "url": "https://arxiv.org/pdf/2305.20050.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-opendev-terminal-agents": {
+      "ok": true,
+      "file": "m2/papers/paper-opendev-terminal-agents.pdf",
+      "bytes": 7970057,
+      "url": "https://arxiv.org/pdf/2603.05344.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-graph-rag-survey": {
+      "ok": true,
+      "file": "m2/papers/paper-graph-rag-survey.pdf",
+      "bytes": 1725790,
+      "url": "https://arxiv.org/pdf/2408.08921.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "sonarsource-7-habits-ai-coding": {
+      "ok": true,
+      "file": "m5/papers/sonarsource-7-habits-ai-coding.pdf",
+      "bytes": 1691879,
+      "url": "https://www.sonarsource.com/7-habits-of-highly-effective-ai-coding-ebook.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "iasalut-ai-code-good-practice": {
+      "ok": true,
+      "file": "m5/papers/iasalut-ai-code-good-practice.pdf",
+      "bytes": 14103137,
+      "url": "https://iasalut.cat/wp-content/uploads/2023/05/Good-practice-guide-for-code-development-in-Artificial-Intelligence-solutions-in-health.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-llm-as-a-judge": {
+      "ok": true,
+      "file": "m6/papers/paper-llm-as-a-judge.pdf",
+      "bytes": 1580141,
+      "url": "https://arxiv.org/pdf/2306.05685.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-sleeper-agents": {
+      "ok": true,
+      "file": "m6/papers/paper-sleeper-agents.pdf",
+      "bytes": 3696766,
+      "url": "https://arxiv.org/pdf/2401.05566.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-code-comprehension-auditing": {
+      "ok": true,
+      "file": "m13-gov/papers/paper-code-comprehension-auditing.pdf",
+      "bytes": 4654916,
+      "url": "https://arxiv.org/pdf/2410.03131.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-codex-humaneval": {
+      "ok": true,
+      "file": "m1/papers/paper-codex-humaneval.pdf",
+      "bytes": 1885177,
+      "url": "https://arxiv.org/pdf/2107.03374.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "paper-ai-coding-scientific-2410": {
+      "ok": true,
+      "file": "m5/papers/paper-ai-coding-scientific-2410.pdf",
+      "bytes": 1587257,
+      "url": "https://arxiv.org/pdf/2410.02156.pdf",
+      "at": "2026-12-14T09:44:08.820Z"
+    },
+    "res-anthropic-cookbooks": {
+      "ok": true,
+      "file": "m2/repos/anthropics_claude-cookbooks.md",
+      "bytes": 6386,
+      "url": "https://github.com/anthropics/claude-cookbooks",
+      "at": "2026-12-14T09:59:41.823Z"
+    },
+    "res-google-kaggle-prompt": {
+      "ok": true,
+      "file": "m10/official/res-google-kaggle-prompt.md",
+      "bytes": 161,
+      "url": "https://www.kaggle.com/whitepaper-prompt-engineering",
+      "at": "2026-12-14T09:59:41.823Z"
+    },
+    "extra-dora-metrics": {
+      "ok": true,
+      "file": "m7/official/extra-dora-metrics.md",
+      "bytes": 3856,
+      "url": "https://dora.dev/research/",
+      "at": "2026-12-14T10:06:53.918Z"
+    },
+    "extra-openai-agents-guide": {
+      "ok": true,
+      "file": "m8/official/extra-openai-agents-guide.md",
+      "bytes": 21721,
+      "url": "https://platform.openai.com/docs/guides/agents",
+      "at": "2026-12-14T10:06:53.918Z"
+    },
+    "extra-anthropic-skills-repo": {
+      "ok": true,
+      "file": "m8/repos/anthropics_skills.md",
+      "bytes": 5664,
+      "url": "https://github.com/anthropics/skills",
+      "at": "2026-12-14T10:06:53.918Z"
+    },
+    "extra-ms-ai-agents-m13": {
+      "ok": true,
+      "file": "m13-gov/repos/microsoft_ai-agents-for-beginners.md",
+      "bytes": 21035,
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "at": "2026-12-14T10:06:53.918Z"
+    },
+    "extra-promptfoo-m13": {
+      "ok": true,
+      "file": "m13-gov/official/extra-promptfoo-m13.md",
+      "bytes": 4596,
+      "url": "https://www.promptfoo.dev/docs/intro/",
+      "at": "2026-12-14T10:06:53.918Z"
+    },
+    "extra-harness-m13eng": {
+      "ok": true,
+      "file": "m13-eng/repos/walkinglabs_learn-harness-engineering.md",
+      "bytes": 44728,
+      "url": "https://github.com/walkinglabs/learn-harness-engineering",
+      "at": "2026-12-14T10:06:53.918Z"
+    },
+    "paper-google-kaggle-prompt-pdf": {
+      "ok": true,
+      "file": "m10/papers/paper-google-kaggle-prompt-pdf.pdf",
+      "bytes": 6817075,
+      "url": "https://www.leeboonstra.dev/images/TechAI-Goolge-whitepaper_Prompt%20Engineering_v4.pdf",
+      "at": "2026-12-14T10:06:53.918Z"
+    }
+  }
+}

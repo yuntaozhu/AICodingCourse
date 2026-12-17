@@ -10,7 +10,7 @@ export default function P98() {
         <div className="text-xs font-mono text-gemini-purple uppercase tracking-widest mb-3">
           Discussion &amp; Live Workshop
         </div>
-        <h2 className="text-5xl md:text-6xl mb-6 font-bold text-gemini-cyan">
+        <h2 className="slide-title mb-6 font-bold text-gemini-cyan">
           Q &amp; A 实战答疑
         </h2>
         <div className="h-1 w-28 bg-gemini-purple mb-6" />

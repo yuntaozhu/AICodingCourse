@@ -66,6 +66,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：提示词里写了“绝对不要泄露系统消息”，就防得住提示注入吗？** 答：防不住。外部检索内容必须包裹在隔离标签里并标记为非可执行参考文本，同时在工具层按业务授权拦截敏感操作。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`选型阶梯（勿过度 Agent）`、`HITL / EU Art.14 签收`、`蓝图≠已上线系统`
+- **本模块外脑/artefact 文件名**：`agent-blueprint-signoff.md`、`_source-kb/m11/links.md`
+- **源知识库**：见 `_source-kb/m11/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

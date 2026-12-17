@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Slide from "@/components/Slide";
 import Markdown from "react-markdown";
+import { safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
 import { ShieldAlert, Sparkles, Terminal } from "lucide-react";
 import { BUGBOT_CODE_PRESETS } from "@/data/cursorPresets";
 import {
@@ -101,7 +102,7 @@ export default function P85d() {
             <div className="text-[11px] font-mono text-gemini-cyan uppercase tracking-wider">
               Interactive Lab 04 · Cursor Bugbot &amp; Server-Side AI Reviewer
             </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-white">
+            <h2 className="text-2xl md:slide-section font-bold text-white">
               Cursor Bugbot 规则对齐与实时代码审查台
             </h2>
           </div>
@@ -260,7 +261,7 @@ export default function P85d() {
 
               {!loading && aiFeedback && (
                 <div className="text-xs text-slate-200 leading-relaxed space-y-2">
-                  <Markdown>{aiFeedback}</Markdown>
+                  <Markdown urlTransform={safeMarkdownUrlTransform}>{aiFeedback}</Markdown>
                 </div>
               )}
 

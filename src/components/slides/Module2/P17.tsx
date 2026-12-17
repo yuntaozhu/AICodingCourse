@@ -6,7 +6,7 @@ export default function P17() {
       {/* Main Slide */}
       <Slide notes="全量代码库理解让性能分析变得自动化。AI 可以识别瓶颈。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
             性能分析：AI 的诊断
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -24,7 +24,7 @@ export default function P17() {
               <div className="w-full h-64 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
                  <div className="relative w-full h-full flex items-center justify-center text-center p-6">
                    <div className="space-y-3">
-                     <div className="text-3xl animate-pulse">⚡</div>
+                     <div className="slide-section animate-pulse">⚡</div>
                      <div className="text-lg font-mono text-gemini-cyan">Performance Optimization</div>
                      <div className="text-[10px] opacity-40">"Analyzing execution paths for latency..."</div>
                    </div>
@@ -42,7 +42,7 @@ export default function P17() {
       <Slide backgroundColor="#050505" notes="AI 可以识别出人类难以察觉的性能陷阱。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">BOTTLENECK IDENTIFICATION</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">精准识别性能陷阱</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">精准识别性能陷阱</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-2xl mb-3">🔄</div>
@@ -67,7 +67,7 @@ export default function P17() {
       <Slide backgroundColor="#050505" notes="AI 提供的优化方案通常是多维度的。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">AUTOMATED TUNING</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">多维性能调优</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">多维性能调优</h3>
           <div className="max-w-4xl mx-auto grid grid-cols-2 gap-10 text-left">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">缓存策略优化</h4>

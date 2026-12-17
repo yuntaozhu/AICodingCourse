@@ -350,7 +350,7 @@ export function analyzeProjectDeterministic(input: {
   // Select highest-relevance picks first (retaining M1 + Capstone + highest-hit domain modules),
   // then sort the final selection in curriculum topological order.
   const orderMap = new Map(COURSE_MODULES.map((m, idx) => [m.id, idx]));
-  const selected = [...picks].sort((a, b) => b.score - a.score).slice(0, 6);
+  const selected = picks.toSorted((a, b) => b.score - a.score).slice(0, 6);
   selected.sort((a, b) => (orderMap.get(a.moduleId) ?? 99) - (orderMap.get(b.moduleId) ?? 99));
   const topPicks: ProposalRecommendedModule[] = selected.map(
     ({ moduleId, moduleCode, title, priority, reason }) => ({
@@ -453,15 +453,19 @@ export function loadPendingProjectDraft(): PendingProjectDraftPayload | null {
   }
 }
 
+export function clearPendingProjectDraft(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PENDING_PROJECT_DRAFT_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/** @deprecated Prefer loadPendingProjectDraft + clearPendingProjectDraft after write success. */
 export function consumePendingProjectDraft(): PendingProjectDraftPayload | null {
   const existing = loadPendingProjectDraft();
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.removeItem(PENDING_PROJECT_DRAFT_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  }
+  clearPendingProjectDraft();
   return existing;
 }
 

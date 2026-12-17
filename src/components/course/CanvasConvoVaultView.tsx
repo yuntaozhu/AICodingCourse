@@ -1,11 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   GitBranch,
+  GitCompare,
   History,
   Link2,
   MessageSquare,
   Plus,
+  Search,
   Send,
   Sparkles,
   X,
@@ -13,11 +15,29 @@ import {
 import type { PersonalVaultItem } from "@/data/personalVaultStore";
 import { askTutorApi } from "@/lib/apiClient";
 
+const CANVAS_MICROCHAT_STORAGE_KEY = "aicoding_canvas_microchat_v1";
+
 interface CanvasConvoVaultViewProps {
   items: PersonalVaultItem[];
   selectedItemId: string | null;
   onSelectItem: (id: string) => void;
   onCreateLinkedNote: (title: string, moduleCode?: string, initialNotes?: string) => void;
+  /** Open the selected node in the full editor. */
+  onEditItem?: (id: string) => void;
+  /** Archive/delete a node (confirmation is handled inside this view). */
+  onDeleteItem?: (id: string) => void;
+  /** Open the original source (blog / unit / knowledge base) of a node. */
+  onOpenSource?: (item: PersonalVaultItem) => void;
+  /** Append an assistant reply directly into the selected node's notes. */
+  onAppendToNote?: (id: string, content: string) => void;
+}
+
+/** Only real course module ids are valid for tutor context; "General" etc. must be omitted. */
+const VALID_TUTOR_MODULE_ID = /^m\d{1,2}(-(gov|eng))?$/;
+
+function toTutorModuleId(moduleCode: string | undefined): string | undefined {
+  const normalized = (moduleCode || "").trim().toLowerCase();
+  return VALID_TUTOR_MODULE_ID.test(normalized) ? normalized : undefined;
 }
 
 interface MicroChatEntry {
@@ -33,15 +53,61 @@ export default function CanvasConvoVaultView({
   selectedItemId,
   onSelectItem,
   onCreateLinkedNote,
+  onEditItem,
+  onDeleteItem,
+  onOpenSource,
+  onAppendToNote,
 }: CanvasConvoVaultViewProps) {
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
-  const [chatHistory, setChatHistory] = useState<MicroChatEntry[]>([]);
+  const [canvasSearch, setCanvasSearch] = useState("");
+  const [canvasModuleFilter, setCanvasModuleFilter] = useState("ALL");
+  const [appendedMsgId, setAppendedMsgId] = useState<string | null>(null);
+  const [chatHistory, setChatHistory] = useState<MicroChatEntry[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem(CANVAS_MICROCHAT_STORAGE_KEY);
+      const parsed = raw ? (JSON.parse(raw) as MicroChatEntry[]) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [nodeRewindStack, setNodeRewindStack] = useState<string[]>([]);
   const [newBranchTitle, setNewBranchTitle] = useState("");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(
+        CANVAS_MICROCHAT_STORAGE_KEY,
+        JSON.stringify(chatHistory.slice(-60))
+      );
+    } catch {
+      // ignore quota errors
+    }
+  }, [chatHistory]);
+
   const activeItems = useMemo(() => items.filter((i) => !i.archived), [items]);
+  const moduleOptions = useMemo(
+    () => Array.from(new Set(activeItems.map((i) => i.moduleCode).filter(Boolean))).sort(),
+    [activeItems]
+  );
+  const filteredItems = useMemo(() => {
+    const q = canvasSearch.trim().toLowerCase();
+    return activeItems.filter((item) => {
+      if (canvasModuleFilter !== "ALL" && item.moduleCode !== canvasModuleFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = `${item.title} ${item.personalNotes} ${item.personalQuestions} ${item.tags.join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [activeItems, canvasSearch, canvasModuleFilter]);
 
   const selectedItem = useMemo(
     () => activeItems.find((i) => i.id === selectedItemId) ?? activeItems[0] ?? null,
@@ -105,7 +171,7 @@ export default function CanvasConvoVaultView({
       const res = await askTutorApi({
         question: `围绕认知节点「${selectedItem.title}」（模块 ${selectedItem.moduleCode}）讨论：${q}`,
         learnerAttempt: selectedItem.personalNotes.slice(0, 500) || undefined,
-        moduleId: selectedItem.moduleCode.toLowerCase(),
+        moduleId: toTutorModuleId(selectedItem.moduleCode),
       });
       setChatHistory((prev) => [
         ...prev,
@@ -187,7 +253,7 @@ export default function CanvasConvoVaultView({
           <div className="flex items-center justify-between text-xs font-semibold text-amber-900">
             <span className="inline-flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4 text-amber-600" />
-              <span>Layer 0 · 个人认识论盲区与待解疑问节点（Epistemic Blindspots）</span>
+              <span>待解疑问与错题踩坑</span>
             </span>
             <span className="font-mono tabular-nums">{blindspotNodes.length} 项</span>
           </div>
@@ -220,14 +286,37 @@ export default function CanvasConvoVaultView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
               <GitBranch className="w-4 h-4 text-sky-600" />
-              <span>知识依赖空间节点场（点击任意节点，右侧对话自动继承该节点上下文）</span>
+              <span>知识关联节点（点击任意节点，右侧对话自动聚焦该节点）</span>
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="relative">
+                <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={canvasSearch}
+                  onChange={(e) => setCanvasSearch(e.target.value)}
+                  placeholder="过滤节点..."
+                  className="pl-7 pr-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-sky-600 w-36"
+                />
+              </div>
+              <select
+                value={canvasModuleFilter}
+                onChange={(e) => setCanvasModuleFilter(e.target.value)}
+                aria-label="按模块过滤画布节点"
+                className="px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800"
+              >
+                <option value="ALL">全部模块</option>
+                {moduleOptions.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
               <input
                 type="text"
                 value={newBranchTitle}
                 onChange={(e) => setNewBranchTitle(e.target.value)}
-                placeholder="新增认知分支节点标题..."
+                placeholder="新增关联节点标题..."
                 className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-sky-600"
               />
               <button
@@ -236,7 +325,7 @@ export default function CanvasConvoVaultView({
                 onClick={() => {
                   onCreateLinkedNote(
                     newBranchTitle.trim(),
-                    selectedItem?.moduleCode || "M1",
+                    toTutorModuleId(selectedItem?.moduleCode)?.toUpperCase() || "M1",
                     selectedItem ? `派生自节点：[[${selectedItem.title}]]` : ""
                   );
                   setNewBranchTitle("");
@@ -250,7 +339,7 @@ export default function CanvasConvoVaultView({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {activeItems.map((node) => {
+            {filteredItems.map((node) => {
               const isSelected = selectedItem?.id === node.id;
               return (
                 <button
@@ -265,7 +354,18 @@ export default function CanvasConvoVaultView({
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
                     <span className="text-sky-700 font-semibold">{node.moduleCode}</span>
-                    <span>{node.entryKind === "mistake" ? "盲区复盘" : "认知节点"}</span>
+                    <div className="flex items-center gap-1.5">
+                      {node.hasSourceUpdate && (
+                        <span
+                          className="inline-flex items-center gap-0.5 text-amber-700 font-semibold"
+                          title={`来源已更新至 ${node.latestSourceVersion}`}
+                        >
+                          <GitCompare className="w-3 h-3" />
+                          <span>有更新</span>
+                        </span>
+                      )}
+                      <span>{node.entryKind === "mistake" ? "错题复盘" : "知识节点"}</span>
+                    </div>
                   </div>
                   <div className="text-sm font-bold text-slate-900 line-clamp-2">
                     {node.title}
@@ -290,6 +390,64 @@ export default function CanvasConvoVaultView({
               );
             })}
           </div>
+
+          {selectedItem && (onEditItem || onDeleteItem || onOpenSource) && (
+            <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-slate-800 truncate min-w-0">
+                当前节点：{selectedItem.title}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                {onEditItem && (
+                  <button
+                    type="button"
+                    onClick={() => onEditItem(selectedItem.id)}
+                    className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer"
+                  >
+                    编辑
+                  </button>
+                )}
+                {onOpenSource && selectedItem.sourceUrl && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenSource(selectedItem)}
+                    className="px-2.5 py-1 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 cursor-pointer"
+                  >
+                    查看来源
+                  </button>
+                )}
+                {onDeleteItem &&
+                  (confirmDeleteId === selectedItem.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onDeleteItem(selectedItem.id);
+                          setConfirmDeleteId(null);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold cursor-pointer"
+                      >
+                        确认删除
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 cursor-pointer"
+                      >
+                        取消
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(selectedItem.id)}
+                      className="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
+                    >
+                      删除
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
 
           {connectedEdges.length > 0 && (
             <div className="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
@@ -361,6 +519,24 @@ export default function CanvasConvoVaultView({
                     {msg.role === "user" ? "我的推演" : "局部助教"} · {msg.createdAt}
                   </div>
                   <div className="whitespace-pre-wrap">{msg.content}</div>
+                  {msg.role === "assistant" && selectedItem && onAppendToNote && (
+                    <div className="mt-2 pt-1.5 border-t border-slate-200 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onAppendToNote(selectedItem.id, msg.content);
+                          setAppendedMsgId(msg.id);
+                          window.setTimeout(
+                            () => setAppendedMsgId((prev) => (prev === msg.id ? null : prev)),
+                            1800
+                          );
+                        }}
+                        className="px-2 py-0.5 rounded bg-white hover:bg-sky-50 border border-slate-200 text-[11px] text-sky-700 font-medium cursor-pointer"
+                      >
+                        {appendedMsgId === msg.id ? "已追加到该节点笔记" : "追加到该节点笔记"}
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -373,6 +549,8 @@ export default function CanvasConvoVaultView({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => {
+                  // Ignore Enter used to confirm IME composition (Chinese/Japanese/Korean input).
+                  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
                     void handleSendMicroChat();

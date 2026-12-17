@@ -6,7 +6,7 @@ export default function P36() {
       {/* Main Slide */}
       <Slide notes="Agent 闭环是 Agent 的核心能力。Agent 可以自动完成任务并验证。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-purple glow-text text-center">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-purple glow-text text-center">
             Agent 闭环：从任务到验证
           </h2>
           <div className="grid grid-cols-2 gap-10">
@@ -54,7 +54,7 @@ export default function P36() {
       <Slide backgroundColor="#050505" notes="AI 在执行过程中能够根据错误信息自动调整策略。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">SELF-CORRECTION</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">自我修复：在错误中进化</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">自我修复：在错误中进化</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-3xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-purple">编译与运行时错误处理</h4>
@@ -76,7 +76,7 @@ export default function P36() {
       <Slide backgroundColor="#050505" notes="Agent 使用多种手段确保任务交付的质量。">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center text-center">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">VERIFICATION STRATEGIES</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">多维验证：确保交付质量</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">多维验证：确保交付质量</h3>
           <div className="grid grid-cols-3 gap-6 text-left">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10 border-t-4 border-t-gemini-purple">
               <h4 className="text-sm font-bold mb-1">自动化测试验证</h4>

@@ -34,6 +34,20 @@ SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname 
 - 在检索层注入另一租户标识与过期条例测试集，核查全部返回空集或规范拒答声明。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：①意图与权限 · ②反馈与验真
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# 跨租户拒答 Eval
+# RLS set_config 验证
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：先过滤再生成；第二外脑生产面。
+- **外脑**：`kb-m12-acl-prefilter-contract.md`、`_source-kb/m12/links.md` · 链接库 `_source-kb/m12/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

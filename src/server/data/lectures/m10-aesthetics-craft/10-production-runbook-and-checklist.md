@@ -33,6 +33,20 @@ rg -n "outline-none" src/components/ && echo "[WARN] 请确认均配对 focus-vi
 - 在 375px 与 1280px 双视口人工浏览一遍三态效果，确保对比度与按钮焦点状态清晰。
 ::::
 
+
+
+### Coding Everything · 验真与冷却复测（CE_CONTROL_CONSOLE）
+
+- **主攻闸门**：①意图与权限 · ②反馈与验真
+- **可跑验真命令**（禁止「功能正常」空话）：
+```bash
+# 对比度/WCAG 检查命令
+# 三态 UI 对照
+```
+- **冷却后脱 AI**：合上提示词，60 秒口述本模块边界与至少一条 exit-code 命令。
+- **横切**：视觉规格=控制台输入契约。
+- **外脑**：`anti-ai-slop.mdc`、`kb-m10-anti-ai-slop-spec.md`、`_source-kb/m10/links.md` · 链接库 `_source-kb/m10/links.md`
+
 ::::slot{type="fact" ttlDays="90"}
 - CI 脚本与本地 pre-commit 能把人工记忆变成自动门槛。触发红灯时先定位具体违规行，绝不关闭检测脚本强行提交。
 ::::

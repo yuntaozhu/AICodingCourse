@@ -98,9 +98,12 @@ const ALL_MODULE_IDS = [
 ] as const;
 
 test("MODULE_QUIZZES covers all 14 modules with valid options, explanations, and review targets", () => {
-  const appSource = fs.readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8");
+  const registrySource = fs.readFileSync(
+    path.resolve(process.cwd(), "src/slides/slideModuleRegistry.ts"),
+    "utf8"
+  );
   const registeredLabIds = new Set(
-    Array.from(appSource.matchAll(/\{\s*id:\s*"([^"]+)",\s*label:/g)).map((m) => m[1])
+    Array.from(registrySource.matchAll(/\{\s*id:\s*"([^"]+)",\s*label:/g)).map((m) => m[1])
   );
 
   for (const modId of ALL_MODULE_IDS) {
@@ -227,7 +230,7 @@ test("quizRemediation covers all modules/questions, legacy numeric lookup, and r
   assert.equal(Object.keys(retry.keptAnswers).length, 2);
 });
 
-test("courseCurriculum aligns 14 modules, 20 labs, 3 tracks, dual-layer skill DAG, and verified resource index", async () => {
+test("courseCurriculum aligns 14 modules, 22 labs, 3 tracks, dual-layer skill DAG, and verified resource index", async () => {
   const {
     COURSE_LABS,
     COURSE_MODULES,
@@ -245,22 +248,31 @@ test("courseCurriculum aligns 14 modules, 20 labs, 3 tracks, dual-layer skill DA
     validateCurriculumGraph,
   } = await import("../src/data/courseSkills");
 
-  const appSource = fs.readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8");
+  const registrySource = fs.readFileSync(
+    path.resolve(process.cwd(), "src/slides/slideModuleRegistry.ts"),
+    "utf8"
+  );
   const registeredLabIds = new Set(
-    Array.from(appSource.matchAll(/\{\s*id:\s*"([^"]+)",\s*label:\s*[^,]+,\s*h:/g)).map((m) => m[1])
+    Array.from(registrySource.matchAll(/\{\s*id:\s*"([^"]+)",\s*label:\s*[^,]+,\s*slideId:/g)).map(
+      (m) => m[1]
+    )
   );
   const registeredModuleIds = Array.from(
-    appSource.matchAll(/\{\s*id:\s*"(m(?:\d+|13-gov|13-eng))",\s*label:/g)
+    registrySource.matchAll(/\{\s*id:\s*"(m(?:\d+|13-gov|13-eng))",\s*label:/g)
   ).map((m) => m[1]);
 
   assert.equal(COURSE_MODULES.length, 14);
   assert.deepEqual(
     COURSE_MODULES.map((m) => m.id),
     registeredModuleIds,
-    "COURSE_MODULES IDs should match src/App.tsx order"
+    "COURSE_MODULES IDs should match slideModuleRegistry order"
   );
-  assert.equal(COURSE_LABS.length, 20);
-  assert.equal(COURSE_LABS.length, registeredLabIds.size, "COURSE_LABS should cover all 20 App.tsx labs");
+  assert.equal(COURSE_LABS.length, 22);
+  assert.equal(
+    COURSE_LABS.length,
+    registeredLabIds.size,
+    "COURSE_LABS should cover all slideModuleRegistry labs"
+  );
 
   // Validate Tracks cover all 14 modules uniquely
   const trackModuleIds = COURSE_TRACKS.flatMap((t) => t.moduleIds);
@@ -313,16 +325,16 @@ test("courseCurriculum aligns 14 modules, 20 labs, 3 tracks, dual-layer skill DA
     m2: 15,
     m3: 14,
     m4: 16,
-    m5: 20,
+    m5: 21,
     m6: 21,
-    m7: 16,
-    m8: 4,
+    m7: 17,
+    m8: 7,
     m9: 11,
     m10: 8,
-    m11: 4,
-    m12: 4,
-    "m13-gov": 3,
-    "m13-eng": 3,
+    m11: 6,
+    m12: 8,
+    "m13-gov": 6,
+    "m13-eng": 8,
   };
 
   const slideDirForModule = (id: string) => {
@@ -1416,10 +1428,10 @@ test("courseMetrics provides single source of truth and website routes isolate /
 
   const metrics = getPublicCourseMetrics();
   assert.equal(metrics.moduleCount, 14);
-  assert.equal(metrics.labCount, 20);
+  assert.equal(metrics.labCount, 22);
   assert.equal(metrics.trackCount, 3);
-  assert.equal(metrics.unitCount, 149);
-  assert.equal(metrics.slideCount, 152);
+  assert.equal(metrics.unitCount, 151);
+  assert.equal(metrics.slideCount, 171);
   assert.equal(metrics.quizQuestionCount, 49);
 
   const m1Preview = getFreeTrialModulePreview();
@@ -1427,23 +1439,34 @@ test("courseMetrics provides single source of truth and website routes isolate /
   assert.equal(m1Preview.units.length, 10);
 
   const appSrc = fs.readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8");
-  assert.ok(appSrc.includes('"/teens"'), "App.tsx must route /teens");
-  assert.ok(appSrc.includes('"/teams"'), "App.tsx must route /teams");
+  const routeRegistrySrc = fs.readFileSync(
+    path.resolve(process.cwd(), "src/website/shell/routeRegistry.ts"),
+    "utf8"
+  );
+  const routingSrc = `${appSrc}\n${routeRegistrySrc}`;
+  assert.ok(routingSrc.includes('"/teens"'), "App.tsx or routeRegistry.ts must route /teens");
+  assert.ok(routingSrc.includes('"/teams"'), "App.tsx or routeRegistry.ts must route /teams");
 
   const homeSrc = fs.readFileSync(
-    path.resolve(process.cwd(), "src/components/website/OfficialHomePage.tsx"),
+    path.resolve(process.cwd(), "src/website/features/home/OfficialHomePage.tsx"),
     "utf8"
   );
-  const teensSrc = fs.readFileSync(
-    path.resolve(process.cwd(), "src/components/website/TeensLandingPage.tsx"),
-    "utf8"
-  );
+  const teensSrc =
+    fs.readFileSync(
+      path.resolve(process.cwd(), "src/website/features/landings/TeensLandingPage.tsx"),
+      "utf8"
+    ) +
+    "\n" +
+    fs.readFileSync(
+      path.resolve(process.cwd(), "src/website/data/teensLandingData.ts"),
+      "utf8"
+    );
   const teamsSrc = fs.readFileSync(
-    path.resolve(process.cwd(), "src/components/website/TeamsLandingPage.tsx"),
+    path.resolve(process.cwd(), "src/website/features/landings/TeamsLandingPage.tsx"),
     "utf8"
   );
   const navSrc = fs.readFileSync(
-    path.resolve(process.cwd(), "src/components/website/WebsiteNavbar.tsx"),
+    path.resolve(process.cwd(), "src/website/shell/WebsiteNavbar.tsx"),
     "utf8"
   );
 

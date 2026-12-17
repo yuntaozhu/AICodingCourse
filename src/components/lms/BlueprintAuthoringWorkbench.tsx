@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Bot,
@@ -18,6 +18,7 @@ import {
   type LessonBlueprintPayload,
 } from "@/data/lessonBlueprints";
 import {
+  ApiError,
   auditStaffBlueprintVersionApi,
   createStaffBlueprintDraftApi,
   downloadStaffBlueprintPptxApi,
@@ -27,8 +28,10 @@ import {
   type BlueprintModuleDetailResponse,
   type BlueprintVersionRecord,
 } from "@/lib/apiClient";
+import { useNativeConfirm } from "@/shared/ui/useNativeConfirm";
 
 export default function BlueprintAuthoringWorkbench() {
+  const { confirm, dialog: confirmDialog } = useNativeConfirm();
   const [selectedModuleId, setSelectedModuleId] = useState<string>("m9");
   const [detail, setDetail] = useState<BlueprintModuleDetailResponse | null>(null);
   const [selectedVersionId, setSelectedVersionId] = useState<number | null>(null);
@@ -83,24 +86,66 @@ export default function BlueprintAuthoringWorkbench() {
     (v) => v.id === selectedVersionId
   );
 
-  const handleSelectVersion = (ver: BlueprintVersionRecord) => {
-    setSelectedVersionId(ver.id);
-    setEditablePayload(structuredClone(ver.payload));
-    setLockedSections(ver.lockedSectionsJson || []);
-    setAuditReport(
-      ver.latestAudit
-        ? {
-            passed: ver.latestAudit.passed,
-            scorePct: ver.latestAudit.scorePct,
-            checks: ver.latestAudit.checksJson,
-            auditedAt: ver.latestAudit.createdAt,
-          }
-        : null
+  // 已发布与已归档版本均为只读；归档版本只能「回滚发布」，不能直接编辑。
+  const isReadOnly =
+    selectedVersion?.status === "published" || selectedVersion?.status === "archived";
+
+  // 未保存修改检测：与服务端版本快照比较（锁定区块顺序无关）。
+  const isDirty = useMemo(() => {
+    if (!selectedVersion || !editablePayload || isReadOnly) return false;
+    const serverLocked = (selectedVersion.lockedSectionsJson || []).toSorted();
+    const localLocked = lockedSections.toSorted();
+    return (
+      JSON.stringify(editablePayload) !== JSON.stringify(selectedVersion.payload) ||
+      JSON.stringify(serverLocked) !== JSON.stringify(localLocked)
     );
-    setStatusMsg(null);
+  }, [selectedVersion, editablePayload, lockedSections, isReadOnly]);
+
+  // 离开页面/刷新时的浏览器级保护。
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty]);
+
+  /** 会丢弃本地编辑的操作前调用；返回 false 表示用户取消。 */
+  const confirmDiscardIfDirty = async (action: string): Promise<boolean> =>
+    !isDirty ||
+    (await confirm(`当前版本有未保存的修改，${action}将丢弃这些修改。是否继续？`, {
+      title: "未保存修改",
+      confirmLabel: "丢弃并继续",
+    }));
+
+  const DIRTY_BLOCK_TEXT = "当前版本有未保存的修改，请先点击「保存修订与锁定状态」，再执行此操作（服务端仅处理已保存内容）。";
+
+  const handleSelectVersion = (ver: BlueprintVersionRecord) => {
+    if (ver.id === selectedVersionId) return;
+    void (async () => {
+      if (!(await confirmDiscardIfDirty("切换版本"))) return;
+      setSelectedVersionId(ver.id);
+      setEditablePayload(structuredClone(ver.payload));
+      setLockedSections(ver.lockedSectionsJson || []);
+      setAuditReport(
+        ver.latestAudit
+          ? {
+              passed: ver.latestAudit.passed,
+              scorePct: ver.latestAudit.scorePct,
+              checks: ver.latestAudit.checksJson,
+              auditedAt: ver.latestAudit.createdAt,
+            }
+          : null
+      );
+      setStatusMsg(null);
+    })();
   };
 
   const handleCreateDraft = async () => {
+    if (busy) return;
+    if (!(await confirmDiscardIfDirty("生成新草案并切换到它"))) return;
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -124,6 +169,13 @@ export default function BlueprintAuthoringWorkbench() {
   };
 
   const handleCreateSinglePhaseDraft = async (phaseId: string, phaseTitle: string) => {
+    if (busy) return;
+    if (isReadOnly) return;
+    if (isDirty) {
+      // 局部改写基于服务端已保存版本，未保存的锁定/编辑不会被带入，必须先保存。
+      setStatusMsg({ ok: false, text: DIRTY_BLOCK_TEXT });
+      return;
+    }
     if (lockedSections.includes(phaseId)) {
       setStatusMsg({
         ok: false,
@@ -156,6 +208,7 @@ export default function BlueprintAuthoringWorkbench() {
   };
 
   const handleToggleLock = (phaseId: string) => {
+    if (isReadOnly) return;
     setLockedSections((prev) =>
       prev.includes(phaseId) ? prev.filter((id) => id !== phaseId) : [...prev, phaseId]
     );
@@ -171,6 +224,7 @@ export default function BlueprintAuthoringWorkbench() {
       | "expectedArtifact",
     value: string
   ) => {
+    if (isReadOnly) return;
     setEditablePayload((prev) => {
       if (!prev) return prev;
       return {
@@ -181,6 +235,7 @@ export default function BlueprintAuthoringWorkbench() {
   };
 
   const handleUpdatePhaseBullets = (phaseId: string, rawLines: string) => {
+    if (isReadOnly) return;
     const bullets = rawLines
       .split("\n")
       .map((line) => line.trim())
@@ -200,7 +255,7 @@ export default function BlueprintAuthoringWorkbench() {
   };
 
   const handleSaveDraftEdits = async () => {
-    if (!selectedVersion || !editablePayload) return;
+    if (!selectedVersion || !editablePayload || busy || isReadOnly) return;
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -225,7 +280,11 @@ export default function BlueprintAuthoringWorkbench() {
   };
 
   const handleRunQualityAudit = async () => {
-    if (!selectedVersion) return;
+    if (!selectedVersion || busy) return;
+    if (isDirty) {
+      setStatusMsg({ ok: false, text: DIRTY_BLOCK_TEXT });
+      return;
+    }
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -248,7 +307,11 @@ export default function BlueprintAuthoringWorkbench() {
   };
 
   const handlePublishOrRollback = async () => {
-    if (!selectedVersion) return;
+    if (!selectedVersion || busy) return;
+    if (isDirty) {
+      setStatusMsg({ ok: false, text: DIRTY_BLOCK_TEXT });
+      return;
+    }
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -260,6 +323,15 @@ export default function BlueprintAuthoringWorkbench() {
       });
       await loadBlueprint(selectedModuleId, selectedVersion.id);
     } catch (err) {
+      // 门禁拦截（HTTP 400）时服务端在 body.report 附带完整五维报告，展示出来便于修复。
+      if (err instanceof ApiError) {
+        const report = (err.body?.report ?? err.body?.auditReport) as
+          | BlueprintQualityAuditReport
+          | undefined;
+        if (report && Array.isArray(report.checks)) {
+          setAuditReport(report);
+        }
+      }
       setStatusMsg({
         ok: false,
         text: err instanceof Error ? err.message : "发布蓝图失败，请先确保质量门禁通过。",
@@ -270,7 +342,11 @@ export default function BlueprintAuthoringWorkbench() {
   };
 
   const handleExportPptx = async () => {
-    if (!selectedVersion) return;
+    if (!selectedVersion || busy) return;
+    if (isDirty) {
+      setStatusMsg({ ok: false, text: DIRTY_BLOCK_TEXT });
+      return;
+    }
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -307,7 +383,16 @@ export default function BlueprintAuthoringWorkbench() {
           </div>
           <select
             value={selectedModuleId}
-            onChange={(e) => setSelectedModuleId(e.target.value)}
+            onChange={(e) => {
+              const nextModuleId = e.target.value;
+              if (nextModuleId === selectedModuleId) return;
+              void (async () => {
+                if (!(await confirmDiscardIfDirty("切换模块"))) return;
+                setStatusMsg(null);
+                setShowVersionDiff(false);
+                setSelectedModuleId(nextModuleId);
+              })();
+            }}
             className="rounded-lg border border-white/15 bg-black/50 px-3 py-1.5 text-white"
           >
             {COURSE_MODULES.map((m) => (
@@ -509,7 +594,14 @@ export default function BlueprintAuthoringWorkbench() {
                 当前查看：{selectedVersion?.versionLabel || "--"} ·{" "}
                 {selectedVersion?.status === "published"
                   ? "正式版本只读保护中，若需修改请先点击上方「生成新草案」"
+                  : selectedVersion?.status === "archived"
+                  ? "历史归档版本只读；如需回到此版请使用「回滚发布此版」，如需修改请先生成新草案"
                   : "可编辑并标记人工锁定"}
+                {isDirty && (
+                  <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-semibold">
+                    有未保存修改
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -527,7 +619,7 @@ export default function BlueprintAuthoringWorkbench() {
                   <span>{showVersionDiff ? "隐藏正式版 Diff" : "对照线上正式版"}</span>
                 </button>
               )}
-              {selectedVersion && selectedVersion.status !== "published" && (
+              {selectedVersion && !isReadOnly && (
                 <button
                   type="button"
                   disabled={busy}
@@ -598,7 +690,7 @@ export default function BlueprintAuthoringWorkbench() {
           <div className="space-y-3">
             {(editablePayload?.phases || []).map((phase) => {
               const isLocked = lockedSections.includes(phase.id);
-              const readOnly = selectedVersion?.status === "published";
+              const readOnly = isReadOnly;
               return (
                 <div
                   key={phase.id}
@@ -730,6 +822,7 @@ export default function BlueprintAuthoringWorkbench() {
           </div>
         </div>
       </div>
+      {confirmDialog}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export default function P25() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             UI ENGINEERING · DESIGN TO CODE IN CURSOR
           </div>
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-white">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-white">
             实战：设计稿转前端代码的<span className="text-gemini-cyan">三条成熟路径</span>
           </h2>
           <div className="grid grid-cols-3 gap-5">
@@ -65,7 +65,7 @@ export default function P25() {
       >
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-xs font-mono text-gemini-cyan mb-2">UI CONSISTENCY RULES</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">
+          <h3 className="slide-section mb-6 font-bold text-white">
             告别“AI 塑料感”：用规则锁死审美与组件规范
           </h3>
           <div className="grid grid-cols-2 gap-6 items-stretch">

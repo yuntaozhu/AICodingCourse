@@ -76,3 +76,11 @@ export async function submitFeedback(
 **非技术背景同学如何参与案例诊所**：不必陷入具体语法细节，只需抓住三件事——输入边界有哪些禁止字段、异常发生时用户看到什么明确提示、上线前由谁执行了哪一条客观检查。
 ::::
 :::
+
+:::concept{id="m1-concept-ce-guards" requiresPriorHookId="m1-hook-feedback-crash"}
+::::slot{type="narrative"}
+### Coding Everything · Guardrails 后人拍板（CE_THICKEN）
+
+不可执行 DoD（「功能正常」）一律打回。人勾选 Guardrails 后再跳 Lab。外脑：`PLAN_SPEC_TEMPLATE.md` · `_source-kb/m1/links.md`
+::::
+:::

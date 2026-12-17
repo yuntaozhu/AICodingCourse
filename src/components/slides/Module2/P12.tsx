@@ -6,7 +6,7 @@ export default function P12() {
       {/* Main Slide */}
       <Slide notes="在 Cursor 中理解全量代码库，核心是 @Codebase 索引 + 显式 @ 引用 + AGENTS.md；如需向外部评审分享整库快照，可配合 Repomix 导出。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-6 font-bold tracking-tight text-gemini-cyan">
+          <h2 className="slide-title mb-6 font-bold tracking-tight text-gemini-cyan">
             Cursor 上下文体系：@ 符号矩阵与仓库记忆
           </h2>
           <div className="grid grid-cols-2 gap-8 items-center">
@@ -53,7 +53,7 @@ npx repomix . --output snapshot.xml`}</pre>
       <Slide backgroundColor="#050505" notes="排除构建产物与日志噪音，是提升 Cursor @Codebase 召回准确率的第一步。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">CONTEXT HYGIENE</div>
-          <h3 className="text-3xl mb-6 font-bold text-white">.cursorignore：屏蔽噪音，提升召回精度</h3>
+          <h3 className="slide-section mb-6 font-bold text-white">.cursorignore：屏蔽噪音，提升召回精度</h3>
           <div className="grid grid-cols-2 gap-8 items-center">
             <div className="space-y-4">
               <p className="text-sm text-slate-300 leading-relaxed">
@@ -89,7 +89,7 @@ pnpm-lock.yaml
       <Slide backgroundColor="#050505" notes="保持长上下文清晰的三条工程习惯：小步单主题会话、契约先行、Rules 持久化。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[11px] font-mono text-gemini-cyan mb-2">BEST PRACTICES</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">独立开发者的 Cursor 上下文三原则</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">独立开发者的 Cursor 上下文三原则</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-xs font-mono text-gemini-cyan mb-2">01 · ONE THREAD PER TASK</div>

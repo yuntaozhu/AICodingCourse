@@ -4,7 +4,7 @@ export default function P93() {
   return (
     <Slide backgroundColor="#020205" notes="使用 Cursor Plan + .mdc + Bugbot 带来的真正 ROI 不是省几个打字动作，而是让单兵开发者和产品经理能够快速验证商业假设、稳健上线迭代。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-white">
+        <h2 className="slide-title mb-8 font-bold text-white">
           独立开发者的真实 ROI：上线速度 × 稳定性
         </h2>
         <div className="grid grid-cols-12 gap-8 items-center">
@@ -30,7 +30,7 @@ export default function P93() {
           </div>
 
           <div className="col-span-5 flex flex-col justify-center items-center p-8 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/25 text-center">
-            <div className="text-7xl font-bold font-mono text-gemini-cyan tabular-nums mb-3">10X+</div>
+            <div className="text-2xl font-bold font-mono text-gemini-cyan tabular-nums mb-3">10X+</div>
             <div className="text-xs font-mono text-slate-300 uppercase tracking-widest mb-4">
               0-to-1 Launch Velocity
             </div>

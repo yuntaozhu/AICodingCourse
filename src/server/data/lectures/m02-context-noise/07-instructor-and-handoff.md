@@ -62,6 +62,14 @@ chapterTitle: "07 · 验收标准、资产交付与教师指南"
 - **问：为什么不能把 `.env` 加进索引来帮 AI 检查变量名？** 答：真实环境变量含生产密钥。索引只应暴露 `.env.example` 作为字段结构说明，`.env` 必须留在 `.cursorignore` 中。
 ::::
 
+
+
+### Coding Everything · 外脑写回与人拍板（CE_CONTROL_CONSOLE）
+
+- **人不可委派**：`Token/费用预算上限`、`index.md 与 ignore 切片边界`、`handoff 摘要是否可写回外脑`
+- **本模块外脑/artefact 文件名**：`CONTEXT_HANDOFF_SUMMARY.md`、`_source-kb/m2/links.md`
+- **源知识库**：见 `_source-kb/m2/links.md` 与 `MANIFEST.json`（OA/官方可本地打开；商业书与付费论文仅 URL）
+
 ::::slot{type="fact" ttlDays="120"}
 ### 多课时授课节奏建议
 

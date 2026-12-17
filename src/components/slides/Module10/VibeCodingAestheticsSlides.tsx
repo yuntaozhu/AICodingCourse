@@ -3,6 +3,7 @@ import Slide from "@/components/Slide";
 import AestheticEvaluationCard from "@/components/sandboxes/AestheticEvaluationCard";
 import UiInspirationSandbox from "@/components/sandboxes/UiInspirationSandbox";
 import ModuleLoopStudio from "@/components/slides/common/ModuleLoopStudio";
+import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 import { ArrowUpRight } from "lucide-react";
 
 function jumpToLab08() {
@@ -19,7 +20,7 @@ export function AestheticsThesisSlide() {
       >
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-            <div className="text-xs font-mono text-gemini-cyan tracking-wide">
+            <div className="slide-eyebrow font-mono text-gemini-cyan tracking-wide">
               Module 10 · AI Coding 审美积累与 VibeCoding 效能实践
             </div>
             <button
@@ -32,30 +33,30 @@ export function AestheticsThesisSlide() {
             </button>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+          <h1 className="slide-title font-bold text-white mb-4 leading-tight">
             审美积累与 AI 输入质量：<br />
             打破 <span className="text-gemini-cyan">Garbage In, Garbage Out</span>
           </h1>
-          <p className="text-sm text-slate-300 mb-5 max-w-4xl leading-relaxed">
+          <p className="slide-body mb-5 max-w-4xl leading-relaxed">
             对 AI 说 <strong className="text-white">“干净一点、有设计感、高级但不要太高级”</strong> 时，内心其实已有倾向却无法精确描述——每个词都给 AI 留出了过大发挥空间。与其再补十个形容词，不如给一张标明借鉴点的图、一段局部交互，或直接一份组件源码。
           </p>
 
-          <div className="grid grid-cols-12 gap-4 text-xs mb-4">
-            <div className="col-span-4 p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-              <div className="font-bold text-gemini-cyan text-sm">Ⅰ 整站类（01–11 站）</div>
-              <p className="text-slate-300 leading-relaxed">
+          <div className="slide-grid-3 mb-4">
+            <div className="slide-card space-y-1.5">
+              <div className="slide-card-title text-gemini-cyan">Ⅰ 整站类（01–11 站）</div>
+              <p className="slide-body leading-relaxed">
                 Lapa Ninja 到 Curated：看清首尾叙事节奏、字图留白比与行业版面分配；收藏时务必备注到底喜欢该页面的哪一点。
               </p>
             </div>
-            <div className="col-span-4 p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-              <div className="font-bold text-gemini-purple text-sm">Ⅱ 局部类（12–13 站）</div>
-              <p className="text-slate-300 leading-relaxed">
+            <div className="slide-card space-y-1.5">
+              <div className="slide-card-title text-gemini-purple">Ⅱ 局部类（12–13 站）</div>
+              <p className="slide-body leading-relaxed">
                 Navbar Gallery 与 Footer Design：整页风格已定时，缩小范围专攻容易挤成一排的顶部导航与虎头蛇尾的页脚。
               </p>
             </div>
-            <div className="col-span-4 p-4 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/35 space-y-1.5">
-              <div className="font-bold text-emerald-400 text-sm">Ⅲ 实现类（14–23 站）</div>
-              <p className="text-slate-300 leading-relaxed">
+            <div className="slide-card border-gemini-cyan/35 space-y-1.5">
+              <div className="slide-card-title text-emerald-400">Ⅲ 实现类（14–23 站）</div>
+              <p className="slide-body leading-relaxed">
                 Codrops 到 Animata：分清 React / Vue / 纯 CSS，把效果链接、调好参数的选项与组件源码一并交给 AI，告别看图猜动画。
               </p>
             </div>
@@ -70,6 +71,7 @@ export function AestheticsThesisSlide() {
               ↓ 向下看四步高信噪比输入 SOP
             </span>
           </div>
+          <SourceKbCallout moduleCode="M10" className="mt-3 mb-0" maxItems={3} />
         </div>
       </Slide>
 
@@ -82,7 +84,7 @@ export function AestheticsThesisSlide() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             VibeCoding 效能工作法 · 4-Step Visual Input Discipline
           </div>
-          <h2 className="text-3xl font-bold text-white mb-6">
+          <h2 className="slide-title font-bold text-white mb-6">
             从直觉收藏到 Cursor 精准落地：四条输入提效法则
           </h2>
 
@@ -133,7 +135,7 @@ export function FullSiteCatalogSlide() {
           <div className="text-xs font-mono text-gemini-cyan mb-2">
             Part I · 整站类参考清单（01–11 站）· 从整页叙事到风格关键词积累
           </div>
-          <h2 className="text-3xl font-bold text-white mb-5">
+          <h2 className="slide-title font-bold text-white mb-5">
             整站参考不靠“全部照抄”：11 大高质量 Case 网站核心用法
           </h2>
 
@@ -208,7 +210,7 @@ export function FullSiteCatalogSlide() {
           <div className="text-xs font-mono text-gemini-purple mb-2">
             Garbage In vs High-Signal Input · 整站参考改写示范
           </div>
-          <h2 className="text-3xl font-bold text-white mb-6">
+          <h2 className="slide-title font-bold text-white mb-6">
             把“有点设计感、不要太花哨”翻译成 Cursor 能执行的具体约束
           </h2>
 
@@ -254,7 +256,7 @@ export function PartialComponentsSlide() {
         <div className="text-xs font-mono text-gemini-purple mb-2">
           Part II · 局部类参考清单（12–13 站）· 缩小参考范围解决高频重灾区
         </div>
-        <h2 className="text-3xl font-bold text-white mb-6">
+        <h2 className="slide-title font-bold text-white mb-6">
           局部救场双星：不让拥挤导航栏与敷衍页脚拖垮整站质感
         </h2>
 
@@ -312,7 +314,7 @@ export function ImplementationLibsSlide() {
           <div className="text-xs font-mono text-emerald-400 mb-2">
             Part III · 外挂：实现类参考清单（14–23 站）· 源码与参数直喂 AI
           </div>
-          <h2 className="text-3xl font-bold text-white mb-5">
+          <h2 className="slide-title font-bold text-white mb-5">
             看清技术栈，直接喂 Demo 代码：10 大动效与组件源头库
           </h2>
 
@@ -392,7 +394,7 @@ export function ImplementationLibsSlide() {
           <div className="text-xs font-mono text-emerald-400 mb-2">
             Direct Code + Parameter Injection · 终结“看图猜动画”
           </div>
-          <h2 className="text-3xl font-bold text-white mb-6">
+          <h2 className="slide-title font-bold text-white mb-6">
             框架先对口，参数先调好：把五轮返工压缩成一回合
           </h2>
 
@@ -473,7 +475,7 @@ const TEARDOWN_DIMENSIONS = [
     id: "typography",
     dim: "排版尺度 (Typography)",
     vague: "字体要有设计感",
-    checkableSpec: "主标题 text-4xl font-bold，数据指标强制 font-mono tabular-nums，正文保持 >=14px 高对比度",
+    checkableSpec: "主标题 slide-title font-bold，数据指标强制 font-mono tabular-nums，正文保持 >=14px 高对比度",
   },
   {
     id: "responsive",
@@ -525,6 +527,12 @@ export function VisualTeardownSpecSlide() {
           "第 1 轮（结构与响应式）：先锁定 12 列栅格、375px 单列降维与主次按钮对比度，跑出无溢出的干净骨架。",
           "第 2 轮（排版与状态）：注入 tabular-nums 数据对齐、whitespace-nowrap 防折行与 Empty/Error 降级态。",
           "对照五维 DoD 验收：桌面 1280px 与手机 375px 截屏确认零重叠、无多余发光边框。",
+          "参考站只摘「结构/间距/层级」可检验点，禁止「高级科技感」空形容词。",
+        ],
+        checkpoints: [
+          "每屏只有 1 个主 CTA；",
+          "375px 无横向滚动；",
+          "Loading/Empty/Error 三态齐全。",
         ],
         snippetLabel: "AI 可检查的组件规格约束",
         snippet: `- Layout: grid-cols-1 md:grid-cols-12, zero horizontal overflow at 375px
@@ -539,6 +547,12 @@ export function VisualTeardownSpecSlide() {
           "AI 触发默认高饱和蓝紫渐变 + 每张卡片发光边框 + 无意义闪烁脉冲圆点（典型 AI 模板味）。",
           "按钮文字在窄屏折成两行，动态数字跳动导致整列像素抖动。",
           "只要求“好看”，没有写空态/错误态与断点要求，交付后发现手机端卡片横向撑爆屏幕。",
+          "五轮「再酷炫一点」抽卡，结构始终不稳。",
+        ],
+        checkpoints: [
+          "满屏 glow / pulse；",
+          "窄屏按钮折行；",
+          "无五维可检验规格。",
         ],
         snippetLabel: "高返工率的模糊 Prompt",
         snippet: `"做一个酷炫高级、很有科技感、带丝滑动画的数据产品首页，越惊艳越好。"`,

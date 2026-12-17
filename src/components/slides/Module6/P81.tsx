@@ -5,7 +5,7 @@ export default function P81() {
     <Slide backgroundColor="#050510" notes="Module 6: 当代码库具备完整的 AGENTS.md、.cursor/rules 与自动化 DoD，独立开发者就可以把重复改动交给 Background Agents、Cursor CLI 与 Bugbot，实现从 Issue 到可合入 PR 的异步流水线。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
         <div className="text-gemini-cyan text-xs font-mono uppercase tracking-widest mb-3">Module 6</div>
-        <h1 className="text-5xl md:text-6xl mb-4 leading-tight font-bold text-white">
+        <h1 className="slide-title mb-4 leading-tight font-bold text-white">
           异步交付革命：<br />
           <span className="text-gemini-cyan">Background Agents · CLI · Bugbot</span>
         </h1>

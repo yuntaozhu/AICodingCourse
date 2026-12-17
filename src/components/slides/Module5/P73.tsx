@@ -6,7 +6,7 @@ export default function P73() {
       <Slide backgroundColor="#020205" notes="来看一个真实的案例。在某金融项目中，我们实现了自动化的 Bug 修复流水线。当线上监控发现异常时，系统自动定位代码，生成修复 PR，并通过多维评估闭环进行验证。整个过程无需人工干预，修复时间从小时级缩短到分钟级。">
         {/* Main Slide */}
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-white">案例研究：<span className="text-gemini-cyan">自动化 Bug 修复</span></h2>
+        <h2 className="slide-title mb-8 font-bold text-white">案例研究：<span className="text-gemini-cyan">自动化 Bug 修复</span></h2>
         <div className="bg-white/5 p-6 rounded-2xl border border-white/10 hover:bg-white/10 transition-all duration-500">
           <div className="flex justify-between mb-6 items-center">
             <div className="text-xs font-mono text-gemini-purple">Project: FinTech-Core-v4</div>
@@ -46,7 +46,7 @@ export default function P73() {
       {/* Vertical Slide 1: Technical Architecture */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-purple">技术架构：自愈系统的神经中枢</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-purple">技术架构：自愈系统的神经中枢</h3>
         <div className="relative p-8 bg-white/5 rounded-3xl border border-white/10 overflow-hidden">
           <div className="grid grid-cols-3 gap-6 relative z-10">
             <div className="space-y-3">
@@ -84,7 +84,7 @@ export default function P73() {
       {/* Vertical Slide 2: ROI Analysis */}
       <Slide backgroundColor="#020205">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h3 className="text-3xl mb-8 font-bold text-gemini-cyan">投资回报率 (ROI) 分析</h3>
+        <h3 className="slide-section mb-8 font-bold text-gemini-cyan">投资回报率 (ROI) 分析</h3>
         <div className="grid grid-cols-2 gap-8">
           <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
             <h4 className="text-lg font-bold mb-4 text-gemini-purple">效率提升</h4>

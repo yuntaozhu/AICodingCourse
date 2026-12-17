@@ -6,7 +6,7 @@ export default function P19() {
       {/* Main Slide */}
       <Slide notes="全量代码库理解让测试生成变得自动化。AI 可以生成高质量测试。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-cyan glow-text">
             测试生成：AI 的验证
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -24,7 +24,7 @@ export default function P19() {
               <div className="w-full h-64 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
                  <div className="relative w-full h-full flex items-center justify-center text-center p-6">
                    <div className="space-y-3">
-                     <div className="text-3xl animate-bounce">🧪</div>
+                     <div className="slide-section animate-bounce">🧪</div>
                      <div className="text-lg font-mono text-gemini-cyan">Automated Test Suite</div>
                      <div className="text-[10px] opacity-40">"Simulating user flows and edge cases..."</div>
                    </div>
@@ -42,7 +42,7 @@ export default function P19() {
       <Slide backgroundColor="#050505" notes="AI 擅长发现人类容易忽略的边界情况。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">EDGE CASE DISCOVERY</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">挖掘隐藏的边界</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">挖掘隐藏的边界</h3>
           <div className="grid grid-cols-3 gap-6">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
               <div className="text-2xl mb-3">🚫</div>
@@ -67,7 +67,7 @@ export default function P19() {
       <Slide backgroundColor="#050505" notes="AI 可以确保修复一个 Bug 的同时不引入新的 Bug。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-cyan mb-2">REGRESSION TESTING</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">回归测试：守护稳定性</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">回归测试：守护稳定性</h3>
           <div className="max-w-4xl mx-auto grid grid-cols-2 gap-10 text-left">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">Bug 驱动的测试生成</h4>

@@ -6,7 +6,7 @@ export default function P20() {
       {/* Main Slide */}
       <Slide notes="全量代码库理解让代码审查变得自动化。AI 可以提供高质量审查。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-          <h2 className="text-4xl mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
+          <h2 className="slide-title mb-8 font-black italic tracking-tighter text-gemini-purple glow-text">
             代码审查：AI 的建议
           </h2>
           <div className="grid grid-cols-2 gap-8">
@@ -53,7 +53,7 @@ export default function P20() {
       <Slide backgroundColor="#050505" notes="AI 不仅仅看改动的几行代码，而是看整个系统的上下文。">
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">CONTEXT-AWARE REVIEW</div>
-          <h3 className="text-3xl mb-8 font-bold text-white">深度上下文审查</h3>
+          <h3 className="slide-section mb-8 font-bold text-white">深度上下文审查</h3>
           <div className="grid grid-cols-2 gap-8">
             <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
               <h4 className="text-lg font-bold mb-3 text-gemini-cyan">跨文件逻辑验证</h4>
@@ -75,7 +75,7 @@ export default function P20() {
       <Slide backgroundColor="#050505" notes="AI 提供的不仅仅是意见，还有直接可用的代码。">
         <div className="flex flex-col justify-center h-full text-center max-w-6xl mx-auto">
           <div className="text-[10px] font-mono text-gemini-purple mb-2">AUTOMATED FIXES</div>
-          <h3 className="text-3xl mb-10 font-bold text-white">一键修复建议</h3>
+          <h3 className="slide-section mb-10 font-bold text-white">一键修复建议</h3>
           <div className="max-w-4xl mx-auto space-y-4 text-left">
             <div className="p-5 bg-white/5 rounded-2xl border border-white/10 flex items-center gap-5">
               <div className="text-2xl">💡</div>

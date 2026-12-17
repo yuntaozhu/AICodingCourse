@@ -1,0 +1,171 @@
+/**
+ * Generate vertical slide depths for Reveal virtual-mount placeholders.
+ * Aligns with SLIDE_MODULES order + extra KnowledgeBaseSlide.
+ */
+import fs from "fs";
+import path from "path";
+
+const slidesRoot = path.resolve("src/components/slides");
+const repoRoot = path.resolve(".");
+
+function resolveImportFile(fromFile, spec) {
+  if (spec.startsWith("@/")) {
+    const base = path.join(repoRoot, "src", spec.slice(2));
+    for (const cand of [base, base + ".tsx", base + ".ts", path.join(base, "index.tsx"), path.join(base, "index.ts")]) {
+      if (fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
+    }
+    return null;
+  }
+  const base = path.resolve(path.dirname(fromFile), spec);
+  for (const cand of [base, base + ".tsx", base + ".ts", path.join(base, "index.tsx"), path.join(base, "index.ts")]) {
+    if (fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
+  }
+  return null;
+}
+
+function countSlideTags(src) {
+  return (src.match(/<Slide[\s>/]/g) || []).length;
+}
+
+/** Count <Slide> inside a specific export function/const in a file. */
+function countSlidesForExport(filePath, exportName) {
+  const src = fs.readFileSync(filePath, "utf8");
+  // Quiz wrappers → always 1 horizontal leaf
+  if (/ModuleQuizSlides/.test(filePath) || /QuizSlide/.test(src) && new RegExp(`function\\s+${exportName}\\s*\\(`).test(src) && !src.includes("<Slide")) {
+    return 1;
+  }
+
+  const patterns = [
+    new RegExp(`export\\s+function\\s+${exportName}\\s*\\([\\s\\S]*?(?=\\nexport\\s+(?:function|const|class|default)|$)`),
+    new RegExp(`export\\s+const\\s+${exportName}\\s*=\\s*[\\s\\S]*?(?=\\nexport\\s+(?:function|const|class|default)|$)`),
+    new RegExp(`function\\s+${exportName}\\s*\\([\\s\\S]*?(?=\\n(?:export\\s+)?function\\s+\\w+|\\nexport\\s+|$)`),
+  ];
+
+  for (const re of patterns) {
+    const m = src.match(re);
+    if (m) {
+      const n = countSlideTags(m[0]);
+      if (n > 0) return n;
+    }
+  }
+
+  // default export whole file
+  if (exportName === "default" || new RegExp(`export\\s+default\\s+function\\s+${exportName}`).test(src)) {
+    return Math.max(1, countSlideTags(src));
+  }
+
+  const n = countSlideTags(src);
+  // If file has multiple exports, avoid attributing all slides to one name
+  const exportFns = (src.match(/^export function (\w+)/gm) || []).length;
+  if (exportFns > 1) return 1;
+  return Math.max(1, n);
+}
+
+function parseImports(indexPath) {
+  const src = fs.readFileSync(indexPath, "utf8");
+  const map = new Map(); // localName -> { file, exportName }
+
+  // import Foo from "./Foo"
+  for (const m of src.matchAll(/import\s+(\w+)\s+from\s+["']([^"']+)["']/g)) {
+    map.set(m[1], { file: resolveImportFile(indexPath, m[2]), exportName: "default" });
+  }
+
+  // import { A, B as C } from "./file"
+  for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/g)) {
+    const file = resolveImportFile(indexPath, m[2]);
+    for (const part of m[1].split(",")) {
+      const bit = part.trim();
+      if (!bit) continue;
+      const [orig, alias] = bit.split(/\s+as\s+/).map((s) => s.trim());
+      map.set(alias || orig, { file, exportName: orig });
+    }
+  }
+
+  return map;
+}
+
+function depthsFromModuleIndex(indexPath) {
+  const src = fs.readFileSync(indexPath, "utf8");
+  const importMap = parseImports(indexPath);
+
+  const arrMatch = src.match(/export const \w+Slides\s*=\s*\[([\s\S]*?)\]/);
+  if (!arrMatch) return null;
+
+  const names = arrMatch[1]
+    .split(",")
+    .map((s) => s.replace(/\/\/.*$/, "").trim())
+    .filter((s) => /^\w+$/.test(s));
+
+  return names.map((name) => {
+    const info = importMap.get(name);
+    if (!info?.file) {
+      console.warn("unresolved", name, "in", path.relative(repoRoot, indexPath));
+      return 1;
+    }
+    if (info.exportName === "default") {
+      return Math.max(1, countSlideTags(fs.readFileSync(info.file, "utf8")) || 1);
+    }
+    return countSlidesForExport(info.file, info.exportName);
+  });
+}
+
+const moduleOrder = [
+  "Module1",
+  "Module2",
+  "Module3",
+  "Module4",
+  "Module5",
+  "Module6",
+  "Module7",
+  "Module8",
+  "Module9",
+  "Module10",
+  "Module11",
+  "Module12",
+  "Module13Gov",
+  "Module13Eng",
+];
+
+const depths = [];
+const labels = [];
+
+for (const mod of moduleOrder) {
+  const indexPath = ["index.ts", "index.tsx"]
+    .map((f) => path.join(slidesRoot, mod, f))
+    .find((p) => fs.existsSync(p));
+  if (!indexPath) {
+    console.warn("no index for", mod);
+    continue;
+  }
+  const d = depthsFromModuleIndex(indexPath);
+  if (!d) {
+    console.warn("could not parse", mod);
+    continue;
+  }
+  d.forEach((depth, i) => {
+    depths.push(depth);
+    labels.push(`${mod}[${i}]=${depth}`);
+  });
+}
+
+const kb = path.join(slidesRoot, "Module8", "KnowledgeBaseSlide.tsx");
+if (fs.existsSync(kb)) {
+  depths.push(Math.max(1, countSlideTags(fs.readFileSync(kb, "utf8"))));
+  labels.push(`extra/KB=${depths[depths.length - 1]}`);
+}
+
+const totalVertical = depths.reduce((a, b) => a + b, 0);
+const out = `/* Auto-generated by scripts/generate-slide-depths.mjs — do not edit by hand */
+export const SLIDE_VERTICAL_DEPTHS: readonly number[] = ${JSON.stringify(depths)};
+
+/** Sum of vertical slides across the deck (Reveal flattened total when fully mounted). */
+export const SLIDE_FLATTENED_TOTAL = ${totalVertical};
+`;
+
+fs.writeFileSync(path.resolve("src/slides/slideVerticalDepths.ts"), out);
+console.log(`horizontal=${depths.length} flattened=${totalVertical}`);
+console.log(
+  labels
+    .filter((_, i) => depths[i] > 1)
+    .join("\n"),
+);

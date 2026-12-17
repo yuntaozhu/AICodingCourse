@@ -5,7 +5,7 @@ import { db, withDbRetry } from "../db/index.ts";
 import { cohortInstructors, entitlements, userRoles, users } from "../db/schema.ts";
 import { getOrCreateUser, getUserRoles } from "../db/users.ts";
 import { getAdminAuth } from "../lib/firebase-admin.ts";
-import { resolveUserEntitlementSnapshot } from "./services/entitlementService.ts";
+import { getAccessPolicyForAuth, type RequestAccessPolicy } from "./middleware/accessPolicy.ts";
 import { verifyToken } from "./services/tokenService.ts";
 
 export type AuthMethod = "email_otp" | "phone_otp" | "firebase";
@@ -28,6 +28,19 @@ export interface AuthContext {
 
 export interface AuthedRequest extends Request {
   authContext?: AuthContext;
+  /** Entitlement snapshot, deduped per request by `middleware/accessPolicy.ts`. */
+  accessPolicy?: RequestAccessPolicy;
+}
+
+function isPlausibleFirebaseJwt(token: string): boolean {
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return false;
+  try {
+    const header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8")) as Record<string, unknown>;
+    return typeof header.alg === "string" && typeof header.kid === "string";
+  } catch {
+    return false;
+  }
 }
 
 export async function resolveAuthFromHeader(
@@ -65,6 +78,9 @@ export async function resolveAuthFromHeader(
 
   // 2. Secondary auth channel: Firebase Auth ID Token verification
   if (!email) {
+    if (!isPlausibleFirebaseJwt(token)) {
+      return null;
+    }
     const adminAuth = await getAdminAuth();
     if (!adminAuth) {
       return null;
@@ -185,7 +201,7 @@ export async function hasActiveCourseEntitlement(
   if (!authContext) return false;
   if (authContext.isAdmin) return true;
 
-  const snapshot = await resolveUserEntitlementSnapshot(authContext);
+  const snapshot = await getAccessPolicyForAuth(authContext);
   if (options?.cohortId) {
     const cohortCheck = snapshot.canSubmitToCohort(options.cohortId);
     if (!cohortCheck.allowed) return false;

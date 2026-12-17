@@ -23,6 +23,11 @@ import {
   getAllPublicTrackSyllabi,
   type ProductTrackId,
 } from "@/lib/contracts/trackSyllabus";
+import { AccessPolicy } from "@/lib/accessPolicy";
+import {
+  loadLearnerPathPreference,
+  saveLearnerPathPreference,
+} from "@/lib/learnerPathPreference";
 import MultiModelCompareSandbox from "./MultiModelCompareSandbox";
 import U09BombDisposalDyno from "./U09BombDisposalDyno";
 import {
@@ -63,6 +68,7 @@ interface CourseCatalogHomeProps {
   latestQuizByModule?: Record<string, WorkspaceQuizScoreSummary>;
   moduleStageById?: Record<string, ModuleProgressStage>;
   hasPaidAccess?: boolean;
+  unlockedModuleIds?: string[] | null;
   isInstructorAuthorized?: boolean;
   onOpenBilling?: () => void;
   onOpenProjects?: () => void;
@@ -81,6 +87,7 @@ export default function CourseCatalogHome({
   latestQuizByModule = {},
   moduleStageById = {},
   hasPaidAccess = false,
+  unlockedModuleIds,
   isInstructorAuthorized = false,
   onOpenBilling,
   onOpenProjects,
@@ -92,7 +99,15 @@ export default function CourseCatalogHome({
   onSwitchToReveal,
 }: CourseCatalogHomeProps) {
   const { session } = useAuth();
-  const [selectedPathId, setSelectedPathId] = useState<LearnerPersonaId | "all">("all");
+  const accessPolicy = AccessPolicy.from({
+    hasPaidAccess,
+    unlockedModuleIds: unlockedModuleIds ?? session?.unlockedModuleIds,
+    accessTier: session?.accessTier,
+    isStaff: session?.accessTier === "staff",
+  });
+  const [selectedPathId, setSelectedPathId] = useState<LearnerPersonaId | "all">(() =>
+    loadLearnerPathPreference()
+  );
   const [selectedTrackId, setSelectedTrackId] = useState<TrackId | "all">("all");
   const [activeProductTrackId, setActiveProductTrackId] = useState<ProductTrackId>(
     "track_03_pro_enterprise"
@@ -105,6 +120,10 @@ export default function CourseCatalogHome({
   const [threeStateModules, setThreeStateModules] = useState<ThreeStateModuleProgress[]>([]);
   const [exportingStageReport, setExportingStageReport] = useState(false);
   const canShowInstructor = isInstructorAuthorized && workspaceState.viewMode === "instructor";
+
+  useEffect(() => {
+    saveLearnerPathPreference(selectedPathId);
+  }, [selectedPathId]);
 
   useEffect(() => {
     if (!session) {
@@ -988,14 +1007,14 @@ export default function CourseCatalogHome({
                         : ""}
                     </span>
                     <span className="text-slate-500">
-                      {mod.id !== "m1" && !hasPaidAccess ? (
+                      {!accessPolicy.canAccessModule(mod.id) ? (
                         <span className="text-amber-700 font-medium">会员/班级权益解锁</span>
                       ) : mod.labIds.length > 0 ? (
                         `沙盘 ${modLabsDone}/${mod.labIds.length}`
                       ) : (
                         "无外挂沙盘（蓝图练习单）"
                       )}
-                      {modQuiz && (mod.id === "m1" || hasPaidAccess)
+                      {modQuiz && accessPolicy.canAccessModule(mod.id)
                         ? latestGrade
                           ? ` · 测验 ${latestGrade.correctCount}/${latestGrade.totalCount}`
                           : answeredQuizCount > 0
@@ -1006,7 +1025,7 @@ export default function CourseCatalogHome({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {mod.id === "m1" || hasPaidAccess ? (
+                    {accessPolicy.canAccessModule(mod.id) ? (
                       <button
                         type="button"
                         onClick={() => onOpenModule(mod.id, undefined, activePlan?.id)}

@@ -65,3 +65,11 @@ export interface ContextBudgetPlan {
 **非技术背景同学如何参与案例诊所**：不必陷入具体语法细节，只需抓住三件事——输入边界有哪些禁止字段、异常发生时用户看到什么明确提示、上线前由谁执行了哪一条客观检查。
 ::::
 :::
+
+:::concept{id="m2-concept-ce-budget" requiresPriorHookId="m2-hook-context-rot"}
+::::slot{type="narrative"}
+### Coding Everything · Token 预算=费用上限（CE_THICKEN）
+
+index.md + ignore 切片；handoff 摘要写回外脑。链接：`_source-kb/m2/links.md`
+::::
+:::

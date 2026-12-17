@@ -1,4 +1,4 @@
-import { auth } from "@/lib/firebase";
+import { peekFirebaseAuth } from "@/lib/firebase";
 
 let inMemoryIdToken: string | null = null;
 
@@ -11,12 +11,12 @@ export function getMemoryIdToken(): string | null {
 }
 
 export function isUserSignedIn(): boolean {
-  return Boolean(auth.currentUser || getMemoryIdToken());
+  return Boolean(peekFirebaseAuth()?.currentUser || getMemoryIdToken());
 }
 
 export async function getFreshIdToken(forceRefresh = false): Promise<string | null> {
   try {
-    const user = auth.currentUser;
+    const user = peekFirebaseAuth()?.currentUser;
     if (user) {
       const token = await user.getIdToken(forceRefresh);
       setMemoryIdToken(token);

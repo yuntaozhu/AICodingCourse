@@ -4,7 +4,7 @@ export default function P95() {
   return (
     <Slide backgroundColor="#020205" notes="从手写代码者、补全使用者，到 Cursor 时代的“全栈产品架构师”——核心竞争力在于定义 Spec、编写 Rules 与验收质量门禁。">
       <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="text-4xl mb-8 font-bold text-white">产品人与开发者的角色演进</h2>
+        <h2 className="slide-title mb-8 font-bold text-white">产品人与开发者的角色演进</h2>
         <div className="grid grid-cols-3 gap-6">
           <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
             <div className="text-xs font-mono text-slate-400 mb-3 tabular-nums">2020 · 手写实现时代</div>

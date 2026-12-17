@@ -68,3 +68,22 @@ $ git diff origin/main...HEAD -- src/server/middleware/ tests/
 **课堂演练建议**：把上面的 `Bad Prompt` 与 `Good Blueprint` 在同一分支起点分别跑一次，记录两轮修改波及到的文件个数，是建立边界直觉最直接的方法。
 ::::
 :::
+
+:::concept{id="m6-concept-ce-triage-drill" requiresPriorHookId="m6-hook-large-pr"}
+::::slot{type="narrative"}
+### Coding Everything · 分诊演练模板（CE_THICKEN）
+
+| 告警 | 分级 | 人动作 |
+|---|---|---|
+| 用户输入拼进 logger | 真高危 | 阻断合并，修转义/结构化字段 |
+| 建议改变量名为 camelCase | 可延后 | 记入风格债，本 PR 不改 |
+| 要求删除现有 mutex | 有害误报 | 驳回并写理由，对照 ADR |
+
+```bash
+git diff --shortstat origin/main...HEAD
+rg -n "(ghp_|sk-|PRIVATE KEY)" $(git diff --name-only origin/main...HEAD) && exit 1
+```
+
+外脑：`BUGBOT_REVIEW_CHECKLIST.md` · 链接库 `_source-kb/m6/links.md`
+::::
+:::

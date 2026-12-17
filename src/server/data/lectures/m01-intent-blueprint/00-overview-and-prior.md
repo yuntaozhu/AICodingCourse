@@ -41,6 +41,15 @@ anchors:
 
 # M1 导览、先验门控与核心原理
 
+> <!-- CE_CONTROL_CONSOLE -->
+> **Coding Everything 控制台**：主攻闸门 **①意图与权限 · ③决策与审批**。规格=方向盘；只锁边界与验收，不锁思考路径。
+> - 人必须拍板：Scope / Guardrails 终裁；不可执行 DoD 一律打回；合并前人工签收 Plan
+> - 可跑验真：`npx tsc --noEmit` · `npm test` · `git diff --stat`
+> - 外脑写回：`PLAN_SPEC_TEMPLATE.md`、`_source-kb/m1/links.md`
+> - 源知识库链接索引：`src/server/data/lectures/_source-kb/m1/links.md`（付费论文/商业书仅外链）
+> - **本地源知识库精选（CE_KB_LOCALS）**：`m1/papers/paper-lets-verify-step-by-step.pdf` · `m1/papers/paper-codex-humaneval.pdf` · `m1/official/res-anthropic-prompt-eng.md` · `m1/official/res-cursor-docs.md`
+
+
 > **模块核心问题**：如何把一句模糊需求剖析为 AI 可收敛、人类可验收的执行蓝图？
 
 :::hook{id="m1-hook-feedback-crash" slideId="m1-why-one-shot-fails" kind="prediction"}

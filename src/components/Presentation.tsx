@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { Children, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Reveal from "reveal.js";
+import "reveal.js/reveal.css";
+import "reveal.js/theme/black.css";
 import { BookOpen, Check, ChevronDown, FlaskConical, Layers, LayoutGrid, PanelLeft } from "lucide-react";
 import CourseNavSidebar from "@/components/CourseNavSidebar";
 import KnowledgeBaseSidebar from "@/components/KnowledgeBaseSidebar";
 import RevealBlueprintSidebar from "@/components/RevealBlueprintSidebar";
-import SidebarPerformanceMonitor from "@/components/SidebarPerformanceMonitor";
 import { AI_BOOKS_KNOWLEDGE_BASE } from "@/data/aiBooksKnowledgeBase";
 import {
   probeServerHealth,
@@ -13,6 +14,12 @@ import {
 } from "@/lib/performanceTelemetry";
 
 import { recordModuleParticipationApi } from "@/lib/apiClient";
+import {
+  createRevealDeckController,
+  setActiveRevealDeckController,
+  type RevealDeckLike,
+} from "@/components/revealDeckController";
+import { SLIDE_VERTICAL_DEPTHS } from "@/slides/slideVerticalDepths";
 
 export interface ModuleNavItem {
   id: string;
@@ -34,6 +41,8 @@ interface PresentationProps {
   modules?: ModuleNavItem[];
   labs?: LabJumpItem[];
   initialJumpTarget?: { h: number; v?: number } | null;
+  /** Stable slide ids aligned with `children` order (see slideModuleRegistry); enables slideId jumps. */
+  slideIds?: string[];
   onOpenCourseSystem?: (moduleId?: string) => void;
 }
 
@@ -54,6 +63,16 @@ function loadViewedModules(): string[] {
   }
 }
 
+/** Only horizontal slides within |h - center| <= VIRTUAL_MOUNT_RADIUS are really mounted. */
+const VIRTUAL_MOUNT_RADIUS = 1;
+
+/** Best-effort read of the horizontal index from a Reveal `#/h[/v]` hash (used before Reveal initializes). */
+function readHashHorizontalIndex(): number {
+  if (typeof window === "undefined") return 0;
+  const match = /^#\/(\d+)(?:\/\d+)?/.exec(window.location.hash);
+  return match ? Number.parseInt(match[1], 10) || 0 : 0;
+}
+
 function saveViewedModules(ids: string[]) {
   if (typeof window === "undefined") return;
   try {
@@ -68,13 +87,34 @@ export default function Presentation({
   modules = [],
   labs = [],
   initialJumpTarget = null,
+  slideIds,
   onOpenCourseSystem,
 }: PresentationProps) {
   const deckRef = useRef<HTMLDivElement>(null);
   const revealInstanceRef = useRef<RevealInstance | null>(null);
   const labsRef = useRef<LabJumpItem[]>(labs);
   const modulesRef = useRef<ModuleNavItem[]>(modules);
+  const slideIdsRef = useRef<string[] | undefined>(slideIds);
   const initialJumpRef = useRef<{ h: number; v?: number } | null>(initialJumpTarget);
+
+  // Observer for the Reveal lifecycle + mount keepalive (see revealDeckController.ts).
+  const deckController = useMemo(() => createRevealDeckController(), []);
+  const [keepaliveVersion, setKeepaliveVersion] = useState(0);
+
+  useEffect(() => {
+    setActiveRevealDeckController(deckController);
+    const unsubscribe = deckController.subscribe((event) => {
+      if (event.type === "keepalive") setKeepaliveVersion(deckController.getKeepaliveVersion());
+    });
+    return () => {
+      unsubscribe();
+      setActiveRevealDeckController(null);
+    };
+  }, [deckController]);
+
+  useEffect(() => {
+    slideIdsRef.current = slideIds;
+  }, [slideIds]);
 
   useEffect(() => {
     labsRef.current = labs;
@@ -84,12 +124,57 @@ export default function Presentation({
     modulesRef.current = modules;
   }, [modules]);
 
+  // Virtual mount: center of the mounted neighborhood (horizontal index).
+  const [mountCenter, setMountCenter] = useState<number>(() =>
+    initialJumpTarget && initialJumpTarget.h >= 0
+      ? initialJumpTarget.h
+      : readHashHorizontalIndex()
+  );
+  const mountCenterRef = useRef(mountCenter);
+  const pendingJumpRef = useRef<{ h: number; v: number } | null>(null);
+
+  useEffect(() => {
+    mountCenterRef.current = mountCenter;
+  }, [mountCenter]);
+
+  /**
+   * Navigate via Reveal. If the target is outside the mounted neighborhood, mount it
+   * first (state update), then let the mountCenter effect sync() Reveal and perform the slide.
+   */
+  const navigateTo = useCallback((h: number, v = 0) => {
+    const deck = revealInstanceRef.current;
+    if (!deck) return;
+    if (Math.abs(h - mountCenterRef.current) > VIRTUAL_MOUNT_RADIUS) {
+      pendingJumpRef.current = { h, v };
+      mountCenterRef.current = h;
+      setMountCenter(h);
+      return;
+    }
+    deck.slide(h, v);
+  }, []);
+
+  // Neighborhood changed -> re-read slides in Reveal, then run any deferred far jump.
+  useEffect(() => {
+    const deck = revealInstanceRef.current;
+    if (!deck) return;
+    try {
+      deck.sync();
+    } catch {
+      // Ignore sync errors during teardown
+    }
+    const pending = pendingJumpRef.current;
+    if (pending && Math.abs(pending.h - mountCenter) <= VIRTUAL_MOUNT_RADIUS) {
+      pendingJumpRef.current = null;
+      deck.slide(pending.h, pending.v);
+    }
+  }, [mountCenter, keepaliveVersion]);
+
   useEffect(() => {
     initialJumpRef.current = initialJumpTarget;
-    if (initialJumpTarget && revealInstanceRef.current) {
-      revealInstanceRef.current.slide(initialJumpTarget.h, initialJumpTarget.v ?? 0);
+    if (initialJumpTarget) {
+      navigateTo(initialJumpTarget.h, initialJumpTarget.v ?? 0);
     }
-  }, [initialJumpTarget]);
+  }, [initialJumpTarget, navigateTo]);
 
   const [currentH, setCurrentH] = useState(0);
   const [totalH, setTotalH] = useState(0);
@@ -119,17 +204,20 @@ export default function Presentation({
 
     const deck = new Reveal(container, {
       hash: true,
-      center: true,
-      transition: "slide",
+      /* 密信息课件：顶对齐，避免标题页/内容页被垂直居中掏空上下空白 */
+      center: false,
+      transition: "fade",
+      transitionSpeed: "fast",
       controls: true,
       progress: true,
       mouseWheel: true,
       slideNumber: "c/t",
       width: 1280,
       height: 720,
-      margin: 0.04,
-      minScale: 0.2,
-      maxScale: 2.0,
+      margin: 0.02,
+      minScale: 0.25,
+      /* 大屏上限制缩放，保住字阶与版心 */
+      maxScale: 1.2,
     });
 
     const handleSlideChange = () => {
@@ -139,6 +227,10 @@ export default function Presentation({
       const nextTotalH = deck.getHorizontalSlides().length;
       setCurrentH(nextH);
       setTotalH(nextTotalH);
+      if (!pendingJumpRef.current) {
+        mountCenterRef.current = nextH;
+        setMountCenter(nextH);
+      }
 
       const currentModules = modulesRef.current;
       if (currentModules.length > 0) {
@@ -182,7 +274,7 @@ export default function Presentation({
     const handleJumpEvent = (event: Event) => {
       const custom = event as CustomEvent<{ h: number; v?: number }>;
       if (typeof custom.detail?.h === "number") {
-        deck.slide(custom.detail.h, custom.detail.v ?? 0);
+        navigateTo(custom.detail.h, custom.detail.v ?? 0);
       }
     };
 
@@ -190,7 +282,7 @@ export default function Presentation({
       const custom = event as CustomEvent<{ labId: string }>;
       const target = labsRef.current.find((item) => item.id === custom.detail?.labId);
       if (target && target.h >= 0) {
-        deck.slide(target.h, target.v);
+        navigateTo(target.h, target.v);
       }
     };
 
@@ -199,7 +291,7 @@ export default function Presentation({
       const targetId = custom.detail?.moduleId?.toLowerCase();
       const target = modulesRef.current.find((item) => item.id.toLowerCase() === targetId);
       if (target) {
-        deck.slide(target.startIndex, custom.detail?.v ?? 0);
+        navigateTo(target.startIndex, custom.detail?.v ?? 0);
       }
     };
 
@@ -219,14 +311,20 @@ export default function Presentation({
           | { type?: string; moduleId?: string; slideOffset?: number; slideId?: string }
           | undefined;
         if (!msg || msg.type !== "JUMP_SLIDE_ID" || !readyDone) return;
+        const stableIdx = msg.slideId ? slideIdsRef.current?.indexOf(msg.slideId) ?? -1 : -1;
+        if (stableIdx >= 0) {
+          navigateTo(stableIdx, 0);
+          return;
+        }
         const targetId = msg.moduleId?.toLowerCase();
         const modTarget = targetId
           ? modulesRef.current.find((item) => item.id.toLowerCase() === targetId)
           : undefined;
         if (modTarget) {
-          deck.slide(modTarget.startIndex, msg.slideOffset ?? 0);
+          // slideOffset is a horizontal offset within the module (same contract as resolveRevealJump).
+          navigateTo(modTarget.startIndex + Math.max(0, msg.slideOffset ?? 0), 0);
         } else if (typeof msg.slideOffset === "number") {
-          deck.slide(msg.slideOffset, 0);
+          navigateTo(msg.slideOffset, 0);
         }
       };
     }
@@ -271,6 +369,7 @@ export default function Presentation({
           return;
         }
         revealInstanceRef.current = deck;
+        deckController.attach(deck as unknown as RevealDeckLike);
         deck.sync();
         deck.layout();
         if (initialJumpRef.current && initialJumpRef.current.h >= 0) {
@@ -296,6 +395,7 @@ export default function Presentation({
       window.removeEventListener("course:open-resources", handleOpenResourcesEvent);
       window.removeEventListener("course:open-team-kb", handleOpenResourcesEvent);
       syncChannel?.close();
+      deckController.detach();
       if (readyDone) {
         try {
           deck.off("slidechanged", handleSlideChange);
@@ -306,7 +406,7 @@ export default function Presentation({
         }
       }
     };
-  }, []);
+  }, [navigateTo, deckController]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -360,10 +460,7 @@ export default function Presentation({
         }, 0);
 
   const handleJumpTo = (h: number, v = 0) => {
-    const deck = revealInstanceRef.current;
-    if (deck) {
-      deck.slide(h, v);
-    }
+    navigateTo(h, v);
     setLabMenuOpen(false);
   };
 
@@ -389,6 +486,35 @@ export default function Presentation({
     setLabMenuOpen(false);
   };
 
+  // Virtual mount: keep one top-level <section> per horizontal index.
+  // - Vertical stacks (depth > 1) are always mounted so Reveal flattened totals stay correct
+  //   (~271) and ↓ 子页可导航；此前用空 section 占位会把 stack 压成 1 页（显示 ~153）。
+  // - 单页叶子在邻域外用同深度空占位，避免索引漂移。
+  const virtualSlides = useMemo(
+    () =>
+      Children.toArray(children).map((child, index) => {
+        const depth = SLIDE_VERTICAL_DEPTHS[index] ?? 1;
+        const inNeighborhood = deckController.shouldMount(
+          index,
+          mountCenter,
+          VIRTUAL_MOUNT_RADIUS
+        );
+        if (inNeighborhood || depth > 1) {
+          return child;
+        }
+        return (
+          <section
+            key={`virtual-placeholder-${index}`}
+            data-virtual-placeholder="true"
+            aria-hidden="true"
+          />
+        );
+      }),
+    // keepaliveVersion: re-evaluate when a slide retains/releases itself via the deck controller.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [children, mountCenter, deckController, keepaliveVersion]
+  );
+
   return (
     <div className="relative flex h-screen w-screen overflow-hidden bg-[#020205]">
       {modules.length > 0 && (
@@ -402,16 +528,6 @@ export default function Presentation({
           totalH={totalH}
           onSelectModule={handleSelectSidebarModule}
           onResetProgress={handleResetProgress}
-        />
-      )}
-
-      {modules.length > 0 && !courseSidebarOpen && (
-        <SidebarPerformanceMonitor
-          completedModulesCount={
-            modules.filter((m) => completedModuleIds.includes(m.id)).length
-          }
-          totalModulesCount={modules.length}
-          sidebarOpen={false}
         />
       )}
 
@@ -593,7 +709,7 @@ export default function Presentation({
         )}
 
         <div className="reveal cyber-grid h-full w-full" ref={deckRef}>
-          <div className="slides">{children}</div>
+          <div className="slides">{virtualSlides}</div>
         </div>
       </div>
 

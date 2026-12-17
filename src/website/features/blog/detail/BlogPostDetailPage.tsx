@@ -1,0 +1,514 @@
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Edit3,
+  ExternalLink,
+  ListTree,
+  PlayCircle,
+} from "lucide-react";
+import { useAuth } from "@/context/authContextCore";
+import type { BlogPostRecord } from "@/data/blogPosts";
+import type { ProjectIntakePrefillPayload } from "@/data/projectCustomStore";
+import { moderateInstructorBlogCommentApi } from "@/lib/apiClient";
+import BlogCommentSection from "@/website/features/blog/detail/BlogCommentSection";
+import BlogMarkdownRenderer from "@/website/features/blog/detail/BlogMarkdownRenderer";
+import BlogPostBottomSections from "@/website/features/blog/detail/BlogPostBottomSections";
+import BlogPostHeader from "@/website/features/blog/detail/BlogPostHeader";
+import BlogPostRightSidebar from "@/website/features/blog/detail/BlogPostRightSidebar";
+import BlogPostTocSidebar from "@/website/features/blog/detail/BlogPostTocSidebar";
+import { useArticleTocAndProgress } from "@/website/features/blog/detail/useArticleTocAndProgress";
+import { useBlogPostReader } from "@/website/features/blog/detail/useBlogPostReader";
+import BlogImportStudioModal from "@/website/features/blog/import-studio/BlogImportStudioModal";
+import ProjectIntakeWidget from "@/website/shared/widgets/ProjectIntakeWidget";
+import BlogSubscribeCard from "@/website/features/blog/BlogSubscribeCard";
+import { trackBlogEvent } from "@/website/features/blog/blogEventsClient";
+import NativeDialog from "@/website/shared/ui/NativeDialog";
+import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
+
+interface BlogPostDetailPageProps {
+  slug: string;
+  preview?: boolean;
+  onPostLoaded?: (post: BlogPostRecord) => void;
+}
+
+export default function BlogPostDetailPage({
+  slug,
+  preview = false,
+  onPostLoaded,
+}: BlogPostDetailPageProps) {
+  const {
+    navigatePage: onNavigatePage,
+    enterWorkspace: onEnterWorkspace,
+    enterPersonalVault: onEnterPersonalVault,
+    openBlogPost: onOpenOtherBlogPost,
+  } = useWebsiteActions();
+  const onBackToBlog = () => onNavigatePage("blog");
+  const { session } = useAuth();
+  const isStaff = Boolean(session?.isAdmin || session?.isInstructorOrTa);
+
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [intakeOpen, setIntakeOpen] = useState(false);
+  const [intakePrefill, setIntakePrefill] = useState<ProjectIntakePrefillPayload | null>(null);
+
+  const {
+    post,
+    toc,
+    backlinks,
+    comments,
+    errorMsg,
+    copiedCitation,
+    copiedShare,
+    copiedQuote,
+    savedNotice,
+    savingToVault,
+    commentText,
+    setCommentText,
+    submittingComment,
+    commentError,
+    allKnownPosts,
+    adjacentPosts,
+    seoAudit,
+    handleSaveToVault,
+    handleCopyCitation,
+    handleCopyShareLink,
+    handleCopyQuoteCard,
+    handleDownloadMarkdown,
+    handleSaveCommentReplyToVault,
+    handleSubmitComment,
+    applySavedPost,
+    setComments,
+  } = useBlogPostReader({ slug, preview, onPostLoaded });
+
+  const handleModerateComment = async (
+    commentId: number,
+    status: "visible" | "hidden" | "pending_federation"
+  ) => {
+    try {
+      const res = await moderateInstructorBlogCommentApi(commentId, status);
+      setComments((prev) =>
+        prev.map((c) => (c.id === commentId ? { ...c, status: res.comment.status } : c))
+      );
+    } catch {
+      /* staff toast optional; keep silent to avoid blocking reading */
+    }
+  };
+
+  const openInlineIntake = (prefill?: ProjectIntakePrefillPayload) => {
+    if (post?.slug) {
+      trackBlogEvent({ slug: post.slug, eventType: "project_start" });
+    }
+    setIntakePrefill(
+      prefill ||
+        (post
+          ? {
+              projectGoal: `参考《${post.title}》的方法，我想做一个：`,
+              expectedOutcome: post.geoDirectAnswer || "",
+              sourceArticleSlug: post.slug,
+              sourceArticleTitle: post.title,
+              suggestedModuleIds: post.relatedModuleIds,
+            }
+          : null)
+    );
+    setIntakeOpen(true);
+  };
+
+  const { readingProgress, activeHeadingId } = useArticleTocAndProgress(toc);
+
+  const handleOpenPostBySlug = (targetSlug: string) => {
+    if (onOpenOtherBlogPost) {
+      onOpenOtherBlogPost(targetSlug, false);
+      return;
+    }
+    window.dispatchEvent(
+      new CustomEvent("app:open-blog-post", {
+        detail: { slug: targetSlug, preview: false },
+      })
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      {/* 2px Fixed Top Reading Progress Bar */}
+      <div className="fixed left-0 right-0 top-0 z-50 h-0.5 bg-slate-200" aria-hidden="true">
+        <div
+          className="reading-progress-scroll h-full bg-sky-700 transition-[width] duration-150"
+          style={{ width: `${readingProgress}%` }}
+        />
+      </div>
+
+      <main className="mx-auto max-w-[1480px] px-4 pb-24 pt-10 sm:px-6 sm:pt-12">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+            <button
+              type="button"
+              onClick={onBackToBlog}
+              className="inline-flex items-center gap-1.5 font-medium text-slate-700 hover:text-slate-950 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              返回专栏列表
+            </button>
+            {post?.series && (
+              <>
+                <span>/</span>
+                <span className="font-mono text-sky-700 font-semibold">{post.series}</span>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {post && post.status !== "published" && (
+              <span className="rounded border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-mono text-amber-800">
+                草稿 / 内部预览态（未对公众开放）
+              </span>
+            )}
+            {post && isStaff && (
+              <button
+                type="button"
+                onClick={() => setEditorOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 hover:border-sky-400 cursor-pointer"
+              >
+                <Edit3 className="h-3.5 w-3.5" />
+                编辑本文 &amp; SEO/GEO
+              </button>
+            )}
+          </div>
+        </div>
+
+        {errorMsg || !post ? (
+          <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+            <h1 className="text-xl font-bold text-slate-900">无法查看该内容</h1>
+            <p className="mt-2 text-sm text-slate-600">
+              {errorMsg || "未找到对应文章或该文章处于草稿状态。"}
+            </p>
+            <button
+              type="button"
+              onClick={onBackToBlog}
+              className="mt-5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 cursor-pointer"
+            >
+              回到专栏首页
+            </button>
+          </div>
+        ) : (
+          <div className="grid gap-5 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_220px] xl:grid-cols-[200px_minmax(0,1.55fr)_220px] items-start">
+            {/* Left Sticky Interactive TOC */}
+            <BlogPostTocSidebar
+              readingProgress={readingProgress}
+              hasGeoDirectAnswer={Boolean(post.geoDirectAnswer)}
+              toc={toc}
+              activeHeadingId={activeHeadingId}
+              faqCount={post.faqItems?.length ?? 0}
+              backlinksCount={backlinks.length}
+            />
+
+            {/* Primary reading column — wider share of the row */}
+            <article className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:px-10 lg:py-9 shadow-sm">
+              <BlogPostHeader
+                post={post}
+                savingToVault={savingToVault}
+                copiedCitation={copiedCitation}
+                copiedShare={copiedShare}
+                copiedQuote={copiedQuote}
+                savedNotice={savedNotice}
+                onSaveToVault={handleSaveToVault}
+                onCopyCitation={() => void handleCopyCitation()}
+                onCopyShareLink={() => void handleCopyShareLink()}
+                onCopyQuoteCard={() => void handleCopyQuoteCard()}
+                onDownloadMarkdown={handleDownloadMarkdown}
+                onEnterPersonalVault={onEnterPersonalVault}
+              />
+
+              {/* GEO Direct Answer & Key Takeaways Box */}
+              {post.geoDirectAnswer && (
+                <section
+                  id="geo-direct-answer"
+                  className="mt-6 rounded-xl border border-sky-200 bg-sky-50/70 p-5"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-sky-200 pb-2.5">
+                    <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-700">
+                      核心结论速览 · Direct Answer (GEO)
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-500">可引用工程摘要</span>
+                  </div>
+                  <p className="mt-3 text-[15px] leading-[1.75] text-slate-800">
+                    {post.geoDirectAnswer}
+                  </p>
+                  {post.geoKeyTakeaways && post.geoKeyTakeaways.length > 0 && (
+                    <ul className="mt-3 space-y-1.5 border-t border-sky-200 pt-3 text-[13px] text-slate-700">
+                      {post.geoKeyTakeaways.map((takeaway, idx) => (
+                        <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                          <span className="font-mono text-emerald-700 font-semibold tabular-nums">
+                            0{idx + 1}.
+                          </span>
+                          <span>{takeaway}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+
+              {/* Mobile & Tablet Inline TOC Accordion */}
+              {toc.length > 0 && (
+                <div className="xl:hidden mt-5 rounded-xl border border-slate-200 bg-slate-50">
+                  <button
+                    type="button"
+                    onClick={() => setMobileTocOpen((v) => !v)}
+                    className="flex w-full items-center justify-between px-4 py-3 text-xs font-medium text-slate-800 cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <ListTree className="h-3.5 w-3.5 text-sky-700" />
+                      文章结构目录（{toc.length} 节）
+                    </span>
+                    {mobileTocOpen ? (
+                      <ChevronUp className="h-4 w-4 text-slate-500" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-slate-500" />
+                    )}
+                  </button>
+                  {mobileTocOpen && (
+                    <nav className="border-t border-slate-200 px-4 py-3 space-y-1.5 text-xs">
+                      {toc.map((item) => (
+                        <a
+                          key={item.id}
+                          href={`#${item.id}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setMobileTocOpen(false);
+                            document.getElementById(item.id)?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                          }}
+                          className={`block rounded px-2 py-1 text-slate-700 hover:bg-white hover:text-sky-700 ${
+                            item.level === 3 ? "pl-5 text-[11px]" : "font-medium"
+                          }`}
+                        >
+                          {item.text}
+                        </a>
+                      ))}
+                    </nav>
+                  )}
+                </div>
+              )}
+
+              {/* Cover Image for non-video articles */}
+              {!post.videoEmbed && post.coverImageUrl && (
+                <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                  <img
+                    src={post.coverImageUrl}
+                    alt={post.title}
+                    className="max-h-80 w-full object-cover"
+                  />
+                </div>
+              )}
+
+              {/* Video Player Card */}
+              {post.videoEmbed && (
+                <section className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                  {post.videoEmbed.coverImageUrl && (
+                    <div className="relative bg-slate-100">
+                      <img
+                        src={post.videoEmbed.coverImageUrl}
+                        alt={post.videoEmbed.coverCaption}
+                        className="max-h-80 w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs font-mono font-semibold text-sky-700">
+                        <PlayCircle className="h-4 w-4" />
+                        {post.videoEmbed.platformLabel} · 时长 {post.videoEmbed.duration}
+                      </div>
+                      <p className="mt-1 text-sm text-slate-800">{post.videoEmbed.coverCaption}</p>
+                    </div>
+                    <a
+                      href={post.videoEmbed.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-800 hover:bg-sky-100"
+                    >
+                      前往视频平台观看完整高清版
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </section>
+              )}
+
+              {/* Markdown Body with Crisp Light-Mode Editorial Typography */}
+              <BlogMarkdownRenderer
+                markdown={post.bodyMarkdown}
+                allKnownPosts={allKnownPosts}
+                unmatchedHrefBase="/blog?q="
+                onNavigatePage={onNavigatePage}
+                onOpenPostBySlug={handleOpenPostBySlug}
+              />
+
+              {/* Structured FAQ Section */}
+              {post.faqItems && post.faqItems.length > 0 && (
+                <section
+                  id="faq-section"
+                  className="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-6"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <h2 className="text-base font-bold text-slate-900">
+                      常见问题与关键答疑（FAQ）
+                    </h2>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      Schema.org FAQPage 同步
+                    </span>
+                  </div>
+                  <div className="mt-4 space-y-4">
+                    {post.faqItems.map((item, idx) => (
+                      <div key={idx} className="border-b border-slate-200 pb-3 last:border-b-0 last:pb-0">
+                        <div className="text-sm font-semibold text-slate-900">
+                          Q{idx + 1}. {item.question}
+                        </div>
+                        <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                          {item.answer}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <BlogPostBottomSections
+                post={post}
+                backlinks={backlinks}
+                adjacentPosts={adjacentPosts}
+                savingToVault={savingToVault}
+                onOpenPostBySlug={handleOpenPostBySlug}
+                onSaveToVault={handleSaveToVault}
+                onStartCustomProject={openInlineIntake}
+                onNavigatePage={onNavigatePage}
+              />
+
+              {post.status === "published" && (
+                <div className="mt-8">
+                  <BlogSubscribeCard sourceSlug={post.slug} />
+                </div>
+              )}
+
+              {/* Reader Comments & Author Replies */}
+              <BlogCommentSection
+                postStatus={post.status}
+                comments={comments}
+                commentText={commentText}
+                submittingComment={submittingComment}
+                commentError={commentError}
+                isStaff={isStaff}
+                onCommentTextChange={setCommentText}
+                onSubmitComment={handleSubmitComment}
+                onSaveCommentReplyToVault={handleSaveCommentReplyToVault}
+                onModerateComment={
+                  isStaff ? (id, status) => void handleModerateComment(id, status) : undefined
+                }
+              />
+            </article>
+
+            {/* Right Sidebar: Author Card, Related Courses, SEO/GEO Metadata Card */}
+            <BlogPostRightSidebar
+              post={post}
+              seoAudit={seoAudit}
+              onStartCustomProject={openInlineIntake}
+              onNavigatePage={onNavigatePage}
+              onEnterWorkspace={onEnterWorkspace}
+              onRelatedModuleClick={(modId) =>
+                trackBlogEvent({ slug: post.slug, eventType: "module_click", utmSource: modId })
+              }
+            />
+          </div>
+        )}
+      </main>
+
+      {post && readingProgress >= 80 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur">
+          <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-slate-600">读到这里了：分享、订阅、存库或带着文章做项目。</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyShareLink()}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-sky-400 cursor-pointer"
+              >
+                分享
+              </button>
+              {post.status === "published" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById("blog-subscribe-card")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    })
+                  }
+                  className="rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-800 cursor-pointer"
+                >
+                  订阅
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleSaveToVault}
+                className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 cursor-pointer"
+              >
+                存库
+              </button>
+              <button
+                type="button"
+                onClick={() => openInlineIntake()}
+                className="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+              >
+                做项目
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <NativeDialog
+        open={intakeOpen}
+        onClose={() => setIntakeOpen(false)}
+        ariaLabel="用这篇文章的思路做你的项目"
+        className="w-[min(920px,94vw)] max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 shadow-xl"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
+          <h2 className="text-sm font-bold text-slate-900">用这篇文章的思路做你的项目</h2>
+          <button
+            type="button"
+            onClick={() => setIntakeOpen(false)}
+            className="rounded border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:border-slate-400 cursor-pointer"
+          >
+            关闭
+          </button>
+        </div>
+        <div className="p-4">
+          <ProjectIntakeWidget
+            compact
+            initialPrefill={intakePrefill}
+            onEnterWorkspace={onEnterWorkspace}
+          />
+        </div>
+      </NativeDialog>
+
+      {post && (
+        <BlogImportStudioModal
+          open={editorOpen}
+          isStaff={isStaff}
+          initialPost={post}
+          onClose={() => setEditorOpen(false)}
+          onImportedOrSaved={(savedPosts) => {
+            if (savedPosts[0]) {
+              applySavedPost(savedPosts[0]);
+            }
+            setEditorOpen(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}

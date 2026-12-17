@@ -118,3 +118,14 @@ export function selectModelByTier(tier: TaskTier): "fast-lite" | "frontier-reaso
 }
 ```
 :::
+:::concept{id="m7-concept-ce-arch-roi" requiresPriorHookId="m7-hook-loc-vanity"}
+::::slot{type="narrative"}
+### Coding Everything · Strategy 解耦收口（CE_ARCH_01）
+
+- **闸门**：② 真指标验真 · ③ KPI/ADR 拍板
+- **禁止**：用 LOC / 补全采纳率当 ROI
+- **验真**：14 天耦合热点 `git log` + MTTV/返工率看板
+- **换代减法**：列出可废弃 CoT 拐杖；外脑 `ADR-ROI-BASELINE.md` · `_source-kb/m7/`
+::::
+:::
+

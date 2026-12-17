@@ -77,3 +77,11 @@ export const buildPrompt = (rules: string, query: string) => `${rules}\nQ: ${que
 - 阶段自测仅用于帮助你查漏补缺，正式模块掌握度评定仍以实操提交的 `git diff`、沙盒结果与服务端检验为准。
 ::::
 :::
+:::concept{id="m7-concept-ce-drill-cooldown" requiresPriorHookId="m7-hook-self-check"}
+::::slot{type="narrative"}
+### Coding Everything · 冷却口述卡（CE_DRILL_09）
+
+口述四真指标、一条换代减法规则、为何外脑/ADR 才是资产。对照 `_source-kb/m7/links.md` 与 DORA 条目。
+::::
+:::
+
