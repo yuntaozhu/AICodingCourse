@@ -1,6 +1,7 @@
 import { getLabModel } from "../../content/lab/registry.ts";
 import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "../../data/blogPosts.ts";
 import { autoEnrichPostSeoAndGeo } from "../../data/blogSeoAndImport.ts";
+import { CATALOG_COURSES } from "../../data/coursesCatalogData.ts";
 
 // ============================================================
 // GEO & SEO Machine Discovery Endpoints (/llms.txt, /sitemap.xml, /robots.txt, /rss.xml, JSON Feed)
@@ -41,9 +42,9 @@ function tryExplorableSnapshotMarkdown(modelId?: string): string {
 
 export function buildRobotsTxt(baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, "");
-  return [
-    "User-agent: *",
+  const sharedAllows = [
     "Allow: /",
+    "Allow: /courses",
     "Allow: /blog",
     "Allow: /colophon",
     "Allow: /cases",
@@ -58,7 +59,20 @@ export function buildRobotsTxt(baseUrl: string): string {
     "Allow: /rss.xml",
     "Disallow: /api/",
     "Disallow: /app",
+  ];
+  const aiBots = [
+    "GPTBot",
+    "OAI-SearchBot",
+    "ClaudeBot",
+    "PerplexityBot",
+    "Google-Extended",
+    "Bytespider",
+  ];
+  return [
+    "User-agent: *",
+    ...sharedAllows,
     "",
+    ...aiBots.flatMap((bot) => [`User-agent: ${bot}`, "Allow: /", "Disallow: /api/", "Disallow: /app", ""]),
     `Sitemap: ${cleanBase}/sitemap.xml`,
     "",
   ].join("\n");
@@ -75,9 +89,16 @@ export function buildLlmsTxt(baseUrl: string, posts: BlogPostRecord[]): string {
     `# ${AUTHOR_PROFILE_CONFIG.displayName}`,
     `> ${AUTHOR_PROFILE_CONFIG.tagline}`,
     "",
+    `- [课程目录](${cleanBase}/courses)`,
     `- [专栏](${cleanBase}/blog)`,
     `- [方法与溯源](${cleanBase}/colophon)`,
     `- [RSS](${cleanBase}/rss.xml)`,
+    "",
+    "## Courses (专题实战课程)",
+    ...CATALOG_COURSES.map(
+      (course) =>
+        `- [${course.title}](${cleanBase}/courses/${encodeURIComponent(course.slug)}): ${course.tagline}`
+    ),
     "",
     "## Posts (markdown twins)",
   ];
@@ -136,6 +157,7 @@ export function buildSitemapXml(baseUrl: string, posts: BlogPostRecord[]): strin
   const today = new Date().toISOString().slice(0, 10);
   const staticUrls = [
     { loc: `${cleanBase}/`, lastmod: today, changefreq: "weekly", priority: "1.0" },
+    { loc: `${cleanBase}/courses`, lastmod: today, changefreq: "weekly", priority: "0.95" },
     { loc: `${cleanBase}/blog`, lastmod: today, changefreq: "daily", priority: "0.9" },
     { loc: `${cleanBase}/cases`, lastmod: today, changefreq: "weekly", priority: "0.8" },
     { loc: `${cleanBase}/teens`, lastmod: today, changefreq: "monthly", priority: "0.7" },
@@ -143,6 +165,13 @@ export function buildSitemapXml(baseUrl: string, posts: BlogPostRecord[]): strin
     { loc: `${cleanBase}/colophon`, lastmod: today, changefreq: "monthly", priority: "0.65" },
     { loc: `${cleanBase}/llms.txt`, lastmod: today, changefreq: "weekly", priority: "0.6" },
   ];
+
+  const courseUrls = CATALOG_COURSES.map((course) => ({
+    loc: `${cleanBase}/courses/${encodeURIComponent(course.slug)}`,
+    lastmod: today,
+    changefreq: "weekly",
+    priority: "0.9",
+  }));
 
   const published = posts.filter((p) => p.status === "published");
   const postUrls = published.map((post) => ({
@@ -152,7 +181,7 @@ export function buildSitemapXml(baseUrl: string, posts: BlogPostRecord[]): strin
     priority: "0.85",
   }));
 
-  const entries = [...staticUrls, ...postUrls]
+  const entries = [...staticUrls, ...courseUrls, ...postUrls]
     .map(
       (u) =>
         `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${escapeXml(u.lastmod)}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`

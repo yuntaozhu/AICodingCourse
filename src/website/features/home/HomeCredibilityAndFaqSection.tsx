@@ -30,11 +30,21 @@ export default function HomeCredibilityAndFaqSection({
             <p className="text-xs font-mono text-slate-500 mt-0.5">
               {AUTHOR_PROFILE_CONFIG.roleTitle}
             </p>
+            <div className="flex flex-wrap gap-1.5 mt-2.5">
+              {["AI 知识库构建", "企业 AI 咨询", "金融工程与数学建模", "名校特聘 AI 导师"].map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-medium text-sky-800"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
           <p className="text-[14.5px] text-slate-700 leading-[1.7]">
             {AUTHOR_PROFILE_CONFIG.bioPlaceholderNote}
           </p>
-          <div className="grid sm:grid-cols-3 gap-3 pt-1">
+          <div className="grid sm:grid-cols-2 gap-3 pt-1">
             {AUTHOR_PROFILE_CONFIG.teachingPillars.map((pillar) => (
               <div
                 key={pillar.title}

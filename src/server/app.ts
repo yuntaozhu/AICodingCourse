@@ -170,6 +170,7 @@ import {
   setBlogCommentModerationStatus,
   upsertBlogPostToDb,
 } from "./services/blogService.ts";
+import { evaluateEnterpriseSeoAeoGeo } from "../data/seoAeoGeoAuditor.ts";
 import {
   BLOG_EVENT_TYPES,
   exportBlogSubscribersCsv,
@@ -5728,6 +5729,31 @@ app.post(
     res.json(result);
   }
 );
+
+app.post("/api/seo-aeo-geo/audit", optionalAuth, (req: AuthedRequest, res: Response) => {
+  const parsed = z
+    .object({
+      brandName: z.string().trim().min(1).max(120),
+      targetKeywords: z.array(z.string().trim().max(48)).max(12).optional(),
+      tldrSummary: z.string().trim().max(600).default(""),
+      bodyMarkdown: z.string().trim().min(10).max(120_000),
+      faqItems: z
+        .array(z.object({ question: z.string().max(300), answer: z.string().max(2000) }))
+        .max(20)
+        .optional(),
+      hasSchemaJsonLd: z.boolean().optional(),
+      hasLlmsTxt: z.boolean().optional(),
+      aiCrawlersAllowed: z.boolean().optional(),
+    })
+    .safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "SEO/AEO/GEO 审计参数无效。" });
+    return;
+  }
+  const report = evaluateEnterpriseSeoAeoGeo(parsed.data);
+  res.json({ ok: true, report });
+});
 
 app.use("/api", (_req: Request, res: Response) => {
   res.status(404).json({ error: "API 路由不存在。" });

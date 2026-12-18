@@ -11,7 +11,6 @@ import {
   DESIGN_PATTERN_LINES,
   PATTERN_REFLECTION_QUESTIONS,
   type CaseDomainKey,
-  type CaseMaturityStatus,
 } from "@/data/caseStudies";
 import CaseCurriculumMatrixSection from "@/website/features/cases/CaseCurriculumMatrixSection";
 import CaseStudyCard from "@/website/features/cases/CaseStudyCard";
@@ -27,12 +26,6 @@ const DOMAIN_FILTERS: Array<{ id: "all" | CaseDomainKey; label: string }> = [
   { id: "research-modeling", label: "研究与计算建模" },
   { id: "enterprise-product", label: "企业 AI 产品项目" },
   { id: "enterprise-growth", label: "企业增长与营销技术" },
-];
-
-const MATURITY_FILTERS: Array<{ id: "all" | CaseMaturityStatus; label: string }> = [
-  { id: "all", label: "全部实现阶段" },
-  { id: "implemented", label: "已实现" },
-  { id: "demo_simulated", label: "演示 / 模拟" },
 ];
 
 export default function CaseLibraryPage() {
@@ -51,10 +44,9 @@ export default function CaseLibraryPage() {
   const casePredicate = useCallback(
     (
       cs: (typeof CASE_STUDY_RECORDS)[number],
-      filters: { domain: "all" | CaseDomainKey; maturity: "all" | CaseMaturityStatus }
+      filters: { domain: "all" | CaseDomainKey }
     ) => {
       if (filters.domain !== "all" && cs.domain !== filters.domain) return false;
-      if (filters.maturity !== "all" && cs.maturityStatus !== filters.maturity) return false;
       return true;
     },
     []
@@ -68,7 +60,6 @@ export default function CaseLibraryPage() {
     items: CASE_STUDY_RECORDS,
     initialFilters: {
       domain: "all" as "all" | CaseDomainKey,
-      maturity: "all" as "all" | CaseMaturityStatus,
     },
     queryParamKey: "",
     predicate: casePredicate,
@@ -145,23 +136,6 @@ export default function CaseLibraryPage() {
                 }`}
               >
                 {f.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="按实现状态筛选">
-            {MATURITY_FILTERS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setCaseFilter("maturity", m.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                  caseFilters.maturity === m.id
-                    ? "bg-slate-900 text-white font-semibold"
-                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                {m.label}
               </button>
             ))}
           </div>

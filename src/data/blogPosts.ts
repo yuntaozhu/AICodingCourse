@@ -101,23 +101,28 @@ export interface AuthorProfileConfig {
 }
 
 export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
-  displayName: "主讲人 · 朱老师（yuntaozhu）",
-  roleTitle: "AI Coding 工程方法主讲人与实战营导师",
-  tagline: "Coding Everything：用规格边界、类型门禁与可验证思维驾驭 AI，留下能带走的个人知识与项目资产。",
+  displayName: "Immanuel",
+  roleTitle: "AI Coding 课程主讲人 · 企业 AI 顾问 · 数学建模与人工智能导师",
+  tagline:
+    "Coding Everything：算力若无尺度，便只是盲目的概率；唯有人的理性先行立法——以代码为律、以规格为界、以知识为基，AI 才真正成为意志的延伸。",
   bioPlaceholderNote:
-    "10 年以上一线全栈架构、复杂工程系统与 AI 工具链落地经验。长期带队推进 KeyMaster、AI Squash Coach（Case 07 计算机视觉物理门禁）、GEO 企业私有知识库与 HiMCM 工程化建模等真实项目，专注于把「靠聊天碰运气」收敛为「人通过代码控制面驾驭 AI」的确定性工程方法。",
+    "我长期专注于四件事：搭建可溯源的 AI 知识库、带企业把 AI 与 GEO 方案真正落地、用数学建模思维拆清复杂问题，以及在一线把这些方法教给学生。拥有香港大学金融工程与上海交大 MBA 背景，长期为各类企业与投研团队提供 AI 咨询与知识库构建服务，并在上海多所名校担任特聘 AI 教师、带队出征 HiMCM 并获奖。算力若无尺度，便只是盲目的概率；唯有人的理性先行立法——以代码为律、以规格为界、以知识为基，AI 才真正成为意志的延伸。",
   teachingPillars: [
     {
-      title: "先定边界，再写代码",
-      detail: "拒绝无约束盲目对话，先写规格蓝图（Spec）、数据结构与禁止越界清单。",
+      title: "AI 知识库架构",
+      detail: "从个人 Obsidian Vault 到企业级私有知识库，建立写入门禁、版本追踪与引用核验。",
     },
     {
-      title: "用确定性验证替代“看起来像对的”",
-      detail: "通过静态审计、物理校验与评测集验证 AI 输出，再由人做最终判断。",
+      title: "企业 AI 咨询与 GEO 交付",
+      detail: "带公司从 0 到 1 完成 AI 工作流改造与全站 SEO/AEO/GEO 落地，拒绝空泛演示。",
     },
     {
-      title: "把学习整理成自己的本地知识库",
-      detail: "读文章、做沙盘、踩坑复盘都保存为可检索、可导出的 Markdown 资产。",
+      title: "数学建模与量化思维",
+      detail: "用概率统计与边界条件约束模型推理，不让“看起来像对的”混过验证。",
+    },
+    {
+      title: "一线教学与实战带队",
+      detail: "把复杂方法转化为交互沙盒与真实项目训练，让学习者直接练出可复现的交付能力。",
     },
   ],
   socialChannels: [
@@ -131,7 +136,7 @@ export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
     {
       id: "video_channel",
       label: "实战视频讲解",
-      handle: "沙盘实录与 Case 07 工程解析",
+      handle: "沙盘实录与工程解析",
       statusLabel: "视频合集",
       href: "/blog?type=video",
     },
@@ -155,13 +160,6 @@ export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
       handle: "实战营高频工程问题精选",
       statusLabel: "互动答疑",
       href: "/blog?type=qa",
-    },
-    {
-      id: "github",
-      label: "GitHub 课程规范库",
-      handle: "yuntaozhu/AICodingCourse",
-      statusLabel: "开源仓库",
-      href: "https://github.com/yuntaozhu/AICodingCourse",
     },
   ],
 };

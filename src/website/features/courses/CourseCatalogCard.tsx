@@ -1,9 +1,6 @@
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { CatalogCourse, CategoryAccentColor } from "@/data/coursesCatalogData";
-import {
-  COURSE_ACCENT_STYLES,
-  COURSE_MATURITY_META,
-} from "@/website/shared/ui/coursePresentation";
+import { COURSE_ACCENT_STYLES } from "@/website/shared/ui/coursePresentation";
 
 interface CourseCatalogCardProps {
   course: CatalogCourse;
@@ -45,11 +42,6 @@ export default function CourseCatalogCard({
                 {course.level}
               </span>
             ) : null}
-            <span
-              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${COURSE_MATURITY_META[course.maturity].badgeClass}`}
-            >
-              {course.maturityLabel}
-            </span>
           </div>
         </div>
 

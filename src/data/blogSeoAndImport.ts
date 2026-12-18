@@ -861,7 +861,7 @@ export function auditBlogSeoAndGeo(post: BlogPostRecord): BlogSeoAuditReport {
 export function buildPostCitationText(post: BlogPostRecord, canonicalUrl: string): string {
   return [
     `${post.title}（${post.version}）`,
-    `作者：主讲人 · 朱老师（yuntaozhu） | 更新日期：${post.updatedAt}`,
+    `作者：Immanuel | 更新日期：${post.updatedAt}`,
     `原文链接：${canonicalUrl}`,
     `Markdown 引用：[${post.title}](${canonicalUrl})`,
   ].join("\n");

@@ -78,6 +78,39 @@ test("API hardening: JSON 404 fallback, MCP m01 normalization, and DB-less publi
     };
     assert.ok(Array.isArray(catalogBody.curriculum?.modules) && catalogBody.curriculum.modules.length > 0);
     assert.ok(Array.isArray(catalogBody.products));
+
+    const rRobots = await fetch(`${base}/robots.txt`);
+    assert.equal(rRobots.status, 200);
+    const robotsTxt = await rRobots.text();
+    assert.ok(robotsTxt.includes("GPTBot") && robotsTxt.includes("Allow: /courses"));
+
+    const rLlms = await fetch(`${base}/llms.txt`);
+    assert.equal(rLlms.status, 200);
+    const llmsTxt = await rLlms.text();
+    assert.ok(llmsTxt.includes("enterprise-seo-aeo-geo"));
+
+    const rAudit = await fetch(`${base}/api/seo-aeo-geo/audit`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        brandName: "Coding Everything",
+        targetKeywords: ["GEO", "AEO"],
+        tldrSummary: "Coding Everything 提供企业级搜索引擎优化、答案引擎与生成式引擎全栈交付方法与 100 分体检工具，帮助公司建立可核验的引用规范。",
+        bodyMarkdown:
+          "> 权威依据：https://example.com/geo\n\n> 实测来源：https://example.com/aeo\n\n| 维度 | 指标 |\n| :--- | :--- |\n| GEO | 37% 提升 |\n\n通过 13 门课程、6 个核心模块与 12 项交付检查，企业可在 14 天内完成结构化语料、直答摘要与同源事实表建设，同时避免关键词堆砌。",
+        faqItems: [
+          { question: "什么是企业级交付方案？", answer: "通过结构化直答、Schema 与同源事实表提升大模型引用率与可信度。" },
+          { question: "需要多久完成基线改造？", answer: "标准企业网站通常在 14 天内完成首字节直出与全站结构化改造。" },
+        ],
+        hasSchemaJsonLd: true,
+        hasLlmsTxt: true,
+        aiCrawlersAllowed: true,
+      }),
+    });
+    assert.equal(rAudit.status, 200);
+    const auditBody = (await rAudit.json()) as { ok?: boolean; report?: { totalScore?: number } };
+    assert.equal(auditBody.ok, true);
+    assert.ok((auditBody.report?.totalScore ?? 0) >= 70);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

@@ -269,7 +269,7 @@ test("module stages, staticAudit structure warnings, and Coding Everything brand
     path.resolve(process.cwd(), "src/website/shell/WebsiteNavbar.tsx"),
     "utf8"
   );
-  assert.ok(navbarSrc.includes("AI Coding 教学与知识工作台"));
+  assert.ok(navbarSrc.includes("Coding Everything · 用代码控制面驾驭 AI"));
   assert.equal(navbarSrc.includes("AI Coding 学院"), false);
 });
 

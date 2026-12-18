@@ -182,7 +182,7 @@ export default function WebsiteNavbar({
             onClick={() => handleNavigatePage("home")}
             className="justify-self-start text-[13px] sm:text-[15px] font-bold tracking-tight text-slate-900 hover:text-sky-700 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/60 rounded-sm"
           >
-            AI Coding 教学与知识工作台
+            Coding Everything · 用代码控制面驾驭 AI
           </button>
 
           {/* Zone 2: Centered Single-Line Typographic Nav */}

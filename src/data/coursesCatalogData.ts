@@ -2109,6 +2109,160 @@ export const CATALOG_COURSES: CatalogCourse[] = [
       "《AlphaOS × QuantGen 全栈量化架构师方案》",
       "《QuantGen 白皮书》"
     ]
+  },
+  {
+    "slug": "enterprise-seo-aeo-geo",
+    "order": 13,
+    "categoryId": "senses",
+    "title": "企业级 SEO / AEO / GEO 全景实战",
+    "tagline": "带一家公司从 0 到 1 完成传统搜索、答案引擎与生成式引擎全栈交付。",
+    "intro": "面向企业增长、品牌内容与技术团队，系统掌握 Google/Bing（SEO）、精选摘要问答（AEO）与 ChatGPT/Perplexity/豆包/DeepSeek（GEO）的底层引用机制；手把手带一家公司完成 100 分基线审计、SSR 与 JSON-LD 改造、/llms.txt 机器发现、1+N 跨平台同源事实锁死与 12 维上线验收。",
+    "audience": [
+      "expert-creator",
+      "pro-team"
+    ],
+    "audienceLabel": "企业主、市场与内容负责人、独立产品人与技术团队",
+    "cadence": "6 个模块实战营 / 企业陪跑交付 · 含 100 分体检沙盘",
+    "maturity": "live",
+    "maturityLabel": "已上线",
+    "level": "L2 企业实战 / 全栈交付",
+    "prerequisites": "无需前端或爬虫底层经验，有企业官网或业务介绍页即可带入实操。",
+    "notFor": "希望通过关键词堆砌或虚假刷量承诺“保证进入 AI 推荐榜单”的用户。",
+    "outcomes": [
+      "可落地的企业官网 SEO/AEO/GEO 100 分基线审计报告",
+      "符合 SSR 首字节直出、JSON-LD 与 /llms.txt 规范的机器可读层",
+      "1+N 跨平台同源事实表与 12 维上线前验收清单"
+    ],
+    "dualTrack": {
+      "nocode": "100 分 GEO 体检器 + 关键词密度热力图 + 12 维企业交付检查清单"
+    },
+    "deliverableSummary": "一套完整的公司级 SEO / AEO / GEO 审计与改造交付方案",
+    "samplePreview": {
+      "label": "模块 4 · 普林斯顿 GEO 9 算子基线",
+      "snippet": "TL;DR 黄金直答 (40–140字) + 量化统计密度 (+37% 引用率) + 权威来源引用 (+30% 引用率)\n关键词密度红线：1.8%–3.5% 绿区，>5.5% 触发反堆砌拦截"
+    },
+    "modules": [
+      {
+        "code": "模块 1",
+        "title": "范式迁移、意图与 8 大引擎信源画像",
+        "summary": "理清 SEO/AEO/GEO 差异，围绕 14 类购买意图设计 25 题 Prompt Bank，并拆解海内外 8 大 AI 引擎的信源偏好。",
+        "failureToCatch": "只盯网页关键词排名，未测试真实采购意图下的短名单引用率。",
+        "deliverable": "企业三引擎可见性基线表与 25 题 Prompt Bank",
+        "acceptance": "明确公司核心业务对应的 3 个主力 AI 引擎并完成基线评测记录。",
+        "platformModuleIds": [
+          "m1"
+        ],
+        "platformLabIds": [
+          "plan-prompt"
+        ],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 1 · 范式迁移、意图与 8 大引擎信源画像\n\n理清 SEO/AEO/GEO 差异，围绕 14 类购买意图设计 25 题 Prompt Bank，并拆解海内外 8 大 AI 引擎的信源偏好。\n\n- **必抓故障**：只盯网页关键词排名，未测试真实采购意图下的短名单引用率。\n- **核心产出**：企业三引擎可见性基线表与 25 题 Prompt Bank\n- **验收标准**：明确公司核心业务对应的 3 个主力 AI 引擎并完成基线评测记录。"
+      },
+      {
+        "code": "模块 2",
+        "title": "Princeton 9 算子与关键词密度热力图",
+        "summary": "应用 TL;DR 黄金直答、量化统计密度与权威引用等 GEO 算子，同时用热力图严控关键词堆砌。",
+        "failureToCatch": "堆砌关键词导致可读性崩溃，或段落缺少主语导致切块检索丢失实体。",
+        "deliverable": "经 100 分 GEO 体检器打分达标的核心落地页改写稿",
+        "acceptance": "首屏直答字数在 40–160 字内，全页关键词密度位于 1.8%–3.5% 绿区。",
+        "platformModuleIds": [
+          "m2"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 2 · Princeton 9 算子与关键词密度热力图\n\n应用 TL;DR 黄金直答、量化统计密度与权威引用等 GEO 算子，同时用热力图严控关键词堆砌。\n\n- **必抓故障**：堆砌关键词导致可读性崩溃，或段落缺少主语导致切块检索丢失实体。\n- **核心产出**：经 100 分 GEO 体检器打分达标的核心落地页改写稿\n- **验收标准**：首屏直答字数在 40–160 字内，全页关键词密度位于 1.8%–3.5% 绿区。"
+      },
+      {
+        "code": "模块 3",
+        "title": "SSR 直出、JSON-LD 与 /llms.txt",
+        "summary": "打通服务端直出 HTML、Schema.org 结构化数据、AI 爬虫放行策略与 /llms.txt 机器发现层。",
+        "failureToCatch": "官网采用纯 CSR 渲染，curl 首字节返回空壳导致大模型爬虫无法读取正文。",
+        "deliverable": "robots.txt、/llms.txt 与 JSON-LD 工程配置包",
+        "acceptance": "curl 首字节源码包含 H1、对比表与 JSON-LD，且明确放行主流 AI 爬虫。",
+        "platformModuleIds": [
+          "m3"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 3 · SSR 直出、JSON-LD 与 /llms.txt\n\n打通服务端直出 HTML、Schema.org 结构化数据、AI 爬虫放行策略与 /llms.txt 机器发现层。\n\n- **必抓故障**：官网采用纯 CSR 渲染，curl 首字节返回空壳导致大模型爬虫无法读取正文。\n- **核心产出**：robots.txt、/llms.txt 与 JSON-LD 工程配置包\n- **验收标准**：curl 首字节源码包含 H1、对比表与 JSON-LD，且明确放行主流 AI 爬虫。"
+      },
+      {
+        "code": "模块 4",
+        "title": "企业合规与行业实体映射",
+        "summary": "为 B2B SaaS、本地商业或强监管行业建立工商资质、ICP 备案与权威证明映射，打破大品牌偏置。",
+        "failureToCatch": "页面缺少可核验的实体资质与边界声明，被 AI 引擎降权或误判为不可信来源。",
+        "deliverable": "企业实体与权威资质映射表",
+        "acceptance": "页面 Schema 与正文中的企业名称、资质编号、服务范围保持完全一致。",
+        "platformModuleIds": [
+          "m4"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 4 · 企业合规与行业实体映射\n\n为 B2B SaaS、本地商业或强监管行业建立工商资质、ICP 备案与权威证明映射，打破大品牌偏置。\n\n- **必抓故障**：页面缺少可核验的实体资质与边界声明，被 AI 引擎降权或误判为不可信来源。\n- **核心产出**：企业实体与权威资质映射表\n- **验收标准**：页面 Schema 与正文中的企业名称、资质编号、服务范围保持完全一致。"
+      },
+      {
+        "code": "模块 5",
+        "title": "跨语种与 1+N 同源事实锁死",
+        "summary": "建立官网、公众号、知乎、行业媒体等多渠道的同源事实表，确保公司名称、地址、电话与参数零冲突。",
+        "failureToCatch": "不同渠道的价格、型号或联系方式互相矛盾，导致 AI 生成错误结论。",
+        "deliverable": "1+N 跨平台同源事实锁死 SOP",
+        "acceptance": "主站与外部渠道的核心参数及 NAP 信息一致率达到 100%。",
+        "platformModuleIds": [
+          "m5"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 5 · 跨语种与 1+N 同源事实锁死\n\n建立官网、公众号、知乎、行业媒体等多渠道的同源事实表，确保公司名称、地址、电话与参数零冲突。\n\n- **必抓故障**：不同渠道的价格、型号或联系方式互相矛盾，导致 AI 生成错误结论。\n- **核心产出**：1+N 跨平台同源事实锁死 SOP\n- **验收标准**：主站与外部渠道的核心参数及 NAP 信息一致率达到 100%。"
+      },
+      {
+        "code": "模块 6",
+        "title": "GEO OS、引用波动率与 12 维交付验收",
+        "summary": "搭建 AEO 表现看板（SoM、覆盖率与引用波动率），完成上线前 12 维检查清单并输出企业交付报告。",
+        "failureToCatch": "上线后缺少持续抽样监测，模型版本升级后品牌引用悄悄掉出前三位。",
+        "deliverable": "企业级《SEO/AEO/GEO 审计与改造交付报告》",
+        "acceptance": "通过 12 维生产就绪检查，且 25 题 Prompt Bank 引用波动率 σ ≤ 0.85。",
+        "platformModuleIds": [
+          "m6"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 6 · GEO OS、引用波动率与 12 维交付验收\n\n搭建 AEO 表现看板（SoM、覆盖率与引用波动率），完成上线前 12 维检查清单并输出企业交付报告。\n\n- **必抓故障**：上线后缺少持续抽样监测，模型版本升级后品牌引用悄悄掉出前三位。\n- **核心产出**：企业级《SEO/AEO/GEO 审计与改造交付报告》\n- **验收标准**：通过 12 维生产就绪检查，且 25 题 Prompt Bank 引用波动率 σ ≤ 0.85。"
+      }
+    ],
+    "faqs": [
+      {
+        "q": "这门课只讲医疗或特定行业吗？",
+        "a": "不是。课程采用通用企业级方法论，覆盖 B2B SaaS、本地商业、制造业与消费品等各类公司，行业资质映射可按企业所属领域灵活套用。"
+      },
+      {
+        "q": "不懂代码能带公司做 GEO 吗？",
+        "a": "可以。工作台内置 100 分三维体检器、热力图与 12 维核验清单，同时提供给研发团队直接落地的 SSR、Schema 与 /llms.txt 标准配置。"
+      },
+      {
+        "q": "学完能向公司或客户交付什么？",
+        "a": "可交付完整的《企业 SEO/AEO/GEO 审计与改造报告》、25 题 Prompt Bank 测试集以及上线前 `curl` 验真记录。"
+      }
+    ],
+    "nextCourseSlugs": [
+      "runtime-kb-acl",
+      "vibe-coding-delivery"
+    ],
+    "externalRefs": [
+      "仓内《AI Coding 工程全栈课》M1–M13-Eng",
+      "GEO Evidence Lab"
+    ]
   }
 ];
 
@@ -2118,9 +2272,9 @@ export const COMMERCIAL_BUNDLES: CommercialBundle[] = [
     "badge": "零门槛体验 · ¥0",
     "title": "免费试学模块与交互实验场",
     "priceLabel": "¥0 / 无需登录",
-    "description": "直接体验 12 门专题课大纲、真实故障样例，以及 M1 人机双向校准实验场。",
+    "description": "直接体验 13 门专题课大纲、真实故障样例，以及 M1 人机双向校准实验场。",
     "includes": [
-      "12 门专题课完整介绍与分模块大纲免费浏览",
+      "13 门专题课完整介绍与分模块大纲免费浏览",
       "《AI Coding》底座模块 M1 交互实验场直接操作",
       "站内前沿 AI 研究与外脑知识更新预览"
     ],
@@ -2130,12 +2284,12 @@ export const COMMERCIAL_BUNDLES: CommercialBundle[] = [
   {
     "id": "all-access-pass",
     "badge": "主力自驱 · 全库畅学",
-    "title": "全库畅学卡（含底座 + 课 1–11）",
-    "priceLabel": "¥299+ / 周期通行证",
-    "description": "一张通行证解锁《AI Coding》14 模块全栈底座与课 1–11 全部本地实操指南、22 个沙盘及前沿研究规则包。",
+    "title": "全库畅学卡（含底座 + 课 1–13）",
+    "priceLabel": "¥149 起 / 周期通行证",
+    "description": "一张通行证解锁《AI Coding》14 模块全栈底座与全部专题课实操指南、22 个沙盘及前沿研究规则包。",
     "includes": [
       "解锁《AI Coding》14 个工程模块（171 页 PPT + 22 沙盘）",
-      "解锁课 1–11 全部本地实操指南与规则脚手架",
+      "解锁全部专题课本地实操指南与规则脚手架",
       "持续同步最新 AI 研究与规则模板到本地第二外脑"
     ],
     "ctaLabel": "开通全库畅学卡",
@@ -2210,6 +2364,13 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "categoryId": "logic",
       "moduleCode": "模块 2",
       "moduleTitle": "跨学期 llm-wiki.md 积累"
+    },
+    {
+      "courseSlug": "enterprise-seo-aeo-geo",
+      "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
+      "categoryId": "senses",
+      "moduleCode": "模块 2",
+      "moduleTitle": "Princeton 9 算子与关键词密度热力图"
     }
   ],
   "m4": [
@@ -2261,6 +2422,13 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "categoryId": "will",
       "moduleCode": "模块 2",
       "moduleTitle": "L2 量化防坑规则与论文转策略"
+    },
+    {
+      "courseSlug": "enterprise-seo-aeo-geo",
+      "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
+      "categoryId": "senses",
+      "moduleCode": "模块 4",
+      "moduleTitle": "企业合规与行业实体映射"
     }
   ],
   "m1": [
@@ -2298,6 +2466,13 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "categoryId": "will",
       "moduleCode": "模块 1",
       "moduleTitle": "先验暴露与四步校准循环"
+    },
+    {
+      "courseSlug": "enterprise-seo-aeo-geo",
+      "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
+      "categoryId": "senses",
+      "moduleCode": "模块 1",
+      "moduleTitle": "范式迁移、意图与 8 大引擎信源画像"
     }
   ],
   "m12": [
@@ -2464,6 +2639,13 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "categoryId": "will",
       "moduleCode": "模块 3",
       "moduleTitle": "L2 双 Agent 调参与防过拟合审计"
+    },
+    {
+      "courseSlug": "enterprise-seo-aeo-geo",
+      "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
+      "categoryId": "senses",
+      "moduleCode": "模块 5",
+      "moduleTitle": "跨语种与 1+N 同源事实锁死"
     }
   ],
   "m8": [
@@ -2533,6 +2715,24 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "categoryId": "hands",
       "moduleCode": "模块 5",
       "moduleTitle": "23 个参考站结构化剖析"
+    }
+  ],
+  "m3": [
+    {
+      "courseSlug": "enterprise-seo-aeo-geo",
+      "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
+      "categoryId": "senses",
+      "moduleCode": "模块 3",
+      "moduleTitle": "SSR 直出、JSON-LD 与 /llms.txt"
+    }
+  ],
+  "m6": [
+    {
+      "courseSlug": "enterprise-seo-aeo-geo",
+      "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
+      "categoryId": "senses",
+      "moduleCode": "模块 6",
+      "moduleTitle": "GEO OS、引用波动率与 12 维交付验收"
     }
   ]
 };

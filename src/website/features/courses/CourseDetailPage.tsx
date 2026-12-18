@@ -146,11 +146,6 @@ export default function CourseDetailPage({ courseSlug }: CourseDetailPageProps) 
             <span className="font-mono text-xs font-semibold tabular-nums text-slate-500">
               COURSE {String(course.order).padStart(2, "0")}
             </span>
-            <span
-              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${maturityMeta.badgeClass}`}
-            >
-              {course.maturityLabel}
-            </span>
           </div>
 
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">

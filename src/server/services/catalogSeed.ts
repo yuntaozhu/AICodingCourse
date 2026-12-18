@@ -212,7 +212,7 @@ async function runSeed(): Promise<void> {
       await db.insert(prices).values({
         productId: singleItem.id,
         billingInterval: "one_time",
-        amountCents: 29900,
+        amountCents: 14900,
         currency: "CNY",
         durationDays: 180,
         active: true,
@@ -269,7 +269,7 @@ async function runSeed(): Promise<void> {
         {
           productId: resolvedSelf.id,
           billingInterval: "month",
-          amountCents: 12900,
+          amountCents: 14900,
           currency: "CNY",
           durationDays: 30,
           active: true,
@@ -277,7 +277,7 @@ async function runSeed(): Promise<void> {
         {
           productId: resolvedSelf.id,
           billingInterval: "quarter",
-          amountCents: 32900,
+          amountCents: 34900,
           currency: "CNY",
           durationDays: 90,
           active: true,

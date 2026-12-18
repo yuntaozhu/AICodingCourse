@@ -1,5 +1,5 @@
 import { ArrowRight, ExternalLink, FolderGit2 } from "lucide-react";
-import { MATURITY_BADGE_MAP, type CaseStudyRecord } from "@/data/caseStudies";
+import type { CaseStudyRecord } from "@/data/caseStudies";
 
 interface CaseStudyCardProps {
   cs: CaseStudyRecord;
@@ -14,13 +14,6 @@ export default function CaseStudyCard({
   onEnterProjects,
   onEnterDiagnosis,
 }: CaseStudyCardProps) {
-  const maturity = MATURITY_BADGE_MAP[cs.maturityStatus];
-  const lightMaturityColor =
-    cs.maturityStatus === "implemented"
-      ? "text-emerald-700"
-      : cs.maturityStatus === "demo_simulated"
-      ? "text-amber-700"
-      : "text-slate-600";
 
   return (
     <article className="p-6 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between gap-5">
@@ -30,8 +23,6 @@ export default function CaseStudyCard({
             <span className="text-sky-700 font-semibold">{cs.code}</span>
             <span aria-hidden="true">·</span>
             <span>{cs.domainLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span className={`${lightMaturityColor} font-medium`}>{maturity.label}</span>
           </div>
         </div>
 
@@ -182,18 +173,6 @@ export default function CaseStudyCard({
             </button>
           )}
         </div>
-
-        {cs.publicUrl && (
-          <a
-            href={cs.publicUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs font-mono text-slate-600 hover:text-sky-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
-          >
-            <span>{cs.publicUrlLabel || "公开原型 / 仓库"}</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        )}
       </div>
     </article>
   );

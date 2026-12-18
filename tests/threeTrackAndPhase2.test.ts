@@ -163,15 +163,15 @@ test("Track 03 U09 Dyno Pack B proves bidirectional routing cuts cost with zero 
   assert.ok(badRouting.currentMetrics.baselineRegressions > 0);
 });
 
-test("Courses catalog covers 6 Second Brain organs, 12 unique courses, and 100% referential integrity", () => {
+test("Courses catalog covers 6 Second Brain organs, 13 unique courses, and 100% referential integrity", () => {
   assert.equal(SECOND_BRAIN_CATEGORIES.length, 6);
-  assert.equal(CATALOG_COURSES.length, 12);
+  assert.equal(CATALOG_COURSES.length, 13);
 
   const slugs = new Set(CATALOG_COURSES.map((c) => c.slug));
-  assert.equal(slugs.size, 12);
+  assert.equal(slugs.size, 13);
 
   const orders = new Set(CATALOG_COURSES.map((c) => c.order));
-  assert.equal(orders.size, 12);
+  assert.equal(orders.size, 13);
 
   const validCategoryIds = new Set(SECOND_BRAIN_CATEGORIES.map((c) => c.id));
   const validModuleIds = new Set(COURSE_MODULES.map((m) => m.id));

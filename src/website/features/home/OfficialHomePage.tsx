@@ -6,13 +6,10 @@ import {
   Compass,
   FolderGit2,
 } from "lucide-react";
-import heroImgJpg from "@/assets/images/hero_blueprint_plane_1796288961934.jpg";
-import heroImgWebp from "@/assets/images/hero_blueprint_plane_1796288961934.webp";
-import heroImgAvif from "@/assets/images/hero_blueprint_plane_1796288961934.avif";
+import heroModernImg from "@/assets/images/hero_control_plane_modern.jpg";
 import CollabProcessShowcase from "@/website/shared/visuals/CollabProcessShowcase";
 import { useAuth } from "@/context/authContextCore";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
-import { M13_GOV_SIMULATION_DISCLAIMER } from "@/data/courseWorkspaceStore";
 import { EIGHT_CONTROL_LEVERS } from "@/lib/contracts/trackSyllabus";
 import {
   fetchCatalog,
@@ -58,8 +55,8 @@ export default function OfficialHomePage() {
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
-    link.href = heroImgWebp;
-    link.type = "image/webp";
+    link.href = heroModernImg;
+    link.type = "image/jpeg";
     link.setAttribute("data-home-hero-preload", "1");
     document.head.appendChild(link);
     return () => {
@@ -138,22 +135,18 @@ export default function OfficialHomePage() {
             </div>
 
             <div className="lg:col-span-6 flex">
-              <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-lg flex flex-col">
-                <div className="relative flex-1 min-h-[220px] sm:min-h-[260px] w-full overflow-hidden bg-slate-100">
-                  <picture>
-                    <source srcSet={heroImgAvif} type="image/avif" />
-                    <source srcSet={heroImgWebp} type="image/webp" />
-                    <img
-                      src={heroImgJpg}
-                      alt="Coding Everything：用 AI Coding 从底层驾驭 AI 八项控制台示意图"
-                      width={1344}
-                      height={756}
-                      fetchPriority="high"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  </picture>
+              <div className="w-full rounded-3xl overflow-hidden border border-sky-200/70 bg-gradient-to-br from-white via-sky-50/40 to-emerald-50/30 shadow-xl shadow-sky-900/5 flex flex-col">
+                <div className="relative flex-1 min-h-[240px] sm:min-h-[280px] w-full overflow-hidden bg-slate-50">
+                  <img
+                    src={heroModernImg}
+                    alt="Coding Everything：人通过代码控制面驾驭 AI"
+                    width={1344}
+                    height={1008}
+                    fetchPriority="high"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                  />
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/50 to-transparent"
@@ -287,9 +280,9 @@ export default function OfficialHomePage() {
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-slate-900 font-semibold">
-              Coding Everything：用 AI Coding 从底层驾驭 AI
+              Coding Everything · 用代码控制面驾驭 AI
             </div>
-            <div>{M13_GOV_SIMULATION_DISCLAIMER}</div>
+            <div>算力若无尺度，便只是盲目的概率；以代码为律、以规格为界、以知识为基，让 AI 成为理性意志的延伸。</div>
           </div>
           <div className="flex flex-wrap items-center gap-5 font-mono">
             <button

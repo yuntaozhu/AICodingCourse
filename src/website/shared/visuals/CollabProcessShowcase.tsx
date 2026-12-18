@@ -1,6 +1,5 @@
 import { ArrowRight, CheckCircle2, Compass, ShieldCheck, XCircle } from "lucide-react";
-import secondBrainBlueprintImgJpg from "@/assets/images/second_brain_blueprint.jpg";
-import secondBrainBlueprintImgWebp from "@/assets/images/second_brain_blueprint.webp";
+import secondBrainModernImg from "@/assets/images/second_brain_garden_modern.jpg";
 import { SecondBrainFlowSvg } from "./HomeVisualDiagrams";
 
 export interface CollabProcessShowcaseProps {
@@ -68,19 +67,16 @@ export default function CollabProcessShowcase({
       {/* 1. Visual Blueprint + Dual-Track SVG Flow */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
         <div className="lg:col-span-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <picture>
-            <source srcSet={secondBrainBlueprintImgWebp} type="image/webp" />
-            <img
-              src={secondBrainBlueprintImgJpg}
-              alt="一次性聊天碎片与结构化第二外脑对比工程蓝图"
-              width={1344}
-              height={756}
-              loading="lazy"
-              fetchPriority="low"
-              decoding="async"
-              className="w-full h-36 sm:h-40 object-cover"
-            />
-          </picture>
+          <img
+            src={secondBrainModernImg}
+            alt="一次性聊天碎片与结构化第二外脑对比示意图"
+            width={1344}
+            height={756}
+            loading="lazy"
+            fetchPriority="low"
+            decoding="async"
+            className="w-full h-36 sm:h-40 object-cover"
+          />
         </div>
         <div className="lg:col-span-7">
           <SecondBrainFlowSvg />
