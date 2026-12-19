@@ -8,6 +8,7 @@ import { usePendingAnchorScroll } from "./usePendingAnchorScroll";
 interface WebsiteShellProps {
   activePage: WebsitePageRoute;
   actions: WebsiteActions;
+  hideNavbar?: boolean;
   children: ReactNode;
 }
 
@@ -22,12 +23,17 @@ function PendingAnchorConsumer({
   return null;
 }
 
-export default function WebsiteShell({ activePage, actions, children }: WebsiteShellProps) {
+export default function WebsiteShell({
+  activePage,
+  actions,
+  hideNavbar = false,
+  children,
+}: WebsiteShellProps) {
   return (
     <WebsiteActionsProvider actions={actions}>
       <div className="min-h-screen">
         <PendingAnchorConsumer activePage={activePage} actions={actions} />
-        <WebsiteNavbar activePage={activePage} />
+        {!hideNavbar && <WebsiteNavbar activePage={activePage} />}
         <div id="website-shell-root" tabIndex={-1} className="outline-none">
           {children}
         </div>

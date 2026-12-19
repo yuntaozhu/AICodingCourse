@@ -734,7 +734,21 @@ function AppContent() {
       }
     >
       {isWebsiteViewMode(appMode) && (
-        <WebsiteShell activePage={resolveNavPage(appMode)} actions={websiteActions}>
+        <WebsiteShell
+          activePage={resolveNavPage(appMode)}
+          actions={websiteActions}
+          hideNavbar={(() => {
+            if (appMode !== "blog-detail" || typeof window === "undefined") return false;
+            const params = new URLSearchParams(window.location.search);
+            const isShareParam =
+              params.get("utm_source") === "share" ||
+              params.get("utm_medium") === "qr" ||
+              params.get("reader") === "1" ||
+              params.get("embed") === "1";
+            const isWeChat = /MicroMessenger/i.test(window.navigator?.userAgent || "");
+            return isShareParam || isWeChat;
+          })()}
+        >
           {appMode === "website" && (
             <LazyRoute>
               <OfficialHomePage />

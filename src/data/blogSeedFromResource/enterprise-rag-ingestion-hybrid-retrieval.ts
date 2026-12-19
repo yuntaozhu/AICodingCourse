@@ -9,12 +9,13 @@ export const ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST: BlogPostRecord = {
     "在带项目和做教学的时候，我见过最多团队把企业级 RAG 想成「PDF 切块 → 算向量 → 调大模型」三步曲，结果一上线就撞上权限泄露、删了原文件还能搜到、型号和错误码召回失败、引用文献编造四个硬伤。本文结合 Anthropic Contextual Retrieval、Qdrant 混合查询与 Azure RAG 架构指南三份一手工程资料，梳理企业级 RAG 平台「离线文档摄取 + 知识索引」与「在线权限前置混合检索 + 有据生成」两条主干路径。",
   contentType: "article",
   status: "published",
-  version: "v1.0",
+  version: "v1.2",
   publishedAt: "2026-12-18",
-  updatedAt: "2026-12-18",
-  readingMinutes: 16,
+  updatedAt: "2026-12-19",
+  readingMinutes: 18,
   series: "知识库与 RAG 工程系列",
   changelog: [
+    "v1.2 (2026-12-19)：补充翻车对照表、content_hash 与 acl_hash 双指纹更新、在线延迟预算账本，并接入概念词库锚点。",
     "v1.1 (2026-12-18)：升级更易懂的主标题，嵌入中英文完整架构蓝图（1/3 摄取与索引、2/3 混合检索与有据生成）并补充对照解释。",
     "v1.0 (2026-12-18)：整合企业级 RAG 离线摄取、五类存储产物、权限前置混合检索与 Anthropic / Qdrant / Azure 官方指南首发。",
   ],
@@ -95,10 +96,12 @@ export const ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST: BlogPostRecord = {
 
 在带项目和做教学的时候，我见过很多团队用半天时间搭出一个 RAG 原型：把几份 PDF 切块、调一次嵌入接口塞进向量库，再拼一段提示词就能问答。可只要推到真实企业环境，四个问题几乎必现：
 
-1. **权限越权**：员工问到一个普通问题，却把高管薪酬或未公开并购文档的片段召回进了上下文。
-2. **幽灵文档**：源系统里已经删掉或过期的制度文件，模型依然能把旧条款背出来并附上失效链接。
-3. **精确词失明**：用户搜 \`ERR_4021\`、合同编号或冷门产品型号时，纯向量检索满屏都是「语义相近但编号不对」的噪声。
-4. **引用编造**：回答里写着 \`[1]\`、\`[2]\`，点开却发现压根不是那一页，甚至原文根本没提过这句话。
+| 线上翻车现象 | 常见误判 | 真正根因 | 对应解法 |
+| :--- | :--- | :--- | :--- |
+| 员工搜普通问题带出高管薪酬或未公开并购片段 | 以为模型不听话 | 权限只在最后裁剪，或仅同步了正文没同步 ACL | [[acl-pre-filter]] + \`acl_hash\` 双指纹 |
+| 源系统已删除或作废的制度，模型仍背出旧条款 | 以为缓存没过期 | 只删了原文件，向量库、BM25 与问答缓存还留着旧分块 | \`doc_id\` 级联清理与 Tombstone 淘汰 |
+| 搜 \`ERR_4021\`、合同号或冷门型号时满屏噪声 | 以为嵌入模型不够强 | 稠密向量天然偏向语义泛化，不擅长精确字面匹配 | BM25 + 稠密双路召回与 [[rrf]] 融合 |
+| 回答里写着 \`[1]\`、\`[2]\`，点开却不是那一页 | 以为提示词不够严 | 缺少输出后的引用映射核验，模型顺手编造编号 | 强制映射 \`doc_id + page_number\`，未命中即拒答 |
 
 要把这些问题一次性压住，不能只改提示词，必须把 RAG 拆成两条边界清晰的流水线：**离线「文档摄取 + 知识索引」**与**在线「权限前置混合检索 + 有据生成」**。下面结合三份已归档的一手工程资料展开对照：
 
@@ -123,6 +126,10 @@ export const ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST: BlogPostRecord = {
 ### 1. 连接器、变更检测与全流程标识
 
 不要每次全量重扫。连接器通过 **Webhook / CDC（变更数据捕获）+ 定期游标轮询** 拉取增量变更，用 **SHA-256 内容哈希**与上次状态比对，把事件归为 ` + "`新增 / 更新 / 未变更 / 已删除`" + ` 四类，只把真正变更的文档推入队列（如 Kafka / RabbitMQ / SQS）。
+
+这里有一个生产环境极易踩中的坑：**文档正文没改，但共享权限收紧了怎么办？** 如果只比对正文 ` + "`content_hash`" + `，连接器会误判为「未变更」而直接跳过，结果失去权限的员工还能继续搜到这份文档。稳妥的做法是拆成双指纹：
+- ` + "`content_hash`" + ` 变化：走完整的解析、分块、重新嵌入与索引覆盖。
+- 仅 ` + "`acl_hash`" + ` 变化：跳过昂贵的 OCR 和向量计算，直接向元数据库、向量索引与 BM25 原地批量更新 ` + "`acl`" + ` 字段并失效对应缓存。
 
 从入口第一跳起，就要把**不可丢弃的元数据信封**一路往下传：
 - ` + "`source_system`" + ` 与 ` + "`source_id`" + `（源系统唯一标识）
@@ -157,7 +164,7 @@ export const ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST: BlogPostRecord = {
 
 ![摄取编排状态机与幂等分块标识](/assets/blog/rag-chunking-and-lifecycle.svg)
 
-编排器（Temporal / Airflow）按 ` + "`DISCOVERED → INGESTING → CHUNKING → EMBEDDING → INDEXED`" + ` 推进状态，并使用确定性主键 ` + "`chunk_id = doc_id#version#index`" + ` 做覆盖写保证重跑幂等。**只有当新版本完全到达 ` + "`INDEXED`" + `，旧版本才会被标记为 ` + "`SUPERSEDED`" + ` 并清理**，确保更新窗口内检索不中断；而遇到删除或权限收紧时，必须按 ` + "`doc_id`" + ` 级联清理元数据库、向量索引、BM25 索引和查询缓存（详见 [[geo-private-kb-acl-tombstone-qa]]）。
+编排器（Temporal / Airflow）按 ` + "`DISCOVERED → INGESTING → CHUNKING → EMBEDDING → INDEXED`" + ` 推进状态，并使用确定性主键 ` + "`chunk_id = doc_id#version#index`" + ` 做覆盖写保证重跑幂等。**只有当新版本完全到达 ` + "`INDEXED`" + `，旧版本才会被标记为 ` + "`SUPERSEDED`" + ` 并清理**，确保更新窗口内检索不中断；当需要升级嵌入模型或更换向量维度时，同样新建带版本号的 Collection 并用索引别名（Alias）原子切换，避免线上停服重建；而遇到删除或权限收紧时，必须按 ` + "`doc_id`" + ` 级联清理元数据库、向量索引、BM25 索引和查询缓存（详见 [[geo-private-kb-acl-tombstone-qa]]）。
 
 ---
 
@@ -179,7 +186,7 @@ export const ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST: BlogPostRecord = {
 
 ` + "`tenant_id == t_acme AND acl ∩ user_groups != ∅ AND classification <= CONFIDENTIAL`" + `
 
-**这条规则必须下推到 BM25 和向量检索的每一个分支内部执行（Pre-filtering）**。正如 [Qdrant 官方文档](/assets/docs/qdrant-hybrid-queries.html)强调的，如果在融合之后再做后置过滤，不仅会让无权片段在中间环节留下泄露隐患，还会把本就不多的候选集裁得所剩无几。我们在 **GEO** 项目里同时在上下文组装前对最终选中的分块再做一次 **二次 ACL 复核**，形成纵深防御。
+**这条规则必须下推到 BM25 和向量检索的每一个分支内部执行（[[acl-pre-filter|Pre-filtering]]）**。正如 [Qdrant 官方文档](/assets/docs/qdrant-hybrid-queries.html)强调的，如果在融合之后再做后置过滤，不仅会让无权片段在中间环节留下泄露隐患，还会把本就不多的候选集裁得所剩无几。我们在 **GEO** 项目里同时在上下文组装前对最终选中的分块再做一次 **二次 ACL 复核**，形成纵深防御。
 
 ### 2. 查询理解与上下文指代消解
 
@@ -194,11 +201,24 @@ export const ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST: BlogPostRecord = {
 - **分支一（BM25 词法检索）**：抓准错误码、产品型号、合同号和专有名词。
 - **分支二（稠密向量检索）**：理解同义改写、跨语言表达和意图泛化。
 
-两路各自取回 Top-K（例如各 50 条）后，进入融合服务。**不要直接把余弦相似度（[-1, 1]）和 BM25 得分（无上界）相加**，推荐使用 **RRF（Reciprocal Rank Fusion）**：
+两路各自取回 Top-K（例如各 50 条）后，进入融合服务。**不要直接把余弦相似度（[-1, 1]）和 BM25 得分（无上界）相加**，推荐使用 **[[rrf|RRF（Reciprocal Rank Fusion）]]**：
 
 ` + "`RRF_score(d) = Σ 1 / (k + rank_i(d))`" + `（通常 ` + "`k = 60`" + `）
 
 RRF 只看每路的名次序号，无需校准分数量纲，去重后即可稳定合并出 Top-N（例如 40–100 条）候选。
+
+### 3.5 在线延迟预算：钱和时间到底花在哪
+
+很多团队一加上「查询改写 + HyDE + 双路检索 + 重排」，发现首字延迟直接飙到 3 秒以上。上线前建议把端到端耗时拆成一张预算表，按业务 SLA 做取舍：
+
+| 在线阶段 | 典型耗时参考 | 优化杠杆 |
+| :--- | :--- | :--- |
+| 网关鉴权与 ACL 拉取 | 10–25 ms | 短期权限上下文按 \`user_id\` 缓存 60 秒（权限变更主动失效） |
+| 指代消解 / HyDE 改写 | 0–300 ms | 单轮明确问题直接跳过 LLM 改写，仅多轮追问触发 |
+| BM25 + 向量并行检索 | 30–60 ms | 严控分片数与过滤字段索引（\`tenant_id\` / \`acl\` 建 Payload 索引） |
+| RRF 融合去重 | < 2 ms | 纯内存排名计算，基本无开销 |
+| Cross-Encoder 精排 | 80–160 ms | 送入重排的 Top-N 控制在 30–50 条，别把 200 条全送进去 |
+| 上下文组装与首字生成 | 300–500 ms | 流式输出 + [[context-engineering]] 预算裁剪 |
 
 ### 4. Cross-Encoder 重排与上下文组装
 
