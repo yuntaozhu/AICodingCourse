@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" width="100%" role="img" aria-label="ReAct 循环：思考、行动、观察">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+  <rect width="820" height="250" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="410" y="34" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0f172a">ReAct 循环：单 Agent 出现过载预警时的第一步修复方案</text>
+
+  <!-- Step 1: 思考 -->
+  <rect x="70" y="64" width="180" height="72" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="160" y="96" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a">1. 思考（Reason）</text>
+  <text x="160" y="118" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#475569">拆解当前缺口，决定下一步</text>
+
+  <line x1="250" y1="100" x2="314" y2="100" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: 行动 -->
+  <rect x="320" y="64" width="180" height="72" rx="10" fill="#dbeafe" stroke="#0284c7" stroke-width="2"/>
+  <text x="410" y="96" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0c4a6e">2. 行动（Act）</text>
+  <text x="410" y="118" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#0369a1">调用受控工具或 MCP</text>
+
+  <line x1="500" y1="100" x2="564" y2="100" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: 观察 -->
+  <rect x="570" y="64" width="180" height="72" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="660" y="96" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a">3. 观察（Observe）</text>
+  <text x="660" y="118" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#475569">读取工具返回并核验事实</text>
+
+  <!-- Loop back arrow -->
+  <path d="M 660 136 L 660 174 L 160 174 L 160 142" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-blue)"/>
+  <rect x="275" y="159" width="270" height="28" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="410" y="177" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#1e40af">未满足条件则继续下一轮</text>
+
+  <!-- Stop condition -->
+  <text x="410" y="224" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">退出条件：找到可靠答案 / 达到最大步数上限 / 遇到不可恢复错误中止</text>
+</svg>

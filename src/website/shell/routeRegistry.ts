@@ -7,7 +7,9 @@ export type WebsitePageRoute =
   | "cases"
   | "teens"
   | "teams"
-  | "colophon";
+  | "colophon"
+  | "concepts"
+  | "packs";
 
 export type WebsiteViewMode =
   | "website"
@@ -18,7 +20,9 @@ export type WebsiteViewMode =
   | "cases"
   | "teens"
   | "teams"
-  | "colophon";
+  | "colophon"
+  | "concepts"
+  | "packs";
 
 export type AppViewMode = WebsiteViewMode | "workspace" | "slides";
 
@@ -43,6 +47,7 @@ export interface DetectedRoute {
   mode: AppViewMode;
   blogSlug?: string;
   blogPreview?: boolean;
+  conceptSlug?: string;
   courseSlug?: string;
   organContext?: { organ?: string; course?: string; mode?: string };
   workspace?: WorkspaceRouteState;
@@ -117,6 +122,8 @@ export const WEBSITE_PAGE_PATHS: Record<WebsitePageRoute, string> = {
   teens: "/teens",
   teams: "/teams",
   colophon: "/colophon",
+  concepts: "/concepts",
+  packs: "/packs",
 };
 
 /** Persist Hub filter query (`type/kind/q/series/tag`) across detail/colophon round-trips. */
@@ -147,6 +154,8 @@ const PREFIX_ROUTE_RULES: Array<{ prefix: string; mode: WebsiteViewMode }> = [
   { prefix: "/teens", mode: "teens" },
   { prefix: "/teams", mode: "teams" },
   { prefix: "/colophon", mode: "colophon" },
+  { prefix: "/concepts", mode: "concepts" },
+  { prefix: "/packs", mode: "packs" },
 ];
 
 export function buildWebsitePath(page: WebsitePageRoute): string {
@@ -201,6 +210,18 @@ export function detectInitialRoute(): DetectedRoute {
 
   if (path === "/colophon" || path === "/colophon/") {
     return { mode: "colophon" };
+  }
+
+  if (path.startsWith("/concepts/")) {
+    const slug = decodeURIComponent(path.slice("/concepts/".length).replace(/\/+$/, ""));
+    return { mode: "concepts", conceptSlug: slug || undefined };
+  }
+  if (path === "/concepts" || path === "/concepts/") {
+    return { mode: "concepts" };
+  }
+
+  if (path.startsWith("/packs/") || path === "/packs") {
+    return { mode: "packs" };
   }
 
   const matchedPrefix = PREFIX_ROUTE_RULES.find((rule) => path.startsWith(rule.prefix));

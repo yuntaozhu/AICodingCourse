@@ -1,4 +1,5 @@
 import { getLabModel } from "../../content/lab/registry.ts";
+import { BLOG_CONCEPTS } from "../../data/blogConcepts.ts";
 import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "../../data/blogPosts.ts";
 import { autoEnrichPostSeoAndGeo } from "../../data/blogSeoAndImport.ts";
 import { CATALOG_COURSES } from "../../data/coursesCatalogData.ts";
@@ -60,19 +61,37 @@ export function buildRobotsTxt(baseUrl: string): string {
     "Disallow: /api/",
     "Disallow: /app",
   ];
-  const aiBots = [
-    "GPTBot",
+  const citationBots = [
     "OAI-SearchBot",
-    "ClaudeBot",
+    "ChatGPT-User",
+    "Claude-User",
     "PerplexityBot",
+    "Perplexity-User",
+    "GPTBot",
+    "ClaudeBot",
     "Google-Extended",
-    "Bytespider",
   ];
+  const bulkScrapers = ["Bytespider", "CCBot"];
   return [
     "User-agent: *",
     ...sharedAllows,
     "",
-    ...aiBots.flatMap((bot) => [`User-agent: ${bot}`, "Allow: /", "Disallow: /api/", "Disallow: /app", ""]),
+    ...citationBots.flatMap((bot) => [
+      `User-agent: ${bot}`,
+      "Allow: /",
+      "Disallow: /api/",
+      "Disallow: /app",
+      "",
+    ]),
+    ...bulkScrapers.flatMap((bot) => [
+      `User-agent: ${bot}`,
+      "Allow: /blog",
+      "Disallow: /llms-full.txt",
+      "Disallow: /api/",
+      "Disallow: /app",
+      "Crawl-delay: 10",
+      "",
+    ]),
     `Sitemap: ${cleanBase}/sitemap.xml`,
     "",
   ].join("\n");
@@ -92,7 +111,14 @@ export function buildLlmsTxt(baseUrl: string, posts: BlogPostRecord[]): string {
     `- [课程目录](${cleanBase}/courses)`,
     `- [专栏](${cleanBase}/blog)`,
     `- [方法与溯源](${cleanBase}/colophon)`,
+    `- [核心概念词库](${cleanBase}/concepts)`,
+    `- [可挂载经验包](${cleanBase}/packs)`,
     `- [RSS](${cleanBase}/rss.xml)`,
+    "",
+    "## Concepts (DefinedTerm 永久锚点)",
+    ...BLOG_CONCEPTS.map(
+      (c) => `- [${c.term}](${cleanBase}/concepts/${encodeURIComponent(c.slug)}): ${c.summary}`
+    ),
     "",
     "## Courses (专题实战课程)",
     ...CATALOG_COURSES.map(
@@ -163,6 +189,8 @@ export function buildSitemapXml(baseUrl: string, posts: BlogPostRecord[]): strin
     { loc: `${cleanBase}/teens`, lastmod: today, changefreq: "monthly", priority: "0.7" },
     { loc: `${cleanBase}/teams`, lastmod: today, changefreq: "monthly", priority: "0.7" },
     { loc: `${cleanBase}/colophon`, lastmod: today, changefreq: "monthly", priority: "0.65" },
+    { loc: `${cleanBase}/concepts`, lastmod: today, changefreq: "weekly", priority: "0.7" },
+    { loc: `${cleanBase}/packs`, lastmod: today, changefreq: "weekly", priority: "0.7" },
     { loc: `${cleanBase}/llms.txt`, lastmod: today, changefreq: "weekly", priority: "0.6" },
   ];
 
@@ -181,7 +209,14 @@ export function buildSitemapXml(baseUrl: string, posts: BlogPostRecord[]): strin
     priority: "0.85",
   }));
 
-  const entries = [...staticUrls, ...courseUrls, ...postUrls]
+  const conceptUrls = BLOG_CONCEPTS.map((c) => ({
+    loc: `${cleanBase}/concepts/${encodeURIComponent(c.slug)}`,
+    lastmod: today,
+    changefreq: "monthly",
+    priority: "0.7",
+  }));
+
+  const entries = [...staticUrls, ...courseUrls, ...postUrls, ...conceptUrls]
     .map(
       (u) =>
         `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${escapeXml(u.lastmod)}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`

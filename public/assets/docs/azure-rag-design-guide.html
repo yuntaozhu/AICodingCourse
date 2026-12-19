@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design and develop a RAG solution · 原文归档</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 860px; margin: 36px auto; padding: 0 20px; color: #0f172a; line-height: 1.75; }
+    .source-banner { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 28px; font-size: 14px; }
+    .source-banner a { color: #0369a1; text-decoration: none; font-weight: 600; }
+    img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin: 12px 0; }
+    pre, code { background: #f8fafc; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.9em; }
+    pre { padding: 12px; overflow: auto; border: 1px solid #e2e8f0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="source-banner"><strong>一手原文归档</strong> · <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide" target="_blank" rel="noreferrer noopener">查看线上原版 →</a></div>
+  
+<p aria-hidden="true" class="visually-hidden">
+						Documentation index: https://learn.microsoft.com/llms.txt
+					</p>
+<div class="content-header default-focus border-bottom-none" data-bi-name="content-header" id="ms--content-header">
+<div class="content-header-controls margin-xxs margin-inline-sm-tablet">
+<button aria-haspopup="true" class="contents-button button button-sm margin-right-xxs" data-bi-name="contents-expand" data-contents-button="" type="button">
+<span aria-hidden="true" class="icon"><span class="docon docon-menu"></span></span>
+<span class="contents-expand-title"> Table of contents </span>
+</button>
+<button aria-controls="action-panel" class="ap-collapse-behavior ap-expanded button button-sm" data-bi-name="ap-collapse" type="button">
+<span aria-hidden="true" class="icon"><span class="docon docon-exit-mode"></span></span>
+<span>Exit editor mode</span>
+</button>
+</div>
+</div>
+<div aria-label="Action Panel" class="action-panel" id="action-panel" role="region" tabindex="-1"></div>
+<div class="reading-width margin-inline-auto layout-padding padding-top-none padding-top-sm-tablet padding-bottom-sm" data-main-column="">
+<div>
+<div class="background-color-body margin-bottom-xs display-none-print" id="article-header">
+<div class="display-flex align-items-center justify-content-space-between">
+<details class="popover popover-left" data-for="article-header-breadcrumbs" id="article-header-breadcrumbs-overflow-popover">
+<summary aria-label="All breadcrumbs" class="button button-clear button-primary button-sm inner-focus">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-more"></span>
+</span>
+</summary>
+<div class="popover-content" id="article-header-breadcrumbs-overflow"></div>
+</details>
+<bread-crumbs aria-label="Breadcrumbs" class="overflow-hidden flex-grow-1 margin-right-sm margin-right-md-tablet margin-right-lg-desktop margin-left-negative-xxs padding-left-xxs" data-test-id="article-header-breadcrumbs" id="article-header-breadcrumbs" role="group"></bread-crumbs>
+<div class="opacity-none margin-left-auto display-flex flex-wrap-no-wrap align-items-stretch" id="article-header-page-actions">
+<button aria-expanded="false" aria-label="Ask Learn" class="button button-sm border-none inner-focus display-none-tablet flex-shrink-0" data-ask-learn-modal-entry="" data-bi-name="ask-learn-assistant-entry" data-test-id="ask-learn-assistant-modal-entry-mobile" hidden="" style="min-width: max-content;" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+</span>
+</button>
+<button aria-expanded="false" class="button button-sm display-none display-inline-flex-tablet display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn" data-ask-learn-modal-entry="" data-bi-name="ask-learn-assistant-entry" data-test-id="ask-learn-assistant-modal-entry-tablet" hidden="" style="min-width: max-content;" type="button">
+<span aria-hidden="true" class="icon font-size-lg">
+<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+</span>
+<span>Ask Learn</span>
+</button>
+<button aria-controls="ask-learn-flyout" aria-expanded="false" class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn" data-ask-learn-flyout-entry="" data-bi-name="ask-learn-assistant-entry" data-flyout-button="toggle" data-test-id="ask-learn-assistant-flyout-entry" hidden="" style="min-width: max-content;" type="button">
+<span aria-hidden="true" class="icon font-size-lg">
+<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+</span>
+<span>Ask Learn</span>
+</button>
+<details class="popover popover-right" id="article-header-page-actions-overflow">
+<summary aria-expanded="false" aria-label="More actions" class="justify-content-flex-start button button-clear button-sm button-primary inner-focus" title="More actions">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-more-vertical"></span>
+</span>
+</summary>
+<div class="popover-content">
+<button class="button button-clear button-sm button-block justify-content-flex-start text-align-left inner-focus display-none display-inline-flex-tablet" data-bi-name="focus-mode-entry" data-focus-mode="" data-page-action-item="overflow-all" data-popover-close="" id="ms--focus-mode-button" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-glasses"></span>
+</span>
+<span>Reading mode</span>
+</button>
+<button class="display-block-layout-menu-collapsed button-block button-sm inner-focus button button-clear display-none-tablet justify-content-flex-start text-align-left" data-bi-name="contents-expand" data-contents-button="" data-page-action-item="overflow-mobile" data-popover-close="" type="button">
+<span aria-hidden="true" class="icon"><span class="docon docon-editor-list-bullet"></span></span>
+<span class="contents-expand-title">Table of contents</span>
+</button>
+<a class="button-sm inner-focus button button-clear button-block justify-content-flex-start text-align-left" data-bi-name="language-toggle" data-check-hidden="true" data-page-action-item="overflow-all" data-read-in-link="" hidden="" href="#" id="lang-link-overflow">
+<span aria-hidden="true" class="icon" data-read-in-link-icon="">
+<span class="docon docon-locale-globe"></span>
+</span>
+<span data-read-in-link-text="">Read in English</span>
+</a>
+<button class="collection button button-clear button-sm button-block justify-content-flex-start text-align-left inner-focus" data-bi-name="collection" data-check-hidden="true" data-list-type="collection" data-page-action-item="overflow-all" data-popover-close="" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-circle-addition"></span>
+</span>
+<span class="collection-status">Add</span>
+</button>
+<button class="collection button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus" data-bi-name="plan" data-check-hidden="true" data-list-type="plan" data-page-action-item="overflow-all" data-popover-close="" hidden="" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-circle-addition"></span>
+</span>
+<span class="plan-status">Add to Plans</span>
+</button>
+<a class="button button-clear button-block button-sm inner-focus justify-content-flex-start text-align-left text-decoration-none" data-bi-name="edit" data-check-hidden="true" data-contenteditbtn="" data-original_content_git_url="https://github.com/MicrosoftDocs/architecture-center-pr/blob/live/docs/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide.md" data-original_content_git_url_template="{repo}/blob/{branch}/docs/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide.md" data-page-action-item="overflow-all" data-pr_branch="" data-pr_repo="" href="https://github.com/microsoftdocs/architecture-center/blob/main/docs/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide.md">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-edit-outline"></span>
+</span>
+<span>Edit</span>
+</a>
+<hr class="margin-block-xxs"/>
+<button class="button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus" data-bi-name="copy-markdown" data-check-hidden="true" data-copy-markdown="" data-copy-state="idle" data-page-action-item="overflow-all" type="button">
+<span aria-hidden="true" class="icon color-primary">
+<span class="docon docon-code-lang" data-show-when="idle"></span>
+<span class="loader" data-show-when="loading" hidden=""></span>
+<span class="docon docon-check-mark" data-show-when="success" hidden=""></span>
+</span>
+<span>Copy Markdown</span>
+</button>
+<button class="button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus" data-bi-name="print" data-check-hidden="true" data-page-action-item="overflow-all" data-popover-close="" data-print-page="" type="button">
+<span aria-hidden="true" class="icon color-primary">
+<span class="docon docon-print"></span>
+</span>
+<span>Print</span>
+</button>
+</div>
+</details>
+</div>
+</div>
+</div>
+<!-- privateUnauthorizedTemplate is hidden by default -->
+<div data-bi-name="permission-content-unauthorized-private" hidden="" unauthorized-private-section="">
+<hr class="hr margin-top-xs margin-bottom-sm"/>
+<div class="notification notification-info">
+<div class="notification-content">
+<p class="margin-top-none notification-title">
+<span aria-hidden="true" class="icon"><span class="docon docon-exclamation-circle-solid"></span></span>
+<span>Note</span>
+</p>
+<p class="margin-top-none authentication-determined not-authenticated">
+						Access to this page requires authorization. You can try <a class="docs-sign-in" data-bi-name="permission-content-sign-in" href="#">signing in</a> or <a class="docs-change-directory" data-bi-name="permisson-content-change-directory">changing directories</a>.
+					</p>
+<p class="margin-top-none authentication-determined authenticated">
+						Access to this page requires authorization. You can try <a class="docs-change-directory" data-bi-name="permisson-content-change-directory">changing directories</a>.
+					</p>
+</div>
+</div>
+</div>
+<div class="content"><h1 id="design-and-develop-a-rag-solution">Design and develop a RAG solution</h1></div>
+<div class="page-metadata-container display-flex gap-xxs justify-content-space-between align-items-center flex-wrap-wrap" data-bi-name="article-metadata" data-test-id="article-metadata" id="article-metadata">
+<div class="margin-block-xxs display-none display-none-print" data-hide-on-archived="" hidden="" id="user-feedback">
+<button class="button button-sm button-clear button-primary display-none" data-bi-name="user-feedback-button" data-test-id="conceptual-feedback-button" data-user-feedback-button="" hidden="" id="user-feedback-button" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-like"></span>
+</span>
+<span>Feedback</span>
+</button>
+</div>
+</div>
+<div class="display-none-print" data-id="ai-summary">
+<div class="margin-top-xs display-flex align-items-center" id="ms--ai-summary-cta">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-sparkle-fill gradient-text-vivid"></span>
+</span>
+<button class="tag tag-sm tag-suggestion margin-left-xxs" data-an="ai-summary" data-bi-name="ai-summary-cta" data-test-id="ai-summary-cta" id="ms--ai-summary" type="button">
+<span class="ai-summary-cta-text">
+						Summarize this article for me
+					</span>
+</button>
+</div>
+<!-- Slot where the client will render the summary card after the user clicks the CTA -->
+<div class="margin-top-xs" id="ms--ai-summary-header"></div>
+</div>
+
+<div class="content"><p>The retrieval-augmented generation (RAG) pattern is an industry-standard approach to building applications that use language models to process specific or proprietary data that the model doesn't already know. The architecture is straightforward, but designing, experimenting with, and evaluating RAG solutions that fit into this architecture involve many complex considerations that benefit from a rigorous, scientific approach.</p>
+<p>This article is the introduction of a series. Each article in the series covers a specific phase in RAG solution design.</p>
+<p>The other articles in this series cover the following considerations:</p>
+<ul>
+<li>How to determine which test media and queries to use during evaluation</li>
+<li>How to choose a chunking strategy</li>
+<li>How to determine which chunks you should enrich and how to enrich them</li>
+<li>How to choose the right embedding model</li>
+<li>How to configure the search index</li>
+<li>How to determine which searches, like vector, full text, hybrid, and manual multiple searches, that you should run</li>
+<li>How to evaluate each step</li>
+<li>When to consider agentic RAG and how to implement it</li>
+</ul>
+<h2 id="rag-architecture">RAG architecture</h2>
+<p><a data-linktype="relative-path" href="_images/rag-high-level-architecture.svg#lightbox">
+<img alt="Diagram that shows the high-level architecture of a RAG solution, including the request flow and the data pipeline." data-linktype="relative-path" src="_images/rag-high-level-architecture.svg"/>
+</a>
+</p>
+<h3 id="rag-application-flow">RAG application flow</h3>
+<p>The following workflow describes a high-level flow for a RAG application.</p>
+<ol>
+<li>The user issues a query in an intelligent application user interface.</li>
+<li>The intelligent application makes an API call to an orchestrator. You can implement the orchestrator with tools or platforms like the Microsoft Agent Framework, Semantic Kernel, Azure AI Agent service, or LangChain.</li>
+<li>The orchestrator determines which search to run on Foundry IQ (Azure AI Search) and issues the query.</li>
+<li>The orchestrator packages the top <em>N</em> results from the query. It packages the top results and the query as context within a prompt and sends the prompt to the language model. The orchestrator returns the response to the intelligent application for the user to read.</li>
+</ol>
+<h3 id="rag-data-pipeline-flow">RAG data pipeline flow</h3>
+<p>The following workflow describes a high-level flow for a data pipeline that supplies grounding data for a RAG application.</p>
+<ol>
+<li>Documents or other media are either pushed or pulled into a data pipeline.</li>
+<li>The data pipeline processes each media file individually by completing the following steps:
+<ol>
+<li>Chunking: Breaks down the media file into semantically relevant parts that ideally have a single idea or concept.</li>
+<li>Enrich chunks: Adds metadata fields that the pipeline creates based on the content in the chunks. The data pipeline categorizes the metadata into discrete fields, such as title, summary, and keywords.</li>
+<li>Embed chunks: Uses an embedding model to vectorize the chunk and any other metadata fields that are used for vector searches.</li>
+<li>Persist chunks: Stores the chunks in the search index.</li>
+</ol>
+</li>
+</ol>
+<h2 id="standard-rag-vs-agentic-rag">Standard RAG vs. agentic RAG</h2>
+<p>This article describes an architecture that represents a standard RAG pipeline. The orchestrator follows a fixed sequence. It accepts a user query, runs a search, assembles context, and calls the language model. The orchestrator doesn't decide <em>whether</em> to search, <em>which</em> indexes to query, or <em>how many</em> retrieval steps to take. You make these decisions when you design the solution.</p>
+<p>Standard RAG works well for queries that map to a single search against a single index. But some scenarios, such as multistep reasoning, dynamic source selection, query decomposition at runtime, and combining retrieval with actions, exceed what a fixed pipeline can handle. In these cases, consider <a data-linktype="relative-path" href="rag-agentic">agentic RAG</a>. In agentic RAG, an AI agent treats retrieval as a tool that it can invoke on demand.</p>
+<h2 id="rag-design-and-evaluation-considerations">RAG design and evaluation considerations</h2>
+<p>You must make various implementation decisions as you design your RAG solution. The following diagram illustrates some of the questions you should ask when you make those decisions.</p>
+<p><a data-linktype="relative-path" href="_images/rag-high-level-architecture-questions.svg#lightbox">
+<img alt="Diagram that shows the high-level architecture of a RAG solution, including the questions that you should ask as you design the solution." data-linktype="relative-path" src="_images/rag-high-level-architecture-questions.svg"/>
+</a>
+</p>
+<p>The following list provides a brief description of what you should do during each phase of RAG solution development.</p>
+<ul>
+<li><p>During the <a data-linktype="relative-path" href="rag-preparation-phase">preparation phase</a>, you should:</p>
+<ul>
+<li><strong>Determine the solution domain.</strong> Clearly define the business requirements for the RAG solution.</li>
+<li><strong>Gather representative test media.</strong> Gather test media files for your RAG solution that are representative of your overall collection.</li>
+<li><strong>Gather test queries.</strong> Gather information and test queries and generate synthetic queries and queries that your media files don't cover.</li>
+</ul>
+</li>
+<li><p>During the <a data-linktype="relative-path" href="rag-chunking-phase">chunking phase</a>, you should:</p>
+<ul>
+<li><strong>Understand chunking economics.</strong> Understand which factors to consider as you evaluate the overall cost of your chunking solution for your media collection.</li>
+<li><strong>Perform media analysis.</strong> Ask the following questions to help you make decisions when you analyze a media file type:
+<ul>
+<li>What content in the media file do you want to ignore or exclude?</li>
+<li>What content do you want to capture in chunks?</li>
+<li>How do you want to chunk that content?</li>
+</ul>
+</li>
+<li><strong>Understand chunking approaches.</strong> Understand the different approaches to chunking, including sentence-based, fixed-size, and custom approaches or by using language model augmentation, document layout analysis, and machine learning models.</li>
+<li><strong>Understand how file structure affects chunking.</strong> Choose a chunking approach based on the degree of structure that the media file has.</li>
+</ul>
+</li>
+<li><p>During the <a data-linktype="relative-path" href="rag-enrichment-phase">chunk enrichment phase</a>, you should:</p>
+<ul>
+<li><strong>Clean chunks.</strong> Implement cleaning approaches to eliminate differences that don't affect the meaning of the content. This method supports closeness matches.</li>
+<li><strong>Augment chunks.</strong> Consider augmenting your chunk data with common metadata fields and understand their potential uses in search. Learn about commonly used tools or techniques for generating metadata content.</li>
+</ul>
+</li>
+<li><p>During the <a data-linktype="relative-path" href="rag-generate-embeddings">embedding phase</a>, you should:</p>
+<ul>
+<li><strong>Understand the importance of the embedding model.</strong> An embedding model can significantly affect the relevancy of your vector search results.</li>
+<li><strong>Choose the right embedding model for your use case.</strong></li>
+<li><strong>Evaluate embedding models.</strong> Evaluate embedding models by visualizing embeddings and calculating embedding distances.</li>
+</ul>
+</li>
+<li><p>During the <a data-linktype="relative-path" href="rag-information-retrieval">information retrieval phase</a>, you should:</p>
+<ul>
+<li><strong>Create a search index.</strong> Apply the appropriate vector search configurations to your vector fields.</li>
+<li><strong>Understand search options.</strong> Consider the different types of searches, including vector, full-text, hybrid, and manual multiple searches. Learn about how to split a query into subqueries and filter queries.</li>
+<li><strong>Evaluate searches.</strong> Use retrieval evaluation methods to evaluate your search solution.</li>
+</ul>
+</li>
+<li><p>During the <a data-linktype="relative-path" href="rag-llm-evaluation-phase">language model end-to-end evaluation phase</a>, you should:</p>
+<ul>
+<li><strong>Understand language model evaluation metrics.</strong> There are several metrics, including groundedness, completeness, utilization, and relevancy, that you can use to evaluate the language model's response.</li>
+<li><strong>Understand similarity and evaluation metrics.</strong> You can use similarity and evaluation metrics to evaluate your RAG solution.</li>
+<li><strong>Understand the importance of documentation, reporting, and aggregation.</strong> Document the hyperparameters and the evaluation results. Aggregate the results from multiple queries and visualize the results.</li>
+<li><strong>Use the RAG experiment accelerator.</strong> Use the <a data-linktype="external" href="https://github.com/microsoft/rag-experiment-accelerator">RAG experiment accelerator GitHub repository</a> to help your team find the best strategies for RAG implementation by running multiple experiments, persisting, and evaluating the results.</li>
+</ul>
+</li>
+</ul>
+<h2 id="structured-approach">Structured approach</h2>
+<p>Because of the number of steps and variables, it's important that you follow a structured evaluation process for your RAG solution. Evaluate the results of each step and make changes based on your requirements. You should evaluate each step independently for optimization, but remember that the end result is what your customers experience. Make sure that you understand all of the steps in this process before you determine your own acceptance criteria for each step.</p>
+<h2 id="contributors">Contributors</h2>
+<p><em>Microsoft maintains this article. The following contributors wrote this article.</em></p>
+<p>Principal authors:</p>
+<ul>
+<li><a data-linktype="external" href="https://www.linkedin.com/in/harsha-vardhan-annapureddy/">Harsha Vardhan Annapureddy</a> | Senior Data Scientist</li>
+<li><a data-linktype="external" href="https://www.linkedin.com/in/prabaldeb/">Prabal Deb</a> | Principal Software Engineer</li>
+<li><a data-linktype="external" href="https://www.linkedin.com/in/anish-ganguli/">Anish Ganguli</a> | Senior Data Scientist</li>
+<li><a data-linktype="external" href="https://www.linkedin.com/in/chadkittel/">Chad Kittel</a> | Principal Software Engineer - Azure Patterns &amp; Practices</li>
+<li><a data-linktype="external" href="https://www.linkedin.com/in/clayton-siemens-3514896/">Clayton Siemens</a> | Principal Content Developer - Azure Patterns &amp; Practices</li>
+<li><a data-linktype="external" href="https://www.linkedin.com/in/junwen-wu-85083a3/">Junwen Wu</a> | Principal Data Scientist</li>
+</ul>
+<p><em>To see nonpublic LinkedIn profiles, sign in to LinkedIn.</em></p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a data-linktype="absolute-path" href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Retrieval Augmented Generation (RAG) in Foundry IQ</a></li>
+<li><a data-linktype="absolute-path" href="https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/retrieval-augmented-generation">Retrieval augmented generation and indexes</a></li>
+<li><a data-linktype="relative-path" href="rag-agentic">Agentic RAG</a></li>
+</ul>
+<h2 id="related-resources">Related resources</h2>
+<div class="nextstepaction">
+<p><a data-linktype="relative-path" href="rag-preparation-phase">Preparation phase</a></p>
+</div>
+</div>
+<div class="margin-block-xs" data-bi-name="inline-notification" id="ms--inline-notifications"></div>
+<div aria-atomic="true" aria-live="assertive" aria-relevant="additions" class="visually-hidden" id="assertive-live-region" role="alert"></div>
+<div aria-atomic="true" aria-live="polite" aria-relevant="additions" class="visually-hidden" id="polite-live-region" role="status"></div>
+<!-- feedback section -->
+<section class="font-size-sm margin-top-md display-none-print display-none-desktop" data-bi-name="site-feedback-section" data-test-id="site-user-feedback-footer" id="site-user-feedback-footer">
+<hr class="hr"/>
+<h2 class="title is-3" id="ms--feedback">Feedback</h2>
+<div class="display-flex flex-wrap-wrap align-items-center">
+<p class="font-weight-semibold margin-xxs margin-left-none">
+					Was this page helpful?
+				</p>
+<div class="buttons">
+<button aria-pressed="false" class="thumb-rating-button like button button-primary button-sm" data-bi-name="button-rating-yes" data-binary-rating-response="rating-yes" data-test-id="footer-rating-yes" title="This article is helpful" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-like"></span>
+</span>
+<span>Yes</span>
+</button>
+<button aria-pressed="false" class="thumb-rating-button dislike button button-primary button-sm" data-bi-name="button-rating-no" data-binary-rating-response="rating-no" data-test-id="footer-rating-no" hidden="" id="standard-rating-no-button" title="This article is not helpful" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-dislike"></span>
+</span>
+<span>No</span>
+</button>
+<details class="popover popover-top" data-test-id="footer-feedback-popover" id="mobile-help-popover">
+<summary aria-pressed="false" class="thumb-rating-button dislike button button-primary button-sm" data-bi-an="feedback-unhelpful-popover" data-bi-name="button-rating-no" data-binary-rating-response="rating-no" data-test-id="details-footer-rating-no" title="This article is not helpful">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-dislike"></span>
+</span>
+<span>No</span>
+</summary>
+<div aria-describedby="popover-description" aria-labelledby="popover-heading" class="popover-content width-200 width-300-tablet" role="dialog">
+<p class="font-size-lg margin-bottom-xxs font-weight-semibold" id="popover-heading">
+								Need help with this topic?
+							</p>
+<p class="font-size-sm margin-bottom-xs" id="popover-description">
+								Want to try using Ask Learn to clarify or guide you through this topic?
+							</p>
+<div class="buttons flex-direction-row flex-wrap justify-content-center gap-xxs">
+<div>
+<button aria-expanded="false" aria-label="Ask Learn" class="button button-sm border inner-focus display-none margin-right-xxs" data-ask-learn-modal-entry-feedback="" data-bi-an="feedback-unhelpful-popover" data-bi-name="ask-learn-assistant-entry-troubleshoot" data-test-id="ask-learn-assistant-modal-entry-mobile-feedback" hidden="" style="min-width: max-content;" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+</span>
+</button>
+<button aria-expanded="false" class="button button-sm display-inline-flex display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn margin-right-xxs" data-ask-learn-modal-entry-feedback="" data-bi-an="feedback-unhelpful-popover" data-bi-name="ask-learn-assistant-entry-troubleshoot" data-test-id="ask-learn-assistant-modal-entry-tablet-feedback" hidden="" style="min-width: max-content;" type="button">
+<span aria-hidden="true" class="icon font-size-lg">
+<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+</span>
+<span>Ask Learn</span>
+</button>
+<button aria-controls="ask-learn-flyout" aria-expanded="false" class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn margin-right-xxs" data-ask-learn-flyout-entry-show-only="" data-bi-an="feedback-unhelpful-popover" data-bi-name="ask-learn-assistant-entry-troubleshoot" data-flyout-button="toggle" data-test-id="ask-learn-assistant-flyout-entry-feedback" hidden="" style="min-width: max-content;" type="button">
+<span aria-hidden="true" class="icon font-size-lg">
+<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+</span>
+<span>Ask Learn</span>
+</button>
+</div>
+<button class="button button-sm margin-right-xxs" data-bi-an="feedback-unhelpful-popover" data-bi-name="feedback-suggest" data-help-option="suggest-fix" data-test-id="suggest-fix" type="button">
+<span aria-hidden="true" class="icon">
+<span class="docon docon-feedback"></span>
+</span>
+<span> Suggest a fix? </span>
+</button>
+</div>
+</div>
+</details>
+</div>
+</div>
+</section>
+<!-- end feedback section -->
+</div>
+<div class="display-none-print" id="ms--additional-resources-mobile">
+<hr class="hr" hidden=""/>
+<h2 class="title is-3" hidden="" id="ms--additional-resources-mobile-heading">
+				Additional resources
+			</h2>
+<section class="" data-bi-name="recommendations" hidden="" id="right-rail-recommendations-mobile"></section>
+<section class="" data-bi-name="learning-resource-card" hidden="" id="right-rail-training-mobile"></section>
+<section class="" data-bi-name="events-card" hidden="" id="right-rail-events-mobile"></section>
+</div>
+<div class="page-metadata-container" data-bi-name="article-metadata-footer" data-test-id="article-metadata-footer" id="article-metadata-footer">
+<hr class="hr"/>
+<ul class="metadata page-metadata" data-bi-name="page info" dir="ltr" lang="en-us">
+<li class="visibility-hidden-visual-diff">
+<span class="badge badge-sm text-wrap-pretty">
+<span>Last updated on <local-time class="is-invisible" data-article-date-source="calculated" datetime="2026-06-30T17:35:00.000Z" format="twoDigitNumeric">
+		2026-06-30
+	</local-time></span>
+</span>
+</li>
+</ul>
+</div>
+</div>
+
+</body>
+</html>

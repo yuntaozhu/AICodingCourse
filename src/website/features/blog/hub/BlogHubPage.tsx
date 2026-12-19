@@ -43,6 +43,7 @@ export default function BlogHubPage() {
     openBlogPost: onOpenBlogPost,
     enterWorkspace: onEnterWorkspace,
     enterPersonalVault,
+    navigatePage,
   } = useWebsiteActions();
   const { session } = useAuth();
   const isStaff = Boolean(session?.isAdmin || session?.isInstructorOrTa);
@@ -332,6 +333,20 @@ export default function BlogHubPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigatePage("packs")}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                可挂载经验包
+              </button>
+              <button
+                type="button"
+                onClick={() => navigatePage("concepts")}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                概念词库
+              </button>
               <button
                 type="button"
                 onClick={() => enterPersonalVault()}

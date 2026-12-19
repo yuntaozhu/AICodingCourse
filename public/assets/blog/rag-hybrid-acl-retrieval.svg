@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="100%" role="img" aria-label="权限感知混合检索、RRF 融合重排与有据生成">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="860" height="320" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="430" y="34" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0f172a">阶段二：权限前置过滤、双路混合检索与有据生成（在线请求路径）</text>
+
+  <!-- Step 1: 入口与权限 -->
+  <rect x="28" y="64" width="150" height="148" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="103" y="96" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">A/C. 鉴权与 ACL 预编译</text>
+  <text x="103" y="122" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#991b1b">解析 user / tenant / role</text>
+  <text x="103" y="142" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#991b1b">下推过滤条件到检索层</text>
+  <text x="103" y="172" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700" fill="#7f1d1d">未授权分块绝不出库</text>
+
+  <!-- Split arrows -->
+  <line x1="178" y1="112" x2="218" y2="92" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="178" y1="164" x2="218" y2="184" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Branch 1: BM25 -->
+  <rect x="224" y="60" width="166" height="68" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="307" y="88" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#78350f">D1. BM25 词法检索</text>
+  <text x="307" y="110" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#92400e">精准命中错误码 / 型号 / 专有名词</text>
+
+  <!-- Branch 2: Dense -->
+  <rect x="224" y="148" width="166" height="68" rx="8" fill="#dbeafe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="307" y="176" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#0c4a6e">D2. 稠密向量检索</text>
+  <text x="307" y="198" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#0369a1">语义泛化 / 同义改写理解</text>
+
+  <!-- Merge arrows -->
+  <line x1="390" y1="94" x2="424" y2="122" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="390" y1="182" x2="424" y2="154" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: RRF + Rerank -->
+  <rect x="430" y="64" width="164" height="148" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="512" y="94" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#0f172a">E/F. RRF 融合与重排</text>
+  <text x="512" y="120" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#0369a1">score = Σ 1 / (k + rank)</text>
+  <text x="512" y="144" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#475569">Cross-Encoder 精排</text>
+  <text x="512" y="164" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#475569">Top-N(40~100) → Top-K(5~10)</text>
+  <text x="512" y="190" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#0f172a">高相关放上下文两端</text>
+
+  <line x1="594" y1="138" x2="624" y2="138" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: Grounded generation & Citation check -->
+  <rect x="630" y="64" width="202" height="148" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="731" y="94" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#065f46">G~J. 有据生成与引用校验</text>
+  <text x="731" y="120" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#047857">二次 ACL 复核 + 隔离证据标签</text>
+  <text x="731" y="142" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#047857">逐句映射 [S1] → chunk_id / 页码</text>
+  <text x="731" y="164" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#047857">伪造引用自动剥离或降级拒答</text>
+  <text x="731" y="190" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700" fill="#065f46">SSE 流式交付 + 降级兜底</text>
+
+  <!-- Bottom takeaway -->
+  <rect x="28" y="236" width="804" height="56" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="430" y="260" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">为什么用 RRF 而不是直接相加分数？</text>
+  <text x="430" y="280" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1e40af">余弦相似度落在 [-1, 1]，BM25 分数无上限；直接相加会让单一分支碾压结果，RRF 只看排名序号，无需归一化即可稳定融合。</text>
+</svg>

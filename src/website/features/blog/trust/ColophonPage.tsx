@@ -80,6 +80,16 @@ export default function ColophonPage() {
             </a>
           </li>
           <li>
+            <a className="text-sky-700 hover:underline" href="/rss/empirical.xml">
+              /rss/empirical.xml
+            </a>
+          </li>
+          <li>
+            <a className="text-sky-700 hover:underline" href="/rss/evergreen_synthesis.xml">
+              /rss/evergreen_synthesis.xml
+            </a>
+          </li>
+          <li>
             <a className="text-sky-700 hover:underline" href="/feed.json">
               /feed.json
             </a>
@@ -97,6 +107,16 @@ export default function ColophonPage() {
           <li>
             <a className="text-sky-700 hover:underline" href="/sitemap.xml">
               /sitemap.xml
+            </a>
+          </li>
+          <li>
+            <a className="text-sky-700 hover:underline" href="/r/index.json">
+              /r/index.json
+            </a>
+          </li>
+          <li>
+            <a className="text-sky-700 hover:underline" href="/api/blog/mcp/tools">
+              /api/blog/mcp/tools
             </a>
           </li>
         </ul>

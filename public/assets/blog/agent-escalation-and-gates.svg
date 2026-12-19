@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="100%" role="img" aria-label="从单 Prompt 到多 Agent 团队的逐级升级路线与进出口安全双门禁">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="860" height="320" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="430" y="34" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0f172a">逐级升级秩序与生产双门禁（只在更简单方案撑不住时才往上升一级）</text>
+
+  <!-- Escalation ladder -->
+  <rect x="30" y="64" width="116" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="88" y="93" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#065f46">1. 不用 Agent</text>
+  <text x="88" y="114" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#047857">单 Prompt 搞定</text>
+
+  <line x1="146" y1="98" x2="164" y2="98" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="168" y="64" width="120" height="68" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="228" y="93" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#0f172a">2. 单 Agent</text>
+  <text x="228" y="114" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#475569">少量工具 + ReAct</text>
+
+  <line x1="288" y1="98" x2="306" y2="98" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="310" y="64" width="122" height="68" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="371" y="93" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#0f172a">3. 固定流程</text>
+  <text x="371" y="114" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#475569">顺序 / 并行代码</text>
+
+  <line x1="432" y1="98" x2="450" y2="98" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="454" y="64" width="122" height="68" rx="8" fill="#dbeafe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="515" y="93" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#0c4a6e">4. 评审 / 精炼</text>
+  <text x="515" y="114" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#0369a1">设轮数上限</text>
+
+  <line x1="576" y1="98" x2="594" y2="98" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="598" y="64" width="122" height="68" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="659" y="93" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#78350f">5. 协调 / 蜂群</text>
+  <text x="659" y="114" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#92400e">动态拆活 / A2A</text>
+
+  <line x1="720" y1="98" x2="738" y2="98" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="742" y="64" width="88" height="68" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="786" y="93" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">6. 人机协同</text>
+  <text x="786" y="114" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#991b1b">高风险审批</text>
+
+  <!-- Guardrails layer -->
+  <rect x="30" y="162" width="800" height="106" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="5,4"/>
+  <text x="430" y="186" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#0f172a">生产运行时横切防线（Model Armor + Agent Gateway + ADK + 轨迹追踪）</text>
+
+  <rect x="52" y="202" width="236" height="48" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="170" y="223" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">入口门禁（Ingress）</text>
+  <text x="170" y="240" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#1d4ed8">提示注入检测 · 意图与输入净化</text>
+
+  <rect x="312" y="202" width="236" height="48" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="430" y="223" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#0f172a">上下文与权限隔离</text>
+  <text x="430" y="240" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#475569">按角色最小权限 · 密钥集中托管</text>
+
+  <rect x="572" y="202" width="236" height="48" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="690" y="223" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#7f1d1d">出口门禁（Egress）</text>
+  <text x="690" y="240" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" fill="#991b1b">防数据泄露 · 拦截间接注入与越权工具</text>
+
+  <text x="430" y="298" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#475569">代价提示：每往上升一级，换来的是灵活性，代价则是更多模型调用、更长等待与更多故障零件。</text>
+</svg>

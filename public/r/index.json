@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "name": "blog-authoring-workflow",
+      "title": "专栏写作、知识库归档与 SVG 图解 Skill",
+      "version": "1.0.0",
+      "url": "/r/blog-authoring-workflow.json",
+      "fileCount": 2
+    },
+    {
+      "name": "zh-writing-polish",
+      "title": "中文工程表达净化与风格校验 Skill",
+      "version": "1.0.0",
+      "url": "/r/zh-writing-polish.json",
+      "fileCount": 3
+    },
+    {
+      "name": "rag-acl-prefilter-pack",
+      "title": "企业级 RAG 权限前置过滤与 RRF 契约包",
+      "version": "1.0.0",
+      "url": "/r/rag-acl-prefilter-pack.json",
+      "fileCount": 2
+    }
+  ]
+}

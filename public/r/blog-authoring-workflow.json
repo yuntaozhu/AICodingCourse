@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "blog-authoring-workflow",
+  "type": "registry:item",
+  "title": "专栏写作、知识库归档与 SVG 图解 Skill",
+  "description": "固化「检索下载一手资料 → 本地 Markdown/HTML 归档 → 第一人称写作 → SVG 概念图解 → 四道自动门禁」的完整写作工作流。",
+  "version": "1.0.0",
+  "meta": {
+    "hosts": [
+      "Antigravity",
+      "Claude Code",
+      "Codex",
+      "Cursor"
+    ],
+    "nonGoals": [
+      "不用于一键批量生成营销软文或自动无审稿发布",
+      "不保留 Medium 等二次搬运站点来源标记"
+    ],
+    "fixtureCheck": {
+      "passed": 4,
+      "total": 4,
+      "summary": "已通过 lint_zh_style、auditBlogSeoAndGeo、SVG 安全白名单与构建检查"
+    },
+    "linkedPostSlugs": [
+      "build-ai-agents-like-google-20-steps",
+      "enterprise-rag-ingestion-hybrid-retrieval",
+      "ai-agent-execution-platform-architecture"
+    ]
+  },
+  "files": [
+    {
+      "path": "blog-authoring-workflow/references/svg-and-kb-templates.md",
+      "target": ".agent/skills/blog-authoring-workflow/references/svg-and-kb-templates.md",
+      "type": "registry:file",
+      "content": "# SVG 图示与知识库归档模板\n\n## 1. 站内证据归档 HTML 模板（`public/assets/docs/<doc-slug>.html`）\n\n```html\n<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>{{标题}} · 官方原文归档</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif; max-width: 860px; margin: 36px auto; padding: 0 20px; color: #0f172a; line-height: 1.75; }\n    .source-banner { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 28px; font-size: 14px; }\n    .source-banner a { color: #0369a1; text-decoration: none; font-weight: 600; }\n    .source-banner a:hover { text-decoration: underline; }\n    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }\n    th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; vertical-align: top; }\n    th { background: #f8fafc; }\n    img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin: 12px 0; }\n    pre, code { background: #f8fafc; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.9em; }\n    pre { padding: 12px; overflow: auto; border: 1px solid #e2e8f0; }\n  </style>\n</head>\n<body>\n  <div class=\"source-banner\">\n    <strong>官方原文归档</strong> ·\n    <a href=\"{{官方URL}}\" target=\"_blank\" rel=\"noreferrer noopener\">查看线上原版 →</a>\n  </div>\n  <h1>{{标题}}</h1>\n  {{正文HTML}}\n</body>\n</html>\n```\n\n## 2. SVG 概念图骨架（`public/assets/blog/<diagram-name>.svg`）\n\n- **画布与边框**：`<rect width=\"820\" height=\"250\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#e2e8f0\"/>`\n- **常用色板**：\n  - 普通步骤框：`fill=\"#ffffff\" stroke=\"#334155\" stroke-width=\"1.5\"`，主字 `#0f172a`，副字 `#475569`\n  - 关键执行 / 评估节点：`fill=\"#dbeafe\" stroke=\"#0284c7\" stroke-width=\"2\"`，主字 `#0c4a6e`，副字 `#0369a1`\n  - 安全 / 起点 / 达标状态：`fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"`，主字 `#065f46`，副字 `#047857`\n  - 高风险 / 出口拦截：`fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.5\"`，主字 `#7f1d1d`，副字 `#991b1b`\n- **标准箭头定义**：\n  ```xml\n  <defs>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  ```\n- **图底原则条**：在图表最下方留出 `40px` 高度，用一句短语写明适用条件或退出边界，避免只有框图没有判断标准。\n\n## 3. 标杆示例\n\n- 文章与证据链实现：[build-ai-agents-like-google-20-steps.ts](../../../../src/data/blogSeedFromResource/build-ai-agents-like-google-20-steps.ts)\n- SVG 图示集合：[public/assets/blog](../../../../public/assets/blog)\n- 站内原文归档：[public/assets/docs](../../../../public/assets/docs) · [docs/blog-research-kb/sources](../../../../docs/blog-research-kb/sources)\n"
+    },
+    {
+      "path": "blog-authoring-workflow/SKILL.md",
+      "target": ".agent/skills/blog-authoring-workflow/SKILL.md",
+      "type": "registry:file",
+      "content": "---\nname: blog-authoring-workflow\ndescription: >-\n  Use when creating, rewriting, or upgrading blog articles in this repository:\n  downloads authoritative reference articles into a local knowledge base, builds\n  self-contained SVG concept diagrams and styled HTML evidence archives, writes\n  in the instructor's first-person voice, and verifies lint, SEO/GEO, and tests.\n---\n\n# 专栏写作、知识库归档与 SVG 图解工作流（blog-authoring-workflow）\n\n本 Skill 固化本仓发布高质量技术专栏的标准模式：**一手资料下载入库 → 基于知识库结构化写作 → SVG 图文与 CSS 样式解释概念 → 四道门禁验收**。SVG 与 HTML 归档模板见 [SVG 与知识库模板](./references/svg-and-kb-templates.md)。\n\n## 阶段一：检索并下载一手参考资料（建立知识库底座）\n\n1. **定位真实一手来源**：针对文章涉及的核心概念、设计模式与官方规范，检索并确认准确原址 URL，不使用泛泛的域名首页，也不保留第三方平台转述标记。\n2. **双份落盘归档**：下载原文并提取为两份产物：\n   - **研究知识库（Markdown）**：保存至 `docs/blog-research-kb/sources/<doc-slug>.md`，保留标题树与完整正文，作为撰写与核对事实的依据。\n   - **站内证据归档页（HTML + CSS）**：保存至 `public/assets/docs/<doc-slug>.html`，注入统一阅读样式与顶部来源横幅（含官方原址跳转链接）。文件放在 `public/assets/` 下可绕开 [vercel.json](../../../../vercel.json) 的 SPA 通配重写，确保点击「打开证据」直接打开可读原文。\n3. **清理临时抓取文件**：删除仅用于提取的 `.raw.html` 中间文件，不把站点导航脚本带入仓库。\n\n## 阶段二：基于知识库撰写与第一人称改写\n\n1. **主讲人实战口吻**：统一使用「我」「我们在带项目和做教学的时候」视角，结合课程模块（`M1`–`M13`）与真实案例（如 `KeyMaster`、`ECE-Brain`、`GEO`、`Case 07`），不出现第三方策展或平台转述语气。\n2. **证据链精准对应**：在文章 `evidenceChain` 中为每份下载好的资料建立独立条目：\n   - `url` 指向 `/assets/docs/<doc-slug>.html`（或官方仓库 URL）；\n   - `note` 写明「已下载本地归档；官方原址：https://...」；\n   - `sourceOrigin` 设为 `\"seed\"`。\n3. **结构与 SEO/GEO 硬门禁**：\n   - 在正文开篇给出参考资料本地归档直达列表，方便读者对照。\n   - `geoDirectAnswer` 用「结论是：……」或「我认为：……」写出可独立引用的立场句。\n   - 标题、副标题、摘要与正文前 1200 字避开「什么是 / 入门教程 / 从零开始 / 手把手 / 保姆级 / 完整指南」。\n   - `wikilinks` 仅引用 [blogPosts.ts](../../../../src/data/blogPosts.ts) 中真实存在的 slug。\n\n## 阶段三：用 SVG 图文与 CSS 样式解释概念\n\n遇到架构分层、循环状态机、并行分流、逐轮精炼或升级路线等抽象概念时，优先自绘 SVG 图示并嵌入正文：\n\n1. **输出路径与引用**：SVG 存放于 `public/assets/blog/<diagram-name>.svg`，在 `bodyMarkdown` 中以 `![图注](/assets/blog/<diagram-name>.svg)` 引用（渲染安全规则由 [safeMarkdownUrl.ts](../../../../src/lib/safeMarkdownUrl.ts) 放行）。\n2. **SVG 制图规范**：\n   - 使用 `viewBox` 自适应宽度（建议宽 `820`–`860`），`width=\"100%\"`，并填写 `role=\"img\"` 与 `aria-label`。\n   - 采用统一亮色编辑风格：`#f8fafc` 底板、`#0f172a` 主标题、`#0284c7` / `#059669` 高亮关键节点、内嵌 `<defs><marker>` 箭头，并在图底保留一行「原则 / 退出条件」总结条。\n   - 中文字体栈统一为 `-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif`。\n3. **HTML/CSS 视觉配套**：归档页 HTML 与微信/爬虫直出页（[blogDiscoveryService.ts](../../../../src/server/services/blogDiscoveryService.ts)）统一使用响应式图片（`max-width: 100%; height: auto`）、清晰表格边框与代码块样式。\n\n## 阶段四：逻辑核查与四道门禁验证\n\n1. **逻辑通读**：检查各节标题与正文清单编号是否一一对应、节间过渡是否自然、原则框是否与正文结论一致。\n2. **运行四项校验**：\n   ```bash\n   python .agent/skills/zh-writing-polish/scripts/lint_zh_style.py src/data/blogSeedFromResource/<slug>.ts\n   npx tsx -e \"import { BLOG_POSTS } from './src/data/blogPosts'; import { auditBlogSeoAndGeo } from './src/data/blogSeoAndImport'; console.log(auditBlogSeoAndGeo(BLOG_POSTS.find(p => p.slug === '<slug>')!));\"\n   npx tsx --test tests/blogActivityPubInbox.test.ts tests/blogExplorableLab.test.ts\n   npm run build\n   ```\n   - 中文规范脚本须为 `0 ERROR(s)`；\n   - `auditBlogSeoAndGeo` 须返回 `readyForPublish: true`；\n   - 博客单元测试与生产构建全部通过。\n"
+    }
+  ]
+}

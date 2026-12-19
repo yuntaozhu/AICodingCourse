@@ -21,6 +21,7 @@ import BlogPostTocSidebar from "@/website/features/blog/detail/BlogPostTocSideba
 import { useArticleTocAndProgress } from "@/website/features/blog/detail/useArticleTocAndProgress";
 import { useBlogPostReader } from "@/website/features/blog/detail/useBlogPostReader";
 import BlogImportStudioModal from "@/website/features/blog/import-studio/BlogImportStudioModal";
+import MountBar from "@/website/features/blog/packs/MountBar";
 import ProjectIntakeWidget from "@/website/shared/widgets/ProjectIntakeWidget";
 import BlogSubscribeCard from "@/website/features/blog/BlogSubscribeCard";
 import { trackBlogEvent } from "@/website/features/blog/blogEventsClient";
@@ -249,6 +250,9 @@ export default function BlogPostDetailPage({
                   )}
                 </section>
               )}
+
+              {/* 一文一包挂载条（仅关联了透明经验包的文章显示） */}
+              <MountBar postSlug={post.slug} />
 
               {/* Mobile & Tablet Inline TOC Accordion */}
               {toc.length > 0 && (

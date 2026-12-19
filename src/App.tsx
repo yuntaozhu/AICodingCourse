@@ -60,6 +60,8 @@ const CaseLibraryPage = lazy(() => import("@/website/features/cases/CaseLibraryP
 const TeensLandingPage = lazy(() => import("@/website/features/landings/TeensLandingPage"));
 const TeamsLandingPage = lazy(() => import("@/website/features/landings/TeamsLandingPage"));
 const ColophonPage = lazy(() => import("@/website/features/blog/trust/ColophonPage"));
+const ConceptsIndexPage = lazy(() => import("@/website/features/blog/concepts/ConceptsIndexPage"));
+const PacksIndexPage = lazy(() => import("@/website/features/blog/packs/PacksIndexPage"));
 const CourseSystemApp = lazy(() => import("@/components/course/CourseSystemApp"));
 const Presentation = lazy(() => import("@/components/Presentation"));
 
@@ -788,6 +790,34 @@ function AppContent() {
           {appMode === "colophon" && (
             <LazyRoute>
               <ColophonPage />
+            </LazyRoute>
+          )}
+
+          {appMode === "concepts" && (
+            <LazyRoute>
+              <ConceptsIndexPage
+                conceptSlug={
+                  typeof window !== "undefined" && window.location.pathname.startsWith("/concepts/")
+                    ? decodeURIComponent(
+                        window.location.pathname.slice("/concepts/".length).replace(/\/+$/, "")
+                      ) || undefined
+                    : undefined
+                }
+              />
+            </LazyRoute>
+          )}
+
+          {appMode === "packs" && (
+            <LazyRoute>
+              <PacksIndexPage
+                packSlug={
+                  typeof window !== "undefined" && window.location.pathname.startsWith("/packs/")
+                    ? decodeURIComponent(
+                        window.location.pathname.slice("/packs/".length).replace(/\/+$/, "")
+                      ) || undefined
+                    : undefined
+                }
+              />
             </LazyRoute>
           )}
         </WebsiteShell>

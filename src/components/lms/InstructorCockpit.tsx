@@ -917,6 +917,8 @@ export default function InstructorCockpit({
                       <th className="py-2 px-1">sub</th>
                       <th className="py-2 px-1">unsub</th>
                       <th className="py-2 px-1">mod</th>
+                      <th className="py-2 px-1" title="Agent .md / ?ax=1 钻取">ax</th>
+                      <th className="py-2 px-1" title="经验包挂载复制">pack</th>
                       <th className="py-2 pl-1">Σ</th>
                     </tr>
                   </thead>
@@ -964,6 +966,8 @@ export default function InstructorCockpit({
                         <td className="py-1.5 px-1 tabular-nums">{row.counts.subscribe}</td>
                         <td className="py-1.5 px-1 tabular-nums">{row.counts.unsubscribe}</td>
                         <td className="py-1.5 px-1 tabular-nums">{row.counts.module_click}</td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.ax_fetch ?? 0}</td>
+                        <td className="py-1.5 px-1 tabular-nums">{row.counts.pack_mount ?? 0}</td>
                         <td className="py-1.5 pl-1 tabular-nums text-gemini-cyan">{row.total}</td>
                       </tr>
                     ))}

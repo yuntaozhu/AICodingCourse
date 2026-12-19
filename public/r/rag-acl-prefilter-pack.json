@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rag-acl-prefilter-pack",
+  "type": "registry:item",
+  "title": "企业级 RAG 权限前置过滤与 RRF 契约包",
+  "description": "提供 ACL Pre-filter 检索过滤契约、RRF 倒数排名融合纯函数与引用映射校验清单，防止后置过滤泄露与引用编造。",
+  "version": "1.0.0",
+  "meta": {
+    "hosts": [
+      "TypeScript",
+      "Qdrant",
+      "PostgreSQL",
+      "MCP"
+    ],
+    "nonGoals": [
+      "不替代上游身份认证（SSO/JWT）与对象存储权限控制",
+      "不单独解决源系统尚未同步删除的延迟问题（需配合 Tombstone 级联清理）"
+    ],
+    "fixtureCheck": {
+      "passed": 6,
+      "total": 6,
+      "summary": "ACL 越权拦截、RRF 秩融合与伪造引用剥离 6/6 基线通过"
+    },
+    "linkedPostSlugs": [
+      "enterprise-rag-ingestion-hybrid-retrieval",
+      "geo-private-kb-acl-tombstone-qa",
+      "legal-rag-that-can-say-i-dont-know"
+    ]
+  },
+  "files": [
+    {
+      "path": "rag-acl-prefilter/SKILL.md",
+      "target": ".agent/skills/rag-acl-prefilter/SKILL.md",
+      "type": "registry:file",
+      "content": "---\nname: rag-acl-prefilter-pack\ndescription: Enforce pre-filtering ACL constraints across dense and BM25 branches, fuse candidates with RRF, and validate grounded citations.\n---\n\n# RAG ACL Pre-filter & RRF 契约\n\n1. 检索前编译 `tenant_id + acl_groups + classification` 过滤条件，下推至向量与 BM25 每个分支。\n2. 禁止在融合重排后再剔除无权文档。\n3. 使用 `score = sum(1 / (60 + rank))` 融合异构召回排名。\n4. 交付前校验每个 `[S#]` 标注均存在于本次检索映射表，不存在则剥离或拒答。\n"
+    },
+    {
+      "path": "rag-acl-prefilter/rrf.ts",
+      "target": "src/lib/rag/rrf.ts",
+      "type": "registry:file",
+      "content": "export interface RankedHit {\n  chunkId: string;\n  rank: number; // 1-based\n}\n\n/** 倒数排名融合（RRF），无需校准异构得分量纲 */\nexport function reciprocalRankFusion(\n  branches: RankedHit[][],\n  k = 60\n): Array<{ chunkId: string; score: number }> {\n  const scores = new Map<string, number>();\n  for (const list of branches) {\n    for (const item of list) {\n      const prev = scores.get(item.chunkId) ?? 0;\n      scores.set(item.chunkId, prev + 1 / (k + item.rank));\n    }\n  }\n  return Array.from(scores.entries())\n    .map(([chunkId, score]) => ({ chunkId, score }))\n    .sort((a, b) => b.score - a.score);\n}\n"
+    }
+  ]
+}

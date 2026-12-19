@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 230" width="100%" role="img" aria-label="文档摄取生命周期状态机与幂等分块标识">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="860" height="230" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="430" y="34" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0f172a">摄取编排状态机（幂等重跑与死信隔离）</text>
+
+  <rect x="34" y="64" width="120" height="52" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="94" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#0f172a">DISCOVERED</text>
+
+  <line x1="154" y1="90" x2="176" y2="90" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="180" y="64" width="116" height="52" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="238" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#0f172a">INGESTING</text>
+
+  <line x1="296" y1="90" x2="318" y2="90" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="322" y="64" width="116" height="52" rx="8" fill="#dbeafe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="380" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#0c4a6e">CHUNKING</text>
+
+  <line x1="438" y1="90" x2="460" y2="90" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="464" y="64" width="116" height="52" rx="8" fill="#dbeafe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="522" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#0c4a6e">EMBEDDING</text>
+
+  <line x1="580" y1="90" x2="602" y2="90" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="606" y="64" width="106" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="659" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#065f46">INDEXED</text>
+
+  <line x1="712" y1="90" x2="734" y2="90" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="738" y="64" width="94" height="52" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="785" y="95" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#475569">SUPERSEDED</text>
+
+  <!-- Failure / DLQ path -->
+  <rect x="240" y="146" width="380" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="430" y="172" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#7f1d1d">任意阶段失败 → FAILED → 指数退避 RETRYING → 超限进死信队列（DLQ）</text>
+
+  <text x="430" y="212" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#475569">幂等键：chunk_id = doc_id # version # index，覆盖写不产生重复；仅当新版本 INDEXED 后才淘汰旧版本。</text>
+</svg>

@@ -1,0 +1,324 @@
+{
+  "agent-design-patterns-react-hitl": {
+    "sourcePath": "src/data/blogSeedFromResource/agent-design-patterns.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "agent-memory-write-gate-supersede-expire": {
+    "sourcePath": "src/data/blogSeedFromResource/agent-memory-write-gate-expire.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "agent-sandbox-idle-cost-autosleep-binpack": {
+    "sourcePath": "src/data/blogSeedFromResource/agent-sandbox-idle-cost-autosleep.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "agent-skills-eval-baseline-and-length-control": {
+    "sourcePath": "src/data/blogSeedFromResource/agent-skills-eval-baseline-length.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "agents-md-rules-vs-shared-knowledge-memory": {
+    "sourcePath": "src/data/blogSeedFromResource/agents-md-rules-vs-shared-knowledge.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "ai-agent-execution-platform-architecture": {
+    "sourcePath": "src/data/blogSeedFromResource/ai-agent-execution-platform-architecture.ts",
+    "commits": []
+  },
+  "ai-coding-agent-clients-architecture-overview": {
+    "sourcePath": "src/data/blogSeedFromResource/ai-coding-agent-clients-architecture.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "16-ai-coding-tools-workflows-2027": {
+    "sourcePath": "src/data/blogSeedFromResource/ai-coding-tools-workflows-2027.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "build-ai-agents-like-google-20-steps": {
+    "sourcePath": "src/data/blogSeedFromResource/build-ai-agents-like-google-20-steps.ts",
+    "commits": []
+  },
+  "choose-right-llm-for-ai-agent-8-steps": {
+    "sourcePath": "src/data/blogSeedFromResource/choose-right-llm-for-ai-agent.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "ci-gates-over-agents-md-completion-evidence": {
+    "sourcePath": "src/data/blogSeedFromResource/ci-gates-over-agents-md.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "building-consulting-grade-ai-knowledge-base-wiki-retrieval": {
+    "sourcePath": "src/data/blogSeedFromResource/consulting-grade-ai-kb.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "durable-ai-knowledge-base-markdown-and-git": {
+    "sourcePath": "src/data/blogSeedFromResource/durable-ai-kb-markdown-git.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "enterprise-knowledge-layer-operating-structure": {
+    "sourcePath": "src/data/blogSeedFromResource/enterprise-knowledge-layer-operating-structure.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "enterprise-knowledge-operating-system-governed-model": {
+    "sourcePath": "src/data/blogSeedFromResource/enterprise-knowledge-os-governed.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "enterprise-rag-ingestion-hybrid-retrieval": {
+    "sourcePath": "src/data/blogSeedFromResource/enterprise-rag-ingestion-hybrid-retrieval.ts",
+    "commits": []
+  },
+  "evolution-of-ai-knowledge-systems-harness-and-wiki": {
+    "sourcePath": "src/data/blogSeedFromResource/evolution-of-ai-knowledge-systems.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "from-rag-to-oag-ontology-discipline": {
+    "sourcePath": "src/data/blogSeedFromResource/from-rag-to-oag.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "google-okf-open-knowledge-format-v03": {
+    "sourcePath": "src/data/blogSeedFromResource/google-okf-practical.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "graphrag-cite-path-or-refuse-ontology-checks": {
+    "sourcePath": "src/data/blogSeedFromResource/graphrag-cite-path-or-refuse.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "green-ci-weak-for-agent-maintainability-patches": {
+    "sourcePath": "src/data/blogSeedFromResource/green-ci-weak-agent-maintainability.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "harness-engineering-nextjs-nestjs-repo-practice": {
+    "sourcePath": "src/data/blogSeedFromResource/harness-engineering-nextjs-nestjs-repo.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "harness-engineering-reliable-self-evolving-agents": {
+    "sourcePath": "src/data/blogSeedFromResource/harness-engineering-production-agents.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "legal-rag-that-can-say-i-dont-know": {
+    "sourcePath": "src/data/blogSeedFromResource/legal-rag-say-idk.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "long-run-context-offload-compaction-middleware": {
+    "sourcePath": "src/data/blogSeedFromResource/long-run-context-offload-compaction.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "mcp-tool-descriptions-context-tax-lazy-load": {
+    "sourcePath": "src/data/blogSeedFromResource/mcp-tool-descriptions-context-tax.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "nvidia-auto-ontology-enterprise-agents": {
+    "sourcePath": "src/data/blogSeedFromResource/nvidia-auto-ontology.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "from-okf-knowledge-base-to-local-knowledge-brain": {
+    "sourcePath": "src/data/blogSeedFromResource/okf-to-local-knowledge-brain.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "ontology-agent-which-parts-need-llm": {
+    "sourcePath": "src/data/blogSeedFromResource/ontology-agent-llm-scope.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "ontology-intro-make-agents-smarter": {
+    "sourcePath": "src/data/blogSeedFromResource/ontology-intro-for-agents.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "local-multi-agent-doc-pipeline": {
+    "sourcePath": "src/data/blogSeedFromResource/personal-agentic-system.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "pr-review-agent-precision-first-own-history": {
+    "sourcePath": "src/data/blogSeedFromResource/pr-review-agent-precision-first.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "research-evidence-ledger-citation-pass": {
+    "sourcePath": "src/data/blogSeedFromResource/research-evidence-ledger-citation-pass.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "self-learning-agent-meta-knowledge-graph": {
+    "sourcePath": "src/data/blogSeedFromResource/self-learning-agent-meta-knowledge-graph.ts",
+    "commits": [
+      {
+        "hash": "c03b652",
+        "date": "2026-12-17",
+        "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  }
+}

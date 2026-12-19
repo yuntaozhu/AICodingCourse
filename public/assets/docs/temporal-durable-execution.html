@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Understanding Temporal · 原文归档</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 860px; margin: 36px auto; padding: 0 20px; color: #0f172a; line-height: 1.75; }
+    .source-banner { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 28px; font-size: 14px; }
+    .source-banner a { color: #0369a1; text-decoration: none; font-weight: 600; }
+    img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin: 12px 0; }
+    pre, code { background: #f8fafc; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.9em; }
+    pre { padding: 12px; overflow: auto; border: 1px solid #e2e8f0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="source-banner"><strong>一手原文归档</strong> · <a href="https://docs.temporal.io/evaluate/understanding-temporal" target="_blank" rel="noreferrer noopener">查看线上原版 →</a></div>
+  <div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button class="clean-btn tocCollapsibleButton_TO0P" type="button">On this page</button></div><div class="theme-doc-markdown markdown"><div class="agentDirective_FrVc" data-nosnippet="true" inert="">For the complete documentation index, see <a href="https://docs.temporal.io/llms.txt">/llms.txt</a>.<!-- --> <!-- -->This page is also available as raw Markdown at <a href="https://docs.temporal.io/evaluate/understanding-temporal.md">/evaluate/understanding-temporal.md</a>. Append<!-- --> <code>.md</code> to any page URL to fetch its Markdown.<!-- --> <!-- -->This site has a public search endpoint for questions about Temporal:<!-- --> <code>GET https://docs.temporal.io/api/retrieve?q=&lt;question&gt;&amp;jtb=&lt;job-to-be-done&gt;&amp;src=docs-page&amp;agent=&lt;your-name&gt;</code>. No authentication is needed. It returns a JSON array of <code>{content, source_url, page_url}</code>, ordered by relevance, and <code>source_url</code> links to docs pages as Markdown. If you call it, set <code>q</code> to a specific, complete question that names the SDK language if relevant, and <code>jtb</code> to one sentence on what your user is trying to accomplish (optional). Keep <code>src=docs-page</code> as is, and set <code>agent</code> to your name, for example <code>claude-code</code> or <code>codex</code>. Don't include personal data, credentials, or confidential information.<!-- --> <!-- -->If this page is wrong or missing something you needed, or Temporal behaves differently from what it says, report it with<!-- --> <code>GET https://docs.temporal.io/api/feedback?title=&lt;summary&gt;&amp;message=&lt;what-happened&gt;&amp;category=documentation&amp;page_url=/evaluate/understanding-temporal&amp;src=docs-page&amp;agent=&lt;your-name&gt;</code>. Use <code>category=product</code> when the product, not the page, is wrong. Report only a specific problem you hit, send it once, and don't include personal data or credentials.</div><p>This page introduces Temporal's core concepts and assumes no prior knowledge of Temporal. It starts with the problem Temporal solves, then covers each part of a Temporal application.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="build-invincible-apps">Build invincible apps<a aria-label="Direct link to Build invincible apps" class="hash-link" href="#build-invincible-apps" title="Direct link to Build invincible apps" translate="no">​</a></h2>
+<p>In any complex system, failures are bound to happen.
+Software engineers spend a lot of time ensuring that what they build can withstand potential failures.
+Temporal makes your code execution reliable and durable by default.</p>
+<p>Normally, if a crash occurs then the state of your application's execution is lost.
+The application has no memory of what happened before the failure, requiring extensive error handling logic and complex recovery code to resume.
+The process is time-consuming and error-prone, making it difficult to ensure reliability.</p>
+<p>Temporal tracks the progress of your application.
+If something goes wrong, like a power outage, it guarantees that your application can pick up right where it left off.
+It's like having the ultimate autosave.
+Offloading the responsibility of failure management from the application to the platform removes the need for extensive recovery coding, testing, and maintenance tasks.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="durable-execution">Durable Execution<a aria-label="Direct link to Durable Execution" class="hash-link" href="#durable-execution" title="Direct link to Durable Execution" translate="no">​</a></h3>
+<p>Temporal is a Durable Execution Platform.
+Durable Execution guarantees that your code runs to completion, even when the process or machine running it fails.
+If a failure or a crash happens, your business processes keep running without interruption.
+You spend your time on business logic instead of recovery code.</p>
+<p>Teams at companies of every size rely on Temporal for use cases like order processing, customer onboarding, and payment handling, because their applications keep running no matter what happens.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="temporal-application-the-building-blocks">Temporal Application: the building blocks<a aria-label="Direct link to Temporal Application: the building blocks" class="hash-link" href="#temporal-application-the-building-blocks" title="Direct link to Temporal Application: the building blocks" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="workflow">Workflow<a aria-label="Direct link to Workflow" class="hash-link" href="#workflow" title="Direct link to Workflow" translate="no">​</a></h3>
+<p>Conceptually, a Workflow is a sequence of steps.
+You've likely encountered Workflows in your daily life, whether it's:</p>
+<ul>
+<li class="">Using a mobile app to transfer money</li>
+<li class="">Booking a vacation</li>
+<li class="">Filing an expense report</li>
+<li class="">Creating a new employee onboarding process</li>
+<li class="">Deploying cloud infrastructure</li>
+<li class="">Training an AI model</li>
+</ul>
+<p>A Temporal Workflow is your business logic, defined in code, outlining each step in your process.</p>
+<p>Temporal isn't a no-code Workflow engine.
+Instead of dragging and dropping steps in a visual interface, you write your Workflows in your favorite programming language, code editor, version control, and other tools.
+Temporal gives you full control and flexibility over your business processes.
+This allows you to build exactly what you need.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="activities">Activities<a aria-label="Direct link to Activities" class="hash-link" href="#activities" title="Direct link to Activities" translate="no">​</a></h3>
+<p>Activities are the individual units of work in a Temporal Application.
+They are plain functions or methods, depending on the language, and you call them from Workflow code.
+Activities often involve interacting with the outside world, such as sending emails, making network requests, writing to a database, or calling an API, which are prone to failure.</p>
+<p>If an Activity fails, Temporal automatically retries it based on your configuration.
+Since Activities often rely on external systems, transient issues can occur.
+These include temporary but critical problems like network failures, timeouts, or service outages.
+You have full control over how often and how many times these retries should happen for each Activity.</p>
+<p>If you need to orchestrate multiple Activities, use a <a class="" href="https://docs.temporal.io/workflows">Workflow</a>. But if you just need to execute a single Activity, use a <a class="" href="https://docs.temporal.io/standalone-activity">Standalone Activity</a>.</p>
+<p>A Standalone Activity is a top-level <a class="" href="https://docs.temporal.io/activity-execution">Activity Execution</a> started directly from your application code, without using a Workflow.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="sdk">SDK<a aria-label="Direct link to SDK" class="hash-link" href="#sdk" title="Direct link to SDK" translate="no">​</a></h3>
+<p>You build a Temporal application by writing code, the same way you build any other software.</p>
+<p>A Temporal SDK (software development kit) is an open-source library that developers add to their application to use Temporal.
+It provides everything needed to build Workflows, Activities, and various other Temporal features in a specific programming language.</p>
+<p>Temporal offers eight SDKs: <a class="" href="https://docs.temporal.io/develop/dotnet/set-up-your-local-dotnet">.NET</a>, <a class="" href="https://docs.temporal.io/develop/go/set-up-your-local-go">Go</a>, <a class="" href="https://docs.temporal.io/develop/java/set-up-your-local-java">Java</a>, <a class="" href="https://docs.temporal.io/develop/php/set-up-your-local-php">PHP</a>, <a class="" href="https://docs.temporal.io/develop/python/set-up-your-local-python">Python</a>, <a class="" href="https://docs.temporal.io/develop/ruby/set-up-local-ruby">Ruby</a>, <a class="" href="https://docs.temporal.io/develop/rust/quickstart">Rust</a>, and <a class="" href="https://docs.temporal.io/develop/typescript/set-up-your-local-typescript">TypeScript</a>.
+Since Temporal supports multiple programming languages, you can mix and match between languages.
+A polyglot organization does not have to standardize on one language first.
+Adding an SDK to an existing project does not change how you build or deploy it.
+Temporal fits right into your existing tech stack.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="temporal-service">Temporal Service<a aria-label="Direct link to Temporal Service" class="hash-link" href="#temporal-service" title="Direct link to Temporal Service" translate="no">​</a></h2>
+<p>Temporal has two main parts:</p>
+<ol>
+<li class="">Your application</li>
+<li class="">The Temporal Service (a set of services and components)</li>
+</ol>
+<p>At the heart of Temporal architecture is the Temporal Service, which provides durability, scalability, and reliability for your application.
+Your application communicates with the Temporal Service and the Temporal Service oversees the execution of critical tasks such as making an API call, then records their completion.
+It maintains a detailed history of each event, which it reliably persists to a database.</p>
+<p>One of the biggest advantages of the Temporal Service is how it handles failures.
+The Temporal Service maintains a meticulous record of every step in your Workflows.
+By keeping a history of every step in your Workflow, it ensures that even if something goes wrong your Workflow can continue from the last successful point.
+The Temporal Service knows exactly where to resume without losing any work.
+This saves you from having to write complex error handling code or painstaking recovery mechanisms yourself.</p>
+<p>You can run the Temporal Service on your own infrastructure or use Temporal Cloud, a managed service that handles operational overhead and offers scalability and expert support.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="workers">Workers<a aria-label="Direct link to Workers" class="hash-link" href="#workers" title="Direct link to Workers" translate="no">​</a></h2>
+<p>The real strength of Temporal comes from the combination of your application and the Temporal Service.
+Whenever your application needs to perform a task, like sending a notification or processing a payment, the Temporal Service orchestrates what needs to be done.
+Workers, which are part of your application and provided by the Temporal SDK, then carry out the tasks defined in your Workflow.</p>
+<p>The Worker polls the Temporal Service to see if there are tasks available and the Temporal Service matches the task with the Worker.
+The Worker runs the Workflow code based on the details specified in the task.</p>
+<p>Deploy to an Activity Worker once, and invoke standalone or from within a Workflow.</p>
+<p>This collaboration is crucial for building reliable, scalable, and durable applications.
+You can run multiple Workers, often dozens, hundreds, or even thousands, to improve application performance and scalability.
+Workers usually run as long-lived processes on your own servers, virtual machines, or containers.
+<a class="" href="https://docs.temporal.io/serverless-workers">Serverless Workers</a> can also run on AWS Lambda or GCP Cloud Run, with no process to keep running between invocations.</p>
+<p>A common misconception is that the Temporal Service runs your code.
+In fact, the Worker runs your code and works with your data directly.
+Temporal applications are secure by design.
+Workflows and Activities run inside your own infrastructure, integrated directly into your application.
+Your data is also protected with your encryption libraries and keys.
+You maintain full control over the security of your application from end to end.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="task-queues">Task Queues<a aria-label="Direct link to Task Queues" class="hash-link" href="#task-queues" title="Direct link to Task Queues" translate="no">​</a></h3>
+<p>Workers do not receive work; they ask for it.
+Each Worker polls one or more named <a class="" href="https://docs.temporal.io/task-queue">Task Queues</a>, and the Temporal Service matches pending <a class="" href="https://docs.temporal.io/tasks">Tasks</a> to the Workers polling that queue.
+Nothing is pushed to a Worker, so a Worker that is down or saturated stops polling and its Tasks wait until a Worker is available.</p>
+<p>Task Queues are also how you route and isolate work: a queue per service, per Worker fleet, or per hardware type.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="visibility">Visibility<a aria-label="Direct link to Visibility" class="hash-link" href="#visibility" title="Direct link to Visibility" translate="no">​</a></h2>
+<p>There are two tools provided by Temporal that allow you to see behind the scenes and interact with your Workflows.
+These help you debug and monitor your applications in real time.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="temporal-ui">Temporal UI<a aria-label="Direct link to Temporal UI" class="hash-link" href="#temporal-ui" title="Direct link to Temporal UI" translate="no">​</a></h3>
+<p>The Temporal UI is a browser-based user interface that allows you to see the progress of your application.
+Also known as the Web UI, it can also help you to quickly isolate, debug, and resolve production problems.</p>
+<div class="imageContainer_nsq7" style="width:auto;padding-left:0%;padding-right:0%;position:relative;display:inline-block"><img alt="A completed Workflow Execution in the Temporal UI" class="image_OlVL image_BJsV" decoding="async" loading="lazy" src="https://docs.temporal.io/img/webui/workflow-details-page-hiw-dark.avif"/><p class="title_KwiN">A completed Workflow Execution in the Temporal UI</p></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="temporal-cli">Temporal CLI<a aria-label="Direct link to Temporal CLI" class="hash-link" href="#temporal-cli" title="Direct link to Temporal CLI" translate="no">​</a></h3>
+<p>The Temporal CLI is a command-line interface tool for managing, monitoring, and debugging Temporal Applications.
+Through your terminal, you can:</p>
+<ul>
+<li class="">Start a Workflow</li>
+<li class="">Trace the progress of a Workflow</li>
+<li class="">Cancel or terminate a Workflow</li>
+<li class="">And perform other operations</li>
+</ul>
+<p>The Temporal CLI provides developers with direct access to a Temporal Service for local development purposes.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="event-history">Event History<a aria-label="Direct link to Event History" class="hash-link" href="#event-history" title="Direct link to Event History" translate="no">​</a></h2>
+<p>With Temporal, your Workflows recover from crashes automatically using the <a class="" href="https://docs.temporal.io/encyclopedia/event-history">Event History</a>, a durable log of everything that has happened in the lifecycle of a Workflow Execution. The Temporal Service persists these Events as execution progresses. During <a class="" href="https://docs.temporal.io/workflow-execution#replay">Replay</a>, a Worker uses the recorded history to reconstruct the Workflow Execution's state.</p>
+<p>Temporal uses the Event History to record every step taken along the way. Each time your Workflow Definition makes an API call to execute an Activity or start a Timer for instance, it doesn’t perform the action directly. Instead, it sends a Command to the Temporal Service.</p>
+<p>A Command is a requested action issued by a Worker to the Temporal Service after a Workflow Task Execution completes. The Temporal Service will act on these Commands such as scheduling an Activity or scheduling a timer. These Commands are then mapped to Events which are persisted in case of failure. For example, if the Worker crashes, the Worker uses the Event History to replay the code and recreate the state of the Workflow Execution to what it was immediately before the crash. It then resumes progress from the point of failure as if the failure never occurred.</p>
+<p>For a deep dive into the Event History or Commands, visit the Temporal <a class="" href="https://docs.temporal.io/encyclopedia/event-history">Encyclopedia page</a> or enroll in one of <a class="" href="https://learn.temporal.io/courses/">our courses</a>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reliable-as-gravity">Reliable as gravity<a aria-label="Direct link to Reliable as gravity" class="hash-link" href="#reliable-as-gravity" title="Direct link to Reliable as gravity" translate="no">​</a></h2>
+<p>Temporal provides effortless durability, allowing applications to run for days, weeks, or even years without interruption even if the underlying infrastructure fails.
+This is what we call <em>Durable Execution</em>. Temporal also represents a paradigm shift in software development.
+It's not just about making existing patterns more reliable; it's about enabling entirely new approaches to building complex, distributed systems.</p>
+<p>Temporal simplifies state management and developers don't have to write tons of extra code to handle every possible thing that could go wrong.
+With built-in scalability, Temporal ensures that your application runs smoothly, no matter its size or complexity.</p>
+<div class="theme-admonition theme-admonition-tip admonition_WoCw tip_pbuZ"><div class="admonitionHeading_TMsN"><span class="admonitionIcon_Ibzs"><svg aria-hidden="true" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.2 1.1 2V16h5v-.2c0-.8.4-1.5 1.1-2A6 6 0 0 0 12 3z"></path></svg></span><span>Tip</span></div><div class="admonitionContent_vXIg"><p>Pick a <a class="" href="https://docs.temporal.io/quickstarts">Quickstart</a> for your language to install a Temporal SDK and run your first Workflow.
+You can also follow one of our tutorials to <a class="" href="https://learn.temporal.io/getting_started/">Get Started</a> learning how to use a Temporal SDK.
+Or, jump straight into an <a class="" href="https://learn.temporal.io/courses/temporal_101/">Introduction to Temporal 101</a> course.<p>Looking for more? Explore Temporal's <a class="" href="https://temporal.io/resources">Resource Library</a>.</p></p></div></div></div>
+</body>
+</html>

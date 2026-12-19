@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 230" width="100%" role="img" aria-label="Agent 三大核心工作组件：模型、工具与记忆">
+  <rect width="820" height="230" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="410" y="34" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0f172a">Agent 三大核心工作组件（概念层）</text>
+
+  <!-- Card 1: 模型 -->
+  <rect x="44" y="56" width="224" height="96" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="156" y="96" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#0c4a6e">模型（Model）</text>
+  <text x="156" y="124" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#0369a1">负责推理、意图理解与规划</text>
+
+  <!-- Plus 1 -->
+  <text x="288" y="110" text-anchor="middle" font-family="ui-monospace,monospace" font-size="20" font-weight="700" fill="#64748b">+</text>
+
+  <!-- Card 2: 工具 -->
+  <rect x="308" y="56" width="224" height="96" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="420" y="96" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#0f172a">工具（Tools）</text>
+  <text x="420" y="124" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">负责读写外部系统与执行动作</text>
+
+  <!-- Plus 2 -->
+  <text x="552" y="110" text-anchor="middle" font-family="ui-monospace,monospace" font-size="20" font-weight="700" fill="#64748b">+</text>
+
+  <!-- Card 3: 记忆 -->
+  <rect x="572" y="56" width="204" height="96" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="674" y="96" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" fill="#065f46">记忆（Memory）</text>
+  <text x="674" y="124" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#047857">负责保留上下文与跨会话学习</text>
+
+  <!-- Principle bar -->
+  <rect x="44" y="170" width="732" height="40" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="410" y="195" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#1e3a8a">原则：写第一行代码之前，先明确目标、工具和记忆，再把 9 大生产组件各归其位。</text>
+</svg>

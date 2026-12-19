@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-agent AI system in Google Cloud · Google Cloud Architecture Center</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 860px; margin: 36px auto; padding: 0 20px; color: #0f172a; line-height: 1.7; }
+    .source-banner { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 28px; font-size: 14px; }
+    .source-banner a { color: #0369a1; text-decoration: none; font-weight: 600; }
+    .source-banner a:hover { text-decoration: underline; }
+    h1, h2, h3 { color: #0f172a; margin-top: 1.8em; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; }
+    img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin: 12px 0; }
+    pre, code { background: #f8fafc; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.9em; }
+    pre { padding: 12px; overflow: auto; border: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="source-banner">
+    <strong>Google Cloud Architecture Center 官方原文存档</strong> ·
+    <a href="https://docs.cloud.google.com/architecture/multiagent-ai-system" target="_blank" rel="noreferrer noopener">查看线上原版 →</a>
+  </div>
+  <h1>Multi-agent AI system in Google Cloud</h1>
+  
+<div class="last-reviewed">Last reviewed 2026-10-09 UTC</div>
+<p>This document provides a reference architecture to help you design robust
+multi-agent AI systems in Google Cloud. A multi-agent AI system optimizes
+complex and dynamic processes by segmenting them into discrete tasks that
+multiple specialized AI agents collaboratively execute.</p>
+<p>The intended audience for this document includes architects, developers, and
+administrators who build and manage AI infrastructure and applications in the
+cloud. This document assumes a foundational understanding of AI agents and
+models. The document doesn't provide specific guidance for designing and coding
+AI agents.</p>
+<p>The
+<a href="#deployment" track-metadata-position="body" track-name="internalLink" track-type="solution">Deployment</a> 
+section of this document lists code samples that you can use to learn how to
+build and deploy multi-agent AI systems.</p>
+<h2 data-text="Architecture" id="architecture" tabindex="-1">Architecture</h2>
+<p>The following diagram shows an architecture for an example of a multi-agent AI
+system that's deployed in Google Cloud.</p>
+<p><img alt="Architecture for a multi-agent AI system in Google Cloud." data-modal-dialog-id="lightbox-architecture" src="https://docs.cloud.google.com/static/architecture/images/multiagent-ai-system-architecture.png"/>
+<devsite-lightbox id="lightbox-architecture">
+<img alt="Architecture for a multi-agent AI system in Google Cloud." src="https://docs.cloud.google.com/static/architecture/images/multiagent-ai-system-architecture.png"/>
+</devsite-lightbox></p>
+<h3 data-text="Architecture components" id="architecture_components" tabindex="-1">Architecture components</h3>
+<p>The example architecture in the preceding section contains the following
+components:</p>
+<dl>
+<dt>Frontend</dt>
+<dd>Users interact with the multi-agent system through a frontend, such as a
+chat interface, that runs as a serverless
+<a href="https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run">Cloud Run</a>
+service.</dd>
+<dt>Agents</dt>
+<dd><p>A coordinator agent controls the agentic AI system in this example. The
+coordinator agent invokes an appropriate subagent to trigger the agentic
+flow. The agents can communicate with each other by using the
+<a href="https://a2a-protocol.org/latest/">Agent2Agent (A2A) protocol</a>,
+which enables interoperability between agents regardless of their
+programming language and runtime. The example architecture shows agents in a
+<a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system#sequential-pattern">sequential pattern</a>
+and an
+<a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system#iterative-refinement-pattern">iterative refinement pattern</a>.</p>
+<p>For more information about the subagents in this example, see the
+<a href="#agentic-flow">Agentic flow</a>
+section.</p></dd>
+<dt>Agents runtime</dt>
+<dd><p>AI agents can be deployed as
+<a href="https://docs.cloud.google.com/run/docs/ai-agents">serverless Cloud Run services</a>,
+as containerized apps on
+<a href="https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/agentic-adk-vertex">Google Kubernetes Engine (GKE)</a>,
+or on
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime">Agent Runtime on Gemini Enterprise Agent Platform</a>.</p></dd>
+<dt>ADK</dt>
+<dd><p><a href="https://google.github.io/adk-docs/">Agent Development Kit (ADK)</a>
+provides tools and a framework to develop, test, and deploy agents.
+ADK abstracts the complexity of agent creation and lets AI
+developers focus on the agent's logic and capabilities.</p></dd>
+<dt>AI model and model runtimes</dt>
+<dd><p>For inference serving, the agents in this example architecture use an AI
+model on
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/quickstart-adk">Gemini Enterprise Agent Platform</a>.
+The architecture shows
+<a href="https://docs.cloud.google.com/run/docs/configuring/services/gpu-best-practices">Cloud Run</a>
+and
+<a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/inference">GKE</a>
+as alternative runtimes for the AI model that you choose to use.</p></dd>
+<dt>Model Armor</dt>
+<dd><p>Model Armor enables inspection and sanitization of inputs and
+responses for models that are deployed in
+Agent Platform and
+GKE. Model Armor can also be used for
+agent and tool traffic that is routed through
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/configure-model-armor">Agent Gateway</a>.
+For more information, see
+<a href="https://docs.cloud.google.com/model-armor/integrations">Model Armor integration with Google Cloud services</a>.</p></dd>
+<dt>MCP clients, servers, and tools</dt>
+<dd><p>The
+<a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol (MCP)</a>
+facilitates access to tools by standardizing the interaction between agents
+and tools. For each agent-tool pair, an MCP client sends requests to an MCP
+server through which the agent accesses a tool such as a database, a file
+system, or an API.</p></dd>
+</dl>
+<h3 data-text="Agentic flow" id="agentic-flow" tabindex="-1">Agentic flow</h3>
+<p>The example multi-agent system in the preceding architecture has the following
+flow:</p>
+<ol>
+<li>A user enters a prompt through a frontend, such as a chat interface, which
+runs as a serverless Cloud Run service.</li>
+<li>The frontend forwards the prompt to a coordinator agent.</li>
+<li><p>The coordinator agent starts one of the following agentic flows based on the
+intent that's expressed in the prompt.</p>
+<ul>
+<li><strong>Sequential</strong>:
+<ol>
+<li>The task-A subagent performs a task.</li>
+<li>The task-A subagent invokes the task-A.1 subagent.</li>
+</ol></li>
+<li><p><strong>Iterative refinement</strong>:</p>
+<ol>
+<li>The task-B subagent performs a task.</li>
+<li>The quality evaluator subagent reviews the output of the task-B
+subagent.</li>
+<li>If the output is unsatisfactory, the quality evaluator invokes the
+prompt enhancer subagent to refine the prompt.</li>
+<li>The task-B subagent performs its task again by using the enhanced
+prompt.</li>
+</ol>
+<p>This cycle continues until the output is satisfactory or the maximum
+number of iterations is reached.</p></li>
+</ul>
+<p>The example architecture includes a
+<a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system#human-in-the-loop-pattern" track-metadata-position="body" track-name="internalLink" track-type="solution">human-in-the-loop</a> 
+path to let human users intervene in the agentic flow when necessary.</p></li>
+<li><p>The task-A.1 subagent and quality evaluator subagent independently invoke
+the response generator subagent.</p></li>
+<li><p>The response generator subagent generates a response, performs validation
+and grounding checks, and then it sends the final response to the user
+through the coordinator agent.</p></li>
+</ol>
+<h2 data-text="Products and tools used" id="products_and_tools_used" tabindex="-1">Products and tools used</h2>
+<p>This reference architecture uses the following Google Cloud and
+third-party products and tools:</p>
+<ul>
+<li>
+<a href="https://cloud.google.com/run" track-metadata-position="body" track-name="internalLink" track-type="solution">
+Cloud Run</a>: A serverless compute platform that lets you run
+containers directly on top of Google's scalable infrastructure.</li>
+<li>
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview" track-metadata-position="body" track-name="internalLink" track-type="solution">
+Gemini Enterprise Agent Platform</a>: A comprehensive platform that
+lets you build, scale, govern, and optimize enterprise‑grade AI agents.
+</li>
+<li>
+<a href="https://cloud.google.com/kubernetes-engine" track-metadata-position="body" track-name="internalLink" track-type="solution">
+Google Kubernetes Engine (GKE)</a>: A Kubernetes service that you can use to deploy
+and operate containerized applications at scale using Google's infrastructure.
+</li>
+<li>
+<a href="https://cloud.google.com/security/products/model-armor" track-metadata-position="body" track-name="internalLink" track-type="solution">
+Model Armor</a>: A service that provides protection for your generative and agentic AI
+resources against prompt injection, sensitive data leaks, and harmful content.</li>
+<li>
+<a href="https://adk.dev/" track-metadata-position="body" track-name="externalLink" track-type="solution">Agent Development Kit (ADK)</a>: A set of tools and libraries to
+develop, test, and deploy AI agents.</li>
+<li>
+<a href="https://a2a-protocol.org/latest/" track-metadata-position="body" track-name="externalLink" track-type="solution">
+Agent2Agent (A2A) protocol</a>: An open protocol that enables communication and interoperability
+between agents regardless of their programming language and runtime.</li>
+<li>
+<a href="https://modelcontextprotocol.io/docs/getting-started/intro" track-metadata-position="body" track-name="externalLink" track-type="solution">
+Model Context Protocol (MCP)</a>: An open-source standard for connecting AI applications to external
+systems.</li>
+</ul>
+<h2 data-text="Use cases" id="use_cases" tabindex="-1">Use cases</h2>
+<p>Multi-agent AI systems are suitable for complex use cases that require
+collaboration and coordination across multiple specialized skill sets to achieve
+a business goal. To identify use cases that multi-agent AI systems are suitable
+for, analyze your business processes and identify specific tasks that AI can
+augment. Focus on tangible business outcomes, like cost reduction and
+accelerated processing. This approach helps align your investments in AI with
+business value.</p>
+<p>The following are examples of use cases for multi-agent AI systems.</p>
+<h3 data-text="Financial advisor" id="financial_advisor" tabindex="-1">Financial advisor</h3>
+<p>Provide personalized stock trading recommendations and execute trades. The
+following diagram shows an example of an agentic flow for this use case. This
+example uses a sequential pattern.</p>
+<p><img alt="Financial advisor use case for a multi-agent system." src="https://docs.cloud.google.com/static/architecture/images/multiagent-ai-system-stock-trading-use-case.svg"/></p>
+<p>The diagram shows the following flow:</p>
+<ol>
+<li>A data retriever agent retrieves real-time and historical stock prices,
+company financial reports, and other relevant data from reliable sources.</li>
+<li>A financial analyzer agent applies appropriate analytics and charting
+techniques to the data, identifies price movement patterns, and makes
+predictions.</li>
+<li>A stock recommender agent uses the analysis and charts to generate
+personalized recommendations to buy and sell specific stocks based on the user's
+risk profile and investment goals.</li>
+<li>A trade executor agent buys and sells stocks on behalf of the user.</li>
+</ol>
+<h3 data-text="Research assistant" id="research_assistant" tabindex="-1">Research assistant</h3>
+<p>Create a research plan, gather information, evaluate and refine the research,
+and then compose a report. The following diagram shows an example of an
+agentic flow for this use case. The main flow in this example uses a sequential
+pattern. The example also includes an iterative refinement pattern.</p>
+<p><img alt="Research assistant use case for a multi-agent system." src="https://docs.cloud.google.com/static/architecture/images/multiagent-ai-system-research-use-case.svg"/></p>
+<p>The diagram shows the following flow:</p>
+<ol>
+<li>A planner agent creates a detailed research plan.</li>
+<li><p>A researcher agent completes the following tasks:</p>
+<ol>
+<li>Uses the research plan to identify appropriate internal and external data
+sources.</li>
+<li>Gathers and analyzes the required data.</li>
+<li>Prepares a research summary and provides the summary to an evaluator
+agent.</li>
+</ol>
+<p>The researcher agent repeats these tasks until the evaluator agent approves
+the research.</p></li>
+<li><p>A report composer agent creates the final research report.</p></li>
+</ol>
+<h3 data-text="Supply chain optimizer" id="supply_chain_optimizer" tabindex="-1">Supply chain optimizer</h3>
+<p>Optimize inventory, track shipments, and communicate with supply chain partners.
+The following diagram shows an example of an agentic flow for this use case.
+This example uses a sequential pattern.</p>
+<p><img alt="Supply chain optimizer use case for a multi-agent system." src="https://docs.cloud.google.com/static/architecture/images/multiagent-ai-system-supply-chain-use-case.svg"/></p>
+<ol>
+<li><p>A warehouse manager agent ensures optimal stock levels by creating re-stock
+orders based on inventory, demand forecasts, and supplier lead times.</p>
+<ul>
+<li>The agent interacts with the shipment tracker agent to track deliveries.</li>
+<li>The agent interacts with the supplier communicator agent to notify
+suppliers about changes in orders.</li>
+</ul></li>
+<li><p>A shipment tracker agent ensures timely and efficient fulfillment of orders
+by integrating with suppliers' logistics platforms and carrier systems.</p></li>
+<li><p>A supplier communicator agent communicates with external suppliers on behalf
+of the other agents in the system.</p></li>
+</ol>
+<h2 data-text="Design alternatives" id="design_alternatives" tabindex="-1">Design alternatives</h2>
+<p>Depending on your requirements for manageability, control, and flexibility, you
+can choose from a range of runtime options in Google Cloud for your AI
+agents and model. For more information, see
+<a href="https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components" track-metadata-position="body" track-name="internalLink" track-type="solution">Choose your agentic AI architecture components</a>.</p>
+<h2 data-text="Design considerations" id="design_considerations" tabindex="-1">Design considerations</h2>
+<p>This section describes design factors, best practices, and recommendations to
+consider when you use this reference architecture to develop a topology that
+meets your specific requirements for security, reliability, cost, and
+performance.</p>
+<p>The guidance in this section isn't exhaustive. Depending on your workload's
+requirements and the Google Cloud and third-party products and features
+that you use, there might be additional design factors and trade-offs that you
+should consider.</p>
+<h3 data-text="System design" id="system_design" tabindex="-1">System design</h3>
+<p>This section provides guidance to help you choose Google Cloud regions
+for your deployment and to select appropriate Google Cloud products and
+tools.</p>
+<h4 data-text="Region selection" id="region_selection" tabindex="-1">Region selection</h4>
+<p>When you select Google Cloud regions for your AI applications, consider
+the following factors:</p>
+<ul>
+<li><a href="https://cloud.google.com/about/locations#products-available-by-location" track-metadata-position="body" track-name="internalLink" track-type="solution">Availability of Google Cloud services</a> 
+in each region.</li>
+<li>End-user
+<a href="https://docs.cloud.google.com/network-intelligence-center/docs/performance-dashboard/how-to/view-google-cloud-latency#global-latency" track-metadata-position="body" track-name="internalLink" track-type="solution">latency</a> 
+requirements.</li>
+<li><a href="https://cloud.google.com/products/calculator" track-metadata-position="body" track-name="pricingCalculator" track-type="solution">Google Cloud resource costs</a>.</li>
+<li>Regulatory requirements.</li>
+</ul>
+<p>To select appropriate Google Cloud locations for your applications, use
+the following tools:</p>
+<ul>
+<li><a href="https://cloud.withgoogle.com/region-picker/" track-metadata-position="body" track-name="externalLink" track-type="solution">Google Cloud Region Picker</a>:
+An interactive web-based tool to select an appropriate Google Cloud
+region for your applications and data based on factors like carbon
+footprint, cost, and latency.</li>
+<li><a href="https://docs.cloud.google.com/location-finder/docs/overview" track-metadata-position="body" track-name="internalLink" track-type="solution">Cloud Location Finder API</a>:
+A public API that provides a programmatic way to find deployment
+locations in Google Cloud, Google Distributed Cloud, and other cloud
+providers.</li>
+</ul>
+<h4 data-text="Agent design" id="agent_design" tabindex="-1">Agent design</h4>
+<p>This section provides general recommendations for designing AI agents. Detailed
+guidance about writing agent code and logic is outside the scope of this
+document.</p>
+<ul>
+<li><strong>Agent definition and design</strong>:
+<ul>
+<li>Clearly define the business goal of the agentic AI system and the task
+that each agent performs.</li>
+<li>Choose an
+<a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system">agent design pattern</a>
+that best meets your requirements.</li>
+<li>Use ADK to efficiently create, deploy, and manage your
+agentic architecture.</li>
+</ul></li>
+<li><strong>Agent interactions</strong>:
+<ul>
+<li>Design the human-facing agents in the architecture to support natural
+language interactions.</li>
+<li>Design each agent to clearly communicate its actions and status to its
+dependent clients.</li>
+<li>Design the agents to detect and handle ambiguous queries and nuanced
+interactions.</li>
+</ul></li>
+<li><strong>Context, tools, and data</strong>:
+<ul>
+<li>Configure the agents to maintain sufficient
+<a href="https://adk.dev/context/">ADK session context</a>
+to track multi-turn interactions and session parameters.</li>
+<li>Clearly describe the purpose, arguments, and usage of the tools that the
+agents can use.</li>
+<li>Ground the agents' responses in reliable data sources to help reduce
+hallucinations.</li>
+<li>Implement logic to handle no-match situations, such as when a prompt is
+off-topic.</li>
+</ul></li>
+</ul>
+<h3 data-text="Security" id="security" tabindex="-1">Security</h3>
+<p>This section describes design considerations and recommendations to design a
+topology in Google Cloud that meets your workload's security requirements.</p>
+<h4 data-text="Security considerations for agents" id="security_considerations_for_agents" tabindex="-1">Security considerations for agents</h4>
+<p>AI agents introduce certain unique and critical security risks that
+conventional, deterministic security practices might not be able to mitigate
+adequately. Google recommends an
+<a href="https://cloud.google.com/security/securing-ai">approach for securing AI</a>
+that combines the strengths of deterministic security controls with dynamic,
+reasoning-based defenses. This approach is grounded in three core principles:
+human oversight, carefully defined agent autonomy, and observability. The
+following are specific recommendations that are aligned with these core
+principles:</p>
+<ul>
+<li><strong>Human oversight</strong>: An agentic AI system might sometimes fail or not
+perform as expected. For example, the model might generate inaccurate
+content or an agent might select inappropriate tools. In business-critical
+agentic AI systems, incorporate a human-in-the-loop flow to let human
+supervisors monitor, override, and pause agents. For example, human users
+can review the output of agents, approve or reject the outputs, and provide
+further guidance to correct errors or to make strategic decisions. This
+approach combines the efficiency of agentic AI systems with the critical
+thinking and domain expertise of human users.</li>
+<li><strong>Agent identity and least-privilege access</strong>:
+<ul>
+<li>Provide each agent a workload-bound,
+<a href="https://spiffe.io/docs/latest/spiffe-about/overview">SPIFFE</a>-based
+identity by using
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview">Agent Identity</a>.
+You can use Agent Identity when you deploy agents to
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity">Agent Runtime</a>
+or to <a href="https://docs.cloud.google.com/run/docs/ai/agent-platform-features">Cloud Run</a>.</li>
+<li>Configure per-agent permissions by using
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap">Identity and Access Management (IAM) access policies</a>
+and
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/access-control">Agent Platform access control with IAM</a>.
+Grant each agent only the permissions that it needs to perform its tasks
+and to communicate with tools and with other agents. To further isolate
+each agent and limit the potential impact of a security breach, bind
+<a href="https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies">Principal Access Boundary (PAB)</a>
+policies to the agent identity.</li>
+<li>When agents need to authenticate to external tools or to third-party
+APIs, use the
+<a href="https://docs.cloud.google.com/iam/docs/auth-manager-overview">Agent Identity auth manager</a>.
+With this approach, you can centrally control OAuth tokens and API keys
+instead of having to embed credentials within agent code or prompts.</li>
+</ul></li>
+<li><strong>Ingress and egress traffic governance</strong>: Route agent traffic through
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview">Agent Gateway</a>
+to enforce runtime security policies at both the ingress and egress
+boundaries. For information about the runtime platforms that support
+Agent Gateway, see
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview#agent-runtimes">Supported agent runtimes</a>.
+<ul>
+<li><strong>Client-to-Agent (ingress)</strong>: Deploy
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy">Agent Gateway</a>
+in front of your agent runtime. The gateway helps to authenticate
+callers and inspect inbound prompts in real time by using
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/configure-model-armor">Model Armor</a>.</li>
+<li><strong>Agent-to-Anywhere (egress)</strong>:
+<ul>
+<li>Route outbound agent-to-agent (A2A) and agent-to-tool (MCP) requests
+through Agent Gateway in egress mode.</li>
+<li>Enforce default-deny access policies by using IAM
+access policies and
+<a href="https://docs.cloud.google.com/iap/docs/agent-overview">Identity-Aware Proxy (IAP)</a>.</li>
+<li>Verify that target agents and tools are registered in
+<a href="https://docs.cloud.google.com/agent-registry/overview">Agent Registry</a>.</li>
+<li>Inspect outbound tool invocations and responses with
+Model Armor to help prevent data exfiltration,
+indirect prompt injection, and tool misuse.</li>
+</ul></li>
+</ul></li>
+<li><strong>Monitoring</strong>: Monitor agent behavior by using comprehensive tracing
+capabilities that give you visibility into every action that an agent takes,
+including its reasoning process, tool selection, and execution paths. For
+more information, see
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/logging">Logging an agent in Agent Runtime</a>
+and
+<a href="https://adk.dev/observability/logging/">Logging in ADK</a>.</li>
+</ul>
+<p>For more information about securing AI agents, see
+<a href="https://adk.dev/safety/">Safety and Security for AI Agents</a>.</p>
+<h4 data-text="Agent Platform security considerations" id="gemini-platform-security-considerations" tabindex="-1">Agent Platform security considerations</h4>
+<p>To help ensure that your Agent Platform
+configurations and usage meet your security requirements, consider the
+following recommendations:</p>
+<ul>
+<li><strong>Shared responsibility</strong>: Security is a shared responsibility.
+Agent Platform secures the underlying
+infrastructure and provides tools and security controls to help you protect
+your data, code, and models. You are responsible for properly configuring
+your services, managing access controls, and securing your applications. For
+more information, see
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/shared-responsibility">Agent Platform shared responsibility</a>.</li>
+<li><strong>Security controls</strong>: Agent Platform
+supports Google Cloud security controls that you can use to meet your
+requirements for data residency,
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek">customer-managed encryption keys (CMEK)</a>,
+network security using
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls">VPC Service Controls</a>,
+and <a href="https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview">Access Transparency</a>.
+For more information, see the following documentation:
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/security-controls">Security controls for Agent Platform</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls">Security controls for Generative AI</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention">Agent Platform and zero data retention</a></li>
+</ul></li>
+<li><strong>Safety</strong>: AI models might produce harmful responses, sometimes in response
+to malicious prompts.
+<ul>
+<li>To enhance safety and mitigate potential misuse of the agentic AI
+system, you can configure content filters to act as barriers to harmful
+inputs and responses. For more information, see
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/configure-safety-filters">Safety and content filters</a>.</li>
+<li>To inspect and sanitize inference requests, agent prompts, tool calls,
+and responses for threats like prompt injection and harmful content, you
+can use <a href="https://docs.cloud.google.com/model-armor/overview">Model Armor</a> for direct
+model API calls <em>and</em> for requests that are routed through
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/configure-model-armor">Agent Gateway</a>.
+Model Armor helps you prevent malicious input, verify
+content safety, protect sensitive data, maintain compliance, and enforce
+safety and security policies consistently.</li>
+</ul></li>
+<li><strong>Model access</strong>: To limit the types and versions of AI models that teams
+can use in a Google Cloud project, set up organization policies. For more
+information, see
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access">Control access to Model Garden models</a>.</li>
+<li><strong>Data protection</strong>: To discover and de-identify sensitive data in the
+prompts and responses and in log data, use the
+<a href="https://docs.cloud.google.com/sensitive-data-protection/docs/apis">Cloud Data Loss Prevention API</a>. For more
+information, see
+<a href="https://docs.cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data">De-identifying sensitive data</a>.</li>
+</ul>
+<h4 data-text="MCP security considerations" id="mcp_security_considerations" tabindex="-1">MCP security considerations</h4>
+<p>To help ensure that your MCP implementation meets your security requirements,
+consider the following recommendations:</p>
+<ul>
+<li><strong>Tool registration and discovery</strong>: Register MCP servers and tools in
+<a href="https://docs.cloud.google.com/agent-registry/register-mcp-servers">Agent Registry</a> so
+that agents only connect to inventoried, administrator-approved MCP
+endpoints.</li>
+<li><strong>Access control and traffic inspection</strong>: Route agent-to-MCP traffic
+through Agent Gateway in <strong>Agent-to-Anywhere (egress)</strong> mode
+and protect MCP servers (such as MCP servers hosted on
+Cloud Run) by using
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iap-cloud-run-mcp">IAP</a>
+and IAM access policies. Configure Model Armor
+or semantic governance policies on Agent Gateway to inspect
+MCP tool inputs and outputs for sensitive data exposure and indirect prompt
+injection.</li>
+<li><strong>General MCP security</strong>: When you configure your agents to use MCP, verify
+that access to external data and tools is authorized, implement privacy
+controls like encryption, apply filters to protect sensitive data, and
+monitor agent interactions. For more information, see
+<a href="https://cloud.google.com/discover/what-is-model-context-protocol#mcp-and-security">MCP and security</a>.</li>
+</ul>
+<h4 data-text="A2A security considerations" id="a2a_security_considerations" tabindex="-1">A2A security considerations</h4>
+<p>To help ensure that your A2A implementation meets your security requirements,
+consider the following recommendations:</p>
+<ul>
+<li><strong>Transport security</strong>: The A2A protocol mandates HTTPS for all A2A
+communication in production environments and it recommends
+<a href="https://a2a-protocol.org/latest/topics/enterprise-ready/#transport-level-security-tls">Transport Layer Security (TLS)</a>
+versions 1.2 or higher.</li>
+<li><strong>Authentication</strong>: The A2A protocol delegates authentication to standard
+web mechanisms like HTTP headers and to standards like OAuth2 and OpenID
+Connect. Each agent advertises the authentication requirements in its Agent
+Card. For more information, see
+<a href="https://a2a-protocol.org/latest/topics/enterprise-ready/#authentication">A2A authentication</a>.</li>
+<li><strong>Inter-agent governance</strong>: Register A2A agents in
+<a href="https://docs.cloud.google.com/agent-registry/register-agents">Agent Registry</a> and route
+inter-agent requests through Agent Gateway. By combining
+Agent Gateway with Agent Identity,
+IAP, and IAM access policies, you can
+cryptographically verify the calling agent's identity, enforce fine-grained
+authorization between coordinator agents and subagents, and inspect
+inter-agent payloads with Model Armor.</li>
+</ul>
+<h4 data-text="Cloud Run security considerations" id="cloud-run-security-considerations" tabindex="-1">Cloud Run security considerations</h4>
+<p>To help ensure that your Cloud Run implementation meets your
+security requirements, consider the following recommendations:</p>
+<ul>
+<li><strong>Ingress security (for the frontend service)</strong>: To control access to the
+application,
+<a href="https://docs.cloud.google.com/run/docs/securing/ingress#disable-url">disable the default <code dir="ltr" translate="no">run.app</code> URL</a>
+of the frontend Cloud Run service and
+<a href="https://docs.cloud.google.com/load-balancing/docs/https/setting-up-reg-ext-https-serverless">set up a regional external Application Load Balancer</a>.
+In addition to load-balancing incoming traffic to the application, the load
+balancer handles SSL certificate management. For added protection, you can
+use
+<a href="https://docs.cloud.google.com/armor/docs/integrating-cloud-armor#serverless">Google Cloud Armor security policies</a>
+to provide request filtering, distributed denial-of-service (DDoS)
+protection, and rate limiting for the service.</li>
+<li><p><strong>User authentication</strong>:</p>
+<ul>
+<li><strong>Users inside your organization</strong>: To authenticate internal user access
+to the frontend Cloud Run service, use
+IAP. When a user tries to access an
+IAP-secured resource, IAP performs
+authentication and authorization checks.</li>
+<li><strong>Users outside your organization</strong>: To authenticate external user
+access to the frontend service, use
+<a href="https://docs.cloud.google.com/identity-platform/docs">Identity Platform</a> or
+<a href="https://firebase.google.com/docs/auth">Firebase Authentication</a>. To manage
+external user access, configure your application to handle a sign-in
+flow and to make authenticated API calls to the
+Cloud Run service.</li>
+</ul>
+<p>For more information, see
+<a href="https://docs.cloud.google.com/run/docs/authenticating/end-users">Authenticating users</a>.</p></li>
+<li><p><strong>Agent and MCP server security</strong>: When you host agents or MCP servers on
+Cloud Run, configure
+<a href="https://docs.cloud.google.com/run/docs/ai/agent-platform-features">Agent Platform features for Cloud Run</a>
+to assign a managed agent identity to the service, and use
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iap-cloud-run-mcp">IAP</a>
+with Agent Gateway to authenticate and authorize inbound
+agent and tool requests.</p></li>
+<li><p><strong>Container image security</strong>: To ensure that only authorized container
+images are deployed to Cloud Run, you can use
+<a href="https://docs.cloud.google.com/binary-authorization/docs/run/overview">Binary Authorization</a>. To identify and
+mitigate security risks in the container images, use
+Artifact Analysis to automatically run vulnerability scans. For
+more information, see
+<a href="https://docs.cloud.google.com/artifact-analysis/docs/container-scanning-overview">Container scanning overview</a>.</p></li>
+<li><p><strong>Data residency</strong>: Cloud Run helps you meet data residency
+requirements. Your Cloud Run services run within the selected
+<a href="https://docs.cloud.google.com/docs/geography-and-regions#regions_and_zones">Google Cloud region</a>.</p></li>
+</ul>
+<p>For more guidance about container security, see
+<a href="https://docs.cloud.google.com/run/docs/tips/general#container-security">General Cloud Run development tips</a>.</p>
+<h4 data-text="Security considerations for all of the Google Cloud products in the architecture" id="security-considerations-all-products" tabindex="-1">Security considerations for all of the Google Cloud products in the architecture</h4>
+<p>To help ensure that your architecture meets your security requirements,
+consider the following general recommendations:</p>
+<ul>
+<li><strong>Data encryption</strong>: By default, Google Cloud encrypts data at rest by
+using Google-owned and Google-managed encryption keys. To protect your agents' data
+by using encryption keys that you control, you can use
+<a href="https://docs.cloud.google.com/kms/docs/cmek">CMEKs</a> that you create and manage in Cloud KMS.
+For information about Google Cloud services that are compatible with
+Cloud KMS, see
+<a href="https://docs.cloud.google.com/kms/docs/compatible-services">Compatible services</a>.</li>
+<li><strong>Mitigate data exfiltration risk</strong>: To reduce the risk of data
+exfiltration, create a
+<a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls</a> perimeter
+around the infrastructure. VPC Service Controls supports all of the
+Google Cloud services that this reference architecture uses.</li>
+<li><strong>Access control</strong>: When you configure permissions for the resources in your
+topology, follow the principle of
+<a href="https://docs.cloud.google.com/iam/docs/using-iam-securely#least_privilege">least privilege</a>.</li>
+<li><strong>Cloud environment security</strong>: To detect vulnerabilities, identify and
+mitigate threats, define and deploy a security posture, and export data for
+further analysis, use the tools in
+<a href="https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview">Security Command Center</a>.</li>
+<li><strong>Post-deployment optimization</strong>: After you deploy your application in
+Google Cloud, get recommendations to further optimize security by
+using Active Assist. Review the recommendations and apply them as
+appropriate for your environment. For more information, see
+<a href="https://docs.cloud.google.com/recommender/docs/active-assist/find-recommendations">Find recommendations in Active Assist</a>.</li>
+</ul>
+<p>
+
+For security principles and recommendations that are specific to AI and ML workloads, see
+<a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security" track-name="textLink" track-type="concept">AI and ML perspective: Security</a>
+in the Well-Architected Framework.
+
+</p>
+<h3 data-text="Reliability" id="reliability" tabindex="-1">Reliability</h3>
+<p>This section describes design considerations and recommendations to build and
+operate reliable infrastructure for your deployment in Google Cloud.</p>
+<h4 data-text="Reliability considerations for agents" id="reliability_considerations_for_agents" tabindex="-1">Reliability considerations for agents</h4>
+<p>To help ensure that your agent configurations meet your reliability
+requirements, consider the following recommendations:</p>
+<ul>
+<li><strong>Fault tolerance</strong>: Design the agentic system to tolerate or handle
+agent-level failures. Where feasible, use a decentralized approach where
+agents can operate independently.</li>
+<li><strong>Simulate failures</strong>: Before deploying the agentic AI system to production,
+validate it by simulating a production environment. Identify and fix
+inter-agent coordination issues and unexpected behaviors.</li>
+<li><strong>Error handling</strong>: To enable diagnosis and troubleshooting of errors,
+implement logging, exception handling, and retry mechanisms.</li>
+</ul>
+<h4 data-text="Agent Platform reliability considerations" id="gemini-platform-reliability-considerations" tabindex="-1">Agent Platform reliability considerations</h4>
+<p>To help ensure that your Agent Platform
+configurations and usage meet your reliability requirements, consider the
+following recommendations:</p>
+<ul>
+<li><strong>Capacity planning</strong>: If the number of your requests exceeds the allocated
+capacity, then
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo#resource-exhausted-429-errors">error code 429</a>
+is returned. For workloads that are business critical and consistently
+require high throughput, you can reserve throughput by using
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput">Provisioned Throughput</a>.</li>
+<li><strong>Model endpoint availability</strong>: If data can be shared across multiple
+regions or countries, you can use a
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations#global-endpoint">global endpoint</a>
+for the model.</li>
+</ul>
+<h4 data-text="Cloud Run robustness to zone and region outages" id="cloud-run-outage-robustness" tabindex="-1">Cloud Run robustness to zone and region outages</h4>
+<p>Cloud Run is a regional service. It stores data synchronously
+across multiple zones within a region and it automatically load-balances traffic
+across the zones. If a zone outage occurs, Cloud Run continues to
+run and data isn't lost. If a region outage occurs, the service stops running
+until Google resolves the outage.</p>
+<h4 data-text="Reliability considerations for all of the Google Cloud products in the architecture" id="reliability-considerations-all-products" tabindex="-1">Reliability considerations for all of the Google Cloud products in the architecture</h4>
+<p>After you deploy your application in Google Cloud, get recommendations to
+further optimize reliability by using Active Assist. Review the
+recommendations and apply them as appropriate for your environment. For more
+information, see
+<a href="https://docs.cloud.google.com/recommender/docs/active-assist/find-recommendations">Find recommendations in Active Assist</a>.</p>
+<p>
+
+For reliability principles and recommendations that are specific to AI and ML workloads, see
+<a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability" track-name="textLink" track-type="concept">AI and ML perspective: Reliability</a>
+in the Well-Architected Framework.
+
+</p>
+<h3 data-text="Operations" id="operations" tabindex="-1">Operations</h3>
+<p>This section describes the factors to consider when you use this reference
+architecture to design a Google Cloud topology that you can operate
+efficiently.</p>
+<h4 data-text="Agent Platform operations considerations" id="gemini-platform-operations-considerations" tabindex="-1">Agent Platform operations considerations</h4>
+<p>To help ensure that your Agent Platform
+configurations and usage meet your operational requirements, consider the
+following recommendations:</p>
+<ul>
+<li><strong>Monitoring using logs</strong>: By default, agent logs that are written to the
+<code dir="ltr" translate="no">stdout</code> and <code dir="ltr" translate="no">stderr</code> streams are routed to Cloud Logging. For advanced
+logging, you can integrate the Python logger with Cloud Logging. If you
+need full control over logging and structured logs, use the Cloud Logging
+client. For more information, see
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/logging">Logging an agent</a>
+and
+<a href="https://google.github.io/adk-docs/observability/logging/">Logging in ADK</a>.</li>
+<li><strong>Continuous evaluation</strong>: Regularly perform a qualitative evaluation of the
+output of the agents and the <em>trajectory</em> or steps taken by the agents to
+produce the output. To implement agent evaluation, you can use the
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/agent-evaluation">Gen AI evaluation service</a>
+or the
+<a href="https://google.github.io/adk-docs/evaluate/#how-evaluation-works-with-adk">evaluation methods that ADK supports</a>.</li>
+</ul>
+<h4 data-text="MCP operations considerations" id="mcp_operations_considerations" tabindex="-1">MCP operations considerations</h4>
+<p>To help ensure that your MCP implementation meets your operational
+requirements, consider the following recommendations:</p>
+<ul>
+<li><strong>Database tools</strong>: To efficiently manage database tools for your AI agents
+and to ensure that the agents securely handle complexities like connection
+pooling and authentication, use the
+<a href="https://mcp-toolbox.dev/documentation/introduction/">MCP Toolbox for Databases</a>.
+It provides a centralized location to store and update database tools. You
+can share the tools across agents and update the tools without redeploying
+agents. The toolbox includes a wide range of tools for Google Cloud
+databases like AlloyDB for PostgreSQL and for third-party databases like MongoDB.</li>
+<li><strong>Generative AI models</strong>: To enable AI agents to use Google generative AI
+models like Imagen and Veo, you can use
+<a href="https://github.com/GoogleCloudPlatform/genmedia-creative-studio/tree/main/experiments/mcp-genmedia">MCP Servers for Google Cloud generative media APIs</a>.</li>
+<li><strong>Google security products and tools</strong>: To enable your AI agents to access
+Google security products and tools like Google Security Operations,
+Google Threat Intelligence, and Security Command Center, use
+<a href="https://google.github.io/mcp-security/">MCP servers for Google security products</a>.</li>
+</ul>
+<h4 data-text="Operations considerations for all of the Google Cloud products in the architecture" id="operations-considerations-all-products" tabindex="-1">Operations considerations for all of the Google Cloud products in the architecture</h4>
+<p>Continuously gather and analyze trace data by using Cloud Trace. Trace data
+lets you rapidly identify and diagnose errors within complex agent workflows.
+You can perform in-depth analysis through visualizations in the Trace Explorer
+tool. For more information, see
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/observability/traces">View agent traces</a>.</p>
+<p>
+
+For operational excellence principles and recommendations that are specific to AI and ML workloads, see
+<a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence" track-name="textLink" track-type="concept">AI and ML perspective: Operational excellence</a>
+in the Well-Architected Framework.
+
+</p>
+<h3 data-text="Cost optimization" id="cost_optimization" tabindex="-1">Cost optimization</h3>
+<p>This section provides guidance to optimize the cost of setting up and operating
+a Google Cloud topology that you build by using this reference
+architecture.</p>
+<h4 data-text="Agent Platform cost considerations" id="gemini-platform-cost-considerations" tabindex="-1">Agent Platform cost considerations</h4>
+<p>To help ensure that your Agent Platform
+configurations and usage meet your cost requirements, consider the following
+recommendations:</p>
+<ul>
+<li><strong>Cost analysis and management</strong>: To analyze and manage
+Agent Platform costs, we recommend that you
+create baseline metrics for queries per second (QPS) and tokens per second
+(TPS). Then, monitor these metrics after deployment. The baseline also helps
+with capacity planning. For example, the baseline helps you determine when
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput">Provisioned Throughput</a>
+might be necessary.</li>
+<li><strong>Model selection</strong>: The
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models">Google AI model</a>
+that you select for your AI application directly affects both costs and
+performance. To identify the model that provides an optimal balance between
+performance and cost for your specific use case, test models iteratively. We
+recommend that you start with the most cost-efficient model and progress
+gradually to more powerful options.</li>
+<li><strong>Cost-effective prompting</strong>: The length of your prompts (input) and the
+generated responses (output) directly affect performance and cost. Write
+prompts that are short, direct, and provide sufficient context. Design your
+prompts to get concise responses from the model. For example, include
+phrases such as "summarize in 2 sentences" or "list 3 key points". For more
+information, see the
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/prompt-design-strategies#best-practices">best practices for prompt design</a>.</li>
+<li><strong>Context caching</strong>: To reduce the cost of requests that contain repeated
+content with high input token counts, use
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview">context caching</a>.</li>
+<li><strong>Batch requests</strong>: When relevant, consider
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference">batch prediction</a>.
+Batched requests incur a lower cost than standard requests.</li>
+</ul>
+<h4 data-text="Cloud Run cost considerations" id="cloud-run-cost-considerations" tabindex="-1">Cloud Run cost considerations</h4>
+<p>To help ensure that your Cloud Run implementation meets your
+cost requirements, consider the following recommendations:</p>
+<ul>
+<li><strong>Resource allocation</strong>: When you create a Cloud Run service,
+you can specify the amount of memory and CPU to be allocated. Start with the
+default CPU and memory allocations. Observe the resource usage and cost over
+time, and adjust the allocation as necessary. For more information, see
+<a href="https://docs.cloud.google.com/run/docs/configuring/services/memory-limits">Configure memory limits for services</a>
+and
+<a href="https://docs.cloud.google.com/run/docs/configuring/services/cpu">Configure CPU limits for services</a>.</li>
+<li><strong>Rate optimization</strong>: If you can predict the CPU and memory requirements,
+you can save money with <a href="https://docs.cloud.google.com/run/cud">committed use discounts (CUDs)</a>.</li>
+</ul>
+<h4 data-text="Cost considerations for all of the Google Cloud products in the architecture" id="cost-considerations-all-products" tabindex="-1">Cost considerations for all of the Google Cloud products in the architecture</h4>
+<p>After you deploy your application in Google Cloud, get recommendations to
+further optimize cost by using Active Assist. Review the
+recommendations and apply them as appropriate for your environment. For more
+information, see
+<a href="https://docs.cloud.google.com/recommender/docs/active-assist/find-recommendations">Find recommendations in Active Assist</a>.</p>
+<p>To estimate the cost of your Google Cloud resources, use the
+<a href="https://cloud.google.com/products/calculator">Google Cloud Pricing Calculator</a>.</p>
+<p>
+
+For cost optimization principles and recommendations that are specific to AI and ML workloads, see
+<a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization" track-name="textLink" track-type="concept">AI and ML perspective: Cost optimization</a>
+in the Well-Architected Framework.
+
+</p>
+<h3 data-text="Performance optimization" id="performance_optimization" tabindex="-1">Performance optimization</h3>
+<p>This section describes design considerations and recommendations to design a
+topology in Google Cloud that meets the performance requirements of your
+workloads.</p>
+<h4 data-text="Performance considerations for agents" id="performance_considerations_for_agents" tabindex="-1">Performance considerations for agents</h4>
+<p>To help ensure that your agent configurations meet your performance
+requirements, consider the following recommendations:</p>
+<ul>
+<li><strong>Model selection</strong>: When you select models for your agentic AI system,
+consider the capabilities that are required for the tasks that the agents
+need to perform.</li>
+<li><strong>Prompt optimization</strong>: To improve prompt performance at scale and reduce
+manual rewriting, use the
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/prompt-optimizer">Agent Platform prompt optimizer</a>.
+The optimizer helps you adapt prompts across different models.</li>
+</ul>
+<h4 data-text="Agent Platform performance considerations" id="gemini-platform-performance-considerations" tabindex="-1">Agent Platform performance considerations</h4>
+<p>To help ensure that your Agent Platform
+configurations and usage meet your performance requirements, consider the
+following recommendations:</p>
+<ul>
+<li><strong>Model selection</strong>: The
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models">Google AI model</a>
+that you select for your AI application directly affects both costs and
+performance. To identify the model that provides an optimal balance between
+performance and cost for your specific use case, test models iteratively. We
+recommend that you start with the most cost-efficient model and progress
+gradually to more powerful options.</li>
+<li><strong>Prompt engineering</strong>: The length of your prompts (input) and the generated
+responses (output) directly affect performance and cost. Write prompts that
+are short, direct, and provide sufficient context. Design your prompts to
+get concise responses from the model. For example, include phrases such as
+"summarize in 2 sentences" or "list 3 key points". For more information, see
+the
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/prompt-design-strategies#best-practices">best practices for prompt design</a>.</li>
+<li><strong>Context caching</strong>: To reduce latency for requests that contain repeated
+content with high input token counts, use
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview">context caching</a>.</li>
+</ul>
+<h4 data-text="Cloud Run performance considerations" id="cloud-run-performance-considerations" tabindex="-1">Cloud Run performance considerations</h4>
+<p>Depending on your performance requirements, configure the memory and CPU to be
+allocated to the Cloud Run service. For more information, see
+<a href="https://docs.cloud.google.com/run/docs/configuring/services/memory-limits">Configure memory limits for services</a>
+and
+<a href="https://docs.cloud.google.com/run/docs/configuring/services/cpu">Configure CPU limits for services</a>.</p>
+<p>For more performance optimization guidance, see
+<a href="https://docs.cloud.google.com/run/docs/tips/general#optimize_performance">General Cloud Run development tips</a>.</p>
+<h4 data-text="Performance considerations for all of the Google Cloud products in the architecture" id="performance-considerations-all-products" tabindex="-1">Performance considerations for all of the Google Cloud products in the architecture</h4>
+<p>After you deploy your application in Google Cloud, get recommendations to
+further optimize performance by using Active Assist. Review the
+recommendations and apply them as appropriate for your environment. For more
+information, see
+<a href="https://docs.cloud.google.com/recommender/docs/active-assist/find-recommendations">Find recommendations in Active Assist</a>.</p>
+<p>
+
+For performance optimization principles and recommendations that are specific to AI and ML workloads, see
+<a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/performance-optimization" track-name="textLink" track-type="concept">AI and ML perspective: Performance optimization</a>
+in the Well-Architected Framework.
+
+</p>
+<h2 data-text="Deployment" id="deployment" tabindex="-1">Deployment</h2>
+<p>To learn how to build and deploy multi-agent AI systems, use the following code
+samples. These code samples are fully functional starting points for learning
+and experimentation. For optimal operation in production environments, you must
+customize the code based on your specific business and technical requirements.</p>
+<ul>
+<li><strong>Course creator</strong>: Build structured educational courses.
+<ul>
+<li><a href="https://codelabs.developers.google.com/next26/multi-agent-system#0">Using Gemini and Gemma models</a></li>
+<li><a href="https://codelabs.developers.google.com/codelabs/production-ready-ai-roadshow/1-building-a-multi-agent-system/building-a-multi-agent-system#0">Using a Gemini model</a></li>
+</ul></li>
+<li><a href="https://github.com/google/adk-recipes/tree/main/contrib/python/financial-advisor" target="github" track-metadata-position="body" track-name="gitHubLink" track-type="solution"><strong>Financial advisor</strong></a>:
+Analyze stock market data, create trading strategies, define execution
+plans, and evaluate risks.</li>
+<li><a href="https://github.com/google/adk-recipes/tree/main/core/python/deep-search" target="github" track-metadata-position="body" track-name="gitHubLink" track-type="solution"><strong>Research assistant</strong></a>:
+Plan and conduct research, evaluate the findings, and compose a research
+report.</li>
+<li><a href="https://github.com/google/adk-recipes/tree/main/contrib/python/brand-search-optimization" target="github" track-metadata-position="body" track-name="gitHubLink" track-type="solution"><strong>Search optimizer</strong></a>:
+Find search keywords, analyze web pages, and provide suggestions to
+optimize search.</li>
+<li><a href="https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/airbnb_planner_multiagent" target="github" track-metadata-position="body" track-name="gitHubLink" track-type="solution"><strong>Airbnb planner</strong></a> 
+(<em>with A2A and MCP</em>): For a given location and time, find Airbnb listings
+and get weather information.</li>
+</ul>
+<h2 data-text="What's next" id="whats_next" tabindex="-1">What's next</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system" track-metadata-position="body" track-name="internalLink" track-type="solution">Choose a design pattern for your agentic AI system</a>.</li>
+<li><a href="https://console.cloud.google.com/agent-platform/agent-garden" target="console" track-metadata-position="body" track-name="consoleLink" track-type="solution">Explore sample agents and tools in Agent Garden</a>.</li>
+<li><a href="https://google.github.io/adk-docs/agents/" target="github" track-metadata-position="body" track-name="gitHubLink" track-type="solution">Build agents using ADK</a>.</li>
+<li><a href="https://google.github.io/adk-docs/deploy/" target="github" track-metadata-position="body" track-name="gitHubLink" track-type="solution">Deploy agents to Google Cloud</a>.</li>
+<li><a href="https://docs.cloud.google.com/run/docs/ai/a2a-agents" track-metadata-position="body" track-name="internalLink" track-type="solution">Host A2A agents on Cloud Run</a>.</li>
+<li><a href="https://docs.cloud.google.com/run/docs/host-mcp-servers" track-metadata-position="body" track-name="internalLink" track-type="solution">Host MCP servers on Cloud Run</a>.</li>
+<li>
+
+For an overview of architectural principles and recommendations that are specific to AI
+and ML workloads in Google Cloud, see the
+<a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml" track-name="textLink" track-type="concept">AI and ML perspective</a>
+in the Well-Architected Framework.
+
+</li>
+<li>
+
+For more reference architectures, diagrams, and best practices, explore the
+<a href="https://docs.cloud.google.com/architecture" track-metadata-position="nextSteps" track-name="textLink" track-type="tutorial">Cloud Architecture Center</a>.
+
+</li>
+</ul>
+<h2 data-text="Contributors" id="contributors" tabindex="-1">Contributors</h2><p>Author: <a href="https://www.linkedin.com/in/kumardhanagopal" track-metadata-position="body" track-name="externalLink" track-type="solution">Kumar Dhanagopal</a> | Cross-Product Solution Developer</p><p>Other contributors:
+          <ul><li><a href="https://www.linkedin.com/in/alanblount" track-metadata-position="body" track-name="externalLink" track-type="solution">Alan Blount</a> | Product Manager</li><li><a href="https://www.linkedin.com/in/ali-arsanjani" track-metadata-position="body" track-name="externalLink" track-type="solution">Ali Arsanjani, PhD</a> | Director, Applied AI Engineering</li><li><a href="https://www.linkedin.com/in/filipegracio" track-metadata-position="body" track-name="externalLink" track-type="solution">Filipe Gracio, PhD</a> | Customer Engineer, AI/ML Specialist</li><li><a href="https://www.linkedin.com/in/holt" track-metadata-position="body" track-name="externalLink" track-type="solution">Holt Skinner</a> | Developer Advocate</li><li><a href="https://www.linkedin.com/in/jack-wotherspoon" track-metadata-position="body" track-name="externalLink" track-type="solution">Jack Wotherspoon</a> | Developer Advocate</li><li><a href="https://www.linkedin.com/in/jshirey" track-metadata-position="body" track-name="externalLink" track-type="solution">Joe Shirey</a> | Cloud Developer Relations Manager</li><li><a href="https://www.linkedin.com/in/askmeegs" track-metadata-position="body" track-name="externalLink" track-type="solution">Megan O'Keefe</a> | Developer Advocate</li><li><a href="https://www.linkedin.com/in/samantha-he-05a98173" track-metadata-position="body" track-name="externalLink" track-type="solution">Samantha He</a> | Technical Writer</li><li><a href="https://www.linkedin.com/in/sarasford/" track-metadata-position="body" track-name="externalLink" track-type="solution">Sara Ford</a> | Senior Developer Relations Engineer</li><li><a href="https://www.linkedin.com/in/shirmeirlador" track-metadata-position="body" track-name="externalLink" track-type="solution">Shir Meir Lador</a> | Developer Relations Engineering Manager</li><li><a href="https://www.linkedin.com/in/vicdan" track-metadata-position="body" track-name="externalLink" track-type="solution">Victor Dantas</a> | Gen AI Field Solutions Architect</li><li><a href="https://www.linkedin.com/in/vkolesnikov" track-metadata-position="body" track-name="externalLink" track-type="solution">Vlad Kolesnikov</a> | Developer Relations Engineer</li></ul></p>
+<div data-nosnippet="">
+<devsite-hats-survey class="nocontent" hats-id="Nd7nTix2o0eU5NUYprb0ThtUc5jf" listnr-id="83405"></devsite-hats-survey>
+</div>
+
+</body>
+</html>

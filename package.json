@@ -8,6 +8,7 @@
     "start": "node server.ts",
     "build": "node scripts/build-courses-index.mjs && vite build",
     "build:courses": "node scripts/build-courses-index.mjs",
+    "build:registry": "tsx scripts/build-blog-registry.mjs",
     "gen:slide-depths": "node scripts/generate-slide-depths.mjs",
     "kb:highlights": "node scripts/gen-module-source-kb-highlights.mjs",
     "kb:refresh-md": "node scripts/patch-lecture-00-kb-locals.mjs && node scripts/refresh-lecture-05-kb-highlights.mjs",

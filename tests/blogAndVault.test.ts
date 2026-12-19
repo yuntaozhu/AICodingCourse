@@ -123,7 +123,7 @@ test("Personal Knowledge Vault: detects non-destructive source updates, migrates
 
   const diff = detectVaultSourceUpdate(outdatedBlogClip);
   assert.equal(diff.hasUpdate, true);
-  assert.equal(diff.latestVersion, "v1.2");
+  assert.equal(diff.latestVersion, "v1.4");
   assert.ok(outdatedBlogClip.hasSourceUpdate);
   assert.ok((outdatedBlogClip.latestSourceSnapshot || "").length > 10);
 

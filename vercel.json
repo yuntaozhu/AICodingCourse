@@ -96,7 +96,7 @@
       "destination": "/api/blog/share/:slug"
     },
     {
-      "source": "/((?!assets/|vite\\.svg).*)",
+      "source": "/((?!assets/|r/|vite\\.svg).*)",
       "destination": "/index.html"
     }
   ]

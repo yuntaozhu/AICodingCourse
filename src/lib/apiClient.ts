@@ -2278,7 +2278,9 @@ export type BlogEventType =
   | "project_start"
   | "subscribe"
   | "unsubscribe"
-  | "module_click";
+  | "module_click"
+  | "ax_fetch"
+  | "pack_mount";
 
 export function subscribeBlogApi(payload: {
   email: string;

@@ -1,0 +1,83 @@
+export interface BlogConceptEntry {
+  slug: string;
+  term: string;
+  aliases: string[];
+  summary: string;
+  boundary: string;
+  relatedModuleIds: string[];
+}
+
+/** 专栏核心原创概念与工程术语词库（支撑正文匹配与右侧概念卡片） */
+export const BLOG_CONCEPTS: BlogConceptEntry[] = [
+  {
+    slug: "acl-pre-filter",
+    term: "ACL Pre-filter（权限前置过滤）",
+    aliases: ["ACL Pre-filter", "Pre-filtering", "权限前置过滤", "权限感知检索"],
+    summary: "把租户、用户组与密级条件直接下推到向量与 BM25 每个检索分支内部执行，确保无权分块绝不出库。",
+    boundary: "绝不能只在融合重排后做后置过滤，否则既存在中间环节泄露风险，也会把 Top-K 剪空。",
+    relatedModuleIds: ["m12", "m4"],
+  },
+  {
+    slug: "rrf-hybrid-search",
+    term: "RRF 混合检索融合",
+    aliases: ["RRF", "Reciprocal Rank Fusion", "混合检索"],
+    summary: "用公式 1/(k + rank) 按名次融合 BM25 词法召回与稠密向量语义召回，无需对异构分数量纲做脆弱归一化。",
+    boundary: "RRF 只解决初筛融合，高精度场景仍需在 Top-N 之后接 Cross-Encoder 重排。",
+    relatedModuleIds: ["m12", "m2"],
+  },
+  {
+    slug: "durable-execution",
+    term: "持久化执行与检查点",
+    aliases: ["Durable Execution", "检查点", "Checkpoint", "Execution State"],
+    summary: "将智能体执行进度与每步状态快照原子写入持久化库，与工作记忆隔离，崩溃或等待审批后从断点无损续跑。",
+    boundary: "外部副作用调用必须配合 idempotency_key 与对账查询，平台不盲目承诺严格一次执行。",
+    relatedModuleIds: ["m8", "m4"],
+  },
+  {
+    slug: "tool-bloat",
+    term: "工具膨胀（Tool Bloat）",
+    aliases: ["工具膨胀", "Tool Bloat", "极简工具集"],
+    summary: "上下文里塞入过多工具定义或深层嵌套参数，导致模型选错工具、触发死循环并推高延迟与费用。",
+    boundary: "单个工具参数建议少于 5 个、采用简单类型与固定枚举，按当前任务按需加载。",
+    relatedModuleIds: ["m4", "m7"],
+  },
+  {
+    slug: "meta-knowledge-graph",
+    term: "元知识图谱（Context Graph）",
+    aliases: ["元知识图谱", "Context Graph", "Meta Knowledge Graph"],
+    summary: "在领域事实图谱之外，专门记录决策原因、实体消歧规则与运行轨迹的共享上下文底座。",
+    boundary: "后台自动提炼的经验必须经过人类验收门禁才能晋升，避免把高频错误放大为长期规则。",
+    relatedModuleIds: ["m2", "m8", "m12"],
+  },
+  {
+    slug: "harness-engineering",
+    term: "Harness 工程纪律",
+    aliases: ["Harness", "状态机", "沙箱隔离", "评估门禁"],
+    summary: "围绕大模型构建确定性的权限校验、状态机跃迁、沙箱执行、预算熔断与可观测追踪外围系统。",
+    boundary: "LLM 只负责提议下一步动作，控制权与停机开关永远留在运行时代码里。",
+    relatedModuleIds: ["m1", "m4", "m7", "m8"],
+  },
+  {
+    slug: "model-collapse",
+    term: "模型坍缩（Model Collapse）",
+    aliases: ["模型坍缩", "Model Collapse", "递归合成数据"],
+    summary: "模型持续用合成文本递归训练会丢失分布长尾事件与真实误差信号，最终导致输出同质化与退化。",
+    boundary: "一手现场经验、失败日志与真实数据配比是防止知识库与模型退化的核心资产。",
+    relatedModuleIds: ["m2", "m7"],
+  },
+];
+
+/** 按文章标题、摘要、标签与正文匹配最多 3 个最相关的核心概念 */
+export function matchConceptsForPost(text: string, limit = 3): BlogConceptEntry[] {
+  const haystack = text.toLowerCase();
+  const scored = BLOG_CONCEPTS.map((c) => {
+    let hits = 0;
+    for (const alias of c.aliases) {
+      if (haystack.includes(alias.toLowerCase())) hits += 1;
+    }
+    return { concept: c, hits };
+  })
+    .filter((item) => item.hits > 0)
+    .sort((a, b) => b.hits - a.hits);
+  return scored.slice(0, limit).map((item) => item.concept);
+}

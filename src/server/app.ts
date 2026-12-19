@@ -172,6 +172,10 @@ import {
 } from "./services/blogService.ts";
 import { evaluateEnterpriseSeoAeoGeo } from "../data/seoAeoGeoAuditor.ts";
 import {
+  getBlogMcpToolsManifest,
+  queryPublishedBlogKnowledge,
+} from "./services/blogMcpService.ts";
+import {
   BLOG_EVENT_TYPES,
   exportBlogSubscribersCsv,
   listBlogEventAggregates,
@@ -188,6 +192,7 @@ import {
   handleActivityPubInboxPayload,
 } from "./services/activityPubService.ts";
 import { checkSimpleRateLimit, getRequestRateLimitKey } from "./utils/simpleRateLimit.ts";
+import { enforceAxEndpointPolicy } from "./middleware/axAccessPolicy.ts";
 import {
   applyVaultProposal,
   batchImportUserVaultItems,
@@ -3244,6 +3249,7 @@ app.get("/llms.txt", async (req: Request, res: Response) => {
 });
 
 app.get("/llms-full.txt", async (req: Request, res: Response) => {
+  if (!enforceAxEndpointPolicy(req, res, "llms_full")) return;
   try {
     const posts = await getAllBlogPostsMerged();
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -3265,6 +3271,27 @@ app.get("/rss.xml", async (req: Request, res: Response) => {
   }
 });
 
+app.get("/rss/:channel.xml", async (req: Request, res: Response) => {
+  const channel = String(req.params.channel || "").trim();
+  if (
+    channel !== "empirical" &&
+    channel !== "curated_til" &&
+    channel !== "evergreen_synthesis"
+  ) {
+    res.status(404).send("Unknown RSS channel");
+    return;
+  }
+  try {
+    const posts = await getAllBlogPostsMerged();
+    const filtered = posts.filter((p) => (p.editorialKind || "empirical") === channel);
+    res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+    res.send(buildRssXml(resolveRequestBaseUrl(req), filtered));
+  } catch (err) {
+    console.error("[/rss/:channel.xml] error:", err);
+    res.status(500).send("Failed to generate channel rss.xml");
+  }
+});
+
 async function sendBlogJsonFeed(req: Request, res: Response) {
   try {
     const posts = await getAllBlogPostsMerged();
@@ -3278,6 +3305,33 @@ async function sendBlogJsonFeed(req: Request, res: Response) {
 
 app.get("/feed.json", sendBlogJsonFeed);
 app.get("/api/blog/feed.json", sendBlogJsonFeed);
+
+app.get("/api/blog/mcp/tools", (req: Request, res: Response) => {
+  res.json(getBlogMcpToolsManifest(resolveRequestBaseUrl(req)));
+});
+
+async function handleBlogAsk(req: Request, res: Response) {
+  if (!enforceAxEndpointPolicy(req, res, "nlweb_ask")) return;
+  const rawQuery =
+    req.method === "POST"
+      ? String((req.body as { q?: unknown; query?: unknown })?.q ?? (req.body as { query?: unknown })?.query ?? "")
+      : String(req.query.q ?? req.query.query ?? "");
+  const rawLimit =
+    req.method === "POST"
+      ? Number((req.body as { limit?: unknown })?.limit ?? 5)
+      : Number(req.query.limit ?? 5);
+  const limit = Number.isFinite(rawLimit) ? rawLimit : 5;
+  try {
+    const posts = await getAllBlogPostsMerged();
+    res.json(queryPublishedBlogKnowledge(resolveRequestBaseUrl(req), posts, rawQuery, limit));
+  } catch (err) {
+    console.error("[/api/blog/ask] error:", err);
+    res.status(500).json({ error: "检索公开专栏知识库失败。" });
+  }
+}
+
+app.get("/api/blog/ask", handleBlogAsk);
+app.post("/api/blog/ask", handleBlogAsk);
 
 // Blog subscribe, events & lightweight ActivityPub (P3)
 const blogSubscribeSchema = z.object({
@@ -3565,6 +3619,7 @@ async function sendBlogMarkdownTwin(req: Request, res: Response, slugRaw: string
   res.setHeader("Content-Type", "text/markdown; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
   res.setHeader("Link", `<${mdPath}>; rel="alternate"; type="text/markdown"`);
+  void recordBlogEvent({ slug, eventType: "ax_fetch", utmSource: "md" }).catch(() => null);
   res.send(buildBlogPostMarkdownTwin(base, result.post));
 }
 

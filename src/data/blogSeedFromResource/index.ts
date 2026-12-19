@@ -1,7 +1,9 @@
 import type { BlogPostRecord } from "../blogPosts";
 import { AGENT_DESIGN_PATTERNS_POST } from "./agent-design-patterns";
+import { AI_AGENT_EXECUTION_PLATFORM_POST } from "./ai-agent-execution-platform-architecture";
 import { AI_CODING_AGENT_CLIENTS_POST } from "./ai-coding-agent-clients-architecture";
 import { AI_CODING_TOOLS_WORKFLOWS_2027_POST } from "./ai-coding-tools-workflows-2027";
+import { BUILD_AI_AGENTS_LIKE_GOOGLE_POST } from "./build-ai-agents-like-google-20-steps";
 import { CHOOSE_RIGHT_LLM_FOR_AGENT_POST } from "./choose-right-llm-for-ai-agent";
 import { AGENTS_MD_RULES_VS_SHARED_KNOWLEDGE_POST } from "./agents-md-rules-vs-shared-knowledge";
 import { CI_GATES_OVER_AGENTS_MD_POST } from "./ci-gates-over-agents-md";
@@ -18,6 +20,7 @@ import { MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST } from "./mcp-tool-descriptions-
 import { DURABLE_AI_KB_MARKDOWN_GIT_POST } from "./durable-ai-kb-markdown-git";
 import { ENTERPRISE_KL_OPERATING_STRUCTURE_POST } from "./enterprise-knowledge-layer-operating-structure";
 import { ENTERPRISE_KNOWLEDGE_OS_GOVERNED_POST } from "./enterprise-knowledge-os-governed";
+import { ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST } from "./enterprise-rag-ingestion-hybrid-retrieval";
 import { EVOLUTION_OF_AI_KNOWLEDGE_SYSTEMS_POST } from "./evolution-of-ai-knowledge-systems";
 import { FROM_RAG_TO_OAG_POST } from "./from-rag-to-oag";
 import { GOOGLE_OKF_PRACTICAL_POST } from "./google-okf-practical";
@@ -33,6 +36,9 @@ import { SELF_LEARNING_AGENT_MKG_POST } from "./self-learning-agent-meta-knowled
 
 /** 主讲人实战与课程配套专栏文章（按更新日新→旧） */
 export const BLOG_POSTS_FROM_RESOURCE: BlogPostRecord[] = [
+  AI_AGENT_EXECUTION_PLATFORM_POST,
+  ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST,
+  BUILD_AI_AGENTS_LIKE_GOOGLE_POST,
   AGENT_MEMORY_WRITE_GATE_EXPIRE_POST,
   MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST,
   AGENT_SKILLS_EVAL_BASELINE_LENGTH_POST,

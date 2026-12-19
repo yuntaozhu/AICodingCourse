@@ -12,6 +12,8 @@ export const BLOG_EVENT_TYPES = [
   "subscribe",
   "unsubscribe",
   "module_click",
+  "ax_fetch",
+  "pack_mount",
 ] as const;
 
 export type BlogEventType = (typeof BLOG_EVENT_TYPES)[number];

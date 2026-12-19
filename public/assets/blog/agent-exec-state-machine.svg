@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 270" width="100%" role="img" aria-label="智能体执行状态机与检查点恢复">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="860" height="270" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="430" y="34" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#0f172a">执行状态机（状态转换由运行时持久化掌控，支持断点恢复）</text>
+
+  <!-- CREATED -> QUEUED -> RUNNING -->
+  <rect x="34" y="74" width="100" height="46" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="84" y="102" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#0f172a">CREATED</text>
+
+  <line x1="134" y1="97" x2="164" y2="97" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="170" y="74" width="100" height="46" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="220" y="102" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#0f172a">QUEUED</text>
+
+  <line x1="270" y1="97" x2="306" y2="97" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="312" y="74" width="120" height="46" rx="8" fill="#dbeafe" stroke="#0284c7" stroke-width="2"/>
+  <text x="372" y="102" text-anchor="middle" font-family="ui-monospace,monospace" font-size="13" font-weight="700" fill="#0c4a6e">RUNNING</text>
+
+  <!-- Wait states below -->
+  <rect x="180" y="160" width="150" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="255" y="187" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#78350f">WAITING_FOR_TOOL</text>
+
+  <rect x="356" y="160" width="174" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="443" y="187" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#78350f">WAITING_FOR_APPROVAL</text>
+
+  <line x1="340" y1="120" x2="275" y2="156" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="400" y1="120" x2="435" y2="156" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Terminal states right -->
+  <line x1="432" y1="90" x2="594" y2="72" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="432" y1="104" x2="594" y2="128" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="600" y="52" width="220" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="710" y="77" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#065f46">COMPLETED（已持久化结果）</text>
+
+  <rect x="600" y="106" width="220" height="40" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="710" y="131" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#7f1d1d">FAILED / TIMED_OUT / CANCELLED</text>
+
+  <text x="430" y="242" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#475569">检查点与事务性发件箱保证原子更新：状态落库与下游派发同事务提交，Worker 崩溃后从最近检查点续跑。</text>
+</svg>

@@ -8,6 +8,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { BlogContentType, BlogPostRecord } from "@/data/blogPosts";
+import { getPacksForPost } from "@/data/blogPacks";
 import { auditBlogSeoAndGeo } from "@/data/blogSeoAndImport";
 import { useModuleAccessGate } from "@/lib/useModuleAccessGate";
 
@@ -83,6 +84,11 @@ export default function BlogHubPostCard({
                 ? "growing · 生长"
                 : "evergreen · 常青"}
           </span>
+          {getPacksForPost(post.slug).length > 0 && (
+            <span className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-sky-800">
+              可挂载经验包
+            </span>
+          )}
         </div>
 
         {(post.status !== "published" || isLocalPreview) && (

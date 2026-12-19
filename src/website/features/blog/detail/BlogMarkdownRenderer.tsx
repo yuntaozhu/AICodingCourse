@@ -11,6 +11,7 @@ import {
 import ReactMarkdown from "react-markdown";
 import { safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
 import { ArrowUpRight, Copy } from "lucide-react";
+import { BLOG_CONCEPTS } from "@/data/blogConcepts";
 import type { BlogPostRecord } from "@/data/blogPosts";
 import { slugifyHeadingAnchor } from "@/data/blogSeoAndImport";
 import {
@@ -101,6 +102,15 @@ function replaceWikilinksInProse(
     );
     if (matchedPost) {
       return `[${label}](/blog/${encodeURIComponent(matchedPost.slug)})`;
+    }
+    const matchedConcept = BLOG_CONCEPTS.find(
+      (c) =>
+        c.slug === target.toLowerCase() ||
+        c.term.toLowerCase() === target.toLowerCase() ||
+        c.aliases.some((a) => a.toLowerCase() === target.toLowerCase())
+    );
+    if (matchedConcept) {
+      return `[${label}](/concepts/${encodeURIComponent(matchedConcept.slug)})`;
     }
     return `[${label}](${unmatchedHrefBase}${encodeURIComponent(target)})`;
   });
@@ -296,6 +306,38 @@ export default function BlogMarkdownRenderer({
                   {children}
                   <ArrowUpRight className="inline h-3 w-3" />
                 </button>
+              );
+            }
+            if (href?.startsWith("/concepts/")) {
+              const targetSlug = decodeURIComponent(href.slice("/concepts/".length).split(/[?#]/)[0] || "");
+              const concept = BLOG_CONCEPTS.find((c) => c.slug === targetSlug);
+              return (
+                <span className="group relative inline-block">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (typeof window !== "undefined") {
+                        window.history.pushState(null, "", `/concepts/${encodeURIComponent(targetSlug)}`);
+                      }
+                      onNavigatePage("concepts");
+                    }}
+                    className="inline-flex items-center gap-0.5 border-b border-dashed border-sky-600 text-sky-800 hover:text-sky-950 cursor-pointer"
+                  >
+                    {children}
+                  </button>
+                  {concept && (
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-72 rounded-xl border border-slate-200 bg-white p-3 text-left text-xs leading-relaxed text-slate-700 opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100"
+                    >
+                      <span className="block font-semibold text-slate-900">{concept.term}</span>
+                      <span className="mt-1 block text-slate-600">{concept.summary}</span>
+                      <span className="mt-1.5 block rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-900">
+                        适用边界：{concept.boundary}
+                      </span>
+                    </span>
+                  )}
+                </span>
               );
             }
             if (href?.startsWith("/blog/")) {

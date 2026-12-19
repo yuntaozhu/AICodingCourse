@@ -102,7 +102,7 @@ export interface AuthorProfileConfig {
 
 export const AUTHOR_PROFILE_CONFIG: AuthorProfileConfig = {
   displayName: "Immanuel",
-  roleTitle: "AI Coding 课程主讲人 · 企业 AI 顾问 · 数学建模与人工智能导师",
+  roleTitle: "CodingEverything课程主讲人 · 企业 AI 顾问 · 数学建模与人工智能导师",
   tagline:
     "Coding Everything：算力若无尺度，便只是盲目的概率；唯有人的理性先行立法——以代码为律、以规格为界、以知识为基，AI 才真正成为意志的延伸。",
   bioPlaceholderNote:
