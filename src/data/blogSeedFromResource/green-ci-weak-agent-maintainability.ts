@@ -6,15 +6,16 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
   title: "Agent 补丁绿灯了还不够：可维护性变更要审「测试碰不到的地方」",
   subtitle: "编译过、单测绿，仍可能只迁了一半、或把检查挪到测试从不跑的路径",
   summary:
-    "Agent 越来越会交「看起来可合」的重构与清理。课程 M6 异步审稿与 M5/M9 硬闸分工后：对测试已绿的可维护性请求，通过率只是弱信号；要盯迁移完整性、耦合包装与无测试路径上的静默回退——并与 Case 07「模型出候选、门禁决定进不进战报」同构。",
+    "Agent 越来越会交「看起来可合」的拆改与清理补丁。课程 M6 异步审稿与 M5/M9 硬闸分工后：对测试已绿的可维护性请求，通过率只是弱信号；要盯迁移完整性、耦合包装与无测试路径上的静默回退——并与 Case 07「模型出候选、门禁决定进不进战报」同构。",
   contentType: "article",
   status: "published",
-  version: "v1.1",
+  version: "v1.2",
   publishedAt: "2026-12-15",
-  updatedAt: "2026-12-15",
-  readingMinutes: 9,
+  updatedAt: "2026-12-20",
+  readingMinutes: 12,
   series: "Coding Everything 控制面方法论",
   changelog: [
+    "v1.2 (2026-12-20)：补充三种「测试全绿但仍打回」的典型半成品拆改模式与 M6 审稿清单。",
     "v1.1 (2026-12-15)：首模块改挂 M6；案例只保留 ai-squash-coach；外部基准收成对照。",
     "v1.0 (2026-12-15)：首发。对照 GoodCodeBench（绿灯仍翻车）与事故集评测审稿，接到控制面与 CI 分工。",
   ],
@@ -46,10 +47,10 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
   ],
   seoTitle: "Agent 补丁：绿灯 CI 不够，要审测试碰不到的可维护性",
   seoDescription:
-    "用 GoodCodeBench 与 Claude Code 团队审稿评测说明：测试已绿的重构仍常失败于半截迁移与无测试路径；应用事故集与干净 PR 管住审稿噪声。",
+    "用 GoodCodeBench 与 Claude Code 团队审稿评测说明：测试已绿的拆改仍常失败于半截迁移与无测试路径；应用事故集与干净 PR 管住审稿噪声。",
   seoKeywords: ["GoodCodeBench", "Agent补丁", "可维护性", "代码评审", "CI"],
   geoDirectAnswer:
-    "对「测试已经通过」的清理与重构，编译+单测绿灯是弱信号。要显式审查迁移是否做完、耦合是否只被包装、以及检查是否被挪到测试从不覆盖的路径；审稿系统本身用事故 PR 集与干净 PR 测召回和误报。课程上这是 M5/M9 硬闸 + M6 可维护性审稿的分工。",
+    "对「测试已经通过」的清理与拆改，编译+单测绿灯是弱信号。要显式审查迁移是否做完、耦合是否只被包装、以及检查是否被挪到测试从不覆盖的路径；审稿系统本身用事故 PR 集与干净 PR 测召回和误报。课程上这是 M5/M9 硬闸 + M6 可维护性审稿的分工。",
   geoKeyTakeaways: [
     "GoodCodeBench：约 90% 补丁仍绿，约半数过不了多模型审稿；三审全过约 43.8%",
     "典型翻车：迁移做一半、薄包装藏耦合、把检查挪到无测试路径",
@@ -60,7 +61,7 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
     {
       question: "是不是说单测没用了？",
       answer:
-        "不是。单测仍是合入硬闸。问题在于：选「测试通过率」训练出的 Agent，会越来越会过测试，却不一定会做完可维护性工作。测试是地板，不是天花板。",
+        "不是。单测仍是合入硬闸。问题在于：选「测试通过率」训练出的 Agent，会越来越会过测试，却不一定会做完可维护性工作。测试只是下限，不是全部验收。",
     },
     {
       question: "没有事故历史怎么办？",
@@ -98,7 +99,7 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
 本周在 **bugbot-review** 上最少验两件事：
 
 1. 已知**干净** PR：误报是否把评论预算打穿。
-2. 你曾打回的**清理/重构** PR：半截迁移、薄包装、路径挪窄这类盲区，审稿系统还抓不抓得到。
+2. 你曾打回的**清理/拆改** PR：半截迁移、薄包装、路径挪窄这类盲区，审稿系统还抓不抓得到。
 
 ## 三、对照：GoodCodeBench——绿了仍过不了审
 
@@ -113,11 +114,19 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
 | 信号 | 能证明什么 | 证明不了什么 |
 | :--- | :--- | :--- |
 | 编译 + 单测绿 | 已知断言未破 | 无测试路径、跨模块迁移完整性 |
-| DOES NOT COUNT / 负向样本 | 越权与缺字段会被拒 | 「清理类」半截重构 |
+| DOES NOT COUNT / 负向样本 | 越权与缺字段会被拒 | 「清理类」半截拆改 |
 | 事故 PR 回归集 | 审稿系统是否还抓得到真伤 | 单次演示找得多 |
 | 干净 PR 误报率 | 评论预算是否被浪费 | 召回上限 |
 
 落地四步：任务分类（功能 vs 清理）；检查单（对称迁移 / 真减耦合 / 路径是否挪窄）；审稿账本（召回+误报+采纳率）；权限（Bot 不可替敏感路径人类批准）。
+
+### 三种「测试全绿但仍必须打回」的典型半成品
+
+1. **半截迁移（Half-baked Migration）**：把 \`serviceA\` 迁到了新接口，旧的 \`serviceB\` 与定时脚本还指着即将下线的老字段，而单测恰好只测了 \`serviceA\`。
+2. **薄包装藏耦合（Wrapper Indirection）**：号称「消除了重复逻辑」，实际上只是多包了一层传透函数，参数校验和错误码依然散在五个调用方里。
+3. **静默吞错与条件挪窄**：为了绕过某条边界报错，把 \`if (!input) throw\` 改成 \`if (!input) return null\`，现有正常路径单测全绿，但异常分支的监控告警彻底失明。
+
+在 **M6** 评审清理类 PR 时，固定加问一句：**「全仓搜索旧符号，还剩多少处没迁？异常分支是显式失败还是被悄悄吞掉了？」**
 
 ---
 > 方法与溯源见 [/colophon](/colophon) · 主课 **M6**；客观红灯 **M5 / M9**；领域同构见 Case 07

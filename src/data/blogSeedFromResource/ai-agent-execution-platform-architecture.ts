@@ -113,6 +113,19 @@ export const AI_AGENT_EXECUTION_PLATFORM_POST: BlogPostRecord = {
 2. **计划只是提案，不是通行证**：规划引擎把目标拆成有依赖关系的步骤（DAG），但计划里的每一步工具调用在真正执行时仍必须逐一过权限校验与审批规则。
 3. **记忆与执行状态分库而治（G）**：工作记忆（短期草稿，存 Redis）、对话记忆（PostgreSQL）、长期情景/语义记忆（向量库）、大体积产物（对象存储）与进度检查点（Checkpoint Store）各有各的存储引擎，**进度真相永远在 Execution State，不在对话历史里**。
 
+\`\`\`mermaid
+sequenceDiagram
+  participant Orchestrator as 编排器
+  participant LLM as 模型推理
+  participant Gate as 权限与Schema门禁
+  participant HITL as 人工审批
+  Orchestrator->>LLM: 传入预算上下文与可用工具
+  LLM-->>Orchestrator: 返回工具调用提案
+  Orchestrator->>Gate: 校验参数与租户权限
+  Gate-->>HITL: 高风险动作挂起等待审批
+  HITL-->>Orchestrator: 复验参数后恢复执行并落检查点
+\`\`\`
+
 ---
 
 ## 三、第二层（2/3）：单次执行内部发生了什么

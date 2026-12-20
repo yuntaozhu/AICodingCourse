@@ -9,12 +9,13 @@ export const LONG_RUN_CONTEXT_OFFLOAD_COMPACTION_POST: BlogPostRecord = {
     "长任务会把工具回传与中间稿堆进每一轮请求。结合课程 M4/M7 与 X 上 Deep Agents 上下文工程长文及策展复述：工具结果超阈值则落盘只留预览、用量过阈值则压缩旧消息且全文可回读、噪声工作交给子代理、长期记忆用你可控的文件——说明连续性在架构，不在模型死记。",
   contentType: "article",
   status: "published",
-  version: "v1.0",
+  version: "v1.1",
   publishedAt: "2026-12-15",
-  updatedAt: "2026-12-15",
-  readingMinutes: 10,
+  updatedAt: "2026-12-20",
+  readingMinutes: 13,
   series: "本体与 Agent 工程系列",
   changelog: [
+    "v1.1 (2026-12-20)：补充「截断 vs 卸载 vs 压缩」工程对比表与可回溯摘要固定格式模板，接入概念词库锚点。",
     "v1.0 (2026-12-15)：首发。对照 X 上 Deep Agents 卸载/压缩/子代理记忆，接到 M4/M7 与成功成本。",
   ],
   tags: ["上下文工程", "ContextRot", "卸载", "压缩", "Harness工程"],
@@ -116,6 +117,28 @@ export const LONG_RUN_CONTEXT_OFFLOAD_COMPACTION_POST: BlogPostRecord = {
 | 慢爬升历史 | 阈值压缩 + 近讯原文 | 历史文件可 \`grep\` / \`read_file\` |
 | 已知噪声分支 | 子代理只交结论 | 父侧 token 不随分支页数线性涨 |
 | 跨会话偏好 | 可控记忆文件 | 换模型后行为仍在 |
+
+### 「截断 vs 卸载 vs 压缩」三种策略对比
+
+在 [[context-engineering]] 中，这三种手段经常被混为一谈，实际上它们的丢失风险与适用边界完全不同：
+
+| 策略 | 信息是否丢失 | Token 节省效果 | 可回溯性 | 适用场景 |
+| :--- | :--- | :--- | :--- | :--- |
+| **直接截断（Truncation）** | **永久丢失**截断部分 | 高 | 无 | 仅适用于确认无用的冗余日志尾部 |
+| **结果卸载（Offloading）** | 不丢失（完整落盘） | 极高（只留 3 行预览 + 路径） | 随时用 \`read_file\` 按行翻阅 | 大文件读取、长搜索结果、全量测试输出 |
+| **滚动压缩（Compaction）** | 有损摘要（保留近讯原文） | 中高 | 须把全文写入 \`/conversation_history/\` | 多轮对话逼近窗口 85% 阈值时 |
+
+### 可回溯摘要的固定输出格式（模板）
+
+触发压缩时，绝对不能让模型自由发挥写一段散文总结，否则关键约束和文件路径最容易丢。压缩提示词应当强制输出以下四段结构：
+
+\`\`\`markdown
+## 会话压缩快照（截至第 N 轮）
+- **当前目标与约束**：<只保留未完成目标与硬性禁止项>
+- **已修改/已验证文件**：<精确路径 + 最近一次测试结论>
+- **未解风险与待办**：<下一步要验证的具体动作>
+- **完整原文回溯路径**：/conversation_history/{session_id}.md（缺失细节时先 grep 或 read_file 该文件）
+\`\`\`
 
 与 [[agent-sandbox-idle-cost-autosleep-binpack]] 一起看：上下文腐烂会让每一轮更贵、更慢，沙盒也会醒更久。选型时把「成功一次」的 token 与醒着时间写进同一张表——见 [[choose-right-llm-for-ai-agent-8-steps]]。生产 Harness 的熔断与权限边界，仍以 [[harness-engineering-reliable-self-evolving-agents]] 为准。
 

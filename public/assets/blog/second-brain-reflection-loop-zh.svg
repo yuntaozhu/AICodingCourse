@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" role="img" aria-label="第二大脑免维护反射循环：每日采集、每周模式提炼、每月框架整合">
+  <rect width="960" height="280" rx="16" fill="#F8FAFC"/>
+  <text x="28" y="34" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="700" fill="#0F172A">免维护反射循环：为什么只有把整理交给 Agent 才能活过三周</text>
+  <text x="28" y="54" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#475569">人只负责「倾倒原始想法与判断取舍」，分类、关联与提炼由定时/触发式 Skill 接管</text>
+
+  <rect x="28" y="82" width="276" height="150" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="46" y="110" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" fill="#0369A1">每日：零整理输入（Daily）</text>
+  <text x="46" y="136" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">• 随时 braindump 碎片想法与链接</text>
+  <text x="46" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">• Agent 自动分领域、拆出待办日期</text>
+  <text x="46" y="180" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">• 晨间简报强制带 7 天窗口与信源</text>
+  <text x="46" y="210" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#0284C7">目标：把记录摩擦压到接近零</text>
+
+  <rect x="342" y="82" width="276" height="150" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="360" y="110" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">每周：跨领域关联（Weekly）</text>
+  <text x="360" y="136" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#1E293B">• 横向扫描本周所有分散笔记</text>
+  <text x="360" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#1E293B">• 找出人脑容易漏掉的重复问题</text>
+  <text x="360" y="180" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#1E293B">• 核对逾期任务与未验证假设</text>
+  <text x="360" y="210" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">目标：把碎片信息连成线索</text>
+
+  <rect x="656" y="82" width="276" height="150" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="674" y="110" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" fill="#065F46">每月：框架提炼（Monthly）</text>
+  <text x="674" y="136" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">• 把多周验证有效的做法升维</text>
+  <text x="674" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">• 写入模板、Checklist 或 SKILL.md</text>
+  <text x="674" y="180" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">• 过时结论标记失效日期与替代关系</text>
+  <text x="674" y="210" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#047857">目标：反哺下月采集与决策质量</text>
+
+  <path d="M304 157 H340" stroke="#64748B" stroke-width="2" fill="none"/>
+  <path d="M618 157 H654" stroke="#64748B" stroke-width="2" fill="none"/>
+  <path d="M794 232 V256 H166 V232" stroke="#10B981" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+</svg>

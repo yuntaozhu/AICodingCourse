@@ -1,6 +1,8 @@
 import type { BlogPostRecord } from "../blogPosts";
 import { AGENT_DESIGN_PATTERNS_POST } from "./agent-design-patterns";
 import { AI_AGENT_EXECUTION_PLATFORM_POST } from "./ai-agent-execution-platform-architecture";
+import { AI_AGENT_MEMORY_PRODUCTION_POST } from "./ai-agent-memory-production-architecture";
+import { SECOND_BRAIN_MARKDOWN_GIT_CHINA_COURSE_POST } from "./second-brain-markdown-git-china-course";
 import { AI_CODING_AGENT_CLIENTS_POST } from "./ai-coding-agent-clients-architecture";
 import { AI_CODING_TOOLS_WORKFLOWS_2027_POST } from "./ai-coding-tools-workflows-2027";
 import { BUILD_AI_AGENTS_LIKE_GOOGLE_POST } from "./build-ai-agents-like-google-20-steps";
@@ -36,6 +38,8 @@ import { SELF_LEARNING_AGENT_MKG_POST } from "./self-learning-agent-meta-knowled
 
 /** 主讲人实战与课程配套专栏文章（按更新日新→旧） */
 export const BLOG_POSTS_FROM_RESOURCE: BlogPostRecord[] = [
+  SECOND_BRAIN_MARKDOWN_GIT_CHINA_COURSE_POST,
+  AI_AGENT_MEMORY_PRODUCTION_POST,
   AI_AGENT_EXECUTION_PLATFORM_POST,
   ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST,
   BUILD_AI_AGENTS_LIKE_GOOGLE_POST,

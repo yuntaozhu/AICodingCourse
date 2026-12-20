@@ -9,12 +9,13 @@ export const AGENTS_MD_RULES_VS_SHARED_KNOWLEDGE_POST: BlogPostRecord = {
     "每个 Agent 会话都会丢上下文。把部署手册塞进 AGENTS.md 只会让改变量名也付上下文税。结合课程 M1/M2/M4 与 X 上工程长文，对照规则与知识分流失败案例，以及两仓两 Agent 必须 cite 同一路径的验收。",
   contentType: "article",
   status: "published",
-  version: "v1.0",
+  version: "v1.1",
   publishedAt: "2026-12-15",
-  updatedAt: "2026-12-15",
-  readingMinutes: 10,
+  updatedAt: "2026-12-20",
+  readingMinutes: 13,
   series: "AI Coding 工程边界系列",
   changelog: [
+    "v1.1 (2026-12-20)：补充 30 行精简 AGENTS.md 骨架模板与知识页 Frontmatter 过期巡检契约。",
     "v1.0 (2026-12-15)：首发。对照 X 上五层共享记忆：短 AGENTS.md、grep 友好目录、跨仓同一终点、按 docset ACL、owner/last_reviewed。",
   ],
   tags: ["AGENTS.md", "共享知识库", "Harness工程", "MCP", "个人知识库"],
@@ -132,6 +133,36 @@ export const AGENTS_MD_RULES_VS_SHARED_KNOWLEDGE_POST: BlogPostRecord = {
 \`\`\`
 
 **共享记忆不是更长的提示词，是同一份可搜索、可审计、默认可拒绝写入的文件。**
+
+### 一份 25 行的标准 \`AGENTS.md\` 骨架
+
+结合 [[context-engineering]] 的预算纪律，把仓库顶层说明书压缩到只留命令、禁区与知识指针：
+
+\`\`\`markdown
+# AGENTS.md（保持 200 行以内）
+## Build & Verify
+- \`npm run typecheck && npm run lint && npm test\`
+
+## Hard Boundaries (Never)
+- 严禁修改 \`tests/protected/\` 与已发布迁移文件
+- 严禁把 API Key 或客户数据写入源码或日志
+
+## Shared Knowledge
+- 架构与排障手册位于 \`docs/runbooks/\` 与 \`docs/decisions/\`
+- 回答前先 \`rg\` 检索对应文件；未找到明确回复「未记录」，禁止凭印象补充
+\`\`\`
+
+### 知识页 Frontmatter 与过期巡检
+
+每篇写进共享知识目录的 Markdown 头部带三行元数据，方便定期扫描：
+
+\`\`\`yaml
+---
+owner: platform-team
+last_reviewed: 2026-12-01
+applies_to: [billing-api, auth-gateway]
+---
+\`\`\`
 
 ---
 > 方法与溯源见 [/colophon](/colophon) · 课程规则地图与知识库见 **M1 / M2 / M4 单元**

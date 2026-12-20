@@ -9,12 +9,13 @@ export const PR_REVIEW_AGENT_PRECISION_FIRST_POST: BlogPostRecord = {
     "代码写得越快，审稿越成瓶颈。课程 M6 的 bugbot-review 与 ASYNC_AGENT_PR_HANDOFF 把「独立评审上下文 + 误报分级」写成交付物；本文说明：用自己的历史 PR 评论当金标、优先精度再爬山；模型跃迁后要重做消融——审稿 Bot 要评的是「你会不会点」与探索路径，不是堆提示词角度。",
   contentType: "article",
   status: "published",
-  version: "v1.1",
+  version: "v1.2",
   publishedAt: "2026-12-15",
-  updatedAt: "2026-12-15",
-  readingMinutes: 10,
+  updatedAt: "2026-12-20",
+  readingMinutes: 13,
   series: "AI Coding 工程边界系列",
   changelog: [
+    "v1.2 (2026-12-20)：补充 PR 金标数据集标注示例与三类高发误报拦截规则。",
     "v1.1 (2026-12-15)：首模块改挂 M6；主线接到 bugbot-review / 异步交接手；去掉未展开的案例挂载。",
     "v1.0 (2026-12-15)：首发。对照「历史评论金标 + 精度优先」与「苦涩教训砍管线」，接到 CI 硬闸。",
   ],
@@ -123,6 +124,34 @@ export const PR_REVIEW_AGENT_PRECISION_FIRST_POST: BlogPostRecord = {
 | 模型升级 | 重跑消融与留出集 | 默认保留旧管道 |
 
 练习：在 bugbot-review 上跑一份已知干净 PR，统计误报；再跑一份你打回过的清理 PR，看召回。两数写进 ASYNC_AGENT_PR_HANDOFF。严重路径仍靠 [[ci-gates-over-agents-md-completion-evidence]]；审稿模型选型走 [[choose-right-llm-for-ai-agent-8-steps]]。
+
+### 最小 PR 金标标注样例（20 个 PR 起步）
+
+不用等凑齐几千条评论，挑出 20 个你亲自打回或放行的 PR，用下面结构存成团队评测集：
+
+\`\`\`json
+{
+  "pr": "PR-418",
+  "commit": "a1b2c3d",
+  "verdict": "changes_requested",
+  "mustCatch": [
+    {
+      "file": "src/server/app.ts",
+      "severity": "high",
+      "reason": "新增查询接口未带 tenant_id 过滤，存在跨租户越权读取"
+    }
+  ],
+  "mustIgnore": [
+    "变量命名偏好或未修改区域的格式化建议"
+  ]
+}
+\`\`\`
+
+### 上线前先拦住三类高发评论噪声
+
+1. **把风格偏好当成缺陷**（如建议把 \`for\` 改成 \`map\`）：直接用 linter 解决，禁止审稿 Bot 占用评论名额。
+2. **脱离调用上下文瞎猜**（只看单文件 diff 就断言「某字段可能为空」，却没去查上游校验器）：强制要求先 \`grep\` 调用方再发言。
+3. **复述 diff 废话**（「你在这里新增了一个函数……」）：只允许输出「风险点 + 触发条件 + 最小修复方向」。
 
 ---
 > 方法与溯源见 [/colophon](/colophon) · 主课 **M6**（bugbot-review）；客观红灯辅以 **M5 / M9**

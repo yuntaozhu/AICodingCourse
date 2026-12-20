@@ -124,7 +124,7 @@ Skill 本质上是**任务前或任务中读入的说明文件**。模型权重�
 | 换模型呢？ | 每个主力模型单独接受 |
 | 能机检的呢？ | 已迁出 Skill，进 CI/钩子 |
 
-与 [[ci-gates-over-agents-md-completion-evidence]]、[[agents-md-rules-vs-shared-knowledge-memory]] 一致：短规则 + 硬闸；Skill 是可选加速器，不是信任根。评测形态也对齐 [[pr-review-agent-precision-first-own-history]]——先证明对人有用，再谈覆盖。
+与 [[ci-gates-over-agents-md-completion-evidence]]、[[agents-md-rules-vs-shared-knowledge-memory]] 一致：短规则 + 硬闸；Skill 是可选加速器，不是信任根。评测形态也呼应 [[pr-review-agent-precision-first-own-history]]——先证明对人有用，再谈覆盖。
 
 ---
 > 方法与溯源见 [/colophon](/colophon) · 评测门禁见 **M4 / M7 单元**

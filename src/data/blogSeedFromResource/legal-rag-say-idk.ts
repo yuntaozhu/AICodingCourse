@@ -9,12 +9,13 @@ export const LEGAL_RAG_SAY_IDK_POST: BlogPostRecord = {
     "法律 AI 最怕的不是慢，而是用笃定语气编造法条。主线是我们在哲学研究平台与 GEO 事实库里已落地的「无原典/无证据即拒答」；土耳其语小仓 legalaitest1 只作同构对照实验——解析踩坑、按句切块、相似度阈值与三模型拒答纪律，用来验证同一门禁形状可迁移。",
   contentType: "article",
   status: "published",
-  version: "v1.3",
+  version: "v1.4",
   publishedAt: "2026-12-14",
-  updatedAt: "2026-12-15",
-  readingMinutes: 12,
+  updatedAt: "2026-12-20",
+  readingMinutes: 13,
   series: "本体与 Agent 工程系列",
   changelog: [
+    "v1.4 (2026-12-20)：嵌入法律 RAG 拒答门禁中文 SVG 流程图与交互式因果干预图。",
     "v1.3 (2026-12-15)：主叙事改回哲学平台/GEO；土耳其语仓库明确标成对照实验；去掉「作者采用了」旁白；案例挂 philosophy-platform + geo。",
     "v1.2 (2026-12-14)：补入两条拒答纪律：检索片段白名单，以及判例是否存在必须由确定性查询裁决。",
     "v1.1 (2026-12-14)：结合课程 M4/M12 与哲学研究平台、GEO 防幻觉门禁实践重写，去除外部平台标记。",
@@ -190,6 +191,29 @@ top = np.argsort(-scores)[:TOP_K]  # 取相似度最高的 TOP_K 个分块
 2. **存在性用确定性查询**（[CiteGuard 线程, 2026-07-15](https://x.com/i/web/status/2077401532132454906)）：判例在不在库由查询裁决，不交给模型“看起来像不像”；支持关系才留给可弃权的模型；查不到库标未验证，不能与伪造混判。
 
 对照实验里三模型能在提示约束下不把库外天数写进答案，只是生成纪律。生产门禁还要白名单 + 时效/废止（Tombstone）。多跳何时离开切片检索，见 [[from-rag-to-oag-ontology-discipline]]。
+
+![法律 RAG 拒答门禁：不靠模型自觉，靠白名单、时效与确定性查询](/assets/blog/legal-rag-refusal-zh.svg)
+
+\`\`\`explorable-causal
+{
+  "nodes": [
+    { "id": "chunk", "label": "按条款式结构化切块" },
+    { "id": "tombstone", "label": "混合召回 + 废止条文剔除" },
+    { "id": "exist", "label": "存在性确定查询" },
+    { "id": "gen", "label": "T=0 受控有限推理" },
+    { "id": "whitelist", "label": "片段编号白名单核验" }
+  ],
+  "edges": [
+    { "from": "chunk", "to": "tombstone" },
+    { "from": "tombstone", "to": "exist" },
+    { "from": "exist", "to": "gen" },
+    { "from": "gen", "to": "whitelist" }
+  ],
+  "treatFrom": "exist",
+  "treatTo": "gen",
+  "outcome": "whitelist"
+}
+\`\`\`
 
 ## 九、本周练习（M12 / 哲学平台）
 

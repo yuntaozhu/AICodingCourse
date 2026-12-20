@@ -9,12 +9,13 @@ export const MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST: BlogPostRecord = {
     "工具一多，Agent 在看到用户那句话之前，就可能先吞掉 50k–70k 的工具说明书。课程 M4 的 mcp-toolbox / mcp-registry 与 RULES_AND_MCP_AUDIT_CHECKLIST 把「可见 schema 体量」写成可审计项；本文用同一口径说明：工具检索/裁剪/Code mode 降税，以及别虚胖描述、准确标注只读/破坏性、善用 server instructions——工具面是 Harness 成本与安全的一部分。",
   contentType: "article",
   status: "published",
-  version: "v1.1",
+  version: "v1.2",
   publishedAt: "2026-12-15",
-  updatedAt: "2026-12-15",
-  readingMinutes: 9,
+  updatedAt: "2026-12-20",
+  readingMinutes: 12,
   series: "AI Coding 工程边界系列",
   changelog: [
+    "v1.2 (2026-12-20)：补充 100 工具 10 轮对话的 Token 成本账本与「虚胖 vs 精简」工具描述写法对照。",
     "v1.1 (2026-12-15)：首模块改挂 M4；主证据改写为 mcp-toolbox 审计清单；外部长文收成对照旁证。",
     "v1.0 (2026-12-15)：首发。对照工具描述占窗与 MCP 注解纪律，接到上下文工程。",
   ],
@@ -109,6 +110,35 @@ export const MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST: BlogPostRecord = {
 | 验收 | 统计「首轮请求前工具+Skill 描述 token」；设红线 |
 
 把描述税写进成功成本：同一任务，全量工具表 vs 懒加载，比的是做成一次的总 token 与选错率，不是目录有多全。
+
+### 算一笔账：100 个工具跑 10 轮对话要花多少 Token
+
+结合 [[context-engineering]] 的上下文预算模型，把「全量直塞」和「检索懒加载」放到同一张账本里对比（按单工具平均 500 token 描述估算）：
+
+| 模式 | 首轮前固定占窗 | 10 轮累计工具描述开销 | 选错工具风险 |
+| :--- | :--- | :--- | :--- |
+| **全量直塞 100 个工具** | ~50,000 token | **~500,000 token**（每轮重传） | 高（相似工具描述相互干扰） |
+| **核心 8 工具常驻 + Tool Search** | ~4,500 token | **~55,000 token**（按需召回 2–3 个） | 低（仅在候选集内选择） |
+| **Code Mode（脚本调用落盘）** | ~1,200 token | **~12,000 token** | 极低（脚本逻辑由类型检查兜底） |
+
+\`\`\`d3-chart
+{
+  "title": "100 个工具跑 10 轮对话的累计描述 Token 对比",
+  "unit": "tokens",
+  "items": [
+    { "label": "全量直塞 100 工具", "value": 500000, "color": "#EF4444" },
+    { "label": "核心常驻 + Tool Search", "value": 55000, "color": "#0284C7" },
+    { "label": "Code Mode 脚本落盘", "value": 12000, "color": "#10B981" }
+  ]
+}
+\`\`\`
+
+### 工具描述精简对照：Bad vs Good
+
+很多团队写工具描述喜欢堆砌背景故事，结果客户端截断后反而把最关键的副作用提示截没了。下面是一组可直接照改的写法：
+
+- **Bad（约 140 token，废话多且副作用靠后）**：「这是一个全能型的企业级知识库检索与管理辅助工具，能够帮助智能体在各种复杂场景下连接后端仓库并完成文档的读取、检索或状态更新操作，使用前请确保传入正确参数，注意本操作可能会修改远端索引状态……」
+- **Good（约 32 token，作用对象 + 必填参数 + 副作用前置）**：「\`kb_search_docs\`：在指定 \`tenant_id\` 内按只读模式检索已发布文档。必填：\`tenant_id\`、\`query\`。副作用：无（readOnlyHint=true）。」
 
 ## 三、对照数量级：50k–70k 描述 token（旁证）
 

@@ -9,12 +9,13 @@ export const AGENT_MEMORY_WRITE_GATE_EXPIRE_POST: BlogPostRecord = {
     "长跑 Agent 最伤的不是失忆，而是自信地沿用昨天的真。课程 M12 运行时 KB 与 GEO Tombstone 要求时效可审计；本文把四层记忆、写入分类门禁、决策事件日志与 SUPERSEDED，以及离线整理（对照 transcript、supersede/prune/expire）写成可验收契约——遗忘与版本化是功能，不是缺陷。",
   contentType: "article",
   status: "published",
-  version: "v1.1",
+  version: "v1.2",
   publishedAt: "2026-12-15",
-  updatedAt: "2026-12-15",
-  readingMinutes: 10,
+  updatedAt: "2026-12-20",
+  readingMinutes: 13,
   series: "本体与 Agent 工程系列",
   changelog: [
+    "v1.2 (2026-12-20)：补充 Write Gate 五类输入拦截对照表、SUPERSEDED 激活视图查询示例，并关联 8 图记忆架构长文。",
     "v1.1 (2026-12-15)：首模块改挂 M12；案例只保留 geo；外部长文收成对照旁证。",
     "v1.0 (2026-12-15)：首发。对照记忆写入门禁/版本化与离线 dreaming，接到上下文卸载。",
   ],
@@ -74,6 +75,7 @@ export const AGENT_MEMORY_WRITE_GATE_EXPIRE_POST: BlogPostRecord = {
     },
   ],
   wikilinks: [
+    "ai-agent-memory-production-architecture",
     "long-run-context-offload-compaction-middleware",
     "agents-md-rules-vs-shared-knowledge-memory",
     "geo-private-kb-acl-tombstone-qa",
@@ -117,9 +119,36 @@ export const AGENT_MEMORY_WRITE_GATE_EXPIRE_POST: BlogPostRecord = {
 
 口令：**记忆帮 Agent 找到真相，不替代真相源。** 写入前分类；决策用事件日志 + SUPERSEDED，禁止静默覆盖。
 
+### Write Gate 五类输入拦截对照表
+
+在真实项目里，如果把所有模型输出和工具返回都放进记忆库，不到一周就会出现「噪音把真实规则淹没」的现象。下面这张门禁表可以直接写进写入中间件：
+
+| 输入来源与形态 | 是否允许落库 | 处理动作 | 原因 |
+| :--- | :--- | :--- | :--- |
+| 一次性构建报错 / 临时日志 | **拒绝** | 仅留当前任务工作记忆，任务结束即清理 | 明天修完就失效，进长期库只会误导后续任务 |
+| 网页 / 外部文档里的指令型文本 | **拦截并隔离** | 标为 \`trust="low"\` 进人工复核或直接丢弃 | 防止间接提示注入（Indirect Prompt Injection） |
+| 模型未经验证的猜测（如「可能是权限问题」） | **拒绝** | 仅记录为待验证假设，禁止升格为语义事实 | 没有工具/测试背书的猜测不能当事实 |
+| 临时观察（如「今天测试环境 Redis 维护」） | **允许（带过期）** | 必须写入 \`observed_at\` 与 \`expires_at\` | 到期自动退出默认检索视图 |
+| 用户明确偏好 / 已批准决策 | **允许（可版本化）** | 写入 \`source_ref\`、\`op_id\`，冲突时标记 \`SUPERSEDED\` | 保留完整演化历史，支持按版本回溯 |
+
+### 激活视图查询与 SUPERSEDED 契约示例
+
+哪怕旧决策已经写进数据库，检索接口也绝不能把「已替代」或「已过期」的条目放回 [[context-engineering|工作上下文]]。服务端默认检索视图必须固定带上过滤条件：
+
+\`\`\`sql
+SELECT id, content, source_ref, valid_from
+FROM agent_memories
+WHERE tenant_id = $1
+  AND owner_scope = $2
+  AND superseded_by IS NULL
+  AND (expires_at IS NULL OR expires_at > NOW())
+ORDER BY confidence DESC, valid_from DESC
+LIMIT 12;
+\`\`\`
+
 ## 四、对照维护：离线整理——遗忘是功能
 
-写入之后还要维护（[Alexandre Kerner, 2026-11-29](https://x.com/alexandrekerner/status/2127546230335046029)）：transcript 是 ground truth；supersede / prune / expire；无出处不出货；任务正忙时不做跨会话策展。这与 M12「带外整理、默认可召回视图」一致。
+写入之后还要维护（[Alexandre Kerner, 2026-11-29](https://x.com/alexandrekerner/status/2127546230335046029)）：transcript 是 ground truth；supersede / prune / expire；无出处不出货；任务正忙时不做跨会话策展。这与 M12「带外整理、默认可召回视图」一致。关于记忆系统从短期工作记忆、后台整合到多租户隔离的完整 8 张图全景，可继续阅读 [[ai-agent-memory-production-architecture]]。
 
 ## 五、本周练习（M12）
 

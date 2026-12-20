@@ -598,6 +598,27 @@ export function buildBlogPostShareHtml(baseUrl: string, rawPost: BlogPostRecord)
   return buildBlogPostServerHtml(baseUrl, rawPost);
 }
 
+/** 将文内 d3-chart JSON 代码块转换为无 JS / AX 端可读的 Markdown 表格 */
+export function expandVisualBlocksToReadableMarkdown(markdown: string): string {
+  return markdown.replace(/```d3-chart\s*\n([\s\S]*?)```/g, (full, jsonBody: string) => {
+    try {
+      const spec = JSON.parse(jsonBody.trim()) as {
+        title?: string;
+        unit?: string;
+        items?: Array<{ label?: string; value?: number }>;
+      };
+      if (!spec.title || !Array.isArray(spec.items) || spec.items.length === 0) return full;
+      const unitLabel = spec.unit ? ` (${spec.unit})` : "";
+      const rows = spec.items
+        .map((item) => `| ${String(item.label ?? "")} | ${Number(item.value ?? 0).toLocaleString()} |`)
+        .join("\n");
+      return `**${spec.title}**\n\n| 指标项 | 数值${unitLabel} |\n| :--- | :--- |\n${rows}`;
+    } catch {
+      return full;
+    }
+  });
+}
+
 /** Pure markdown twin for Accept negotiation / .md URLs */
 export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostRecord): string {
   const post = autoEnrichPostSeoAndGeo(rawPost);
@@ -628,7 +649,7 @@ export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostReco
     "",
     post.geoDirectAnswer || post.summary,
     "",
-    post.bodyMarkdown,
+    expandVisualBlocksToReadableMarkdown(post.bodyMarkdown),
     "",
     snapshot ? `## 可探索模型 · 默认参数结论\n\n${snapshot}\n` : "",
     evidence ? `## 作者在场 · 证据链\n\n${evidence}\n` : "",

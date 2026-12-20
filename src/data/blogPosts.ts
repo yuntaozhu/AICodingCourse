@@ -316,6 +316,8 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
 
 把问题拆细，根因只有三条：
 
+![为什么 AI Coding 总在 70% 拐点失控？靠四道门禁锁住边界](/assets/blog/stalls-at-70-gates-zh.svg)
+
 - **没有范围边界**：AI 默认拥有改写整个仓库的自由。为了“顺手帮你修好”，它会修改当前任务之外的共享类型或路由。
 - **没有完成定义（DoD）**：只看“页面能渲染”就结束一轮对话，把空值、越权和类型错误留到后面一起爆发。
 - **没有跨轮次规则留存**：踩过的坑停留在旧对话里，一开新会话，AI 又按默认习惯重踩一遍。
@@ -407,8 +409,8 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     series: "领域 AI 实战实录",
     coverImageUrl: "/assets/aistudio/image_c6791953.png",
     changelog: [
-      "v1.4 (2026-12-15)：物理上界与课程/AiCoachSanityLab 对齐为 ≤9.0 m/s（此前正文误写 12）。",
-      "v1.3 (2026-12-15)：补入 X 上 PhyMotion：2D 像素奖励会给漂浮/自穿透高分，物理轴门禁才能对齐人类判断。",
+      "v1.4 (2026-12-15)：物理上界与课程/AiCoachSanityLab 校准为 ≤9.0 m/s（此前正文误写 12）。",
+      "v1.3 (2026-12-15)：补入 X 上 PhyMotion：2D 像素奖励会给漂浮/自穿透高分，物理轴门禁才能贴合人类判断。",
       "v1.2 (2026-12-14)：补入 X 上的客观门禁：读 diff 不是验证；物理上界与状态锁才是可失败的完成信号。",
       "v1.1 (2026-11-29)：补全 Case 07 在 M8 长程 Harness 与 M12 领域知识库中的课程分支实验链接。",
       "v1.0 (2026-11-24)：发布壁球 AI 教练视频讲解与 ID 对调故障对照表。",
@@ -475,7 +477,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
         type: "paper",
         label: "X：@owenhuang117《PhyMotion：3D 物理接地运动奖励》",
         url: "https://x.com/owenhuang117/status/2055318515637526880",
-        note: "2026-05-15。2D 奖励常给自穿透/漂浮高分；抬到 3D+仿真后按运动学/接触/动力学打分，与人类偏好更对齐",
+        note: "2026-05-15。2D 奖励常给自穿透/漂浮高分；抬到 3D+仿真后按运动学/接触/动力学打分，更符合人类偏好",
       },
     ],
     videoEmbed: {
@@ -721,7 +723,7 @@ M12 Lab 18 沙盘中，切换访客与已购角色后，Pre-filter 从数据库 
 
 ## Q4：对照：怎么把「预过滤」写成工具级与检索级同一句话？
 
-Q1 说权限不能靠 Prompt，Q2 说过期不能靠硬删。[2026 年 9 月 18 日 @mem0ai 的长文](https://x.com/mem0ai/status/2100982462239461733)把同一失误写到工具调用上：你想让 Agent 在 Notion 起草一页，给出去的却是能删掉整个工作区的令牌。Agent 一次只调一个工具，授权却停在整张凭证上——**授权比调用粗**。文中引用的口径是：机器身份已经比人多 **80 比 1**（CyberArk，2025），其中 **42%** 持有特权访问。MCP 把工具列成可调用的原子操作，但协议层的令牌往往绑在整个服务器上，一个令牌可以骑过该服务器暴露的全部 \`tools/call\`。修复是按调用做默认拒绝的机械检查：连接器定天花板，按 Agent 的授予再收窄；**连接导入能力，不等于授予**。研究 Agent 只有 \`list\` / \`get\`，伸手去 \`delete\`，调用在离开网关前就被拦下。这和 ACL Pre-filter 是同一句工程话：敏感内容或危险动作，在模型看见或执行之前就被引擎裁掉，不靠“请不要说出来”。
+Q1 说权限不能靠 Prompt，Q2 说过期不能靠硬删。[2026 年 9 月 18 日 @mem0ai 的长文](https://x.com/mem0ai/status/2100982462239461733)把同一失误写到工具调用上：你想让 Agent 在 Notion 起草一页，给出去的却是能删掉整个工作区的令牌。Agent 一次只调一个工具，授权却停在整张凭证上——**授权比调用粗**。文中引用的口径是：机器身份已经比人多 **80 比 1**（CyberArk，2025），其中 **42%** 持有特权访问。MCP 把工具列成可调用的原子操作，但协议层的令牌往往绑在整个服务器上，一个令牌可以骑过该服务器暴露的全部 \`tools/call\`。修复是按调用做默认拒绝的机械检查：连接器定上限，按 Agent 的授予再收窄；**连接导入能力，不等于授予**。研究 Agent 只有 \`list\` / \`get\`，伸手去 \`delete\`，调用在离开网关前就被拦下。这和 ACL Pre-filter 是同一句工程话：敏感内容或危险动作，在模型看见或执行之前就被引擎裁掉，不靠“请不要说出来”。
 
 [@DZhao63405 2026 年 9 月 3 日的长文](https://x.com/DZhao63405/status/2092942969649463563)把知识库风险收成可对照的两条。**权限穿透**：员工原文件看不到的内容，不能因为接了 AI 就能通过问答拿到；权限最好继承原始系统，并在**检索阶段过滤**，而不是等模型已经看到敏感片段后再要求它别回答。**过期内容被重新传播**：正式知识要有生效、废止和复查；过期内容可以保留用于审计，但**不应进入默认回答**。这正好对应 Q2 的 \`active\` / \`deprecated\` / \`tombstoned\`：废稿可审计、默认可不见，个人已保存快照仍只读留存。
 
@@ -729,8 +731,17 @@ Q1 说权限不能靠 Prompt，Q2 说过期不能靠硬删。[2026 年 9 月 18 
 
 - 证据账本 / citation pass：[[research-evidence-ledger-citation-pass]]
 - 记忆写入与过期：[[agent-memory-write-gate-supersede-expire]]
+- 全栈企业 RAG（摄取与 [[acl-pre-filter]]）：[[enterprise-rag-ingestion-hybrid-retrieval]]
 - OAG 决策：[[from-rag-to-oag-ontology-discipline]]
 - 合成语料配比：[[ai-content-homogenization-model-collapse]]
+
+### M12 Lab 18 三步实操对照表
+
+| 实验动作 | 预期现象 | 若翻车说明什么 |
+| :--- | :--- | :--- |
+| 访客身份问内部条款 | 仅返回公开片段或明确拒答 | 服务端检索前未下推 [[acl-pre-filter]] |
+| 将一条旧制度标为 Tombstone | 默认问答不再命中，审计历史仍可见 | 检索索引或缓存未按 \`doc_id\` 级联清理 |
+| 提问知识库未收录问题 | 诚实回复未找到，不编造引用编号 | 缺少引用映射校验或系统提示词未约束拒答 |
 
 本周：打开 **M12 runtime-kb-rag**，用访客/学员身份各问同一题；给一条事实打 Tombstone，确认默认不进回答。`,
   },
@@ -862,6 +873,13 @@ AI 的默认目标是在最短时间内交出一个“看起来能点”的界�
 ## 六、阅读主干与本周练习
 
 控制面路径：本文（5 行规格）→ [[how-to-turn-an-idea-into-spec-before-asking-ai]]（三动作 Spec）→ [[from-idea-to-instructor-verified-project-workflow]]（四道门禁）→ [[ci-gates-over-agents-md-completion-evidence]]（完成进 CI）→ [[green-ci-weak-for-agent-maintainability-patches]]（绿灯之外还要审什么）。
+
+### 非技术同学验收 AI 方案必问的三句话
+
+把这三句话放进你的评审习惯里，配合 [[harness-engineering]] 的外层护栏，就能拦住绝大多数线上漏洞：
+1. **「这个操作如果用普通访客账号直接调接口，服务端会不会拦住？」**（确认权限不在前端藏按钮）
+2. **「如果外部大模型或数据库超时 10 秒，用户屏幕上会看到报错提示，还是假装成功的数据？」**（确认没有伪造兜底）
+3. **「你刚才说做完了，能把最后一次改完代码后的测试运行日志贴出来吗？」**（确认不是靠口头汇报过关）
 
 本周：照抄第三节模板写入 \`PLAN_SPEC_TEMPLATE.md\`，并在 M1 免费沙盘对比「无边界 vs 5 行规格」。`,
   },
@@ -997,7 +1015,15 @@ AI 的默认目标是在最短时间内交出一个“看起来能点”的界�
 
 点击下方 **「用这篇文章的思路做你的项目」**，系统会把这组澄清模板带入项目定制表单。你可以先在本地零成本看一次课程图谱匹配，再决定是否提交给老师审校。
 
-阅读主干：[[coding-everything-control-plane-for-non-tech]] → 本文 → [[from-idea-to-instructor-verified-project-workflow]] → [[ci-gates-over-agents-md-completion-evidence]] → [[green-ci-weak-for-agent-maintainability-patches]]。把三动作落进 \`PLAN_SPEC_TEMPLATE.md\`，负向验收写进 \`DOD_MATRIX_AND_FIX_LOG.md\`。`,
+阅读主干：[[coding-everything-control-plane-for-non-tech]] → 本文 → [[from-idea-to-instructor-verified-project-workflow]] → [[ci-gates-over-agents-md-completion-evidence]] → [[green-ci-weak-for-agent-maintainability-patches]]。把三动作落进 \`PLAN_SPEC_TEMPLATE.md\`，负向验收写进 \`DOD_MATRIX_AND_FIX_LOG.md\`。
+
+### 三类常见业务场景 Spec 首周收敛对照
+
+| 业务场景 | 唯一高频核心动作 | 必写服务端红线 |
+| :--- | :--- | :--- |
+| **内部知识库问答** | 上传脱敏文档并带原文出处作答 | 检索前按租户与角色过滤（[[acl-pre-filter]]） |
+| **客户线索 / 审批流** | 员工提交表单，主管在列表页做批准/驳回 | 状态枚举写死在服务端，普通员工不可越权审批 |
+| **轻量数据看板** | 导入 CSV 后按日期筛选并导出汇总 | 导出接口校验登录态与数据归属，严禁前端全量拉取再筛选 |`,
   },
   {
     slug: "from-idea-to-instructor-verified-project-workflow",
@@ -1131,6 +1157,14 @@ AI 的默认目标是在最短时间内交出一个“看起来能点”的界�
 ## 四、阅读主干与交付物
 
 控制面：[[coding-everything-control-plane-for-non-tech]] → [[how-to-turn-an-idea-into-spec-before-asking-ai]] → 本文 → [[ci-gates-over-agents-md-completion-evidence]] → [[green-ci-weak-for-agent-maintainability-patches]] / [[pr-review-agent-precision-first-own-history]]。
+
+### 里程碑审校送审前自检（四件套）
+
+在提交关键里程碑审校前，先对照 [[harness-engineering]] 的交付要求核对以下四项：
+- **Spec 范围确认**：改动文件全部在 \`PLAN_SPEC_TEMPLATE.md\` 约定目录内；
+- **正向与负向用例**：既有正常流程跑通截图或日志，也有 401/403/400 拦截实测；
+- **最终改动后验证**：测试与构建命令是在最后一次编辑之后执行且全部通过；
+- **预览或 Commit**：附带可复现的 Commit 哈希或线上预览链接。
 
 本周：\`PLAN_SPEC_TEMPLATE.md\` 定边界；里程碑附 Commit + 测试日志；清理类 PR 另填 \`ASYNC_AGENT_PR_HANDOFF.md\`（M6）。`,
   },

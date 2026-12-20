@@ -74,13 +74,3 @@
 3. **SEO / GEO / AX 发布门禁**：`auditBlogSeoAndGeo` 全部 `readyForPublish: true`，所有 `wikilinks` 无断链，`/blog/:slug.md` 与 `?ax=1` 返回完整正文与静态快照。
 4. **中文表达规范**：`python .agent/skills/zh-writing-polish/scripts/lint_zh_style.py` 扫描新增或修改文件保持 `0 ERROR(s)`。
 5. **公开文案红线**：`npm run check:copy` 通过，不泄漏草稿或内部未公开信息。
-
----
-
-## 五、阶段落地状态（2026-12-19 已完成）
-
-| 阶段 | 已落地核心能力 | 核心产物 |
-| :--- | :--- | :--- |
-| **Phase 1** | Git 演化谱系抽屉、`/concepts` 与 `/concepts/:slug` 永久锚点（含 `DefinedTerm` JSON-LD、正文悬停释义、`sitemap.xml` / `llms.txt` 收录）、体裁过滤与 `/rss/:channel.xml` | `scripts/extract-blog-provenance.mjs`、`ProvenanceDrawer.tsx`、`blogConcepts.ts`、`ConceptsIndexPage.tsx`、`BlogMarkdownRenderer.tsx` |
-| **Phase 2** | 静态 `/public/r/*.json` 透明经验包注册表、`/packs` 与 `/packs/:slug` 专栏页、`MountBar` 与 Hub 徽章、三篇旗舰长文零依赖交互扩展（`CausalGraph` / `DepthLens`） | `blogPacks.ts`、`scripts/build-blog-registry.mjs`、`PacksIndexPage.tsx`、`MountBar.tsx`、`src/data/blogSeedFromResource/*.ts` |
-| **Phase 3** | 只读 NLWeb `/api/blog/ask` 与 MCP Tool 清单、`ax_fetch` / `pack_mount` 归因漏斗与讲师端看板、爬虫分层与 `HTTP 402 (x402)` 计费预留策略 | `blogMcpService.ts`、`axAccessPolicy.ts`、`blogEngagementService.ts`、`InstructorCockpit.tsx`、`tests/blogMcpAsk.test.ts`、`tests/blogAxPolicy.test.ts` |

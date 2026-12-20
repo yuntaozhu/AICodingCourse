@@ -9,12 +9,13 @@ export const HARNESS_ENGINEERING_AGENTS_POST: BlogPostRecord = {
     "2026 年 HFS Research 对 100 位企业高管的调研显示，平均只有 26% 的 Agentic AI 项目真正进入生产环境。卡点不在模型智力，而在缺少围绕模型的工程运行环境（Harness）。结合我在课程 M1/M4/M7/M8 与 KeyMaster、GEO、Case 07 中的工程实践，本文梳理从单次 LLM 调用到可审计、可恢复、受控自演进平台的全套演进蓝图与十条工程原则。",
   contentType: "article",
   status: "published",
-  version: "v1.2",
+  version: "v1.3",
   publishedAt: "2026-12-14",
-  updatedAt: "2026-12-14",
-  readingMinutes: 18,
+  updatedAt: "2026-12-20",
+  readingMinutes: 19,
   series: "本体与 Agent 工程系列",
   changelog: [
+    "v1.3 (2026-12-20)：嵌入 Harness 修理环与受控自演进中文 SVG 图解及三层深度视图。",
     "v1.2 (2026-12-14)：补入 X 上 Google Cloud Tech 与 @LunarResearcher 两篇 Harness 长文：修理环熔断、按失败类别恢复，以及运行结束时的变更回执。",
     "v1.1 (2026-12-14)：结合课程 M4/M7/M8 与 KeyMaster / GEO / Case 07 实践重写，去除外部平台标记。",
     "v1.0 (2026-12-14)：首发生产级 Harness 工程十四步演进蓝图。",
@@ -211,7 +212,7 @@ def idempotency_key(tenant_id: str, workflow_id: str, action_id: str) -> str:
 - **修理环。** 构建或测试失败时，把干净日志喂回模型，人不再在聊天窗里当传话筒。
 - **地图，而不是手册。** 仓库结构让 Agent 按需发现上下文，而不是先塞一份巨大的说明文件。
 
-同一篇示例里有一处只能当演示看。配置在 sandbox 内使用了 \`policy.allow_all()\`，前提是目录已经把爆炸半径锁住。生产环境里，身份、路径和写权限仍然由策略引擎裁决，模型只提议调用。文中的熔断值得留下：示例在迭代超过 5 次时直接停环。没有进展的修理是在付费复现同一种失败。
+同一篇示例里有一处只能当演示看。配置在 sandbox 内使用了 \`policy.allow_all()\`，前提是目录已经把爆炸半径锁住。生产环境里，身份、路径和写权限仍然由策略引擎裁决，模型只提议调用。文中的熔断值得留下：示例在重试超过 5 次时直接停环。没有进展的修理是在付费复现同一种失败。
 
 [@LunarResearcher 的长文](https://x.com/LunarResearcher/status/2096570562625655088)（2026-09-09）把失败从“模型不够聪明”改写成六类环境故障：不知道哪些文件重要、工具用对了地方不对、上一轮决策丢了、没跑检查就宣称完成、部分失败后原样重试、本该审批的动作却开了权限。在此基础上，第六节的检查单要再加三条：
 
@@ -220,6 +221,17 @@ def idempotency_key(tenant_id: str, workflow_id: str, action_id: str) -> str:
 3. **反复出现的指令要下沉成基础设施，旧 Harness 也要能删。** “请用格式化工具”应变成提交前自动跑 formatter；“不要跨层引用”应变成架构测试。模型变强之后，为昨天的模型打的补丁会变成摩擦。每条路由、评估器和重试规则都要能回答：它还在防哪一类失败，拿掉之后会怎样。最小可用 Harness 从任务契约（目标、范围、禁改项、验收证据）开始，多 Agent 和额外网关必须由已经观察到的失败挣来。
 
 课程评审单因此多三行：修理环要有次数或花费预算；恢复动作按失败类别选择；每次运行结束留下一份人能在五分钟内看完的变更回执。工具链上怎么把测试失败接回编码 Agent，见 [[16-ai-coding-tools-workflows-2027]]。
+
+![Harness Engineering：修理环、失败分类恢复与受控自演进](/assets/blog/harness-evolution-loop-zh.svg)
+
+\`\`\`depth-lens
+:::axiom
+模型提供智能，Agent 提供能力，而决定系统能否跨过 26% 生产落地门槛的，是外层确定性的 Harness 运行环境——模型只提议，基础设施负责裁决。
+:::mechanism
+用带熔断的修理环、按失败类别的差异化恢复策略与五分钟可读变更回执管住单次运行；把高频重复指令下沉成 linter 或架构测试，并用黄金集评审提案是否上线。
+:::evidence
+在课程 M4/M7/M8 与 KeyMaster / GEO 实践中，没有熔断与分类恢复的循环往往在同一种报错上空转烧完预算，而受控提案 + 评估门禁才能保证系统越跑越稳。
+\`\`\`
 
 ## 延伸阅读与本周练习
 

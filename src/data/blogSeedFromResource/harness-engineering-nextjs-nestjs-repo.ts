@@ -9,12 +9,13 @@ export const HARNESS_ENGINEERING_NEXTJS_NESTJS_POST: BlogPostRecord = {
     "让 AI 给 NestJS 加一个接口并要求它遵守现有架构，代码能编译也能过基础测试，却照样把业务逻辑写进 Controller、跳过权限守卫、漏掉租户过滤。问题不在模型不听话，而在于环境里没有硬约束。结合我在课程 M1/M4/M5/M9 与 KeyMaster、GEO 仓库中的工程实践，本文给出一套可执行的六层配置：AGENTS.md 地图、分层权限、ESLint 与 dependency-cruiser 架构检查、受保护验收测试和仓库内进度文件。",
   contentType: "article",
   status: "published",
-  version: "v1.2",
+  version: "v1.3",
   publishedAt: "2026-12-14",
-  updatedAt: "2026-12-14",
-  readingMinutes: 12,
+  updatedAt: "2026-12-20",
+  readingMinutes: 14,
   series: "AI Coding 工程边界系列",
   changelog: [
+    "v1.3 (2026-12-20)：嵌入六层 Harness 中文 SVG 架构图与交互式因果干预图。",
     "v1.2 (2026-12-14)：补入 X 上的仓库记忆：AGENTS.md 按重复错误逐条生长，会话开始读进度、结束写回，卡住就停。",
     "v1.1 (2026-12-14)：结合课程 M1/M4/M5/M9 与 KeyMaster / GEO 仓库门禁实践重写，去除外部平台标记。",
     "v1.0 (2026-12-14)：首发 Next.js + NestJS 仓库六层 Harness 配置指南。",
@@ -204,6 +205,29 @@ module.exports = {
 长任务经常跨越多轮对话，新会话一开，上一段上下文就丢了。参考 Anthropic 长程 Harness 模式：首个会话初始化 \`init.sh\` 与进度文件；日常项目里只需在 \`tasks/listing-search/\` 下放两份轻量文件——\`features.json\`（记录每条验收项，**规定 Agent 只能切换 \`passes\` 布尔值，禁止删改需求描述**）和 \`progress.md\`（记录本轮已改文件、测试通过率、关键取舍与遗留风险）。
 
 这样，重要决策与进度就留在了代码仓库里，而不会随聊天窗口关闭而消失。
+
+![Next.js + NestJS 仓库六层 Harness 防线](/assets/blog/harness-nextjs-nestjs-zh.svg)
+
+\`\`\`explorable-causal
+{
+  "nodes": [
+    { "id": "plan", "label": "10 行 Plan 先审" },
+    { "id": "sandbox", "label": "无密钥沙盒执行" },
+    { "id": "arch", "label": "ESLint + 依赖边界门禁" },
+    { "id": "protected", "label": "受保护验收测试" },
+    { "id": "state", "label": "仓库 progress.md 交接" }
+  ],
+  "edges": [
+    { "from": "plan", "to": "sandbox" },
+    { "from": "sandbox", "to": "arch" },
+    { "from": "arch", "to": "protected" },
+    { "from": "protected", "to": "state" }
+  ],
+  "treatFrom": "arch",
+  "treatTo": "protected",
+  "outcome": "state"
+}
+\`\`\`
 
 ## 八、没人提醒你的隐患：Agent 也会学会你的坏习惯
 

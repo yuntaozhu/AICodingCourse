@@ -49,7 +49,7 @@ export const ENTERPRISE_KL_OPERATING_STRUCTURE_POST: BlogPostRecord = {
       type: "paper",
       label: "X：@Connected_Data《Why AI Agents Need a Shared Enterprise Ontology》",
       url: "https://x.com/Connected_Data/status/2127365070980018283",
-      note: "2026-11-30。协议连上 Agent，语义层对齐含义；实体/关系/能力/权限/运营上下文五块；编排走 Intent→Capability→Policy",
+      note: "2026-11-30。协议连上 Agent，语义层统一含义；实体/关系/能力/权限/运营上下文五块；编排走 Intent→Capability→Policy",
     },
   ],
   seoTitle: "企业知识层运营结构：用 Neo4j 图谱替代静态组织架构图",
@@ -168,7 +168,7 @@ schema 里的 \`FILLED_BY\` 边虽然现在指向 \`Person\`，但底层结构�
 
 ## 八、对照：把 Role 节点写成一份岗位合同
 
-第五节已经把承重节点放在 Role 上，而不是 Person 上。[Avid 2026 年 9 月 2 日的长文](https://x.com/Av1dlive/status/2094752801784201699)把同一条建模决定写成可复制的合同。关掉 AI 一天，公司只是变慢，那是 AI 赋能；工作停住，才是 AI 原生。场景是凌晨 2:07 客户报障：常驻 Agent 确认、追问、记入持久事故日志，再交给拥有产品的开发 Agent；人管判断、政策和例外，Agent 管常规流程。否则公司只有一份聊天名单，没有组织图。
+第五节已经把承重节点放在 Role 上，而不是 Person 上。[Avid 2026 年 9 月 2 日的长文](https://x.com/Av1dlive/status/2094752801784201699)把同一条建模决定写成可复制的合同。关掉 AI 一天，公司只是变慢，那是 AI 辅助；工作停住，才是 AI 原生。场景是凌晨 2:07 客户报障：常驻 Agent 确认、追问、记入持久事故日志，再交给拥有产品的开发 Agent；人管判断、政策和例外，Agent 管常规流程。否则公司只有一份聊天名单，没有组织图。
 
 每个命名角色抄六行：
 

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-label="中国本土化第二大脑技术栈替代对照">
+  <rect width="960" height="320" rx="16" fill="#F8FAFC"/>
+  <text x="28" y="34" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="700" fill="#0F172A">中国本土化第二大脑技术栈：不靠海外 SaaS 一样跑顺</text>
+  <text x="28" y="54" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#475569">针对国内网络环境、中文信息源、Windows/安卓多端与数据合规需求做四层替换</text>
+
+  <!-- 1 输入源 -->
+  <rect x="28" y="80" width="214" height="210" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="44" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#0369A1">1. 中文信息入口</text>
+  <text x="44" y="132" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#475569">海外原版：Slack / Linear</text>
+  <line x1="44" y1="144" x2="226" y2="144" stroke="#E2E8F0"/>
+  <text x="44" y="166" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">本土替换方案：</text>
+  <text x="44" y="188" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 微信文件传输助手/语音转文字</text>
+  <text x="44" y="210" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 飞书/钉钉群日报摘要导出</text>
+  <text x="44" y="232" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• RSSHub / 公众号精选订阅</text>
+  <text x="44" y="262" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#0284C7">统一落进 00-inbox/ 待处理</text>
+
+  <!-- 2 模型与客户端 -->
+  <rect x="258" y="80" width="214" height="210" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="274" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#1E3A8A">2. 模型与编程客户端</text>
+  <text x="274" y="132" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#475569">海外原版：Claude Code / Opus</text>
+  <line x1="274" y1="144" x2="456" y2="144" stroke="#E2E8F0"/>
+  <text x="274" y="166" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">本土替换方案：</text>
+  <text x="274" y="188" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 客户端：Cursor / Trae / Cline</text>
+  <text x="274" y="210" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 云模型：DeepSeek / Qwen / GLM</text>
+  <text x="274" y="232" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 涉密资料：Ollama 本地模型</text>
+  <text x="274" y="262" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#1D4ED8">纯文本规范不绑定任何厂商</text>
+
+  <!-- 3 同步与备份 -->
+  <rect x="488" y="80" width="214" height="210" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="504" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#B45309">3. 跨端同步与版本库</text>
+  <text x="504" y="132" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#475569">海外原版：iCloud + GitHub</text>
+  <line x1="504" y1="144" x2="686" y2="144" stroke="#E2E8F0"/>
+  <text x="504" y="166" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">本土替换方案：</text>
+  <text x="504" y="188" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 版本：Gitee / GitCode / Forgejo</text>
+  <text x="504" y="210" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 同步：Syncthing 点对点直连</text>
+  <text x="504" y="232" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 备选：坚果云 WebDAV + Git</text>
+  <text x="504" y="262" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#B45309">Windows / 安卓 / Mac 全端同步</text>
+
+  <!-- 4 阅览与课程 -->
+  <rect x="718" y="80" width="214" height="210" rx="12" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="734" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#065F46">4. 阅读与知识主权</text>
+  <text x="734" y="132" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#475569">本地渲染与课程联动</text>
+  <line x1="734" y1="144" x2="916" y2="144" stroke="#A7F3D0"/>
+  <text x="734" y="166" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#065F46">核心落点：</text>
+  <text x="734" y="188" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• Obsidian 图谱与待办面板</text>
+  <text x="734" y="210" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 课程「我的知识库」双向导入</text>
+  <text x="734" y="232" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 随时导出或迁移至本地模型</text>
+  <text x="734" y="262" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#047857">数据主权 100% 留在自己手里</text>
+</svg>

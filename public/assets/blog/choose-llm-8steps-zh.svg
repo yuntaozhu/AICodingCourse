@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-label="AI Agent 模型选型八步法：从硬门禁到 pass^k 与灰度">
+  <rect width="960" height="300" rx="16" fill="#F8FAFC"/>
+  <text x="28" y="34" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="700" fill="#0F172A">AI Agent 模型选型八步法：不看榜单看 pass^k 与硬门禁</text>
+  <text x="28" y="54" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#475569">单次成功率 80% 时，pass@5 高达 99.97%，但生产连续 5 次全对（pass^5）只有 32.77%</text>
+
+  <rect x="28" y="80" width="212" height="190" rx="12" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="44" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#0369A1">阶段 1：定题目与红线</text>
+  <text x="44" y="134" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">1. 写清任务合同与工具面</text>
+  <text x="44" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">2. 建黄金集（含故障注入）</text>
+  <text x="44" y="182" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#991B1B">3. 立不可妥协硬门禁</text>
+  <text x="44" y="206" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#64748B">（如：重复写入必须为 0）</text>
+  <text x="44" y="248" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#0284C7">踩红线模型无论多便宜直接淘汰</text>
+
+  <rect x="258" y="80" width="212" height="190" rx="12" fill="#EFF6FF" stroke="#3B82F6"/>
+  <text x="274" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#1E3A8A">阶段 2：多次重复测稳定</text>
+  <text x="274" y="134" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E293B">4. 独立进程隔离运行</text>
+  <text x="274" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E293B">5. 每题跑 3–5 次算 pass^k</text>
+  <text x="274" y="182" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E293B">• 测轨迹与恢复，不只看终态</text>
+  <text x="274" y="206" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#475569">• 算「做成一次」的成功成本</text>
+  <text x="274" y="248" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">先剔除写错规格的坏题再比模型</text>
+
+  <rect x="488" y="80" width="212" height="190" rx="12" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="504" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#92400E">阶段 3：三轨评分与路由</text>
+  <text x="504" y="134" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#78350F">6. 自动单测 + 校准裁判 + 复核</text>
+  <text x="504" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#78350F">7. 门禁内加权对比得分</text>
+  <text x="504" y="182" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#78350F">• 主力模型扛复杂推理</text>
+  <text x="504" y="206" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#92400E">• 简单路由分流给低价模型</text>
+  <text x="504" y="248" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#B45309">路由器误判率也要一并进评测</text>
+
+  <rect x="718" y="80" width="214" height="190" rx="12" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="734" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#065F46">阶段 4：灰度与回流</text>
+  <text x="734" y="134" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">8. Shadow → 5% → 25% → 100%</text>
+  <text x="734" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 线上新故障回流黄金集</text>
+  <text x="734" y="182" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#334155">• 改模型/工具重跑全量回归</text>
+  <text x="734" y="248" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#047857">选在红线内稳定做完任务的模型</text>
+</svg>

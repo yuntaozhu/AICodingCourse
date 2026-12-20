@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-label="AI Coding 70% 拐点成因与四道确定性门禁">
+  <rect width="960" height="320" rx="16" fill="#F8FAFC"/>
+  <text x="28" y="34" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="700" fill="#0F172A">为什么 AI Coding 总在 70% 拐点失控？靠四道门禁锁住边界</text>
+  <text x="28" y="54" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#475569">代码库从 3 个文件长到 40 个文件时，聊天窗口的隐式约束会失效，必须由外部工程门禁接管</text>
+
+  <!-- 左侧：失控原因 -->
+  <rect x="28" y="78" width="420" height="216" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="46" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="700" fill="#991B1B">无边界对话流的三大失效（70% 拐点）</text>
+  <text x="46" y="136" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#7F1D1D">1. 偷懒早停（Agentic Laziness）：50 项检查只做 35 项就宣称完成</text>
+  <text x="46" y="164" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#7F1D1D">2. 自审偏见：同一上下文既写代码又打分，两个乐观派互放水</text>
+  <text x="46" y="192" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#7F1D1D">3. 目标漂移：多轮摘要后「不要改鉴权 / 迁移目录」最先蒸发</text>
+  <rect x="46" y="218" width="384" height="56" rx="8" fill="#FFFFFF" stroke="#FECACA"/>
+  <text x="238" y="242" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#B91C1C">单次成功率 75% → 连续 3 步全对仅剩 ~42%</text>
+  <text x="238" y="261" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#991B1B">没有客观红灯时，循环会在半成品上安静退出</text>
+
+  <!-- 右侧：四道门禁 -->
+  <rect x="484" y="78" width="448" height="216" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="502" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="700" fill="#065F46">课程 M1/M4/M5 四道确定性门禁</text>
+  <text x="502" y="136" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#1E293B">① Spec 范围锁定：先写 In/Out of Scope 目录白名单再动工</text>
+  <text x="502" y="164" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#1E293B">② 局部 Diff 交付：每次只改一条最小路径，不跨模块乱改</text>
+  <text x="502" y="192" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#1E293B">③ 环境红灯硬闸：TypeScript + 单测 + 越权 403 跑通才算过</text>
+  <text x="502" y="220" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#1E293B">④ 独立评审与知识分层：状态留磁盘，复盘不覆盖权威原文</text>
+  <text x="502" y="262" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#047857">结论：完成必须由最后一次改动后的环境输出证明</text>
+
+  <path d="M448 186 H480" stroke="#64748B" stroke-width="2" fill="none"/>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-label="RAG 向量召回与 OAG 本体规范层对比">
+  <rect width="960" height="300" rx="16" fill="#F8FAFC"/>
+  <text x="28" y="34" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="700" fill="#0F172A">从 RAG 到 OAG：给检索与生成加上本体公理纪律</text>
+  <text x="28" y="54" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#475569">单跳问答用混合 RAG 足够；只有多跳因果、强规则约束与逐点可追溯场景才值得上 OAG</text>
+
+  <rect x="28" y="80" width="286" height="190" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="44" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#334155">切片 RAG（向量 + BM25）</text>
+  <text x="44" y="134" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#475569">• 适合单跳事实查找与时效问答</text>
+  <text x="44" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#475569">• 没有显式实体关系与公理校验</text>
+  <text x="44" y="182" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#B45309">• 多跳依赖散落在四份文档时容易断链</text>
+  <text x="44" y="246" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#475569">前提：成本低、上线快，先跑通这一层</text>
+
+  <rect x="336" y="80" width="286" height="190" rx="12" fill="#EFF6FF" stroke="#3B82F6"/>
+  <text x="352" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#1E3A8A">OAG 本体规范层（SHACL / OWL）</text>
+  <text x="352" y="134" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E293B">• 先写 SCHEMA.md 与 aliases.csv 归一</text>
+  <text x="352" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E293B">• 每条边强制挂载 chunk_id 证据</text>
+  <text x="352" y="182" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E293B">• 查询门禁：只用已有关系，禁止发明边</text>
+  <text x="352" y="246" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">结果：从“猜关联”收成“讲清已有路径”</text>
+
+  <rect x="644" y="80" width="288" height="190" rx="12" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="660" y="106" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700" fill="#991B1B">上线前必须核对的三项代价</text>
+  <text x="660" y="134" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#7F1D1D">1. 本体供给：依赖领域专家持续建模</text>
+  <text x="660" y="158" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#7F1D1D">2. 业务漂移：旧本体配实时模型会自信出错</text>
+  <text x="660" y="182" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#7F1D1D">3. 世界假设：开放风控里「缺数据 ≠ 否」</text>
+  <text x="660" y="246" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#B91C1C">无书面共识时，先治理数据再谈 OAG</text>
+</svg>

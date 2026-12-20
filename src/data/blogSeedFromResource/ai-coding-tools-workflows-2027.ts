@@ -16,7 +16,7 @@ export const AI_CODING_TOOLS_WORKFLOWS_2027_POST: BlogPostRecord = {
   series: "AI Coding 工程边界系列",
   changelog: [
     "v1.4 (2026-12-15)：补入 Google Cloud Tech 在 X 上的三份 Markdown 分工：AGENTS.md / DESIGN.md / SKILL.md，接到三件套起步。",
-    "v1.3 (2026-12-14)：补入 Google Cloud Tech 在 X 上的编码修理环：测试日志回喂、迭代熔断，以及沙盒内 allow_all 不能当成仓库权限。",
+    "v1.3 (2026-12-14)：补入 Google Cloud Tech 在 X 上的编码修理环：测试日志回喂、轮次熔断，以及沙盒内 allow_all 不能当成仓库权限。",
     "v1.2 (2026-12-14)：结合课程 M1/M4/M5 工具链与 AI Novel Studio / KeyMaster 实战重写，去除外部平台标记。",
     "v1.1 (2026-12-14)：补充 8 款 AI PR 审校工具的校验能力与计费对照。",
     "v1.0 (2026-12-14)：首发 2027 AI Coding 工具版图。",
@@ -44,7 +44,7 @@ export const AI_CODING_TOOLS_WORKFLOWS_2027_POST: BlogPostRecord = {
       type: "paper",
       label: "X：Google Cloud Tech《What is harness engineering and why should I care?》",
       url: "https://x.com/GoogleCloudTech/status/2091986652595950079",
-      note: "2026-08-25。测试失败把日志喂回编码 Agent，并用迭代上限停掉没有进展的修理环",
+      note: "2026-08-25。测试失败把日志喂回编码 Agent，并用重试上限停掉没有进展的修理环",
     },
     {
       type: "paper",
@@ -164,7 +164,7 @@ export const AI_CODING_TOOLS_WORKFLOWS_2027_POST: BlogPostRecord = {
 
 ## 五、对照：的编码修理环：喂的是日志，停的是次数
 
-[Google Cloud Tech 2026 年 8 月在 X 上的长文](https://x.com/GoogleCloudTech/status/2091986652595950079)把日常编码 Agent 收成一条修理环：测试或构建失败时，把干净日志喂回模型，人不再在聊天窗里来回粘贴报错；迭代超过预算（文中示例是 5 次）就停，避免在同一种错误上继续烧 token。文中转述的 OpenAI 三人实验更极端：一份内部 beta 的应用、测试、CI 和文档都由 Codex 写出。文章把人的工作收成设计环境：沙盒边界、修理环，以及让仓库结构本身成为地图。
+[Google Cloud Tech 2026 年 8 月在 X 上的长文](https://x.com/GoogleCloudTech/status/2091986652595950079)把日常编码 Agent 收成一条修理环：测试或构建失败时，把干净日志喂回模型，人不再在聊天窗里来回粘贴报错；重试超过预算（文中示例是 5 次）就停，避免在同一种错误上继续烧 token。文中转述的 OpenAI 三人实验更极端：一份内部 beta 的应用、测试、CI 和文档都由 Codex 写出。文章把人的工作收成设计环境：沙盒边界、修理环，以及让仓库结构本身成为地图。
 
 这和上面的三件套是同一件事。编辑器或终端 Agent 负责写；测试和 PR 审校负责把失败变成证据；仓库里的文档习惯负责让下一轮不用重踩。修理环可以自动化。熔断次数和架构所有权留在人这边。示例配置在 sandbox 内使用 \`allow_all\`，前提是目录已经把爆炸半径锁住。仓库的写权限仍要单独设策略。生产级怎么把熔断、失败类别和变更回执接进 Harness，见 [[harness-engineering-reliable-self-evolving-agents]]。
 

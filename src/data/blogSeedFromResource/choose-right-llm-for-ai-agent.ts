@@ -9,12 +9,13 @@ export const CHOOSE_RIGHT_LLM_FOR_AGENT_POST: BlogPostRecord = {
     "给聊天机器人选模型看单次回答好不好，给 Agent 选模型却要同时考规划、选工具、传参数、故障恢复与安全合规。结合我在课程 M4/M7 与 KeyMaster、GEO 实战里的评测经验，本文给出一套八步选型流程：按场景挑榜单缩窄到 3–5 个候选、自建含负向与注入用例的黄金数据集、区分 pass@k 与 pass^k、三轨评分，并用未授权与重复写入零容忍硬门禁淘汰“便宜但危险”的模型。",
   contentType: "article",
   status: "published",
-  version: "v1.3",
+  version: "v1.4",
   publishedAt: "2026-12-14",
-  updatedAt: "2026-12-15",
-  readingMinutes: 11,
+  updatedAt: "2026-12-20",
+  readingMinutes: 13,
   series: "本体与 Agent 工程系列",
   changelog: [
+    "v1.4 (2026-12-20)：嵌入八步模型选型 SVG 决策图与 pass^k 三层深度视图。",
     "v1.3 (2026-12-15)：补入 X 上评测工程长文：轨迹与成本、评测打分器自测、故意注入故障，接到 pass^k 与硬门禁。",
     "v1.2 (2026-12-14)：补入 X 上两篇 Agent 评测长文：pass@k 与 pass^k 的可靠度缺口、按任务类别拆开，以及评测程序与被测 Agent 分开运行。",
     "v1.1 (2026-12-14)：结合课程 M4/M7 评测体系与 KeyMaster / GEO 实战重写，去除外部平台标记。",
@@ -149,6 +150,17 @@ export const CHOOSE_RIGHT_LLM_FOR_AGENT_POST: BlogPostRecord = {
 
 如果引入路由器把简单请求分流给便宜模型，务必把路由器本身的误判率也纳入评测。
 
+![AI Agent 模型选型八步法：从硬门禁到 pass^k 与灰度](/assets/blog/choose-llm-8steps-zh.svg)
+
+\`\`\`depth-lens
+:::axiom
+生产环境选模型看的是硬门禁内的 pass^k（连续 k 次全成功）与「做成一次的成功成本」，而不是单次 pass@k 或公开榜单排名。
+:::mechanism
+把 200+ 真实业务题按类别拆开，每题独立进程重复跑 3–5 次，先剔除写错规格的坏题，再在零重复写入等硬门禁内按完成率、轨迹、延迟与成本加权对比。
+:::evidence
+当模型单次成功率 80% 时，pass@5 看起来高达 99.97%，但连续 5 次全对（pass^5）只有 32.77%；Model C 虽然单价最低（$0.046），因触发 2 次重复写入硬门禁必须直接淘汰。
+\`\`\`
+
 ### 第 8 步：分阶段灰度发布，并把线上故障回流黄金集
 离线评测过关后，按 **Shadow 模式（真实流量但关闭副作用）→ 金丝雀 5% → A/B 25% → 扩量 50% → 全量 100%（带回滚）** 逐步放量。每当线上出现新故障，立刻补充进黄金数据集；只要模型、提示词、工具、RAG 或 Harness 任一环节发生变更，就重新跑一遍回归评测（常用工具包括 LangSmith、DeepEval、Ragas、Inspect AI、Promptfoo、OpenTelemetry、AgentDojo 与 τ-bench）。
 
@@ -172,7 +184,7 @@ export const CHOOSE_RIGHT_LLM_FOR_AGENT_POST: BlogPostRecord = {
 
 [@rohit4verse 2026 年 12 月 12 日的长文](https://x.com/rohit4verse/status/2131793992308363598)把选型评测里最常见的错觉点破：同一提示词、同一模型、同一工具与环境，连跑 10 次，仍可能走出 **10 条不同轨迹**——token、延迟与结局都不同；更糟的是，Agent 可以**用错误理由走到正确答案**。
 
-他补了五条与八步法直接对齐的工程习惯：
+他补了五条与八步法直接呼应的工程习惯：
 
 1. **一致性**：10 次里做成 1 次，和 10 次全成，不是同一回事——继续用 \`pass@k\` / \`pass^k\` 分开报。
 2. **评测你的评测**：他们曾因解码 bug 丢掉 **230** 次试验；打分器要先用已知正确与错误输出自测，并把基础设施失败与模型失败拆开。

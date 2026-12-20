@@ -9,12 +9,13 @@ export const CI_GATES_OVER_AGENTS_MD_POST: BlogPostRecord = {
     "AGENTS.md 适合当地图，不适合当唯一执法者。结合课程 M1 边界 Spec、M5/M9 门禁与 X 上工程长文，说明如何把体积、测试完整性与完成证据挪进 CI/脚本，并写清 DOES NOT COUNT，避免 Agent 靠改定义过关。",
   contentType: "article",
   status: "published",
-  version: "v1.0",
+  version: "v1.1",
   publishedAt: "2026-12-15",
-  updatedAt: "2026-12-15",
-  readingMinutes: 10,
+  updatedAt: "2026-12-20",
+  readingMinutes: 13,
   series: "AI Coding 工程边界系列",
   changelog: [
+    "v1.1 (2026-12-20)：补充可直接放进 CI 的「受保护测试 + 禁区路径 + 最后改动后校验」门禁脚本示例。",
     "v1.0 (2026-12-15)：首发。对照 X 上 CI 硬闸与 Done/DOES NOT COUNT，接到 M1 边界与里程碑审校。",
   ],
   tags: ["Harness工程", "CI门禁", "AGENTS.md", "完成定义", "非技术破冰"],
@@ -133,6 +134,20 @@ export const CI_GATES_OVER_AGENTS_MD_POST: BlogPostRecord = {
 \`\`\`
 
 **人掌舵，Agent 执行——但舵上的刻度，必须是机器也能拒绝的红灯。**
+
+### 可直接放进 CI 的三道最小硬闸脚本
+
+在仓库里加一条检查脚本，比在 \`AGENTS.md\` 里写十遍「不要改测试」管用得多：
+
+\`\`\`bash
+# 1. 禁止功能 PR 顺手修改受保护的验收测试或数据库迁移历史
+git diff --name-only origin/main...HEAD | grep -E "^(tests/protected/|migrations/)" && exit 1
+
+# 2. 运行类型、单测与公开文案红线（必须基于最终工作区状态）
+npm run typecheck && npm run check:copy && npm test
+\`\`\`
+
+只要上面任意一步返回非零退出码，PR 就合不进去——Agent 看得懂这个红灯，自然会退回去修真实实现。
 
 ## 延伸阅读与本周练习
 

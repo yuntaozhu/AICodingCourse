@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoALA: Cognitive Architectures for Language Agents（本地归档摘要）</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.75; color: #0f172a; }
+    h1 { font-size: 24px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+    .meta { font-size: 13px; color: #475569; margin-bottom: 24px; }
+    blockquote { border-left: 3px solid #0284c7; margin: 16px 0; padding: 8px 16px; background: #f8fafc; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    th { background: #f1f5f9; }
+  </style>
+</head>
+<body>
+  <h1>CoALA: Cognitive Architectures for Language Agents</h1>
+  <div class="meta">论文出处：Sumers et al. (Princeton / Stanford / UC Berkeley), arXiv:2309.02427 · 本地证据归档</div>
+  <blockquote>语言模型本身是无状态的，每次调用只看到传入的上下文窗口。CoALA 提出把智能体记忆拆分为工作记忆与三类长期记忆，并通过内部动作（检索、推理、学习）与外部动作（工具、环境交互）闭环运行。</blockquote>
+  <h2>四类核心记忆模块</h2>
+  <table>
+    <thead><tr><th>记忆模块</th><th>职责定位</th><th>工程对应</th></tr></thead>
+    <tbody>
+      <tr><td>Working Memory</td><td>当前决策周期的活跃上下文缓冲区</td><td>活跃任务状态、精选对话轮次、工具观察与目标约束</td></tr>
+      <tr><td>Episodic Memory</td><td>记录具体发生过的历史事件与决策轨迹</td><td>带时间戳、动作与成败结果的任务情景日志</td></tr>
+      <tr><td>Semantic Memory</td><td>独立于单次事件的泛化事实与领域知识</td><td>带来源溯源、置信度与生效时间的实体/偏好/规则</td></tr>
+      <tr><td>Procedural Memory</td><td>指导如何行动的技能、流程与策略</td><td>经验证的可复用工作流、工具调用模板与系统规则</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
