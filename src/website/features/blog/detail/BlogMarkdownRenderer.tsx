@@ -377,6 +377,13 @@ export default function BlogMarkdownRenderer({
             if (isExplorableElement(onlyChild)) {
               return onlyChild;
             }
+            if (isValidElement<{ className?: string; children?: ReactNode }>(onlyChild)) {
+              const lang = parseFenceLanguage(onlyChild.props?.className);
+              if (lang) {
+                const explorable = renderExplorableFence(lang, extractNodeText(onlyChild.props?.children));
+                if (explorable) return explorable;
+              }
+            }
 
             const rawText = extractNodeText(children);
             return <CopyableCodeBlock rawText={rawText}>{children}</CopyableCodeBlock>;

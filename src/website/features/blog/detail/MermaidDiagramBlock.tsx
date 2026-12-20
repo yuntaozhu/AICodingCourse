@@ -113,117 +113,117 @@ export default function MermaidDiagramBlock({ code }: MermaidDiagramBlockProps) 
   }
 
   const isLR = parsed.direction === "LR";
-  const nodeW = 164;
-  const nodeH = 44;
-  const gap = isLR ? 48 : 34;
-  const pad = 24;
+  const outgoingMap = new Map<string, ParsedEdge[]>();
+  const incomingCount = new Map<string, number>();
+  for (const n of parsed.nodes) {
+    outgoingMap.set(n.id, []);
+    incomingCount.set(n.id, 0);
+  }
+  for (const edge of parsed.edges) {
+    outgoingMap.get(edge.from)?.push(edge);
+    incomingCount.set(edge.to, (incomingCount.get(edge.to) ?? 0) + 1);
+  }
+  const nodeLabelMap = new Map(parsed.nodes.map((n) => [n.id, n.label]));
 
-  const positions = new Map<string, { x: number; y: number }>();
-  parsed.nodes.forEach((n, idx) => {
-    const x = isLR ? pad + idx * (nodeW + gap) : pad + 80;
-    const y = isLR ? pad + 26 : pad + idx * (nodeH + gap);
-    positions.set(n.id, { x, y });
-  });
-
-  const width = isLR
-    ? Math.max(480, pad * 2 + parsed.nodes.length * (nodeW + gap) - gap)
-    : 360;
-  const height = isLR
-    ? 140
-    : Math.max(160, pad * 2 + parsed.nodes.length * (nodeH + gap) - gap);
+  // 判断是否为简单线性链（每节点出度<=1且入度<=1），线性链用编号步骤流，带分支则展示出边去向徽章
+  const hasBranches = parsed.nodes.some((n) => (outgoingMap.get(n.id)?.length ?? 0) > 1);
 
   return (
-    <div className="my-5 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2 text-[11px] text-slate-600">
-        <span className="font-mono font-semibold text-sky-800">Mermaid · 流程图</span>
+    <div className="my-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/80 shadow-xs">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
+        <span className="inline-flex items-center gap-2 font-medium text-sky-900">
+          <span className="h-2 w-2 rounded-full bg-sky-500" />
+          流程图 · {isLR ? "横向推进" : "纵向层级"}
+        </span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setShowSource(true)}
-            className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
-            <Code2 className="h-3 w-3" />
+            <Code2 className="h-3.5 w-3.5" />
             源码
           </button>
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
-            {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "已复制" : "复制"}
           </button>
         </div>
       </div>
-      <div className="overflow-x-auto p-3">
-        <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto h-auto max-w-full min-w-[340px]">
-          <defs>
-            <marker id="mermaid-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
-            </marker>
-          </defs>
-          {parsed.edges.map((edge, idx) => {
-            const p1 = positions.get(edge.from);
-            const p2 = positions.get(edge.to);
-            if (!p1 || !p2) return null;
-            const x1 = isLR ? p1.x + nodeW : p1.x + nodeW / 2;
-            const y1 = isLR ? p1.y + nodeH / 2 : p1.y + nodeH;
-            const x2 = isLR ? p2.x : p2.x + nodeW / 2;
-            const y2 = isLR ? p2.y + nodeH / 2 : p2.y;
-            const mx = (x1 + x2) / 2;
-            const my = (y1 + y2) / 2;
+
+      <div className="p-4 sm:p-5">
+        <div
+          className={
+            isLR
+              ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+              : "mx-auto flex max-w-2xl flex-col gap-3"
+          }
+        >
+          {parsed.nodes.map((node, idx) => {
+            const outs = outgoingMap.get(node.id) ?? [];
+            const isTerminal = outs.length === 0;
+            const isDecision = node.label.includes("？") || node.label.includes("?") || outs.length > 1;
             return (
-              <g key={`${edge.from}-${edge.to}-${idx}`}>
-                <line
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
-                  stroke="#64748B"
-                  strokeWidth={1.6}
-                  markerEnd="url(#mermaid-arrow)"
-                />
-                {edge.label && (
-                  <text
-                    x={mx}
-                    y={my - 6}
-                    textAnchor="middle"
-                    className="fill-slate-600 text-[10px]"
+              <div
+                key={node.id}
+                className={`relative flex flex-col justify-between rounded-xl border bg-white p-3.5 transition-colors ${
+                  isDecision
+                    ? "border-amber-300 bg-amber-50/40"
+                    : isTerminal
+                      ? "border-emerald-300 bg-emerald-50/35"
+                      : "border-sky-200"
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <span
+                    className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                      isDecision
+                        ? "bg-amber-100 text-amber-800"
+                        : isTerminal
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-sky-100 text-sky-800"
+                    }`}
                   >
-                    {edge.label}
-                  </text>
+                    {idx + 1}
+                  </span>
+                  <div className="text-[13.5px] font-semibold leading-snug text-slate-900">
+                    {node.label}
+                  </div>
+                </div>
+
+                {outs.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2">
+                    {outs.map((edge, eIdx) => {
+                      const targetLabel = nodeLabelMap.get(edge.to) ?? edge.to;
+                      const targetIdx = parsed.nodes.findIndex((n) => n.id === edge.to);
+                      return (
+                        <span
+                          key={`${edge.from}-${edge.to}-${eIdx}`}
+                          className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11.5px] leading-tight text-slate-700"
+                        >
+                          {edge.label ? (
+                            <span className="font-semibold text-sky-800">{edge.label} →</span>
+                          ) : (
+                            <span className="text-slate-400">→</span>
+                          )}
+                          <span>
+                            {hasBranches || targetIdx !== idx + 1
+                              ? `${targetIdx >= 0 ? `#${targetIdx + 1} ` : ""}${targetLabel}`
+                              : targetLabel}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
                 )}
-              </g>
+              </div>
             );
           })}
-          {parsed.nodes.map((node) => {
-            const pos = positions.get(node.id);
-            if (!pos) return null;
-            const shortLabel = node.label.length > 16 ? `${node.label.slice(0, 15)}…` : node.label;
-            return (
-              <g key={node.id}>
-                <rect
-                  x={pos.x}
-                  y={pos.y}
-                  width={nodeW}
-                  height={nodeH}
-                  rx={8}
-                  fill="#FFFFFF"
-                  stroke="#0284C7"
-                  strokeWidth={1.4}
-                />
-                <text
-                  x={pos.x + nodeW / 2}
-                  y={pos.y + nodeH / 2 + 4}
-                  textAnchor="middle"
-                  className="fill-slate-900 text-[11.5px] font-medium"
-                >
-                  {shortLabel}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+        </div>
       </div>
     </div>
   );
