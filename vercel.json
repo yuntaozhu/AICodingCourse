@@ -7,7 +7,8 @@
   "functions": {
     "api/index.mjs": {
       "maxDuration": 60,
-      "includeFiles": "{firebase-applet-config.json,src/server/data/lectures/**/*.md,src/server/data/lectures/**/*.json}"
+      "includeFiles": "{firebase-applet-config.json,src/server/data/lectures/**/*.md,src/server/data/lectures/**/*.json}",
+      "excludeFiles": "{src/server/data/lectures/_source-kb/**/*.pdf,dist/**,public/**,docs/**,content/**/*.png,content/**/*.jpg}"
     }
   },
   "headers": [

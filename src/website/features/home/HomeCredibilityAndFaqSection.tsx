@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { AUTHOR_PROFILE_CONFIG, getPublishedBlogPosts } from "@/data/blogPosts";
+import { AUTHOR_PROFILE_CONFIG, FEATURED_HOME_POSTS } from "@/data/blogAuthorAndFeatured";
 import { CORE_HOME_FAQS } from "@/website/data/homeLandingData";
 import HomeInquiryForm from "@/website/features/home/HomeInquiryForm";
 import FaqAccordion from "@/website/shared/ui/FaqAccordion";
@@ -15,7 +14,7 @@ export default function HomeCredibilityAndFaqSection({
   onNavigatePage,
   onOpenBlogPost,
 }: HomeCredibilityAndFaqSectionProps) {
-  const latestPosts = useMemo(() => getPublishedBlogPosts().slice(0, 2), []);
+  const latestPosts = FEATURED_HOME_POSTS;
 
   return (
     <section id="inquiry" className="deferred-section max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-12">

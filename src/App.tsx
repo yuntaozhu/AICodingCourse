@@ -33,7 +33,8 @@ import {
 import AppNoticeProvider from "@/shared/ui/AppNotice";
 import { useAppNotice } from "@/shared/ui/appNoticeCore";
 import { runWithViewTransition } from "@/website/shared/hooks/useViewTransitionNavigate";
-import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "@/data/blogPosts";
+import type { BlogPostRecord } from "@/data/blogPosts";
+import { AUTHOR_PROFILE_CONFIG } from "@/data/blogAuthorAndFeatured";
 import { getCourseBySlug } from "@/data/coursesCatalogData";
 import {
   clearPendingVaultClip,

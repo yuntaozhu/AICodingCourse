@@ -300,14 +300,18 @@ app.use(
 app.use(healthRouter);
 
 // Local source-KB PDFs / markdown snapshots (OA + public docs only; no paid books).
-app.use(
-  "/source-kb",
-  express.static(sourceKbStaticDir, {
-    index: false,
-    fallthrough: true,
-    maxAge: process.env.NODE_ENV === "production" ? "1d" : 0,
-  })
-);
+// On Vercel, dist/source-kb is served directly from Edge CDN; skip static mount so @vercel/nft
+// does not trace 70+ MB of PDFs into the serverless function bundle.
+if (!process.env.VERCEL) {
+  app.use(
+    "/source-kb",
+    express.static(sourceKbStaticDir, {
+      index: false,
+      fallthrough: true,
+      maxAge: process.env.NODE_ENV === "production" ? "1d" : 0,
+    })
+  );
+}
 
 // Public catalog & pricing endpoint
 app.get("/api/catalog", optionalAuth, async (req: AuthedRequest, res: Response) => {
