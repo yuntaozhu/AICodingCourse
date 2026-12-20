@@ -10,6 +10,7 @@ import {
   buildPostCitationText,
   computeBlogBacklinks,
   exportBlogPostAsMarkdownWithFrontmatter,
+  exportBlogPostAsMarpSlides,
   extractBlogToc,
   loadLocalPreviewBlogPosts,
   type BlogBacklinkItem,
@@ -303,6 +304,20 @@ export function useBlogPostReader({
     URL.revokeObjectURL(url);
   };
 
+  const handleDownloadMarpSlides = () => {
+    if (!post) return;
+    const md = exportBlogPostAsMarpSlides(post);
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${post.slug}.slides.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const handleSaveCommentReplyToVault = async (comment: BlogCommentItem) => {
     if (!post) return;
     const res = await saveVaultReference(
@@ -388,6 +403,7 @@ export function useBlogPostReader({
     handleCopyShareLink,
     handleCopyQuoteCard,
     handleDownloadMarkdown,
+    handleDownloadMarpSlides,
     handleSaveCommentReplyToVault,
     handleSubmitComment,
     applySavedPost,

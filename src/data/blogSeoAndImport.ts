@@ -919,6 +919,57 @@ export function exportBlogPostAsMarkdownWithFrontmatter(post: BlogPostRecord): s
   return `${fm.join("\n")}\n${enriched.bodyMarkdown.trim()}\n`;
 }
 
+/** 导出为 Marp / Slidev 兼容的 Markdown 幻灯片（按 ## 章节自动分页） */
+export function exportBlogPostAsMarpSlides(post: BlogPostRecord): string {
+  const enriched = autoEnrichPostSeoAndGeo(post);
+  const slides: string[] = [
+    [
+      "---",
+      "marp: true",
+      "theme: default",
+      "paginate: true",
+      `title: ${escapeYamlScalar(enriched.title)}`,
+      "---",
+      "",
+      `# ${enriched.title}`,
+      enriched.subtitle ? `\n### ${enriched.subtitle}` : "",
+      `\n> ${enriched.series || "Coding Everything 公开专栏"} · ${enriched.version} · ${enriched.updatedAt}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  ];
+
+  if (enriched.geoDirectAnswer || (enriched.geoKeyTakeaways && enriched.geoKeyTakeaways.length > 0)) {
+    const summaryLines: string[] = ["## 核心结论与关键要点"];
+    if (enriched.geoDirectAnswer) {
+      summaryLines.push("", `> ${enriched.geoDirectAnswer}`);
+    }
+    if (enriched.geoKeyTakeaways && enriched.geoKeyTakeaways.length > 0) {
+      summaryLines.push("", ...enriched.geoKeyTakeaways.map((t) => `- ${t}`));
+    }
+    slides.push(summaryLines.join("\n"));
+  }
+
+  const sections = enriched.bodyMarkdown.split(/\n(?=##\s+)/);
+  for (const sec of sections) {
+    const trimmed = sec.trim();
+    if (!trimmed) continue;
+    slides.push(trimmed);
+  }
+
+  if (enriched.evidenceChain && enriched.evidenceChain.length > 0) {
+    slides.push(
+      [
+        "## 参考来源与课程联动",
+        "",
+        ...enriched.evidenceChain.map((e) => `- **${e.label}**${e.url ? ` (${e.url})` : ""}`),
+      ].join("\n")
+    );
+  }
+
+  return slides.join("\n\n---\n\n") + "\n";
+}
+
 export const MARKDOWN_FRONTMATTER_STARTER = `---
 title: 示例专栏：如何为 Agent 工作流设置硬性 DoD 门禁
 subtitle: 从需求规格、允许改动目录到最小回归测试的实战模板

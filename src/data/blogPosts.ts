@@ -1195,8 +1195,8 @@ AI 的默认目标是在最短时间内交出一个“看起来能点”的界�
       {
         type: "paper",
         label: "Shumailov et al., Nature 2024 · 递归合成训练导致坍缩",
-        url: "https://doi.org/10.1038/s41586-024-07566-y",
-        note: "造物台文献卡 shumailov-model-collapse-2024；主张映射到训练数据配比门禁",
+        url: "/assets/docs/shumailov-model-collapse.html",
+        note: "已归档本地摘要（原址：https://doi.org/10.1038/s41586-024-07566-y）；主张映射到训练数据配比门禁",
       },
       {
         type: "repo",

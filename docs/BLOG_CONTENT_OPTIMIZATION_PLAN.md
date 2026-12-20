@@ -83,14 +83,11 @@
 
 ---
 
-## 四、可视化与演示表达工具箱（已集成至博客渲染器）
+## 四、阶段落地状态（2026-12-20 已完成）
 
-为进一步提升知识库长文的阅读与演示效果，已在 `BlogMarkdownRenderer` 中接入轻量可视化渲染能力（同时保持 4 个核心可探索原语白名单不变）：
-
-| 工具生态 | 适用场景 | 站内接入方式 |
+| 阶段 | 已落地内容 | 验收状态 |
 | :--- | :--- | :--- |
-| **Markmap** + **D3.js** | Markdown 目录结构与知识图谱思维导图 | 代码块 ```` ```markmap ````（基于 `d3.tree()` 自动渲染 SVG） |
-| **Mermaid** | 架构流程图与状态流转 | 代码块 ```` ```mermaid ````（支持 `flowchart LR/TD` 原生 SVG 渲染） |
-| **D3.js** | 成本、延迟、Token 占比等数据对比图 | 代码块 ```` ```d3-chart ````（基于 `d3.scaleBand` / `scaleLinear`） |
-| **Marp** / **Slidev** / **reveal.js** | 课程速览幻灯片与分享卡片 | 代码块 ```` ```slides ```` / ```` ```marp ````（支持 `---` 分页交互预览） |
-| **Excalidraw** / **Matplotlib** | 手绘架构图与 Python 离线评测图表 | 导出 SVG / 高清图后归档至 `public/assets/blog/` 并嵌入正文 |
+| **Phase A** | 清理 9 个历史文件中 20 处中文规范报错，全库 38 个专栏文件达标 | `lint_zh_style.py` 0 ERROR |
+| **Phase B** | 三批共 11 篇核心短文扩容（记忆门禁、上下文卸载、MCP 税、PR 评审、CI 硬闸、非技术规格等） | 均已补充实操对照表与模板 |
+| **Phase C** | 新增 Mermaid 流程图渲染、Markmap 文章结构导图、Marp 幻灯片导出，并为 6+ 篇核心长文配齐中文 SVG 与交互原语 | 零新增第三方依赖 |
+| **Phase D** | 补充 `shumailov-model-collapse`、`deep-agents-context-engineering`、`goodcodebench-green-ci`、`agentskills-spec` 等本地归档，扩展 `context-engineering` 与 `working-vs-long-term-memory` 概念词库 | `blogConcepts.ts` 已同步 `/concepts` |

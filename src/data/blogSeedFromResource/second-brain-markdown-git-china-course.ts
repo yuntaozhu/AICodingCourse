@@ -135,38 +135,6 @@ npx skills add huytieu/COG-second-brain
 
 没有任何加密或锁定格式，全是你能直接打开阅读和修改的 Markdown。此时用 Obsidian 打开这个目录作为 Vault，笔记之间的双向链接就已经可以跳转了。
 
-\`\`\`markmap
-# COG 第二大脑仓库
-## 框架层（./cog-update.sh 升级）
-- .claude/skills/（braindump / brief / review）
-- .claude/agents/（Workers 写 /tmp/）
-- AGENTS.md / POWER.md
-## 个人内容层（100% 归你）
-- 00-inbox/（原始脑暴倾倒）
-- 01-projects/（活跃项目）
-- 02-areas/（长期领域与档案）
-- 03-daily-brief/（7 天时效 + 信源）
-- 04..06-templates/（框架与模板）
-\`\`\`
-
-\`\`\`slides
-# 15 分钟搭起第二大脑（速览卡片）
-- 核心理念：自然语言进，Markdown + Git 出
-- 零数据库、零后台服务器、零月度订阅
----
-# 1. 消除人工整理税
-- 用 braindump 倾倒杂乱想法，Agent 自动分类
-- 任务按 Obsidian Tasks 格式（📅 YYYY-MM-DD）落盘
----
-# 2. 省 Token 的 Lead + Workers 模式
-- 主推理模型（Lead）只做决策与定稿
-- 轻量 Worker 把原始检索写入 /tmp/，只回传文件路径
----
-# 3. 定时反射循环与数字主权
-- 每日采集 → 每周跨领域关联 → 每月框架提炼
-- 拔掉云端付费模型、换成本地模型也能照常运转
-\`\`\`
-
 ### Step 3 — 你的第一次 Braindump（把整理税归零）
 
 这是你每天都会重复的核心动作。直接对 Agent 说：

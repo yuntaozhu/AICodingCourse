@@ -329,19 +329,19 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     "prerequisites": "会使用基础笔记软件或本地文件夹，无需后端开发经验。",
     "notFor": "只想找现成提示词复制粘贴、不愿整理自己原始资料的同学。",
     "outcomes": [
-      "一套归自己所有、脱离任何单一软件的本地 Markdown 知识库",
+      "一套归自己所有、脱离任何单一软件的本地 Markdown 知识库（raw/ + wiki/ + CLAUDE.md 三层结构）",
       "超过 10 条带触发条件的个人似然规则与红线库",
-      "可跨 Cursor / Claude Code 等工具调用的记忆服务接口",
-      "新旧结论矛盾追踪表，保留认知演变依据"
+      "可跨 Cursor / Claude Code 等工具调用的记忆服务与确定性 kb-lint 体检流程",
+      "新旧结论矛盾追踪表，保留认知演变依据与双链知识图谱"
     ],
     "dualTrack": {
-      "nocode": "Obsidian 本地库 + 访谈式需求模板 + 抽屉分层规范",
-      "coding": "Cursor + .mdc 宪法规则 + 切片预处理与 second-brain-mcp 部署"
+      "nocode": "Obsidian 本地库 + 访谈式需求模板 + Karpathy 三层抽屉规范",
+      "coding": "Cursor + .mdc / CLAUDE.md 宪法规则 + wiki/INDEX.md 编译与 kb-lint 体检"
     },
-    "deliverableSummary": "一套可跨模型继承的本地 Second Brain OS 知识库与记忆接口",
+    "deliverableSummary": "一套可跨模型继承的本地 Second Brain OS 知识库（含 INDEX.md 索引与 kb-lint 体检）",
     "samplePreview": {
       "label": "模块 2 · 入库宪法片段示例",
-      "snippet": "// second-brain.mdc 核心门槛\nsaliency_score >= 7 才允许进入 10-distilled/\n必须标注: source_ref + failure_boundary\n新旧结论冲突时: 保留旧条目日期，禁止静默覆盖"
+      "snippet": "// second-brain.mdc 核心门槛\nsaliency_score >= 7 才允许进入 10-distilled/\n必须标注: source_ref + failure_boundary\n新旧结论冲突时: 保留旧条目日期，禁止静默覆盖\n编译规范: raw/ 只读、wiki/ 可增改，每次写入后运行 kb-lint 检查断链与孤岛"
     },
     "modules": [
       {

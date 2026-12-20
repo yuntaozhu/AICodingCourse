@@ -34,9 +34,9 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
     },
     {
       type: "paper",
-      label: "X：@bhaskarmelkani《GoodCodeBench：绿灯仍过不了审》",
-      url: "https://x.com/bhaskarmelkani/status/2131959472511983712",
-      note: "2026-12-13。100 个真实「测试已绿的清理 PR」；13 模型 90.2% 编译且测试绿，约半数仍被三家 LLM 审稿否定；全过仅 43.8%",
+      label: "GoodCodeBench：绿灯 CI 下的可维护性评测",
+      url: "/assets/docs/goodcodebench-green-ci.html",
+      note: "已归档本地摘要（原址：https://x.com/bhaskarmelkani/status/2131959472511983712）；100 个清理 PR 中 90.2% 仍绿但三审全过仅 43.8%",
     },
     {
       type: "paper",

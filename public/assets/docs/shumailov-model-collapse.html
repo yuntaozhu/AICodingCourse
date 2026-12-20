@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shumailov et al. (Nature 2024): Model Collapse 本地归档摘要</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.75; color: #0f172a; }
+    h1 { font-size: 24px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+    .meta { font-size: 13px; color: #475569; margin-bottom: 24px; }
+    blockquote { border-left: 3px solid #0284c7; margin: 16px 0; padding: 8px 16px; background: #f8fafc; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>AI models collapse when trained on recursively generated data</h1>
+  <div class="meta">论文出处：Shumailov et al., Nature (2024), DOI: 10.1038/s41586-024-07566-y · 本地证据归档</div>
+  <blockquote>当模型持续在上一代合成输出上递归训练时，分布的尾部事件会逐代丢失，方差不断坍缩，最终退化为只重复高频均值模式。</blockquote>
+  <ul>
+    <li><strong>早期坍缩（Early Model Collapse）</strong>：少数群体或长尾分布开始消失，整体困惑度看似变化不大，但多样性已受损。</li>
+    <li><strong>晚期坍缩（Late Model Collapse）</strong>：模型输出收敛到少数固定模式，与原始真实分布严重偏离。</li>
+    <li><strong>工程启示</strong>：必须保留一定比例（α）的真实人类验证语料，并对合成数据设置退化校验与来源过滤门禁。</li>
+  </ul>
+</body>
+</html>

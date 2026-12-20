@@ -2447,6 +2447,21 @@ export function upsertPersonalVaultItemApi(payload: {
   });
 }
 
+export function clipUrlToVaultApi(payload: {
+  url: string;
+  moduleCode?: string;
+  tags?: string[];
+  persist?: boolean;
+}) {
+  return apiFetch<{ ok: true; fetchedLive: boolean; item?: PersonalVaultItem }>(
+    "/api/vault/clip-url",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
 export function patchPersonalVaultItemApi(
   clientItemId: string,
   payload: {

@@ -33,9 +33,9 @@ export const LONG_RUN_CONTEXT_OFFLOAD_COMPACTION_POST: BlogPostRecord = {
     },
     {
       type: "paper",
-      label: "X：@jess_weng18《Context Engineering: How Deep Agents Remember》",
-      url: "https://x.com/jess_weng18/status/2112659967161569563",
-      note: "2026-10-20。约 20k token 工具结果落盘；85% 窗口触发压缩；近讯原文保留；摘要可回读；技能渐进披露；子代理隔噪",
+      label: "Deep Agents：Context Engineering（卸载、压缩与子代理隔离）",
+      url: "/assets/docs/deep-agents-context-engineering.html",
+      note: "已归档本地摘要（原址：https://x.com/jess_weng18/status/2112659967161569563）；约 20k token 工具结果落盘；85% 窗口触发压缩",
     },
     {
       type: "paper",

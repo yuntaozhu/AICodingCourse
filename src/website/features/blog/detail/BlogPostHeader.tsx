@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   History,
+  Presentation,
   QrCode,
   X,
 } from "lucide-react";
@@ -25,6 +26,7 @@ interface BlogPostHeaderProps {
   onCopyShareLink?: () => void;
   onCopyQuoteCard?: () => void;
   onDownloadMarkdown: () => void;
+  onDownloadMarpSlides?: () => void;
   onEnterPersonalVault: () => void;
 }
 
@@ -41,6 +43,7 @@ export default function BlogPostHeader({
   onCopyShareLink,
   onCopyQuoteCard,
   onDownloadMarkdown,
+  onDownloadMarpSlides,
   onEnterPersonalVault,
 }: BlogPostHeaderProps) {
   const [showChangelog, setShowChangelog] = useState(false);
@@ -212,6 +215,18 @@ export default function BlogPostHeader({
             <Download className="h-3.5 w-3.5 text-sky-700" />
             导出 .md
           </button>
+
+          {onDownloadMarpSlides && (
+            <button
+              type="button"
+              onClick={onDownloadMarpSlides}
+              title="导出为 Marp / Slidev 兼容的 Markdown 幻灯片"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-sky-400 whitespace-nowrap cursor-pointer"
+            >
+              <Presentation className="h-3.5 w-3.5 text-sky-700" />
+              导出幻灯片
+            </button>
+          )}
 
           <button
             type="button"

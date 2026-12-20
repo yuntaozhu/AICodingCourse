@@ -15,6 +15,7 @@ import {
   FilePlus2,
   FolderSync,
   GitCompare,
+  Globe,
   Link2,
   PenLine,
   Plus,
@@ -28,12 +29,17 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import CanvasConvoVaultView from "@/components/course/CanvasConvoVaultView";
+import VaultClipUrlModal from "@/components/course/VaultClipUrlModal";
+import VaultKbLintPanel from "@/components/course/VaultKbLintPanel";
+import VaultKnowledgeGraph from "@/components/course/VaultKnowledgeGraph";
+import { lintPersonalVault } from "@/data/kbLint";
 import { useAuth } from "@/context/authContextCore";
 import { openSafeExternalUrl, safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
 import { useModuleAccessGate } from "@/lib/useModuleAccessGate";
 import NativeDialog from "@/shared/ui/NativeDialog";
 import {
   annotateVaultItemWithDiff,
+  buildKarpathyVaultBundle,
   buildVaultAgentRulesMarkdown,
   buildVaultMarkdownBundle,
   createVaultClientId,
@@ -167,12 +173,15 @@ export default function PersonalVaultWorkspace({
   const [resolvingDiff, setResolvingDiff] = useState(false);
 
   // AI Vault Organizer Drawer (Preview-Before-Apply)
+  const [clipModalOpen, setClipModalOpen] = useState(false);
   const [organizerOpen, setOrganizerOpen] = useState(false);
-  const [vaultViewMode, setVaultViewMode] = useState<"editor" | "canvas">(() => {
+  const [vaultViewMode, setVaultViewMode] = useState<"editor" | "canvas" | "graph" | "lint">(() => {
     if (initialItemId) return "editor";
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem(VAULT_VIEW_MODE_STORAGE_KEY);
-      if (saved === "canvas" || saved === "editor") return saved;
+      if (saved === "canvas" || saved === "editor" || saved === "graph" || saved === "lint") {
+        return saved;
+      }
     }
     return "editor";
   });
@@ -248,7 +257,7 @@ export default function PersonalVaultWorkspace({
     }
   }, [initialItemId]);
 
-  const switchViewMode = (mode: "editor" | "canvas") => {
+  const switchViewMode = (mode: "editor" | "canvas" | "graph" | "lint") => {
     if (dirty && selectedItem) {
       void handleSaveSelected({ silent: true });
     }
@@ -809,6 +818,8 @@ export default function PersonalVaultWorkspace({
     [draftNotes, draftQuestions]
   );
 
+  const lintIssueCount = useMemo(() => lintPersonalVault(items).issues.length, [items]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       {/* Header Zone */}
@@ -869,6 +880,33 @@ export default function PersonalVaultWorkspace({
             >
               空间画布
             </button>
+            <button
+              type="button"
+              onClick={() => switchViewMode("graph")}
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer transition-colors ${
+                vaultViewMode === "graph"
+                  ? "bg-white text-sky-700 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              双链图谱
+            </button>
+            <button
+              type="button"
+              onClick={() => switchViewMode("lint")}
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+                vaultViewMode === "lint"
+                  ? "bg-white text-sky-700 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <span>知识库体检</span>
+              {lintIssueCount > 0 && (
+                <span className="rounded-full bg-amber-100 text-amber-800 px-1.5 py-0.2 text-[10px] font-mono tabular-nums">
+                  {lintIssueCount}
+                </span>
+              )}
+            </button>
           </div>
 
           <button
@@ -878,6 +916,32 @@ export default function PersonalVaultWorkspace({
           >
             <Plus className="w-3.5 h-3.5" />
             <span>新建节点</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setClipModalOpen(true)}
+            className="px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>网页剪藏</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              triggerDownload(
+                `karpathy-kb-bundle-${new Date().toISOString().slice(0, 10)}.json`,
+                JSON.stringify(buildKarpathyVaultBundle(items), null, 2),
+                "application/json;charset=utf-8"
+              )
+            }
+            disabled={items.filter((i) => !i.archived).length === 0}
+            className="px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-xs text-violet-800 font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
+            title="导出含 wiki/INDEX.md、wiki/*.md、raw/*.source.md 与 CLAUDE.md 的三层结构包"
+          >
+            <Download className="w-3.5 h-3.5 text-violet-700" />
+            <span>导出 Karpathy 知识包</span>
           </button>
 
           <button
@@ -1192,6 +1256,32 @@ export default function PersonalVaultWorkspace({
             </button>
           </div>
         </div>
+      ) : vaultViewMode === "graph" ? (
+        <VaultKnowledgeGraph
+          items={items}
+          selectedItemId={selectedId}
+          onSelectItem={(id) => handleSelectItemSafe(id)}
+          onOpenItem={(id) => {
+            handleSelectItemSafe(id);
+            switchViewMode("editor");
+          }}
+          onCreateNoteFromLink={(title) => {
+            void handleCreateBlankNote(title);
+            switchViewMode("editor");
+          }}
+        />
+      ) : vaultViewMode === "lint" ? (
+        <VaultKbLintPanel
+          items={items}
+          onOpenItem={(id) => {
+            handleSelectItemSafe(id);
+            switchViewMode("editor");
+          }}
+          onCreateNoteFromLink={(title) => {
+            void handleCreateBlankNote(title);
+            switchViewMode("editor");
+          }}
+        />
       ) : vaultViewMode === "canvas" ? (
         <CanvasConvoVaultView
           items={items}
@@ -1838,6 +1928,18 @@ export default function PersonalVaultWorkspace({
           </div>
         )}
       </NativeDialog>
+
+      <VaultClipUrlModal
+        isOpen={clipModalOpen}
+        isLoggedIn={Boolean(session)}
+        onClose={() => setClipModalOpen(false)}
+        onClipped={(clipped) => {
+          setItems((prev) => itemsListReplace(prev, clipped));
+          handleSelectItemSafe(clipped.id);
+          switchViewMode("editor");
+          setNotice({ ok: true, text: `已剪藏「${clipped.title}」并存入个人知识库。` });
+        }}
+      />
     </div>
   );
 }

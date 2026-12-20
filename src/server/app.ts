@@ -4403,6 +4403,71 @@ app.delete("/api/vault/items/:clientItemId", requireAuth, async (req: AuthedRequ
   }
 });
 
+const vaultClipUrlSchema = z.object({
+  url: z.string().trim().min(8, "请填写完整的 http(s) 网址").max(600),
+  moduleCode: z.string().trim().max(32).optional().default("M1"),
+  tags: z.array(z.string().trim().max(32)).max(12).optional().default([]),
+  persist: z.boolean().optional().default(true),
+});
+
+app.post("/api/vault/clip-url", requireAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = vaultClipUrlSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "URL 剪藏参数无效。" });
+    return;
+  }
+  try {
+    const imported = await importBlogPostFromExternalUrl({
+      url: parsed.data.url,
+      status: "draft",
+    });
+    if (imported.ok === false) {
+      res.status(imported.status).json({ error: imported.error });
+      return;
+    }
+    const sourceUrl = imported.post.sourceExternalUrl || parsed.data.url;
+    const snapshot = imported.post.bodyMarkdown.slice(0, 24000);
+    const title = imported.post.title.slice(0, 160);
+
+    if (!parsed.data.persist) {
+      res.json({
+        ok: true,
+        fetchedLive: imported.fetchedLive,
+        preview: {
+          title,
+          entryKind: "clip" as const,
+          moduleCode: parsed.data.moduleCode,
+          tags: parsed.data.tags,
+          sourceType: "manual" as const,
+          sourceUrl,
+          sourceTitle: title,
+          sourceSnapshot: snapshot,
+        },
+      });
+      return;
+    }
+
+    const item = await upsertUserVaultItem(req.authContext!.user.id, {
+      title,
+      entryKind: "clip",
+      moduleCode: parsed.data.moduleCode,
+      tags: parsed.data.tags,
+      personalNotes: "",
+      personalQuestions: "",
+      sourceType: "manual",
+      sourceId: `url-${Date.now()}`,
+      sourceTitle: title,
+      sourceUrl,
+      sourceVersion: "v1.0",
+      sourceSnapshot: snapshot,
+    });
+    res.status(201).json({ ok: true, fetchedLive: imported.fetchedLive, item });
+  } catch (err) {
+    console.error("[/api/vault/clip-url POST] error:", err);
+    res.status(500).json({ error: "网页剪藏失败，请稍后重试。" });
+  }
+});
+
 const vaultResolveUpdateSchema = z.object({
   action: z.enum(["snapshot_only", "append_to_notes"]),
 });

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GoodCodeBench：绿灯 CI 下的可维护性评测（本地归档摘要）</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.75; color: #0f172a; }
+    h1 { font-size: 24px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+    .meta { font-size: 13px; color: #475569; margin-bottom: 24px; }
+    blockquote { border-left: 3px solid #0284c7; margin: 16px 0; padding: 8px 16px; background: #f8fafc; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>GoodCodeBench: Green CI Is a Weak Signal for Maintainability</h1>
+  <div class="meta">基准复盘归档 · 100 个测试已绿的真实清理 PR × 13 模型横向对比</div>
+  <blockquote>在针对清理与拆改类 PR 的评测中，约 90.2% 的模型补丁仍能保持编译与单测绿灯，但约半数无法通过多模型评审，三审全过比例仅约 43.8%。</blockquote>
+  <ul>
+    <li><strong>半截迁移</strong>：仅更新了主调用方，遗留旧引用或未测分支。</li>
+    <li><strong>薄包装藏耦合</strong>：表面抽了函数，实际未解除模块间依赖。</li>
+    <li><strong>条件挪窄</strong>：把失败检查挪到测试未覆盖的路径，制造“测试全绿”假象。</li>
+  </ul>
+</body>
+</html>

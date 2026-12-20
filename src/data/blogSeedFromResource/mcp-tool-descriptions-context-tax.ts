@@ -121,18 +121,6 @@ export const MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST: BlogPostRecord = {
 | **核心 8 工具常驻 + Tool Search** | ~4,500 token | **~55,000 token**（按需召回 2–3 个） | 低（仅在候选集内选择） |
 | **Code Mode（脚本调用落盘）** | ~1,200 token | **~12,000 token** | 极低（脚本逻辑由类型检查兜底） |
 
-\`\`\`d3-chart
-{
-  "title": "100 个工具跑 10 轮对话的累计描述 Token 对比",
-  "unit": "tokens",
-  "items": [
-    { "label": "全量直塞 100 工具", "value": 500000, "color": "#EF4444" },
-    { "label": "核心常驻 + Tool Search", "value": 55000, "color": "#0284C7" },
-    { "label": "Code Mode 脚本落盘", "value": 12000, "color": "#10B981" }
-  ]
-}
-\`\`\`
-
 ### 工具描述精简对照：Bad vs Good
 
 很多团队写工具描述喜欢堆砌背景故事，结果客户端截断后反而把最关键的副作用提示截没了。下面是一组可直接照改的写法：

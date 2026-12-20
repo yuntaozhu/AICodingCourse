@@ -9,13 +9,12 @@ export const FROM_RAG_TO_OAG_POST: BlogPostRecord = {
     "Naive RAG、重排、ModularRAG、AgenticRAG 之后，OAG 把本体当作规范模式层：类、关系与 SHACL/OWL 约束先写清，检索与生成都在纪律内运行。结合我在课程 M2/M4 与 GEO 事实库、哲学研究平台中的经验，当源数据不可靠、规则全靠默会时，先做数据治理与规则显式化比急着上 OAG 更稳，同时必须正视供给、漂移、封闭世界假设与锁定四项风险。",
   contentType: "article",
   status: "published",
-  version: "v1.5",
+  version: "v1.4",
   publishedAt: "2026-12-13",
-  updatedAt: "2026-12-20",
-  readingMinutes: 12,
+  updatedAt: "2026-12-15",
+  readingMinutes: 11,
   series: "本体与 Agent 工程系列",
   changelog: [
-    "v1.5 (2026-12-20)：嵌入 RAG vs OAG 本体规范中文 SVG 图解与交互式因果干预图。",
     "v1.4 (2026-12-15)：补入 X 上查询门禁两条：只用 schema 已有关系、不确定就拒答，接到 OAG 规范层。",
     "v1.3 (2026-12-14)：补入 X 上从切片检索走到上下文图的九步：先写下 RAG 答不出的多跳问题，单跳查询不必建图。",
     "v1.2 (2026-12-14)：结合课程 M2/M4 与 GEO / 哲学研究平台实践重写，去除外部平台标记。",
@@ -189,30 +188,36 @@ OAG 也不总是好事。在某些强约束路径下，LLM 会被降级成「意
 
 ## 七、对照：的两句查询门禁：不许发明边，不确定就拒答
 
-图建起来之后，最容易翻车的一步是生成端“补全”本体里没有的关系。[@noisyb0y1 2026 年 7 月 23 日的长文](https://x.com/noisyb0y1/status/2079982601498964218)把查询门禁收成两句可粘贴的规则：把用户问题译成查询时，**只用 schema 里已有的关系，不得发明标签或属性**；作答时只用召回的路径，每条结论点出支撑节点与关系路径，不确定就说不确定，不要从相关推出因果。放到 OAG：MCP / API 只暴露审过的实体、join 与已批准计算；Agent 猜出来的「看起来能连」的边，一律不进执行面。这和第二节「规范模式层」、第六节「缺证据≈未知」是同一道门——先说明用哪条定义、数据在哪、证据不足何时拒答。
-
-![从 RAG 到 OAG：给检索与生成加上本体公理纪律](/assets/blog/rag-vs-oag-zh.svg)
+\`\`\`mermaid
+flowchart LR
+  Q[多跳业务问题] --> S[Schema 映射]
+  S --> K[走 k 跳子图与 chunk_id]
+  K --> G[禁用未知边 + 缺证据拒答]
+  G --> A[带出处路径回答]
+\`\`\`
 
 \`\`\`explorable-causal
 {
   "nodes": [
-    { "id": "schema", "label": "书面本体与别名归一" },
-    { "id": "triples", "label": "带 chunk_id 的实体关系" },
-    { "id": "querygate", "label": "Schema 查询门禁（禁发明边）" },
-    { "id": "subgraph", "label": "k 跳已核实子图" },
-    { "id": "grounded", "label": "逐点可追溯回答" }
+    { "id": "query", "label": "多跳业务提问" },
+    { "id": "schema", "label": "Schema 与别名归一" },
+    { "id": "khop", "label": "k 跳子图与 chunk_id" },
+    { "id": "gate", "label": "禁发明边与拒答门禁" },
+    { "id": "answer", "label": "可追溯路径结论" }
   ],
   "edges": [
-    { "from": "schema", "to": "triples" },
-    { "from": "triples", "to": "querygate" },
-    { "from": "querygate", "to": "subgraph" },
-    { "from": "subgraph", "to": "grounded" }
+    { "from": "query", "to": "schema" },
+    { "from": "schema", "to": "khop" },
+    { "from": "khop", "to": "gate" },
+    { "from": "gate", "to": "answer" }
   ],
-  "treatFrom": "triples",
-  "treatTo": "querygate",
-  "outcome": "grounded"
+  "treatFrom": "khop",
+  "treatTo": "gate",
+  "outcome": "answer"
 }
 \`\`\`
+
+图建起来之后，最容易翻车的一步是生成端“补全”本体里没有的关系。[@noisyb0y1 2026 年 7 月 23 日的长文](https://x.com/noisyb0y1/status/2079982601498964218)把查询门禁收成两句可粘贴的规则：把用户问题译成查询时，**只用 schema 里已有的关系，不得发明标签或属性**；作答时只用召回的路径，每条结论点出支撑节点与关系路径，不确定就说不确定，不要从相关推出因果。放到 OAG：MCP / API 只暴露审过的实体、join 与已批准计算；Agent 猜出来的「看起来能连」的边，一律不进执行面。这和第二节「规范模式层」、第六节「缺证据≈未知」是同一道门——先说明用哪条定义、数据在哪、证据不足何时拒答。
 
 ## 延伸阅读与本周练习
 

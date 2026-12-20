@@ -13,6 +13,7 @@ import { safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
 import { ArrowUpRight, Copy } from "lucide-react";
 import { BLOG_CONCEPTS } from "@/data/blogConcepts";
 import type { BlogPostRecord } from "@/data/blogPosts";
+import MermaidDiagramBlock from "@/website/features/blog/detail/MermaidDiagramBlock";
 import { slugifyHeadingAnchor } from "@/data/blogSeoAndImport";
 import {
   writeStoredBlogHubSearch,
@@ -25,10 +26,6 @@ import {
   parseDepthLensMarkdown,
   type CausalGraphSpec,
 } from "@/website/features/blog/explorable";
-import MarkmapTree from "@/website/features/blog/visuals/MarkmapTree";
-import MermaidFlowPreview from "@/website/features/blog/visuals/MermaidFlowPreview";
-import SlideDeckPreview from "@/website/features/blog/visuals/SlideDeckPreview";
-import D3BarChart, { type D3ChartSpec } from "@/website/features/blog/visuals/D3BarChart";
 
 function extractNodeText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -90,39 +87,8 @@ function renderExplorableFence(lang: string, raw: string): ReactNode | null {
     }
     return null;
   }
-  if (lang === "markmap") {
-    return (
-      <div data-explorable="1">
-        <MarkmapTree markdown={text} />
-      </div>
-    );
-  }
   if (lang === "mermaid") {
-    return (
-      <div data-explorable="1">
-        <MermaidFlowPreview code={text} />
-      </div>
-    );
-  }
-  if (lang === "slides" || lang === "marp") {
-    return (
-      <div data-explorable="1">
-        <SlideDeckPreview markdown={text} />
-      </div>
-    );
-  }
-  if (lang === "d3-chart") {
-    try {
-      const spec = JSON.parse(text) as D3ChartSpec;
-      if (!spec.title || !Array.isArray(spec.items) || spec.items.length === 0) return null;
-      return (
-        <div data-explorable="1">
-          <D3BarChart spec={spec} />
-        </div>
-      );
-    } catch {
-      return null;
-    }
+    return <MermaidDiagramBlock code={text} />;
   }
   return null;
 }

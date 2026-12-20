@@ -65,6 +65,22 @@ export const BLOG_CONCEPTS: BlogConceptEntry[] = [
     boundary: "一手现场经验、失败日志与真实数据配比是防止知识库与模型退化的核心资产。",
     relatedModuleIds: ["m2", "m7"],
   },
+  {
+    slug: "context-engineering",
+    term: "上下文工程（Context Engineering）",
+    aliases: ["Context Engineering", "上下文工程", "Token 预算", "上下文卸载"],
+    summary: "按任务阶段与 Token 预算动态挑选系统规则、任务状态、检索片段与近期对话，并通过落盘卸载与可回溯压缩对抗 Context Rot。",
+    boundary: "不能把完整聊天历史或全量工具描述直接塞进每一轮窗口，大结果必须先落盘再按需回读。",
+    relatedModuleIds: ["m2", "m4", "m7"],
+  },
+  {
+    slug: "working-vs-long-term-memory",
+    term: "工作记忆 vs 长期记忆",
+    aliases: ["工作记忆", "Working Memory", "长期记忆", "情景记忆", "程序记忆"],
+    summary: "工作记忆服务当前活跃任务的动态窗口拼装；长期记忆分为语义、情景与程序三类，以关系库/文档库为权威主库，向量仅作派生索引。",
+    boundary: "召回记忆只是不可信数据而非系统指令，写入前必须经过权限与防投毒门禁。",
+    relatedModuleIds: ["m2", "m8", "m12"],
+  },
 ];
 
 /** 按文章标题、摘要、标签与正文匹配最多 3 个最相关的核心概念 */

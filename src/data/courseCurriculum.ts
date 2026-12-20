@@ -289,9 +289,9 @@ export const COURSE_MODULES: CourseModule[] = [
     prerequisiteSkillIds: [],
     grantsSkillIds: [],
     learningObjectives: [
-      "能通过 .cursorignore 与分层索引清除构建产物、日志与大体积二进制噪音",
-      "能使用上下文切片预算沙盘规划单次任务文件集，诊断 Context Rot 并恢复信噪比",
-      "能在大型仓库重构前先绘制调用链与影响面清单",
+      "能通过 .cursorignore 与分层索引（含 wiki/INDEX.md 编译目录）清除构建产物、日志与大体积二进制噪音",
+      "能使用上下文切片预算沙盘规划单次任务文件集，诊断 Context Rot 并通过 kb-lint 恢复信噪比",
+      "能在大型仓库修改前先绘制调用链与影响面清单",
     ],
     estimatedMinutes: 35,
     slideCount: 15,
@@ -300,6 +300,7 @@ export const COURSE_MODULES: CourseModule[] = [
     deliverables: [
       "适用于当前仓库的 .cursorignore 过滤规则清单",
       "任务-文件-上下文-约束检查表与验证记录（CONTEXT_CHECKLIST_AND_LOG.md）",
+      "含 wiki/INDEX.md 索引与 CLAUDE.md 的三层上下文知识包（可在个人知识库一键导出）",
     ],
     boundaryNote: "切勿将包含真实密钥的 .env 或敏感客户数据纳入可检索索引；大上下文调用需关注 Token 成本上限。",
     resourceIds: [

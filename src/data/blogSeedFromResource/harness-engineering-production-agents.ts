@@ -9,13 +9,12 @@ export const HARNESS_ENGINEERING_AGENTS_POST: BlogPostRecord = {
     "2026 年 HFS Research 对 100 位企业高管的调研显示，平均只有 26% 的 Agentic AI 项目真正进入生产环境。卡点不在模型智力，而在缺少围绕模型的工程运行环境（Harness）。结合我在课程 M1/M4/M7/M8 与 KeyMaster、GEO、Case 07 中的工程实践，本文梳理从单次 LLM 调用到可审计、可恢复、受控自演进平台的全套演进蓝图与十条工程原则。",
   contentType: "article",
   status: "published",
-  version: "v1.3",
+  version: "v1.2",
   publishedAt: "2026-12-14",
-  updatedAt: "2026-12-20",
-  readingMinutes: 19,
+  updatedAt: "2026-12-14",
+  readingMinutes: 18,
   series: "本体与 Agent 工程系列",
   changelog: [
-    "v1.3 (2026-12-20)：嵌入 Harness 修理环与受控自演进中文 SVG 图解及三层深度视图。",
     "v1.2 (2026-12-14)：补入 X 上 Google Cloud Tech 与 @LunarResearcher 两篇 Harness 长文：修理环熔断、按失败类别恢复，以及运行结束时的变更回执。",
     "v1.1 (2026-12-14)：结合课程 M4/M7/M8 与 KeyMaster / GEO / Case 07 实践重写，去除外部平台标记。",
     "v1.0 (2026-12-14)：首发生产级 Harness 工程十四步演进蓝图。",
@@ -222,15 +221,21 @@ def idempotency_key(tenant_id: str, workflow_id: str, action_id: str) -> str:
 
 课程评审单因此多三行：修理环要有次数或花费预算；恢复动作按失败类别选择；每次运行结束留下一份人能在五分钟内看完的变更回执。工具链上怎么把测试失败接回编码 Agent，见 [[16-ai-coding-tools-workflows-2027]]。
 
-![Harness Engineering：修理环、失败分类恢复与受控自演进](/assets/blog/harness-evolution-loop-zh.svg)
+\`\`\`mermaid
+flowchart LR
+  T[任务契约与范围白名单] --> S[无密钥沙盒执行]
+  S --> V[构建与受保护测试验证]
+  V --> C[按失败类别恢复或熔断]
+  C --> R[五分钟变更回执]
+\`\`\`
 
 \`\`\`depth-lens
 :::axiom
-模型提供智能，Agent 提供能力，而决定系统能否跨过 26% 生产落地门槛的，是外层确定性的 Harness 运行环境——模型只提议，基础设施负责裁决。
+模型提供智能，Agent 提供行动能力，但让系统长期稳定运转的是外层的确定性 Harness 工程纪律。
 :::mechanism
-用带熔断的修理环、按失败类别的差异化恢复策略与五分钟可读变更回执管住单次运行；把高频重复指令下沉成 linter 或架构测试，并用黄金集评审提案是否上线。
+把沙盒边界、失败分类恢复、5 次修理熔断、变更回执与架构测试写进环境，并随模型变强定期删除过时补丁。
 :::evidence
-在课程 M4/M7/M8 与 KeyMaster / GEO 实践中，没有熔断与分类恢复的循环往往在同一种报错上空转烧完预算，而受控提案 + 评估门禁才能保证系统越跑越稳。
+当把反复出现的格式或跨层引用提示下沉为提交前静态检查与受保护测试后，Agent 无法靠口头宣称完成或改测试过关。
 \`\`\`
 
 ## 延伸阅读与本周练习

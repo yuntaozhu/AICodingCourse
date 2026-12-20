@@ -32,9 +32,9 @@ export const AGENT_SKILLS_EVAL_BASELINE_LENGTH_POST: BlogPostRecord = {
     },
     {
       type: "paper",
-      label: "X：@sermakarevich《How to write and test agent skills with evals》",
-      url: "https://x.com/sermakarevich/status/2112198653469241856",
-      note: "2026-10-19。隐藏测试门禁；critical/useful/nitpick/useless/harmful；基线/技能/等长对照；跨模型增益相关近零",
+      label: "Agent Skills Specification (agentskills.io) 开放规范",
+      url: "/assets/docs/agentskills-spec.html",
+      note: "已归档本地摘要（涵盖 SKILL.md 命名约束、三阶段渐进式披露与 Non-goals 安全门禁）",
     },
     {
       type: "paper",

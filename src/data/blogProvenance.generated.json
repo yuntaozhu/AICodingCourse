@@ -13,6 +13,11 @@
     "sourcePath": "src/data/blogSeedFromResource/agent-memory-write-gate-expire.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -33,6 +38,11 @@
     "sourcePath": "src/data/blogSeedFromResource/agent-skills-eval-baseline-length.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -43,6 +53,11 @@
     "sourcePath": "src/data/blogSeedFromResource/agents-md-rules-vs-shared-knowledge.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -51,7 +66,28 @@
   },
   "ai-agent-execution-platform-architecture": {
     "sourcePath": "src/data/blogSeedFromResource/ai-agent-execution-platform-architecture.ts",
-    "commits": []
+    "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
+        "hash": "87ec4c2",
+        "date": "2026-12-19",
+        "message": "feat: complete blog system v4.0 upgrade (provenance, concepts, packs, NLWeb/MCP, AX policy)"
+      }
+    ]
+  },
+  "ai-agent-memory-production-architecture": {
+    "sourcePath": "src/data/blogSeedFromResource/ai-agent-memory-production-architecture.ts",
+    "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      }
+    ]
   },
   "ai-coding-agent-clients-architecture-overview": {
     "sourcePath": "src/data/blogSeedFromResource/ai-coding-agent-clients-architecture.ts",
@@ -67,6 +103,11 @@
     "sourcePath": "src/data/blogSeedFromResource/ai-coding-tools-workflows-2027.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -75,11 +116,22 @@
   },
   "build-ai-agents-like-google-20-steps": {
     "sourcePath": "src/data/blogSeedFromResource/build-ai-agents-like-google-20-steps.ts",
-    "commits": []
+    "commits": [
+      {
+        "hash": "87ec4c2",
+        "date": "2026-12-19",
+        "message": "feat: complete blog system v4.0 upgrade (provenance, concepts, packs, NLWeb/MCP, AX policy)"
+      }
+    ]
   },
   "choose-right-llm-for-ai-agent-8-steps": {
     "sourcePath": "src/data/blogSeedFromResource/choose-right-llm-for-ai-agent.ts",
     "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
       {
         "hash": "c03b652",
         "date": "2026-12-17",
@@ -91,6 +143,11 @@
     "sourcePath": "src/data/blogSeedFromResource/ci-gates-over-agents-md.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -100,6 +157,11 @@
   "building-consulting-grade-ai-knowledge-base-wiki-retrieval": {
     "sourcePath": "src/data/blogSeedFromResource/consulting-grade-ai-kb.ts",
     "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
       {
         "hash": "c03b652",
         "date": "2026-12-17",
@@ -121,6 +183,11 @@
     "sourcePath": "src/data/blogSeedFromResource/enterprise-knowledge-layer-operating-structure.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -139,7 +206,18 @@
   },
   "enterprise-rag-ingestion-hybrid-retrieval": {
     "sourcePath": "src/data/blogSeedFromResource/enterprise-rag-ingestion-hybrid-retrieval.ts",
-    "commits": []
+    "commits": [
+      {
+        "hash": "692b04a",
+        "date": "2026-12-19",
+        "message": "feat: add course content, UI components, and research knowledge base for AI coding platform"
+      },
+      {
+        "hash": "87ec4c2",
+        "date": "2026-12-19",
+        "message": "feat: complete blog system v4.0 upgrade (provenance, concepts, packs, NLWeb/MCP, AX policy)"
+      }
+    ]
   },
   "evolution-of-ai-knowledge-systems-harness-and-wiki": {
     "sourcePath": "src/data/blogSeedFromResource/evolution-of-ai-knowledge-systems.ts",
@@ -154,6 +232,11 @@
   "from-rag-to-oag-ontology-discipline": {
     "sourcePath": "src/data/blogSeedFromResource/from-rag-to-oag.ts",
     "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
       {
         "hash": "c03b652",
         "date": "2026-12-17",
@@ -185,6 +268,11 @@
     "sourcePath": "src/data/blogSeedFromResource/green-ci-weak-agent-maintainability.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -194,6 +282,11 @@
   "harness-engineering-nextjs-nestjs-repo-practice": {
     "sourcePath": "src/data/blogSeedFromResource/harness-engineering-nextjs-nestjs-repo.ts",
     "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
       {
         "hash": "c03b652",
         "date": "2026-12-17",
@@ -205,6 +298,11 @@
     "sourcePath": "src/data/blogSeedFromResource/harness-engineering-production-agents.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -214,6 +312,11 @@
   "legal-rag-that-can-say-i-dont-know": {
     "sourcePath": "src/data/blogSeedFromResource/legal-rag-say-idk.ts",
     "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
       {
         "hash": "c03b652",
         "date": "2026-12-17",
@@ -225,6 +328,11 @@
     "sourcePath": "src/data/blogSeedFromResource/long-run-context-offload-compaction.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -234,6 +342,11 @@
   "mcp-tool-descriptions-context-tax-lazy-load": {
     "sourcePath": "src/data/blogSeedFromResource/mcp-tool-descriptions-context-tax.ts",
     "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
       {
         "hash": "c03b652",
         "date": "2026-12-17",
@@ -275,6 +388,11 @@
     "sourcePath": "src/data/blogSeedFromResource/ontology-intro-for-agents.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -295,6 +413,11 @@
     "sourcePath": "src/data/blogSeedFromResource/pr-review-agent-precision-first.ts",
     "commits": [
       {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
+      },
+      {
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
@@ -308,6 +431,16 @@
         "hash": "c03b652",
         "date": "2026-12-17",
         "message": "feat: update blog system, instructor-voiced articles, and WeChat QR/OG sharing"
+      }
+    ]
+  },
+  "second-brain-markdown-git-china-course": {
+    "sourcePath": "src/data/blogSeedFromResource/second-brain-markdown-git-china-course.ts",
+    "commits": [
+      {
+        "hash": "13b8990",
+        "date": "2026-12-20",
+        "message": "feat(blog): optimize blog posts, add memory/second-brain articles, and implement visual presentation suite"
       }
     ]
   },

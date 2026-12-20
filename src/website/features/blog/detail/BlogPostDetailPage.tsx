@@ -13,6 +13,7 @@ import type { BlogPostRecord } from "@/data/blogPosts";
 import type { ProjectIntakePrefillPayload } from "@/data/projectCustomStore";
 import { moderateInstructorBlogCommentApi } from "@/lib/apiClient";
 import BlogCommentSection from "@/website/features/blog/detail/BlogCommentSection";
+import BlogArticleMindmap from "@/website/features/blog/detail/BlogArticleMindmap";
 import BlogMarkdownRenderer from "@/website/features/blog/detail/BlogMarkdownRenderer";
 import BlogPostBottomSections from "@/website/features/blog/detail/BlogPostBottomSections";
 import BlogPostHeader from "@/website/features/blog/detail/BlogPostHeader";
@@ -77,6 +78,7 @@ export default function BlogPostDetailPage({
     handleCopyShareLink,
     handleCopyQuoteCard,
     handleDownloadMarkdown,
+    handleDownloadMarpSlides,
     handleSaveCommentReplyToVault,
     handleSubmitComment,
     applySavedPost,
@@ -218,6 +220,7 @@ export default function BlogPostDetailPage({
                 onCopyShareLink={() => void handleCopyShareLink()}
                 onCopyQuoteCard={() => void handleCopyQuoteCard()}
                 onDownloadMarkdown={handleDownloadMarkdown}
+                onDownloadMarpSlides={handleDownloadMarpSlides}
                 onEnterPersonalVault={onEnterPersonalVault}
               />
 
@@ -253,6 +256,13 @@ export default function BlogPostDetailPage({
 
               {/* 一文一包挂载条（仅关联了透明经验包的文章显示） */}
               <MountBar postSlug={post.slug} />
+
+              {/* Markmap 风格文章结构导图 */}
+              <BlogArticleMindmap
+                title={post.title}
+                headings={toc}
+                onJumpToHeading={scrollToHeading}
+              />
 
               {/* Mobile & Tablet Inline TOC Accordion */}
               {toc.length > 0 && (

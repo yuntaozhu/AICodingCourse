@@ -111,6 +111,13 @@ test("API hardening: JSON 404 fallback, MCP m01 normalization, and DB-less publi
     const auditBody = (await rAudit.json()) as { ok?: boolean; report?: { totalScore?: number } };
     assert.equal(auditBody.ok, true);
     assert.ok((auditBody.report?.totalScore ?? 0) >= 70);
+
+    const rClipAnon = await fetch(`${base}/api/vault/clip-url`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url: "https://example.com/article" }),
+    });
+    assert.equal(rClipAnon.status, 401);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

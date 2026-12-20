@@ -661,3 +661,106 @@ export function parseImportedVaultFile(filename: string, rawContent: string): Pe
   }
   return items;
 }
+
+function toSafeSlug(raw: string, fallback: string): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fa5_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return cleaned || fallback;
+}
+
+export function compileVaultIndexMarkdown(items: PersonalVaultItem[]): string {
+  const active = items.filter((item) => !item.archived);
+  const byModule = new Map<string, PersonalVaultItem[]>();
+  for (const item of active) {
+    const mod = item.moduleCode.trim() || "未分类";
+    const list = byModule.get(mod) ?? [];
+    list.push(item);
+    byModule.set(mod, list);
+  }
+
+  const lines: string[] = [
+    "# 个人知识库总索引（INDEX）",
+    "",
+    `> 共收录 ${active.length} 条有效笔记（按 Karpathy LLM Knowledge Base 三层结构编译）。`,
+    "",
+  ];
+
+  const sortedModules = Array.from(byModule.keys()).sort();
+  for (const mod of sortedModules) {
+    lines.push(`## ${mod}`);
+    const list = byModule.get(mod) ?? [];
+    for (const item of list) {
+      const tagsText = item.tags.length > 0 ? ` · ${item.tags.map((t) => `#${t}`).join(" ")}` : "";
+      lines.push(`- [[${item.title}]]（${item.entryKind}）${tagsText}`);
+    }
+    lines.push("");
+  }
+
+  return lines.join("\n").trim() + "\n";
+}
+
+export interface KarpathyVaultBundle {
+  version: string;
+  generatedAt: string;
+  files: Array<{ path: string; content: string }>;
+}
+
+export function buildKarpathyVaultBundle(items: PersonalVaultItem[]): KarpathyVaultBundle {
+  const active = items.filter((item) => !item.archived);
+  const files: Array<{ path: string; content: string }> = [
+    {
+      path: "wiki/INDEX.md",
+      content: compileVaultIndexMarkdown(active),
+    },
+    {
+      path: "CLAUDE.md",
+      content: [
+        "# CLAUDE.md · 个人知识库操作规范",
+        "",
+        "- `raw/` 目录存放原始网页剪藏与教材出处快照，**只读不可直接改写**。",
+        "- `wiki/` 目录存放个人笔记、概念卡与 `INDEX.md` 索引，支持使用 `[[双向链接]]` 关联。",
+        "- 每次批量整理或新增笔记后，检查是否存在断链与孤岛笔记，并同步更新 `wiki/INDEX.md`。",
+        "",
+      ].join("\n"),
+    },
+  ];
+
+  const usedSlugs = new Set<string>();
+  active.forEach((item, index) => {
+    let slug = toSafeSlug(item.title, `note-${index + 1}`);
+    if (usedSlugs.has(slug)) {
+      slug = `${slug}-${index + 1}`;
+    }
+    usedSlugs.add(slug);
+
+    files.push({
+      path: `wiki/${slug}.md`,
+      content: formatVaultItemToObsidianMarkdown(item),
+    });
+
+    if (item.sourceSnapshot.trim()) {
+      files.push({
+        path: `raw/${slug}.source.md`,
+        content: [
+          `# ${item.sourceTitle || item.title}`,
+          item.sourceUrl ? `Source URL: ${item.sourceUrl}` : "",
+          item.sourceVersion ? `Version: ${item.sourceVersion}` : "",
+          "",
+          item.sourceSnapshot,
+          "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+    }
+  });
+
+  return {
+    version: "1.0",
+    generatedAt: new Date().toISOString(),
+    files,
+  };
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Skills Specification (agentskills.io) 本地归档摘要</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.75; color: #0f172a; }
+    h1 { font-size: 24px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+    .meta { font-size: 13px; color: #475569; margin-bottom: 24px; }
+    blockquote { border-left: 3px solid #0284c7; margin: 16px 0; padding: 8px 16px; background: #f8fafc; }
+    li { margin-bottom: 8px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Agent Skills Specification (agentskills.io)</h1>
+  <div class="meta">开放技能规范归档 · 涵盖 SKILL.md 目录约定、元数据校验与渐进式披露</div>
+  <blockquote>Skill 是可版本化、可跨宿主复用的目录包，核心包含 <code>SKILL.md</code> 与可选脚本/参考资料，通过渐进式披露控制上下文占用。</blockquote>
+  <ul>
+    <li><strong>命名与目录约束</strong>：<code>name</code> 限 1–64 位小写字母/数字/连字符，且与所在目录同名；<code>description</code> 不超过 1024 字符。</li>
+    <li><strong>三阶段加载</strong>：启动时仅加载名称与简短描述；匹配触发时读取 <code>SKILL.md</code> 正文；执行时再按需调用附带脚本。</li>
+    <li><strong>安全门禁</strong>：对外分发经验包需附带适用边界（Non-goals）与确定性校验用例，防止泛化提示词污染上下文。</li>
+  </ul>
+</body>
+</html>
