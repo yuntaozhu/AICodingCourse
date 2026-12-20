@@ -108,6 +108,23 @@ export const AGENT_SANDBOX_IDLE_COST_AUTOSLEEP_POST: BlogPostRecord = {
 2. **唤醒延迟**是否进得了产品 SLA；
 3. **持久盘与凭证**醒来后是否可恢复，而不是半残队列。
 
+\`\`\`mermaid
+flowchart LR
+  Run["活跃执行中（按活跃算力计费）"] -->|等待用户输入或长思考| Idle["闲置检测触发 Auto-Sleep"]
+  Idle --> Sleep["保留磁盘与检查点快照（近零费用）"]
+  Sleep -->|新请求到达| Wake["秒级唤醒或热 Fork 扩容"]
+  Wake --> Run
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+多轮 Agent 账单的大头往往不是峰值推理算力，而是沙盒「醒着等输入、等工具」的空转时间。
+:::mechanism
+通过装箱提高单机密度、在闲置期自动休眠停表（保留持久盘与会话状态），把按固定预留时长计费改为按实际活跃执行计费。
+:::evidence
+GKE 自建方案将单 sandbox-hour 从 16.6¢ 降至 1.9¢（降幅 88%），休眠期存储约 1¢/月，唤醒延迟约 3.5s。
+\`\`\`
+
 ## 四、课程落地：沙盒成本检查单
 
 | 项 | 先问什么 | 红灯信号 |

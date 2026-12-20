@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Sparkles, Terminal, Layers } from "lucide-react";
+import { BookmarkPlus, Check, Sparkles, Terminal, Layers } from "lucide-react";
 import {
   CONTEXT_TAGS,
   DOD_CHECK_OPTIONS,
@@ -8,6 +8,10 @@ import {
 import { CopySnippetButton } from "./SandboxFrame";
 import LabPracticePanel from "./LabPracticePanel";
 import { auditPlanPrompt, saveLabArtifact } from "@/data/labPracticeEngine";
+import {
+  createVaultClientId,
+  upsertLocalVaultItem,
+} from "@/data/personalVaultStore";
 import { stopRevealKey, stopRevealWheel } from "./revealEvents";
 
 type CursorMode = "Plan" | "Agent" | "Ask" | "Debug";
@@ -26,6 +30,7 @@ export default function PlanPromptSandbox() {
   const [selectedTags, setSelectedTags] = useState<string[]>(["@Codebase", "@Files", "@Docs"]);
   const [selectedDod, setSelectedDod] = useState<string[]>(["tsc", "lint", "states", "security"]);
   const [activeTab, setActiveTab] = useState<"workbench" | "practice">("workbench");
+  const [savedToVault, setSavedToVault] = useState(false);
 
   const handleSelectPreset = (id: string) => {
     setSelectedPresetId(id);
@@ -101,6 +106,41 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
 
   const auditPassedCount = auditReport.checks.filter((c) => c.passed).length;
 
+  const handleSaveToVault = () => {
+    const now = new Date().toISOString();
+    upsertLocalVaultItem({
+      id: createVaultClientId("m1-blueprint"),
+      title: `M1 蓝图：${activePreset.name}`,
+      entryKind: "project_note",
+      moduleCode: "M1",
+      tags: ["m1", "blueprint", activePreset.id],
+      wikilinks: ["上下文工程", "确定性验真"],
+      personalNotes: [
+        `### 4 格控制面蓝图（审计 ${auditReport.score}/100）`,
+        "",
+        "```markdown",
+        compiledPrompt,
+        "```",
+        "",
+        "关联概念：[[上下文工程]] · [[确定性验真]]",
+      ].join("\n"),
+      personalQuestions: "",
+      sourceType: "unit",
+      sourceId: "m1-plan-prompt",
+      sourceTitle: "M1 30 分钟全景体验 · 蓝图沙盘",
+      sourceUrl: "/app?module=m1",
+      sourceVersion: "2026.12",
+      sourceSnapshot: activePreset.agentsSummary,
+      archived: false,
+      syncState: "local_only",
+      createdAt: now,
+      updatedAt: now,
+    });
+    window.dispatchEvent(new CustomEvent("app:vault-updated"));
+    setSavedToVault(true);
+    window.setTimeout(() => setSavedToVault(false), 2000);
+  };
+
   return (
     <div
       className="w-full max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm text-slate-900 flex flex-col gap-3"
@@ -153,6 +193,14 @@ ${dodLines.length > 0 ? dodLines.join("\n") : "- [ ] 确保构建与基础类型
           <div className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
             蓝图审计 <span className="text-sky-700 font-bold">{auditReport.score}</span>/100
           </div>
+          <button
+            type="button"
+            onClick={handleSaveToVault}
+            className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            {savedToVault ? <Check className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
+            <span>{savedToVault ? "已存入知识库" : "存入知识库"}</span>
+          </button>
           <CopySnippetButton text={compiledPrompt} label="复制 Cursor 提示词" />
         </div>
       </div>

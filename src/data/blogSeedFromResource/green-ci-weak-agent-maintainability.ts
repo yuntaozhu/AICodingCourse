@@ -120,6 +120,23 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
 
 落地四步：任务分类（功能 vs 清理）；检查单（对称迁移 / 真减耦合 / 路径是否挪窄）；审稿账本（召回+误报+采纳率）；权限（Bot 不可替敏感路径人类批准）。
 
+\`\`\`mermaid
+flowchart LR
+  PR["Agent 清理或拆改 PR"] --> CI["编译与已有单测全绿"]
+  CI --> Audit["可维护性审稿（对称迁移 / 耦合度 / 无测试路径）"]
+  Audit -->|半截迁移或薄包装| Reject["打回补全"]
+  Audit -->|通过且无新增风险| Human["人类审批敏感路径并合入"]
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+测试全绿只是底线，不是可合并证明；Agent 擅长的「只改局部让测试通过」往往会留下半截迁移和空壳抽象。
+:::mechanism
+在 CI 绿灯之后增加可维护性审稿与事故 PR 回归集，重点核对调用方是否对称迁移、检查是否被挪到无测试路径，并保持敏感路径由人最终批准。
+:::evidence
+GoodCodeBench 对 100 个测试已绿的清理 PR 评测显示，13 个模型约 90.2% 仍保持绿灯，但三审全过仅约 43.8%，近半数因半截迁移和薄包装被拦下。
+\`\`\`
+
 ### 三种「测试全绿但仍必须打回」的典型半成品
 
 1. **半截迁移（Half-baked Migration）**：把 \`serviceA\` 迁到了新接口，旧的 \`serviceB\` 与定时脚本还指着即将下线的老字段，而单测恰好只测了 \`serviceA\`。

@@ -11,7 +11,7 @@ bookRefs:
     pages: [28, 31]
   - bookId: "paper-lets-verify-step-by-step"
     pages: [2, 3]
-title: "意图架构师与四段式需求蓝图：从模糊对话到可控契约"
+title: "30 分钟全景体验：用代码控制面驾驭强模型（含 GEO 质检与数理建模双案例）"
 estimatedReadingMinutes: 60
 estimatedTeachingMinutes: 90
 antiFittingDimensions:

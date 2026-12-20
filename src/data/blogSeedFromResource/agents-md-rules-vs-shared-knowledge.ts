@@ -107,6 +107,23 @@ export const AGENTS_MD_RULES_VS_SHARED_KNOWLEDGE_POST: BlogPostRecord = {
 
 其余三层在跨仓或团队共享时再上：同一 MCP/SSH 终点、按 docset 默认 \`ro\`（guest 只见公开集；Agent \`publish\` 进 inbox、\`rw\` 为零）、每页 \`owner\` / \`last_reviewed\` / \`applies_to\` 用查询找出过期页。
 
+\`\`\`mermaid
+flowchart LR
+  Rule["AGENTS.md（200 行内规则地图）"] -->|未命中时指针跳转| Search["MCP / SSH 只读 grep"]
+  Search --> Docs["共享知识库（runbooks / decisions / incidents）"]
+  Agent["Agent 新发现"] -->|只写不覆盖| Inbox["inbox/ 待审区"]
+  Inbox -->|人工复核并标 owner| Docs
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+共享记忆不是把更长的提示词塞进每轮上下文，而是让不同工具与 Agent 对同一份可检索、默认只读的文件目录做精确 grep。
+:::mechanism
+把每会话必真规则留在 200 行以内的 AGENTS.md，把领域知识按一题一文件拆进 runbooks/ 与 decisions/，并强制 Agent 写入只进 inbox/ 等待复核晋升。
+:::evidence
+两个独立仓库的 Agent 被问及同一支付 API 重试策略时，接入共享知识服务器后均通过 grep 命中同一相对路径，消除了各自编造的幻觉。
+\`\`\`
+
 ## 三、再拆一层：全局、设计与技能
 
 [Google Cloud Tech 2026 年 10 月 23 日的长文](https://x.com/GoogleCloudTech/status/2113443701938884710)在仓库侧再切三刀：\`AGENTS.md\` 管全局约定，\`DESIGN.md\` 管 UI 约束，\`SKILL.md\` 管任务/领域说明。顶层宜短；松散任务上带短 \`AGENTS.md\` 的对照口径是 diff / 墙钟 / token 大约各少四分之一——主要砍掉跑错命令的最坏环。接到工具选型文 [[16-ai-coding-tools-workflows-2027]]：先拆说明书，再堆产品。

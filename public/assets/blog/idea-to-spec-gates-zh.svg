@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="100%" role="img" aria-label="从一句话想法到四道门禁验收交付流程图">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="400" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">三动作收敛 Spec 与四道工程门禁全景</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#475569">把模糊口语需求拆成「3+1 样本集」，再经四道可红灯门禁推进交付</text>
+
+  <!-- Stage 1: 3 Actions -->
+  <rect x="32" y="82" width="260" height="236" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="32" y="82" width="260" height="36" rx="12" fill="#0284c7"/>
+  <text x="162" y="105" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#ffffff">一、开工前：三动作写清 Spec</text>
+
+  <rect x="48" y="132" width="228" height="48" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+  <text x="162" y="152" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#0369a1">1. 只锁一个高频真实动作</text>
+  <text x="162" y="170" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">砍掉多角色看板与群通知等枝叶</text>
+
+  <rect x="48" y="190" width="228" height="48" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+  <text x="162" y="210" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#0369a1">2. 划出数据与权限红线</text>
+  <text x="162" y="228" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">明确服务端隔离与状态枚举</text>
+
+  <rect x="48" y="248" width="228" height="54" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="162" y="268" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0c4a6e">3. 首周 3+1 可测样本集</text>
+  <text x="162" y="288" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#334155">3 份正向 Schema 通过 + 1 份越权 403</text>
+
+  <line x1="296" y1="200" x2="328" y2="200" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: 4 Gates -->
+  <rect x="334" y="82" width="554" height="236" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="334" y="82" width="554" height="36" rx="12" fill="#0f766e"/>
+  <text x="611" y="105" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#ffffff">二、交付期：四道渐进验证门禁</text>
+
+  <rect x="352" y="134" width="250" height="76" rx="9" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="477" y="158" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#0f172a">门禁 1：M1 认知沙盒</text>
+  <text x="477" y="178" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">亲手对比「无约束 vs 带目录白名单」</text>
+  <text x="477" y="196" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#0f766e">阻断未立边界先改全仓</text>
+
+  <rect x="620" y="134" width="250" height="76" rx="9" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="745" y="158" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#0f172a">门禁 2：定制路径草案</text>
+  <text x="745" y="178" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">先跑本地确定性课程规则匹配</text>
+  <text x="745" y="196" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#0f766e">确认最小纵深后再送老师审校</text>
+
+  <rect x="352" y="224" width="250" height="76" rx="9" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="477" y="248" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#0f172a">门禁 3：工作区隔离与点评</text>
+  <text x="477" y="268" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">附接口、报错堆栈与 2 个排查方向</text>
+  <text x="477" y="286" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#0f766e">个人笔记与权威更新严格隔离</text>
+
+  <rect x="620" y="224" width="250" height="76" rx="9" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="745" y="248" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#065f46">门禁 4：里程碑证据审校</text>
+  <text x="745" y="268" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#334155">最后一次编辑后的测试日志与 Commit</text>
+  <text x="745" y="286" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#047857">不接受「我本地好像跑通了」</text>
+
+  <!-- Summary Bar -->
+  <rect x="32" y="336" width="856" height="44" rx="10" fill="#0f172a"/>
+  <text x="460" y="363" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">DOES NOT COUNT：改测试换绿灯、仅测 Happy Path、或把「能编译」当成可上线证明</text>
+</svg>

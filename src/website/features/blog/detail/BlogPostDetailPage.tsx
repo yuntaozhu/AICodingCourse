@@ -120,6 +120,13 @@ export default function BlogPostDetailPage({
 
   const { readingProgress, activeHeadingId } = useArticleTocAndProgress(toc);
 
+  const scrollToHeading = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   const handleOpenPostBySlug = (targetSlug: string) => {
     if (onOpenOtherBlogPost) {
       onOpenOtherBlogPost(targetSlug, false);

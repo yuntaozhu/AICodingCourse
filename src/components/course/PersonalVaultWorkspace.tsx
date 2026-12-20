@@ -30,9 +30,11 @@ import {
 import ReactMarkdown from "react-markdown";
 import CanvasConvoVaultView from "@/components/course/CanvasConvoVaultView";
 import VaultClipUrlModal from "@/components/course/VaultClipUrlModal";
+import VaultIndexQueryModal from "@/components/course/VaultIndexQueryModal";
 import VaultKbLintPanel from "@/components/course/VaultKbLintPanel";
 import VaultKnowledgeGraph from "@/components/course/VaultKnowledgeGraph";
 import { lintPersonalVault } from "@/data/kbLint";
+import { buildZipBytes } from "@/data/zipBuilder";
 import { useAuth } from "@/context/authContextCore";
 import { openSafeExternalUrl, safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
 import { useModuleAccessGate } from "@/lib/useModuleAccessGate";
@@ -174,6 +176,7 @@ export default function PersonalVaultWorkspace({
 
   // AI Vault Organizer Drawer (Preview-Before-Apply)
   const [clipModalOpen, setClipModalOpen] = useState(false);
+  const [queryModalOpen, setQueryModalOpen] = useState(false);
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [vaultViewMode, setVaultViewMode] = useState<"editor" | "canvas" | "graph" | "lint">(() => {
     if (initialItemId) return "editor";
@@ -929,19 +932,35 @@ export default function PersonalVaultWorkspace({
 
           <button
             type="button"
-            onClick={() =>
-              triggerDownload(
-                `karpathy-kb-bundle-${new Date().toISOString().slice(0, 10)}.json`,
-                JSON.stringify(buildKarpathyVaultBundle(items), null, 2),
-                "application/json;charset=utf-8"
-              )
-            }
+            onClick={() => setQueryModalOpen(true)}
+            disabled={items.filter((i) => !i.archived).length === 0}
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
+          >
+            <Search className="w-3.5 h-3.5 text-sky-600" />
+            <span>索引问答</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const bundle = buildKarpathyVaultBundle(items);
+              const zipBytes = buildZipBytes(bundle.files);
+              const blob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `karpathy-kb-${new Date().toISOString().slice(0, 10)}.zip`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}
             disabled={items.filter((i) => !i.archived).length === 0}
             className="px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-xs text-violet-800 font-medium cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40"
-            title="导出含 wiki/INDEX.md、wiki/*.md、raw/*.source.md 与 CLAUDE.md 的三层结构包"
+            title="导出含 wiki/INDEX.md、wiki/*.md、raw/*.source.md 与 CLAUDE.md 的标准目录压缩包"
           >
             <Download className="w-3.5 h-3.5 text-violet-700" />
-            <span>导出 Karpathy 知识包</span>
+            <span>导出 Karpathy 目录 (.zip)</span>
           </button>
 
           <button
@@ -1938,6 +1957,16 @@ export default function PersonalVaultWorkspace({
           handleSelectItemSafe(clipped.id);
           switchViewMode("editor");
           setNotice({ ok: true, text: `已剪藏「${clipped.title}」并存入个人知识库。` });
+        }}
+      />
+
+      <VaultIndexQueryModal
+        open={queryModalOpen}
+        items={items}
+        onClose={() => setQueryModalOpen(false)}
+        onOpenItem={(id) => {
+          handleSelectItemSafe(id);
+          switchViewMode("editor");
         }}
       />
     </div>

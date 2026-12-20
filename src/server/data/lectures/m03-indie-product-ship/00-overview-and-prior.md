@@ -11,7 +11,7 @@ bookRefs:
     pages: [34, 41]
   - bookId: "database-internals"
     pages: [110, 118]
-title: "独立产品全栈实战：垂直切片、rawBody 验签与并发幂等锁"
+title: "从蓝图到真实交付：轻量三层结构、rawBody 验签与并发幂等锁"
 estimatedReadingMinutes: 60
 estimatedTeachingMinutes: 90
 antiFittingDimensions:

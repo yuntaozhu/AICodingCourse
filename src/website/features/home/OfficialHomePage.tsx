@@ -96,7 +96,7 @@ export default function OfficialHomePage() {
                     onClick={() => onEnterWorkspace("m1")}
                     className="px-5 py-3 rounded-xl bg-sky-700 text-white font-semibold text-sm hover:bg-sky-800 transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shadow-sm"
                   >
-                    <span>免费试学第 1 课（活体沙盒）</span>
+                    <span>免费试学第 1 课 · 30 分钟全景体验</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <a

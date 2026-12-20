@@ -151,6 +151,16 @@ export const ONTOLOGY_AGENT_LLM_SCOPE_POST: BlogPostRecord = {
 
 概念对照之后是**确定性校验**：有无证据、标签是否合法、定义是否有意义、类型是否允许、看起来像领域概念还是表字段 / UI 文案。这些检查不需要语义创造力，所以留在 LLM 外。模型管语义推理，外围管控制与治理。
 
+\`\`\`mermaid
+flowchart LR
+  Raw["源码与文档原文"] --> NLP["轻量 NLP 抽取信号"]
+  NLP --> HDB["HDBSCAN 聚类成 Evidence Packet"]
+  HDB --> LLM["LLM 仅负责概念命名与定义提议"]
+  LLM --> Match["BM25 + 向量比对已有本体（EXACT / NOVEL）"]
+  Match --> Gate["确定性校验门禁（有证据/合法标签）"]
+  Gate --> Human["通过后入库或交人审"]
+\`\`\`
+
 这与 [[nvidia-auto-ontology-enterprise-agents]] 的「建议 ≠ 认证」、以及 [[from-rag-to-oag-ontology-discipline]] 的规范层纪律同一条线。
 
 ## 六、文档实验：模型几乎想把一切变成概念

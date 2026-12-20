@@ -120,6 +120,14 @@ export const ENTERPRISE_KL_OPERATING_STRUCTURE_POST: BlogPostRecord = {
    - **映射而非镜像**：只抽取人和 Agent 真正需要推理的运营结构，不把发薪成本中心搬进图里。
 3. **右侧三类读者**：调用 MCP 工具的 Agent、日常查询业务归属的员工与应用，以及需要追查历史责任人的审计人员，共用同一条查询路径。
 
+\`\`\`mermaid
+flowchart LR
+  Src["HR / IdP 源系统（CDC 或定时同步）"] --> Pipe["受治理写入管道（消歧 / 出处戳 / 模式强校验）"]
+  Pipe --> Graph["运营结构图谱（Org / Function / Role / Person）"]
+  Graph --> MCP["MCP 只读查询工具"]
+  MCP --> Readers["Agent / 员工应用 / 历史审计共用同一视图"]
+\`\`\`
+
 ## 四、图谱里装什么：五类核心实体
 
 在后续章节中，业务流程（Processes）、数据产品与物理系统都会挂在这层基础骨架上。当前运营结构层只包含五类节点与对应关系：

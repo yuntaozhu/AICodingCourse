@@ -59,6 +59,32 @@ export interface BugbotCodePreset {
 
 export const PRODUCT_ARCHETYPES: ProductArchetype[] = [
   {
+    id: "geo-fact-auditor",
+    name: "案例 A · 企业 GEO 事实质检台",
+    audienceTag: "商业与知识库",
+    stackSummary: "Markdown 事实卡 + 确定性口径校验脚本 + kb-lint 体检报告",
+    sampleIdea: "批量扫描 20 份公司产品手册与官网页面，自动揪出参数、价格与资质口径冲突并生成 100 分 GEO 事实体检报告",
+    agentsSummary: `# AGENTS.md
+## Project DNA
+- Product: 企业 GEO 事实质检台（强模型批量控线案例）
+- Guardrails: 严禁编造未出现的参数，过期公告召回率必须为 0%`,
+    defaultFiles: ["wiki/INDEX.md", "raw/products.source.md", "scripts/check-geo-facts.ts"],
+    recommendedRuleIds: ["security-api", "typescript-strict"],
+  },
+  {
+    id: "math-sensitivity-sandbox",
+    name: "案例 B · 数理建模敏感性沙盒",
+    audienceTag: "数理建模与决策",
+    stackSummary: "Python / TypeScript 确定性数值计算 + 100 组参数网格扫描 + 边界曲线输出",
+    sampleIdea: "针对定价与排期模型构建敏感性分析脚本，自动跑通 100 组参数组合并绘制边界曲线，替代聊天窗口手工估算",
+    agentsSummary: `# AGENTS.md
+## Project DNA
+- Product: 数理建模敏感性分析沙盒
+- Guardrails: 数值计算必须由确定性脚本执行，禁止大模型心算估算`,
+    defaultFiles: ["specs/MODEL_ASSUMPTIONS.md", "src/sensitivity.ts", "tests/sensitivity.test.ts"],
+    recommendedRuleIds: ["typescript-strict"],
+  },
+  {
     id: "saas-fullstack",
     name: "SaaS 订阅全栈应用",
     audienceTag: "独立开发者 MVP",

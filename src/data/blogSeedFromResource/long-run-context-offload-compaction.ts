@@ -101,6 +101,24 @@ export const LONG_RUN_CONTEXT_OFFLOAD_COMPACTION_POST: BlogPostRecord = {
 
 作者强调：**截断是有损的；卸载是可检索的。** 默认阈值要因任务改，一套默认值伺候不了所有跑法。
 
+\`\`\`mermaid
+flowchart LR
+  Raw["工具返回或长对话输入"] --> Check{"判断载荷类型与窗口占用"}
+  Check -->|单次结果 > 20k Token| Offload["全文落盘至 /large_tool_results/"]
+  Offload --> Preview["仅保留首尾预览与文件路径"]
+  Check -->|噪声研究分支| Sub["子代理独立窗口消化，仅交 3 条结论"]
+  Check -->|窗口逼近 85%| Compact["旧轮次摘要 + 近讯原文 + 全文归档"]
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+长程任务的连续性取决于信息存放在哪里、何时过期、下一轮能否精确回溯，而不是把全部历史硬塞进当前上下文窗口。
+:::mechanism
+大工具输出先卸载落盘并只留路径预览，噪声探索交给子代理隔噪，逼近窗口阈值时做滚动压缩并把原文写入 /conversation_history/ 供随时 read_file 回读。
+:::evidence
+当摘要丢掉关键细节时，强制留存原文路径与固定模板（目标、已验证产出、未决阻塞、原文指针）能避免 Agent 在摘要套摘要中彻底偏航。
+\`\`\`
+
 ## 三、对照：连续性在架构，摘要会骗人
 
 [@TheTuringPost 2026 年 10 月 21 日的长文](https://x.com/TheTuringPost/status/2112912504380952831)把上述四法（落盘预览、技能按需、子代理、旧讯压缩）再收束一句：**连续性取决于信息住在哪、活多久、下一次运行怎么找到它**——而不是模型把过去全部背进当下。

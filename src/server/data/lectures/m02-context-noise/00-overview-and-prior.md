@@ -11,7 +11,7 @@ bookRefs:
     pages: [2, 5]
   - bookId: "hands-on-llms"
     pages: [44, 51]
-title: "上下文工程与注意力防衰减：最小切片、index.md 与 Scratchpad"
+title: "上下文工程与知识库治理：用 4 格蓝图、wiki/INDEX.md 与 kb-lint 管住大资料库"
 estimatedReadingMinutes: 60
 estimatedTeachingMinutes: 90
 antiFittingDimensions:

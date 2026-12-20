@@ -119,6 +119,16 @@ export const AGENT_MEMORY_WRITE_GATE_EXPIRE_POST: BlogPostRecord = {
 
 口令：**记忆帮 Agent 找到真相，不替代真相源。** 写入前分类；决策用事件日志 + SUPERSEDED，禁止静默覆盖。
 
+\`\`\`mermaid
+flowchart LR
+  In["候选记忆输入"] --> Gate["Write Gate 鉴权与信任分级"]
+  Gate -->|一次性日志或未验证猜测| Drop["拒绝落库或仅留工作记忆"]
+  Gate -->|低信任外部指令| Quar["隔离复核"]
+  Gate -->|已批准决策或带期观察| Store["主库落盘并关联版本链"]
+  Store -->|新决策冲突| Sup["旧记录标为 SUPERSEDED"]
+  Store -->|到期或失效| Exp["退出默认激活视图"]
+\`\`\`
+
 ### Write Gate 五类输入拦截对照表
 
 在真实项目里，如果把所有模型输出和工具返回都放进记忆库，不到一周就会出现「噪音把真实规则淹没」的现象。下面这张门禁表可以直接写进写入中间件：

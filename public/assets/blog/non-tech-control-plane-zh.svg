@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="100%" role="img" aria-label="非技术控制面三层边界与五行规格示意图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="440" rx="16" fill="#f8fafc"/>
+  <text x="460" y="38" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#0f172a">不写代码也能掌舵：三层控制面边界与 5 行规格</text>
+  <text x="460" y="60" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#475569">把「前端隐藏按钮」与「伪造成功兜底」拦在交付之前</text>
+
+  <!-- Left Column: High-Risk AI Shortcuts -->
+  <rect x="32" y="84" width="270" height="270" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="167" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#9f1239">无规格时常见 AI 高危偷懒</text>
+
+  <rect x="52" y="132" width="230" height="58" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+  <text x="167" y="154" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#be123c">1. 页面展示层充当权限</text>
+  <text x="167" y="176" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#64748b">仅隐藏按钮，未登录直调接口仍能导出</text>
+
+  <rect x="52" y="204" width="230" height="58" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+  <text x="167" y="226" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#be123c">2. 盲信前端传入角色</text>
+  <text x="167" y="248" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#64748b">相信请求体里的 isAdmin: true</text>
+
+  <rect x="52" y="276" width="230" height="58" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+  <text x="167" y="298" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#be123c">3. 密钥泄露与假成功</text>
+  <text x="167" y="320" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#64748b">密钥写进前端，超时返回模拟成功</text>
+
+  <!-- Center: 5-Line Spec Gate -->
+  <rect x="338" y="84" width="244" height="270" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+  <text x="460" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#1e40af">动手前先定「5 行规格」</text>
+
+  <rect x="356" y="130" width="208" height="36" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="460" y="153" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#1e3a8a">① 输入与角色（谁能做什么）</text>
+
+  <rect x="356" y="174" width="208" height="36" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="460" y="197" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#1e3a8a">② 允许修改目录与接口范围</text>
+
+  <rect x="356" y="218" width="208" height="36" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="460" y="241" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#1e3a8a">③ 禁止越界清单（不碰鉴权/密钥）</text>
+
+  <rect x="356" y="262" width="208" height="36" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="460" y="285" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#1e3a8a">④ 超时降级策略（禁假成功）</text>
+
+  <rect x="356" y="306" width="208" height="36" rx="7" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="460" y="329" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1d4ed8">⑤ 难伪造的验收证据（403 / 200）</text>
+
+  <!-- Right Column: Verified Control Plane -->
+  <rect x="618" y="84" width="270" height="270" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="753" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#065f46">受控交付的三道防线</text>
+
+  <rect x="638" y="132" width="230" height="58" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="753" y="154" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#047857">展示层：只管交互呈现</text>
+  <text x="753" y="176" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#475569">不承担任何权限裁决与敏感计算</text>
+
+  <rect x="638" y="204" width="230" height="58" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="753" y="226" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#047857">服务端：强制会话与角色鉴权</text>
+  <text x="753" y="248" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#475569">普通成员调导出直返 403 阻断</text>
+
+  <rect x="638" y="276" width="230" height="58" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="753" y="298" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#047857">持久层：密钥留服务端 + 明示报错</text>
+  <text x="753" y="320" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#475569">超时返回 503，最后修改后跑通测试</text>
+
+  <!-- Arrows -->
+  <line x1="304" y1="219" x2="334" y2="219" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="584" y1="219" x2="614" y2="219" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Principle Summary Bar -->
+  <rect x="32" y="374" width="856" height="46" rx="10" fill="#0f172a"/>
+  <text x="460" y="402" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600" fill="#f8fafc">核心原则：AI 负责补全语法与实现，人负责写清任务合同、权限边界与可复现验收证据</text>
+</svg>

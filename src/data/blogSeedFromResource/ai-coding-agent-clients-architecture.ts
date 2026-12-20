@@ -140,6 +140,22 @@ export const AI_CODING_AGENT_CLIENTS_POST: BlogPostRecord = {
 2. **是否需要跨主机/后台守护进程续接长任务**；
 3. **工具链本身是否稳定可审计**（结合 GitHub 活跃度与多模型切换成本评估，详见 [[16-ai-coding-tools-workflows-2027]]）。
 
+\`\`\`mermaid
+flowchart LR
+  Client["多 Agent 客户端层（T3 Code / Orca / Paseo / Vibex）"] -->|ACP / PTY / SDK| Harness["仓级 Outer Harness（人手写短 AGENTS.md）"]
+  Harness --> Gates["确定性门禁（单测 / 类型 / 路径白名单）"]
+  Gates --> Repo["代码仓库与真实构建产物"]
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+客户端界面与托管模式可以随时切换，但仓根的 Outer Harness（规则、目录权限、验收测试）必须留在仓库里并由人手写保持精简。
+:::mechanism
+优先选择支持 System-installed Agent 与 ACP/PTY 接入的客户端，把项目约定、构建陷阱和禁区写进 200 行以内的仓根文件，任务专用说明按需加载。
+:::evidence
+Gloaguen 等人在 12 个仓库与 SWE-bench Lite 的对照评测显示，模型自动生成的上下文文件使成功率下降 0.5%–2% 且成本上升超 20%，而人手写的短文件可将成功率提升约 4%。
+\`\`\`
+
 ## 五、对照：把 Outer Harness 写成「谁写、写多长」
 
 第四节能保住 \`AGENTS.md\`，还不够。客户端换得再快，窗口里先被读进的那份仓级文件，仍然决定这一轮有没有余量。[Sergii Makarevych 2026 年 10 月 17 日的长文](https://x.com/sermakarevich/status/2108240312325865561)把作者身份写成可核对的杠杆，并转述 Gloaguen 等人 2026 年的评测：在 12 个带开发者提交上下文文件的 Python 仓、138 道题，加上 SWE-bench Lite，以及 Claude Code、Codex、Qwen Code 等 Agent 上，**模型生成的**仓级上下文文件把成功率压低约 **0.5% 到 2%**，推理成本抬高 **20% 以上**；**人手写的**文件大约抬高成功率 **4%**，成本最多大约多 **19%**。有任何上下文文件时，推理令牌大约再多 **14% 到 22%**——Agent 确实在读，也在跟。生成文件写的是模型自己打开仓库也能看见的东西，花钱买不到新信息。人手写文件写的是模型看不见的东西：团队口径、读者是谁、构建里的陷阱、哪条路径不许动。

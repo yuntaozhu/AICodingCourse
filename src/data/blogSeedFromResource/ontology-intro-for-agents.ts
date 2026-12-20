@@ -130,6 +130,13 @@ export const ONTOLOGY_INTRO_FOR_AGENTS_POST: BlogPostRecord = {
 
 实现上可用 **Neo4j + LangGraph**：图表达概念关系，Agent 工作流在执行时读取这份结构化上下文。也可对照企业语义目录路径 [[nvidia-auto-ontology-enterprise-agents]]，以及「生成时服从规范层」的 [[from-rag-to-oag-ontology-discipline]]。
 
+\`\`\`mermaid
+flowchart LR
+  Biz["1. 业务本体（Concept / Alias）"] -->|映射| Tech["2. 技术本体（Service / Repo / Table）"]
+  Tech -->|支撑执行| Run["3. 执行轨迹（Run 节点）"]
+  Run -->|自学习反馈| Biz
+\`\`\`
+
 ## 五、如何搭这条语义本体层
 
 在 Neo4j 里用属性图建模，三类带标签的节点族：

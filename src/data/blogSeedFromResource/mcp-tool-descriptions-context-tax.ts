@@ -142,6 +142,23 @@ export const MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST: BlogPostRecord = {
 2. **Trimming**：点名要的字段，网关丢掉其余响应体。
 3. **Code mode**：对话里不加载工具表；短脚本调用，结果落盘，只读需要的片段。
 
+\`\`\`mermaid
+flowchart LR
+  Catalog["全量工具目录（100–1500+ 个工具）"] --> Search["Tool Search 按需检索"]
+  Search --> MinSchema["仅加载当前任务 3–5 个精简 Schema"]
+  MinSchema --> Exec["执行或 Code Mode 脚本调用"]
+  Exec --> Trim["Trimming 裁剪响应或大结果落盘"]
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+MCP 工具描述不是零成本的免费目录；每轮重传的 schema 在用户提问之前就已经吃掉大量上下文预算。
+:::mechanism
+把「目录可发现」与「每轮可见 schema」拆开：用短描述 + 副作用前置控制单工具体积，再通过按需检索、字段裁剪与 Code Mode 避免全量注入。
+:::evidence
+公开测算显示，接入 100+ 工具时仅描述就占 50k–70k token 且每轮重传；单工作区 49 个工具即可吃掉约 22k 上下文。
+\`\`\`
+
 自动爬接口、让模型写「友好描述」再注册，会把虚胖写进流水线——生成物长度与区分度必须进审计，不能只进 changelog。
 
 ## 四、对照注解纪律：短描述、诚实标签、server instructions

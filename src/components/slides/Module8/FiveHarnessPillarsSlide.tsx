@@ -1,4 +1,5 @@
 import NarrativeAnchorSlide from "@/components/slides/common/NarrativeAnchorSlide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function FiveHarnessPillarsSlide() {
   return (
@@ -15,6 +16,16 @@ export default function FiveHarnessPillarsSlide() {
       ]}
       callout="Headless 循环：init → 改代码 → 跑验真 → 写状态 → 可中断恢复。"
       calloutTone="good"
+      visual={
+        <SlideFlowDiagram
+          steps={[
+            { step: "1 · INIT", title: "读取 feature_list", detail: "恢复上次中断状态", accent: "cyan" },
+            { step: "2 · CODE", title: "Worktree 隔离修改", detail: "遵守文件写权限白名单", accent: "purple" },
+            { step: "3 · VERIFY", title: "终端 DoD 回灌", detail: "未通过则自愈重试", accent: "amber" },
+            { step: "4 · HANDOFF", title: "写回哈希链日志", detail: "交接下一会话或人工", accent: "emerald" },
+          ]}
+        />
+      }
       gates={["intent", "verify", "trace"]}
       verifyHint="五机制各有落盘 artefact"
       humanDecide="权限边界与中断策略"

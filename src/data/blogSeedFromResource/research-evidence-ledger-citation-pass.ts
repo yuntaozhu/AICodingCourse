@@ -104,6 +104,24 @@ export const RESEARCH_EVIDENCE_LEDGER_CITATION_PASS_POST: BlogPostRecord = {
 
 这与 [[graphrag-cite-path-or-refuse-ontology-checks]] 的「有路径才作答」同构：图上是路径，研究上是**打开过的段落**。
 
+\`\`\`mermaid
+flowchart LR
+  Brief["研究问题 Brief"] --> Plan["拟定检索计划"]
+  Plan --> Read["打开原文段落（非仅摘要）"]
+  Read --> Ledger["写入证据账本（Supported / Contested / Unverified / Stale）"]
+  Ledger --> Pass["独立 Citation Pass 核对引用"]
+  Pass --> Report["只输出账本支撑的结论"]
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+搜索摘要只是线索，打开过的原文段落与证据账本才是研究结论的唯一合法来源。
+:::mechanism
+在检索与成稿之间强制插入结构化证据账本和独立的 citation pass，所有未打开原文或处于 Contested/Unverified 状态的论断一律不得写入最终结论。
+:::evidence
+对照实验显示，加入规划与独立引用核对的多阶段研究流程相对单次强模型调用效果提升约 90.2%，同时日常任务可降级为「单代理 + 最小账本」控本。
+\`\`\`
+
 ## 三、对照：并行研究 + 独立 citation pass
 
 [@undefinedKi 2026 年 10 月 10 日的长文](https://x.com/undefinedKi/status/2108911763257254302)里的研究设置更「贵」也更硬：

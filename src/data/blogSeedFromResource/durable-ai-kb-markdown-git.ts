@@ -122,6 +122,14 @@ export const DURABLE_AI_KB_MARKDOWN_GIT_POST: BlogPostRecord = {
 
 把复杂结构收拢，底层只有三层：**原始来源（raw sources）→ 持续维护的知识（maintained knowledge）→ Agent 协议（agent schema）**。
 
+\`\`\`mermaid
+flowchart LR
+  Raw["raw sources（只读原始证据）"] -->|抽取与引用溯源| Wiki["maintained knowledge（可修订综合页）"]
+  Proto["AGENTS.md + YAML Frontmatter"] -->|约束陈述分级与目录契约| Wiki
+  Wiki --> Check["确定性脚本检查（ID / 路径 / 索引）"]
+  Check --> Git["Git 版本审计与长期保存"]
+\`\`\`
+
 其中最容易被忽略的是 **Agent 协议**（放在 \`AGENTS.md\` 与每页极简 YAML Frontmatter 中，包含 \`schema\`、\`id\`、\`type\`、\`status\`、\`visibility\`、\`created\`、\`updated\`、\`tags\`、\`confidence\`）。没有协议时，每个新会话都在重新瞎猜规则，结果必然是页面重号、命名漂移和丢链接。
 
 协议里还强制区分五类陈述，专门用来防备一种最隐蔽的模型失误——**压缩失真**（作者的个人观点经过三轮改写，被模型总结成了“已证实的事实”；试探性假说丢掉了不确定性标签）。我们在做 **哲学研究平台** 时也强制执行“界定 → 论点 → 反驳 → 原典出处”的分层，把这五类标签显式标出来：

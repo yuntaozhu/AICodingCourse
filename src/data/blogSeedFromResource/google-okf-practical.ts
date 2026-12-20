@@ -174,6 +174,16 @@ OKF **不规定搜索**。小包可先用透明词面匹配，便于检查为何
 
 认证回答的是：「这次运行是否由批准过的计算产出？」不回答定义是否明智、仓是否完整、提问是否正确、执行器是否安全沙箱。完整运行时协议与 attester ABI 在现行规范里仍属延后项。
 
+\`\`\`mermaid
+flowchart LR
+  Bundle["OKF v0.3 知识包（概念 + 信任档 + 新鲜度）"] --> ACL["前置访问控制过滤"]
+  ACL --> Path["路径防逃逸解析与有界邻域加载"]
+  Path --> Query{"涉及关键数值计算？"}
+  Query -->|是| Exec["消费端执行批准查询并生成收据"]
+  Exec --> Attest["无 LLM 确定性 Attester 核验"]
+  Query -->|否| Cite["模型仅引用概念 ID，缺定义则弃权"]
+\`\`\`
+
 企业语义目录路径另见 [[nvidia-auto-ontology-enterprise-agents]]，生成服从规范层见 [[from-rag-to-oag-ontology-discipline]]。
 
 ## 八、与 RAG 混用、评测与上线

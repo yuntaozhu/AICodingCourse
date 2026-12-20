@@ -141,6 +141,16 @@ NVIDIA **Auto Ontology** 面向的就是这类缺口：从企业元数据构建�
 
 分开的原因很实际：每次提问都对五百张表临场推断含义，既慢又贵，还难审计。可复用的语义层让多个应用与 Agent 共用同一套审过的概念。
 
+\`\`\`mermaid
+flowchart LR
+  Meta["源库元数据与抽样画像"] --> Cand["候选概念与关系生成"]
+  Cand --> Cert["人审与认证（语义目录）"]
+  Q["业务提问"] --> Lookup["检索已认证语义定义"]
+  Cert --> Lookup
+  Lookup --> SQL["生成 SQL 并对照目录校验"]
+  SQL --> Run["只读执行并返回可核对 SQL"]
+\`\`\`
+
 仓库侧常见组件包括 Next.js 界面与 API 网关、Python 后端与摄入、PostgreSQL + pgvector、可配置模型端点（含 NVIDIA NIM / OpenAI 兼容）以及独立 MCP 服务，可用 Kubernetes 或 Docker Compose 部署。这些是工作流的基础设施，不是价值本身。
 
 ## 四、场景一：零售高管问净销售

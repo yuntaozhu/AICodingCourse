@@ -552,10 +552,10 @@ test("DAG topological order and dual-layer prerequisite closure hold across all 
     false
   );
 
-  // Out-of-order non-tech path (putting m3 before m9) must fail topological closure
+  // Out-of-order non-tech path (putting m3 before m1) must fail topological closure
   const outOfOrderPaths = LEARNER_PATHS.map((p) =>
     p.id === "non-tech"
-      ? { ...p, recommendedModuleIds: ["m1", "m3", "m9", "m10", "m11", "m13-gov"] }
+      ? { ...p, recommendedModuleIds: ["m3", "m1", "m9", "m10", "m11", "m13-gov"] }
       : p
   );
   const outOfOrderReport = validateCurriculumGraph({
@@ -566,7 +566,7 @@ test("DAG topological order and dual-layer prerequisite closure hold across all 
   });
   assert.equal(outOfOrderReport.valid, false);
   assert.ok(
-    outOfOrderReport.errors.some((e) => e.includes("non-tech") && e.includes("m3") && e.includes("m9")),
+    outOfOrderReport.errors.some((e) => e.includes("non-tech") && e.includes("m3") && e.includes("m1")),
     "Must flag out-of-order module before its prerequisite"
   );
 

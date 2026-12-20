@@ -148,6 +148,24 @@ export const AI_CODING_TOOLS_WORKFLOWS_2027_POST: BlogPostRecord = {
 2. **先校验再合并**：把单元测试、类型检查、安全扫描和清晰的 PR 审阅当作不可绕过的门禁。
 3. **定期审计工具链**：砍掉只会制造噪音或拖慢反馈循环的扩展与流程——**工具变多很少等于工程变好**。
 
+\`\`\`explorable-causal
+{
+  "nodes": [
+    { "id": "patch", "label": "AI 高速生成跨文件补丁" },
+    { "id": "drift", "label": "重复辅助函数与静默架构漂移" },
+    { "id": "gate", "label": "类型检查、单测与 PR 精准审校" },
+    { "id": "owner", "label": "人工拍板边界与架构所有权" },
+    { "id": "stable", "label": "高吞吐下可长期维护的代码库" }
+  ],
+  "edges": [
+    { "from": "patch", "to": "drift" },
+    { "from": "patch", "to": "gate" },
+    { "from": "gate", "to": "owner" },
+    { "from": "owner", "to": "stable" }
+  ]
+}
+\`\`\`
+
 ## 四、从哪里开始：单仓库 3-PR 试点与三件套起步
 
 你不需要明天就把 16 款工具全装进电脑。按当前最慢的环节，各选一样就够了：

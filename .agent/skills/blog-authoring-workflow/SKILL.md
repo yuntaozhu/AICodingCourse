@@ -32,16 +32,21 @@ description: >-
    - 标题、副标题、摘要与正文前 1200 字避开「什么是 / 入门教程 / 从零开始 / 手把手 / 保姆级 / 完整指南」。
    - `wikilinks` 仅引用 [blogPosts.ts](../../../../src/data/blogPosts.ts) 中真实存在的 slug。
 
-## 阶段三：用 SVG 图文与 CSS 样式解释概念
+## 阶段三：用多模态可视化与结构化输出解释概念
 
-遇到架构分层、循环状态机、并行分流、逐轮精炼或升级路线等抽象概念时，优先自绘 SVG 图示并嵌入正文：
+撰写或升级文章前，先对照 [可视化与演示输出知识库](../../../../docs/blog-research-kb/BLOG_VISUALIZATION_KB.md) 选择最合适的表达载体，避免整篇长文只有纯文字：
 
-1. **输出路径与引用**：SVG 存放于 `public/assets/blog/<diagram-name>.svg`，在 `bodyMarkdown` 中以 `![图注](/assets/blog/<diagram-name>.svg)` 引用（渲染安全规则由 [safeMarkdownUrl.ts](../../../../src/lib/safeMarkdownUrl.ts) 放行）。
-2. **SVG 制图规范**：
-   - 使用 `viewBox` 自适应宽度（建议宽 `820`–`860`），`width="100%"`，并填写 `role="img"` 与 `aria-label`。
-   - 采用统一亮色编辑风格：`#f8fafc` 底板、`#0f172a` 主标题、`#0284c7` / `#059669` 高亮关键节点、内嵌 `<defs><marker>` 箭头，并在图底保留一行「原则 / 退出条件」总结条。
-   - 中文字体栈统一为 `-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif`。
-3. **HTML/CSS 视觉配套**：归档页 HTML 与微信/爬虫直出页（[blogDiscoveryService.ts](../../../../src/server/services/blogDiscoveryService.ts)）统一使用响应式图片（`max-width: 100%; height: auto`）、清晰表格边框与代码块样式。
+1. **轻量流程图直接内嵌 `mermaid`**：
+   - 对于 3–7 个节点的线性流程、门禁拦截或分流路径，直接在正文写入 ` ```mermaid `（`flowchart LR` / `TD`）。
+   - 本仓 [MermaidDiagramBlock.tsx](../../../../src/website/features/blog/detail/MermaidDiagramBlock.tsx) 会自动将其渲染为 SVG 图表并保留源码切换，同时 `.md` 镜像端保持纯文本可读。
+2. **多层架构与对比图使用自绘 / 预编译 SVG**：
+   - 遇到多层嵌套架构（参考 D2 / Excalidraw 风格）或对比对照表时，生成静态 SVG 存放于 `public/assets/blog/<diagram-name>.svg`，在 `bodyMarkdown` 中以 `![图注](/assets/blog/<diagram-name>.svg)` 引用（渲染安全规则由 [safeMarkdownUrl.ts](../../../../src/lib/safeMarkdownUrl.ts) 放行）。
+   - **SVG 制图规范**：使用 `viewBox` 自适应宽度（`820`–`960`）、`width="100%"`、填写 `role="img"` 与 `aria-label`；亮色编辑风格（`#f8fafc` 底板、`#0f172a` 主标题、`#0284c7` / `#059669` 高亮）；中文字体栈统一为 `-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif`。
+3. **交互式因果与三层深度原语**：
+   - 需要演示因果干预或公理/机制/证据分层时，按需嵌入 ` ```explorable-causal ` 或 ` ```depth-lens `（保持四个交互原语冻结，不新增重型图表依赖）。
+4. **结构导图（Markmap）与幻灯片导出（Marp / Slidev）兼容**：
+   - 正文保持清晰的 `## H2` 与 `### H3` 层级并写好 `geoDirectAnswer`、`geoKeyTakeaways`，详情页会自动生成可折叠 **Markmap 思维导图**，并支持一键导出 **Marp 幻灯片（`.slides.md`）**。
+5. **HTML/CSS 视觉配套**：归档页 HTML 与微信/爬虫直出页（[blogDiscoveryService.ts](../../../../src/server/services/blogDiscoveryService.ts)）统一使用响应式图片（`max-width: 100%; height: auto`）、清晰表格边框与代码块样式。
 
 ## 阶段四：逻辑核查与四道门禁验证
 

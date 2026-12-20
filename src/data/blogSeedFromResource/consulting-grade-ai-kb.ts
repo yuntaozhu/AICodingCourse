@@ -112,6 +112,19 @@ export const CONSULTING_GRADE_AI_KB_POST: BlogPostRecord = {
 
 提问时，系统并行运行三套互不混杂的检索引擎，最后合并去重出 25–40 条结果送入综合 Agent，并要求最终输出在质量门禁中达到 **85/100 分以上**：
 
+\`\`\`mermaid
+flowchart LR
+  Q["用户复杂咨询提问"] --> Decomp["意图识别与概念角色标注"]
+  Decomp -->|PROBLEM 概念| Neg["负向降权 0.4x（只搜修复/替代）"]
+  Decomp -->|DESIRED 概念| Wiki["1. 预编译 Wiki 检索（战略对比）"]
+  Decomp -->|CONTEXT 概念| Case["2. 方案与案例检索（报价与指标）"]
+  Decomp -->|实现需求| Arch["3. 实现模式检索（架构文档）"]
+  Wiki --> Merge["合并去重 25–40 条并过 85 分门禁"]
+  Case --> Merge
+  Arch --> Merge
+  Neg --> Merge
+\`\`\`
+
 | 检索系统 | 检索对象与打分策略 | 承担角色 |
 | :--- | :--- | :--- |
 | **1. Wiki 页面检索** | 70+ 预编译页面（标题 +3、正文 +1、分类加权，取 Top 5 并截 1500 字最佳段落） | **给战略建议**：排行、对比与决策表 |

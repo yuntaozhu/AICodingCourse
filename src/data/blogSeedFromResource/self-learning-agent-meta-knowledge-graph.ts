@@ -172,6 +172,16 @@ export const SELF_LEARNING_AGENT_MKG_POST: BlogPostRecord = {
 
 更有意思的是跨象限联动：Hook 在答前注入的内容，恰恰来自图谱里的记忆库；这意味着 Agent 可以通过 Tool 更新记忆状态，间接塑造下一次 Hook 自动注入什么上下文。这套接线我们在 [[harness-engineering-reliable-self-evolving-agents]] 里做过详细对照。
 
+\`\`\`mermaid
+flowchart LR
+  Pre["回合前 Hook 自动注入图谱记忆"] --> Exec["Agent 推理并在中途按需调 MCP Tool"]
+  Exec --> Post["回合后 Hook 无模型抓取完整轨迹"]
+  Post --> Async["后台回路异步提炼候选经验与技能"]
+  Async --> Gate["人类评审与测试门禁（频率 != 正确性）"]
+  Gate -->|批准晋升| Graph["元知识图谱正式语义/程序记忆"]
+  Graph --> Pre
+\`\`\`
+
 ---
 
 ## 四、把方案接成可运行系统：从架构图到 neo4j-labs/meta-knowledge-graph

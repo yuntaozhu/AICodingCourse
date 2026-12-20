@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Slide from "@/components/Slide";
 import SlideShell from "@/components/slides/common/SlideShell";
 import {
@@ -27,6 +28,8 @@ export interface NarrativeAnchorSlideProps {
   notesExtra?: string;
   /** 若传入 M1 / m1 / M13-Gov，页脚展示源知识库精选条目 */
   sourceKbModuleCode?: string;
+  /** 可选嵌入式可视化组件（流程图、分层架构、柱状图等） */
+  visual?: ReactNode;
 }
 
 /**
@@ -47,6 +50,7 @@ export default function NarrativeAnchorSlide({
   backgroundColor = "#040711",
   notesExtra,
   sourceKbModuleCode,
+  visual,
 }: NarrativeAnchorSlideProps) {
   const calloutClass =
     calloutTone === "warn"
@@ -105,6 +109,8 @@ export default function NarrativeAnchorSlide({
             ))}
           </ul>
         ) : null}
+
+        {visual ? <div className="mb-2">{visual}</div> : null}
 
         {callout ? (
           <div className={`${calloutClass} mb-2`}>

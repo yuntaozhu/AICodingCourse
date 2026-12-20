@@ -100,6 +100,24 @@ export const CI_GATES_OVER_AGENTS_MD_POST: BlogPostRecord = {
 
 对应到课程 **M5/M9**：架构禁区、租户过滤、受保护验收测试，若只写在提示词里，Agent 仍可能改测试换绿灯；放进 CI 与禁止改动的测试目录，才是 Harness。展开见 [[harness-engineering-nextjs-nestjs-repo-practice]]。
 
+\`\`\`mermaid
+flowchart LR
+  Diff["Agent 提交代码 Diff"] --> Guard["受保护测试路径校验"]
+  Guard -->|改了测试文件| Red["CI 红灯阻断合入"]
+  Guard -->|测试未篡改| Check["单测 + 类型 + 体积 + 越权样本"]
+  Check -->|最后编辑后全绿| Merge["允许合并"]
+  Check -->|任一项失败| Red
+\`\`\`
+
+\`\`\`depth-lens
+:::axiom
+写在 AGENTS.md 里的规则只是建议，写进 CI 且能亮红灯的检查才是不可绕过的工程边界。
+:::mechanism
+把「完成定义」与「DOES NOT COUNT（不算完成）」拆成可机检脚本，要求 tests_pass 且 tests_unmodified，并核验所有证明命令均在最后一次编辑之后执行。
+:::evidence
+在 fx 仓库中，「控制二进制体积」写在文档多年无效，改成 CI 红灯门禁后，Agent 遇到拦截才退回寻找更精简的实现，支撑团队每日约 900 次提交稳定合入。
+\`\`\`
+
 ## 三、对照：写清完成，更要写清「不算完成」
 
 硬闸解决「什么能合入」；长跑还要解决「Agent 何时允许停」。[@muratcan 2026 年 10 月 12 日的长文](https://x.com/muratcan/status/2109461913323126895)指出：聊天里你可以逐条核对答案；长 Agent 跑、子会话与多窗口时，直到结束才有人看，所以提示词必须带着你的判断——**大多数句子应是 Spec、政策或门禁**，而不是「你是资深审稿人」这类角色戏。

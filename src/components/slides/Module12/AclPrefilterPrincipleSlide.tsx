@@ -1,4 +1,5 @@
 import NarrativeAnchorSlide from "@/components/slides/common/NarrativeAnchorSlide";
+import { SlideLayerStack } from "@/components/slides/common/SlideVisuals";
 
 /** lecture slideId: m12-acl-prefilter-rls */
 export default function AclPrefilterPrincipleSlide() {
@@ -15,6 +16,27 @@ export default function AclPrefilterPrincipleSlide() {
       ]}
       callout="研发工程 KB（.mdc / ADR）≠ 运行时领域 KB。混用会把内部规范泄漏给终端用户或让客服 Agent 读到未发布规则。"
       calloutTone="warn"
+      visual={
+        <SlideLayerStack
+          title="运行时知识库双路线边界"
+          layers={[
+            {
+              tag: "百篇级资产",
+              title: "持久化 LLM Wiki（raw/ → wiki/INDEX.md）",
+              description: "适合个人外脑与小团队，低延迟零向量库运维成本",
+              rightBadge: "Wiki 路线",
+              accent: "cyan",
+            },
+            {
+              tag: "万级多租户",
+              title: "PostgreSQL RLS + 混合检索 + Tombstone 淘汰",
+              description: "检索前强制过滤 tenantId / role / status === active",
+              rightBadge: "RLS 路线",
+              accent: "purple",
+            },
+          ]}
+        />
+      }
       gates={["intent", "trace"]}
       verifyHint="对照表：本项目走 Wiki 还是 RLS"
       humanDecide="知识库路线与租户模型"

@@ -7,6 +7,8 @@ import {
   type PersonalVaultItem,
 } from "../src/data/personalVaultStore.ts";
 import { buildVaultGraphData } from "../src/data/vaultGraph.ts";
+import { queryPersonalVault } from "../src/data/vaultQuery.ts";
+import { buildZipBytes } from "../src/data/zipBuilder.ts";
 
 function makeItem(overrides: Partial<PersonalVaultItem>): PersonalVaultItem {
   return {
@@ -148,4 +150,46 @@ test("buildVaultGraphData computes degrees, orphans, broken targets, and module 
   assert.equal(m2Graph.stats.noteCount, 1);
   assert.equal(m2Graph.stats.edgeCount, 0);
   assert.equal(m2Graph.stats.orphanCount, 1);
+});
+
+test("queryPersonalVault ranks hits and builds grounded context prompt", () => {
+  const sample = [
+    makeItem({
+      id: "v1",
+      title: "GEO 直答规范",
+      moduleCode: "M4",
+      tags: ["geo", "citation"],
+      personalNotes: "所有品牌数据必须保留可回查来源。",
+    }),
+    makeItem({
+      id: "v2",
+      title: "敏感性分析沙盒",
+      moduleCode: "M1",
+      personalNotes: "用确定性脚本跑 100 组参数组合。",
+    }),
+  ];
+
+  const res = queryPersonalVault(sample, "GEO 来源");
+  assert.equal(res.hits.length, 1);
+  assert.equal(res.hits[0]?.item.id, "v1");
+  assert.ok(res.groundedContextPrompt.includes("[[GEO 直答规范]]"));
+  assert.ok(res.indexPreview.includes("[[敏感性分析沙盒]]"));
+});
+
+test("buildZipBytes generates valid ZIP local headers and EOCD signature", () => {
+  const zip = buildZipBytes([
+    { path: "wiki/INDEX.md", content: "# Index\n" },
+    { path: "CLAUDE.md", content: "# Rules\n" },
+  ]);
+  // Local file header PK\x03\x04
+  assert.equal(zip[0], 0x50);
+  assert.equal(zip[1], 0x4b);
+  assert.equal(zip[2], 0x03);
+  assert.equal(zip[3], 0x04);
+  // End of central directory PK\x05\x06 near tail
+  const tailOffset = zip.length - 22;
+  assert.equal(zip[tailOffset], 0x50);
+  assert.equal(zip[tailOffset + 1], 0x4b);
+  assert.equal(zip[tailOffset + 2], 0x05);
+  assert.equal(zip[tailOffset + 3], 0x06);
 });

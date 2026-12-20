@@ -108,6 +108,16 @@ export const OKF_TO_LOCAL_KNOWLEDGE_BRAIN_POST: BlogPostRecord = {
 
 最终形成**双路分流架构**：
 
+\`\`\`mermaid
+flowchart LR
+  Q["本地知识提问"] --> Route{"是否已知位置或文档路径？"}
+  Route -->|是| Index["index.md -> 目录 -> 精确读取章节"]
+  Route -->|否| GBrain["GBrain 混合检索（search -> query -> get_page）"]
+  GBrain --> Raw["回读 OKF Markdown 原文"]
+  Index --> LLM["Qwen Code + 本地 Ollama 推理作答"]
+  Raw --> LLM
+\`\`\`
+
 | 问题类型 | 检索路径 | 特点 |
 | :--- | :--- | :--- |
 | **已知位置 / 明确文档** | 问题 → \`index.md\` → 目录 → 目标文档 → 章节 | 确定性、透明，不需要语义搜索 |
