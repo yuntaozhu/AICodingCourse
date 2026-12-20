@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qwen3.5-4B Reading Harness 实证数据归档 · Coding Everything</title>
+    <style>
+      body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; color: #0f172a; background: #f8fafc; margin: 0; padding: 32px 16px; }
+      main { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; }
+      h1 { font-size: 24px; margin-top: 0; }
+      h2 { font-size: 18px; margin-top: 28px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+      table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+      th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+      th { background: #f1f5f9; }
+      .meta { font-size: 13px; color: #475569; background: #f1f5f9; padding: 12px 16px; border-radius: 10px; }
+      a { color: #0369a1; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Qwen3.5-4B 深度研究 Harness 实证数据归档</h1>
+      <div class="meta">
+        <div><strong>原始代码仓</strong>：<a href="https://github.com/FareedKhan-dev/qwen-researcher" target="_blank" rel="noreferrer">github.com/FareedKhan-dev/qwen-researcher</a></div>
+        <div><strong>对标论文</strong>：<a href="https://arxiv.org/abs/2603.20278" target="_blank" rel="noreferrer">OpenResearcher (arXiv:2603.20278)</a></div>
+        <div><strong>评测基准</strong>：<a href="https://huggingface.co/datasets/Tevatron/browsecomp-plus" target="_blank" rel="noreferrer">BrowseComp-Plus（830 题 · 100,195 闭库页面）</a></div>
+      </div>
+
+      <h2>一、核心实验数据摘要</h2>
+      <table>
+        <thead>
+          <tr><th>实验阶段</th><th>样本量</th><th>结果</th><th>统计结论</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>第一代基座 vs LoRA 微调（480 课）</td><td>34 题（密封集）</td><td>基座 7/34 → 微调 8/34</td><td>McNemar 单侧 p = 0.50（未过随机门槛）</td></tr>
+          <tr><td>第二代 Reading Harness（未微调 4B）</td><td>58 题（新密封集）</td><td>28/58（48.3%）</td><td>相对第一代 p = 0.0069；追平 30B（28/58）</td></tr>
+          <tr><td>第二代 Reading Harness（扩大集）</td><td>121 题（新密封集）</td><td>63/121 vs 30B 71/121</td><td>比值 0.887，单侧 95% 下界 0.763（未过 0.80 门槛）</td></tr>
+        </tbody>
+      </table>
+
+      <h2>二、工程关键指标</h2>
+      <ul>
+        <li><strong>混合架构显存优势</strong>：Qwen3.5-4B 采用 24 层 Gated DeltaNet + 8 层 Full Attention，131,072 token 上下文 KV 状态仅约 4.05 GiB（同规模全注意力模型需 16.00 GiB）。</li>
+        <li><strong>仅追加 TokenPrompt 缓存</strong>：4 个并发长会话 284 次请求中，超过 40K token 的请求前缀缓存命中率达 97.9%，115,227 token 单次耗时 0.689 秒。</li>
+        <li><strong>失败归因分布（179 题合并分析）</strong>：Searcher 自主作答 67 题中对 57 题；Writer 兜底 112 题中仅对 34 题，且 48 题错答中标准答案已进入笔记或高匹配页。</li>
+      </ul>
+    </main>
+  </body>
+</html>

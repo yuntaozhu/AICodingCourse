@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="100%" role="img" aria-label="4B 小模型深度研究：微调训练与第二代 Reading Harness 架构对照图">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="460" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">用 4B 小模型跑深度研究：LoRA 微调 vs 第二代 Reading Harness</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">Qwen3.5-4B（单卡）在 BrowseComp-Plus 密封测试中对标 30B MoE 模型的两轮对照结果</text>
+
+  <!-- Left Panel: Generation 1 (Training + Previews) -->
+  <rect x="28" y="80" width="420" height="300" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="238" y="106" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#9f1239">第一代：只换权重（LoRA 480 课 + 预览摘要）</text>
+
+  <rect x="48" y="124" width="380" height="52" rx="8" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="238" y="146" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#0f172a">1. 搜索仅返回 Top-20 命中片段预览</text>
+  <text x="238" y="165" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#64748b">24/34 题标准答案页已上屏，但模型只点开 6 次</text>
+
+  <line x1="238" y1="176" x2="238" y2="196" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+
+  <rect x="48" y="198" width="380" height="52" rx="8" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="238" y="220" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#0f172a">2. 高频死循环与重复搜索（12.2% 重复）</text>
+  <text x="238" y="239" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#64748b">基座模型 21/34 题卡死；第 111 题连搜 85 次无新页</text>
+
+  <line x1="238" y1="250" x2="238" y2="270" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+
+  <rect x="48" y="272" width="380" height="90" rx="8" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="238" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#9f1239">密封测试结果：微调未过随机门槛</text>
+  <text x="238" y="318" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#881337">34 题配对检验：基座 7/34 → 微调 8/34（p = 0.50）</text>
+  <text x="238" y="340" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#881337">同期 OpenResearcher-30B 公开成绩：20/34</text>
+
+  <!-- Right Panel: Generation 2 (Reading Harness) -->
+  <rect x="472" y="80" width="420" height="300" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="682" y="106" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#065f46">第二代：改写 Harness（同款 4B 不微调）</text>
+
+  <rect x="492" y="124" width="380" height="52" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="682" y="146" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#0f172a">1. Reader 预读原文并写三行结构化笔记</text>
+  <text x="682" y="165" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">首轮预读 75 页，后续每搜读 5 篇未读页（Facts/Answer/Match）</text>
+
+  <line x1="682" y1="176" x2="682" y2="196" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <rect x="492" y="198" width="380" height="52" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="682" y="220" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#0f172a">2. 仅追加 TokenPrompt + 30 步上限 + Top-3 Writer</text>
+  <text x="682" y="239" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">KV 缓存复用 97.9%；重复调用降至 ~2.2%，0 题卡死</text>
+
+  <line x1="682" y1="250" x2="682" y2="270" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <rect x="492" y="272" width="380" height="90" rx="8" fill="#d1fae5" stroke="#34d399"/>
+  <text x="682" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#065f46">密封新题集：未训练即追平 30B（小样本）</text>
+  <text x="682" y="318" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#064e3b">58 题新集：28/58（48.3%）追平 30B（28/58）</text>
+  <text x="682" y="340" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#064e3b">121 题扩大集：63/121 vs 30B 71/121（下界 0.763 &lt; 0.80）</text>
+
+  <!-- Principle Summary Bar -->
+  <rect x="28" y="396" width="864" height="46" rx="10" fill="#0f172a"/>
+  <text x="460" y="424" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">工程结论：先用失败归因看清系统瓶颈，外围 Reading Harness 的杠杆远高于盲目微调小模型</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="100%" role="img" aria-label="179 题合并复盘：Searcher 与 Writer 准确率及 88 道错题停留阶段分布">
+  <rect width="920" height="400" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">179 题合并复盘：88 道错题到底停在哪一步？</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">超过半数错题（48 / 88）已经把黄金页标为高匹配或写入笔记，短板集中在最后一步 Writer 只看前 3 页</text>
+
+  <!-- Left Card: Searcher vs Writer -->
+  <rect x="28" y="82" width="310" height="240" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="183" y="110" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">两个收口角色的准确率对照</text>
+
+  <rect x="48" y="130" width="270" height="78" rx="9" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="64" y="156" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#065f46">Searcher 自主作答（67 题）</text>
+  <text x="64" y="178" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#047857">答对 57 题 · 准确率 85.1%</text>
+  <rect x="64" y="190" width="236" height="8" rx="4" fill="#d1fae5"/>
+  <rect x="64" y="190" width="201" height="8" rx="4" fill="#059669"/>
+
+  <rect x="48" y="224" width="270" height="78" rx="9" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="64" y="250" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#9f1239">Writer 兜底作答（112 题）</text>
+  <text x="64" y="272" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#be123c">答对 34 题 · 准确率 30.4%</text>
+  <rect x="64" y="284" width="236" height="8" rx="4" fill="#ffe4e6"/>
+  <rect x="64" y="284" width="72" height="8" rx="4" fill="#e11d48"/>
+
+  <!-- Right Card: 88 Wrong Answers Breakdown -->
+  <rect x="358" y="82" width="534" height="240" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="625" y="110" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">88 道错题在流水线中的最远停留位置</text>
+
+  <!-- Row 1: 21 -->
+  <text x="376" y="146" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">笔记已写出答案（未进 Top-3）</text>
+  <rect x="596" y="133" width="220" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="596" y="133" width="171" height="18" rx="4" fill="#f59e0b"/>
+  <text x="826" y="146" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#b45309">21 题</text>
+
+  <!-- Row 2: 27 -->
+  <text x="376" y="182" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">黄金页已标为匹配（Writer 漏选）</text>
+  <rect x="596" y="169" width="220" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="596" y="169" width="220" height="18" rx="4" fill="#ea580c"/>
+  <text x="826" y="182" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#c2410c">27 题</text>
+
+  <!-- Row 3: 13 -->
+  <text x="376" y="218" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#334155">页面已读但未标为匹配</text>
+  <rect x="596" y="205" width="220" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="596" y="205" width="106" height="18" rx="4" fill="#0284c7"/>
+  <text x="826" y="218" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0369a1">13 题</text>
+
+  <!-- Row 4: 3 -->
+  <text x="376" y="254" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#334155">已搜到页面但未排进阅读位</text>
+  <rect x="596" y="241" width="220" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="596" y="241" width="24" height="18" rx="4" fill="#64748b"/>
+  <text x="826" y="254" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#475569">3 题</text>
+
+  <!-- Row 5: 24 -->
+  <text x="376" y="290" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#334155">全程未搜到黄金答案页</text>
+  <rect x="596" y="277" width="220" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="596" y="277" width="195" height="18" rx="4" fill="#475569"/>
+  <text x="826" y="290" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#334155">24 题</text>
+
+  <!-- Summary Bar -->
+  <rect x="28" y="340" width="864" height="42" rx="10" fill="#0f172a"/>
+  <text x="460" y="366" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">下一步杠杆：优化笔记排序与 Writer 多页证据综合，比继续扩搜或微调小模型更直接</text>
+</svg>
