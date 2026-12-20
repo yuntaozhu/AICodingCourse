@@ -1,3 +1,4 @@
+import { cpSync } from "node:fs";
 import { execSync } from "node:child_process";
 import process from "node:process";
 import { build } from "esbuild";
@@ -6,6 +7,9 @@ console.log("[vercel-build] Building courses index SSOT...");
 execSync("node scripts/build-courses-index.mjs", { stdio: "inherit" });
 
 execSync("npx vite build", { stdio: "inherit" });
+
+console.log("[vercel-build] Copying _source-kb static assets to dist/source-kb for CDN serving...");
+cpSync("src/server/data/lectures/_source-kb", "dist/source-kb", { recursive: true });
 
 console.log("[vercel-build] Bundling Express API server for Vercel Functions...");
 await build({
@@ -19,6 +23,7 @@ await build({
   sourcemap: true,
 });
 
+const shouldRunDbPush = process.env.RUN_DB_PUSH === "1";
 const hasVercelPostgres = Boolean(
   process.env.DATABASE_URL_UNPOOLED ||
     process.env.DATABASE_URL ||
@@ -30,9 +35,9 @@ const hasVercelPostgres = Boolean(
 );
 const hasCloudSql = Boolean(process.env.SQL_HOST);
 
-if (hasVercelPostgres && !hasCloudSql) {
+if (shouldRunDbPush && hasVercelPostgres && !hasCloudSql) {
   console.log(
-    "[vercel-build] Detected Vercel/Neon Postgres credentials. Syncing Drizzle schema..."
+    "[vercel-build] RUN_DB_PUSH=1 detected. Syncing Drizzle schema..."
   );
   execSync(
     "npx drizzle-kit push --config=src/db/drizzle.vercel.config.ts --force",
@@ -42,6 +47,6 @@ if (hasVercelPostgres && !hasCloudSql) {
   );
 } else {
   console.log(
-    "[vercel-build] Skipping Neon schema push (Cloud SQL active or Postgres env not present)."
+    "[vercel-build] Skipping automatic drizzle-kit push (set RUN_DB_PUSH=1 to sync schema during build)."
   );
 }

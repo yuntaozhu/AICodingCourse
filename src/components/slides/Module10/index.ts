@@ -1,4 +1,5 @@
 import { Module10Quiz } from "@/components/ModuleQuizSlides";
+import VisualHierarchyPrincipleSlide from "./VisualHierarchyPrincipleSlide";
 import {
   AestheticsThesisSlide,
   FullSiteCatalogSlide,
@@ -17,6 +18,7 @@ export const VibeCodingAestheticsSlides = [
   AestheticsEvaluationSlide,
   VisualTeardownSpecSlide,
   AestheticsLabSlide,
+  VisualHierarchyPrincipleSlide,
   Module10Quiz,
 ];
 

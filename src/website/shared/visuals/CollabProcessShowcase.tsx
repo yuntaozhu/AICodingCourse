@@ -1,5 +1,5 @@
 import { ArrowRight, CheckCircle2, Compass, ShieldCheck, XCircle } from "lucide-react";
-import secondBrainModernImg from "@/assets/images/second_brain_garden_modern.jpg";
+import secondBrainModernImg from "@/assets/images/second_brain_garden_modern.webp";
 import { SecondBrainFlowSvg } from "./HomeVisualDiagrams";
 
 export interface CollabProcessShowcaseProps {

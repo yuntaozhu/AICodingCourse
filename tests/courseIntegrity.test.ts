@@ -321,20 +321,20 @@ test("courseCurriculum aligns 14 modules, 22 labs, 3 tracks, dual-layer skill DA
   const labIds = new Set(COURSE_LABS.map((l) => l.id));
 
   const expectedSlideCounts: Record<string, number> = {
-    m1: 13,
-    m2: 15,
-    m3: 14,
+    m1: 14,
+    m2: 16,
+    m3: 15,
     m4: 16,
     m5: 21,
     m6: 21,
     m7: 17,
-    m8: 7,
+    m8: 8,
     m9: 11,
-    m10: 8,
-    m11: 6,
-    m12: 8,
-    "m13-gov": 6,
-    "m13-eng": 8,
+    m10: 9,
+    m11: 7,
+    m12: 9,
+    "m13-gov": 7,
+    "m13-eng": 9,
   };
 
   const slideDirForModule = (id: string) => {
@@ -1431,7 +1431,7 @@ test("courseMetrics provides single source of truth and website routes isolate /
   assert.equal(metrics.labCount, 22);
   assert.equal(metrics.trackCount, 3);
   assert.equal(metrics.unitCount, 151);
-  assert.equal(metrics.slideCount, 171);
+  assert.equal(metrics.slideCount, 180);
   assert.equal(metrics.quizQuestionCount, 49);
 
   const m1Preview = getFreeTrialModulePreview();

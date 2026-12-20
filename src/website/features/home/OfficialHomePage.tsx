@@ -6,7 +6,7 @@ import {
   Compass,
   FolderGit2,
 } from "lucide-react";
-import heroModernImg from "@/assets/images/hero_control_plane_modern.jpg";
+import heroModernImg from "@/assets/images/hero_control_plane_modern.webp";
 import CollabProcessShowcase from "@/website/shared/visuals/CollabProcessShowcase";
 import { useAuth } from "@/context/authContextCore";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
@@ -56,7 +56,7 @@ export default function OfficialHomePage() {
     link.rel = "preload";
     link.as = "image";
     link.href = heroModernImg;
-    link.type = "image/jpeg";
+    link.type = "image/webp";
     link.setAttribute("data-home-hero-preload", "1");
     document.head.appendChild(link);
     return () => {
