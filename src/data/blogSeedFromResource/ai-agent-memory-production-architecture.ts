@@ -13,7 +13,7 @@ export const AI_AGENT_MEMORY_PRODUCTION_POST: BlogPostRecord = {
   publishedAt: "2026-12-20",
   updatedAt: "2026-12-20",
   readingMinutes: 22,
-  series: "Agent Harness 与工程化实践",
+  series: "Agent 记忆与长程上下文",
   changelog: [
     "v1.1 (2026-12-20)：补充单条记忆 Schema 契约、热路径与异步整合边界、多 Agent 写冲突裁决与单次追踪排障示例。",
     "v1.0 (2026-12-20)：结合 8 张中文架构图（含安全与可靠性中文图解 5/8）及 CoALA、LangGraph 归档资料发布。",

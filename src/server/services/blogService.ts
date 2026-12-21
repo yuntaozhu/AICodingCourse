@@ -21,7 +21,7 @@ import {
   extractBlogToc,
   type BlogSeoAuditReport,
 } from "../../data/blogSeoAndImport.ts";
-import { db, withDbRetry } from "../../db/index.ts";
+import { db, hasPostgresCredentials, withDbRetry } from "../../db/index.ts";
 import { blogComments, blogPosts, teacherKbCandidates } from "../../db/schema.ts";
 import { checkAndRunGuardedAiCall } from "./aiService.ts";
 import {
@@ -37,6 +37,7 @@ export {
 } from "./blogCrawlerService.ts";
 
 export {
+  buildBlogOgSvg,
   buildBlogPostMarkdownTwin,
   buildBlogPostServerHtml,
   buildBlogPostShareHtml,
@@ -56,8 +57,8 @@ function mapDbRowToBlogPostRecord(row: typeof blogPosts.$inferSelect): BlogPostR
     row.status === "published" || row.status === "preview" ? row.status : "draft";
   const sourceOrigin: BlogPostRecord["sourceOrigin"] =
     row.sourceOrigin === "seed" ||
-    row.sourceOrigin === "imported_md" ||
-    row.sourceOrigin === "imported_url"
+      row.sourceOrigin === "imported_md" ||
+      row.sourceOrigin === "imported_url"
       ? row.sourceOrigin
       : "manual";
   const editorialKind: BlogEditorialKind =
@@ -126,6 +127,11 @@ export async function getAllBlogPostsMerged(): Promise<BlogPostRecord[]> {
   }
 
   inflightMergedPromise = (async () => {
+    if (!hasPostgresCredentials()) {
+      const posts = BLOG_POSTS.map((p) => autoEnrichPostSeoAndGeo(p));
+      mergedBlogCache = { posts, expiresAt: Date.now() + MERGED_BLOG_CACHE_TTL_MS };
+      return posts;
+    }
     try {
       const dbRows = await withDbRetry(() =>
         db.select().from(blogPosts).orderBy(desc(blogPosts.updatedAt), desc(blogPosts.id))
@@ -198,6 +204,14 @@ export function listBlogPostsForViewer(options: {
   return list;
 }
 
+export function toBlogPostSummary(post: BlogPostRecord): BlogPostRecord {
+  return {
+    ...post,
+    bodyMarkdown: "",
+    previousVersions: undefined,
+  };
+}
+
 export async function listMergedBlogPostsForViewer(options: {
   isStaff: boolean;
   includeDrafts?: boolean;
@@ -206,12 +220,14 @@ export async function listMergedBlogPostsForViewer(options: {
   tag?: string;
   query?: string;
   editorialKind?: BlogEditorialKind;
+  includeBody?: boolean;
 }): Promise<BlogPostRecord[]> {
   const allPosts = await getAllBlogPostsMerged();
-  return listBlogPostsForViewer({
+  const filtered = listBlogPostsForViewer({
     ...options,
     sourcePosts: allPosts,
   });
+  return options.includeBody ? filtered : filtered.map(toBlogPostSummary);
 }
 
 export function getBlogAuthorProfile() {
@@ -449,8 +465,8 @@ export async function enrichBlogSeoGeoWithAi(input: {
       faqItems:
         Array.isArray(parsed.faqItems) && parsed.faqItems.length >= 1
           ? parsed.faqItems
-              .filter((f) => typeof f?.question === "string" && typeof f?.answer === "string")
-              .slice(0, 6)
+            .filter((f) => typeof f?.question === "string" && typeof f?.answer === "string")
+            .slice(0, 6)
           : baseline.faqItems,
     });
 
@@ -471,6 +487,9 @@ export async function enrichBlogSeoGeoWithAi(input: {
 }
 
 export async function listCommentsForPost(postSlug: string, includeHidden = false) {
+  if (!hasPostgresCredentials()) {
+    return [];
+  }
   const conditions = includeHidden
     ? eq(blogComments.postSlug, postSlug)
     : and(eq(blogComments.postSlug, postSlug), eq(blogComments.status, "visible"));

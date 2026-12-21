@@ -13,7 +13,7 @@ export const ONTOLOGY_AGENT_LLM_SCOPE_POST: BlogPostRecord = {
   publishedAt: "2026-12-13",
   updatedAt: "2026-12-14",
   readingMinutes: 11,
-  series: "本体与 Agent 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.3 (2026-12-14)：补入 X 上的抽取与消歧分工：便宜模型填结构，强模型只做跨文档判断；写进图之前先过校验。",
     "v1.2 (2026-12-14)：结合课程 M1 / M2 / M4 与 KeyMaster / GEO 语义抽取经验，重写为主讲人第一人称实验视角。",

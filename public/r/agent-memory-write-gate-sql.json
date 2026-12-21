@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-memory-write-gate-sql",
+  "type": "registry:item",
+  "title": "Agent 记忆写入门禁与激活视图 SQL 契约包",
+  "description": "内置 Write Gate 五类输入拦截规则、SUPERSEDED 版本链更新与默认激活视图过滤 SQL，防止过时约束与外部指令污染记忆。",
+  "version": "1.0.0",
+  "meta": {
+    "hosts": [
+      "PostgreSQL",
+      "MCP",
+      "LangGraph"
+    ],
+    "nonGoals": [
+      "不用于替代对话消息流水表（transcripts）与检查点持久化",
+      "不自动晋升未经验证的模型猜测为语义事实"
+    ],
+    "fixtureCheck": {
+      "passed": 4,
+      "total": 4,
+      "summary": "过期淘汰、SUPERSEDED 过滤与低信任注入拦截 4/4 通过"
+    },
+    "linkedPostSlugs": [
+      "agent-memory-write-gate-supersede-expire",
+      "ai-agent-memory-production-architecture"
+    ]
+  },
+  "files": [
+    {
+      "path": "active_memories_view.sql",
+      "target": "sql/active_memories_view.sql",
+      "type": "registry:file",
+      "content": "SELECT id, content, source_ref, valid_from\nFROM agent_memories\nWHERE tenant_id = $1\n  AND owner_scope = $2\n  AND superseded_by IS NULL\n  AND (expires_at IS NULL OR expires_at > NOW())\nORDER BY confidence DESC, valid_from DESC\nLIMIT 12;\n"
+    }
+  ]
+}

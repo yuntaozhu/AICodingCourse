@@ -13,7 +13,7 @@ export const AGENT_MEMORY_WRITE_GATE_EXPIRE_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-20",
   readingMinutes: 13,
-  series: "本体与 Agent 工程系列",
+  series: "Agent 记忆与长程上下文",
   changelog: [
     "v1.2 (2026-12-20)：补充 Write Gate 五类输入拦截对照表、SUPERSEDED 激活视图查询示例，并关联 8 图记忆架构长文。",
     "v1.1 (2026-12-15)：首模块改挂 M12；案例只保留 geo；外部长文收成对照旁证。",

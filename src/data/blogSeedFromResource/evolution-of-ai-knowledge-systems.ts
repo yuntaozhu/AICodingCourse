@@ -13,7 +13,7 @@ export const EVOLUTION_OF_AI_KNOWLEDGE_SYSTEMS_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-15",
   readingMinutes: 14,
-  series: "本体与 Agent 工程系列",
+  series: "第二大脑与本地知识工程",
   changelog: [
     "v1.3 (2026-12-15)：补入 X 上跨客户端共享 Markdown Wiki（1292 页）与本地重排检索，接到 Harness 六类资产。",
     "v1.2 (2026-12-14)：补入 Karpathy 在 X 上的 LLM Wiki 操作规模，并链到知识库契约与 Harness 现场长文。",

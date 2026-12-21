@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Copy, ExternalLink, Package } from "lucide-react";
 import { BLOG_PACKS } from "@/data/blogPacks";
-import { getPublishedBlogPosts } from "@/data/blogPosts";
+import { getPublishedBlogSummaries } from "@/data/blogLoader";
 import { trackBlogEvent } from "@/website/features/blog/blogEventsClient";
 import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
 
@@ -13,7 +13,7 @@ interface PacksIndexPageProps {
 export default function PacksIndexPage({ packSlug }: PacksIndexPageProps) {
   const { navigatePage, openBlogPost } = useWebsiteActions();
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
-  const published = getPublishedBlogPosts();
+  const published = getPublishedBlogSummaries();
   const active = packSlug ? BLOG_PACKS.find((p) => p.slug === packSlug) : null;
   const list = active ? [active] : BLOG_PACKS;
 

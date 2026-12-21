@@ -3636,6 +3636,32 @@ app.get("/api/blog/markdown/:slug", async (req: Request, res: Response) => {
   }
 });
 
+app.get("/api/blog/og/:slug.svg", async (req: Request, res: Response) => {
+  try {
+    const slug = String(req.params.slug || "").trim();
+    const { getMergedBlogPostDetailForViewer, buildBlogOgSvg } = await import(
+      "./services/blogService.ts"
+    );
+    const detail = await getMergedBlogPostDetailForViewer({
+      slug,
+      isStaff: false,
+      previewRequested: false,
+    });
+    if (!detail.found || !detail.post || detail.post.status !== "published") {
+      res.status(404).type("text/plain").send("Not found");
+      return;
+    }
+    res
+      .status(200)
+      .setHeader("Cache-Control", "public, max-age=3600")
+      .type("image/svg+xml; charset=utf-8")
+      .send(buildBlogOgSvg(detail.post));
+  } catch (err) {
+    console.error("[/api/blog/og/:slug.svg] error:", err);
+    res.status(500).type("text/plain").send("OG SVG error");
+  }
+});
+
 app.get("/api/blog/posts/:slug.md", async (req: Request, res: Response) => {
   try {
     await sendBlogMarkdownTwin(req, res, String(req.params.slug || ""));
@@ -3739,6 +3765,7 @@ app.get("/api/blog/posts", optionalAuth, async (req: AuthedRequest, res: Respons
         ? req.query.editorialKind
         : undefined;
 
+    const includeBody = req.query.includeBody === "1";
     const posts = await listMergedBlogPostsForViewer({
       isStaff,
       includeDrafts,
@@ -3747,6 +3774,7 @@ app.get("/api/blog/posts", optionalAuth, async (req: AuthedRequest, res: Respons
       tag,
       query,
       editorialKind,
+      includeBody,
     });
 
     res.json({

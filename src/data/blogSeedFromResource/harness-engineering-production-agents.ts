@@ -13,7 +13,7 @@ export const HARNESS_ENGINEERING_AGENTS_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-14",
   readingMinutes: 18,
-  series: "本体与 Agent 工程系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.2 (2026-12-14)：补入 X 上 Google Cloud Tech 与 @LunarResearcher 两篇 Harness 长文：修理环熔断、按失败类别恢复，以及运行结束时的变更回执。",
     "v1.1 (2026-12-14)：结合课程 M4/M7/M8 与 KeyMaster / GEO / Case 07 实践重写，去除外部平台标记。",

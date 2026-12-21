@@ -13,7 +13,7 @@ export const AGENTS_MD_RULES_VS_SHARED_KNOWLEDGE_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-20",
   readingMinutes: 13,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.1 (2026-12-20)：补充 30 行精简 AGENTS.md 骨架模板与知识页 Frontmatter 过期巡检契约。",
     "v1.0 (2026-12-15)：首发。对照 X 上五层共享记忆：短 AGENTS.md、grep 友好目录、跨仓同一终点、按 docset ACL、owner/last_reviewed。",

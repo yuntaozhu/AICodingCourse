@@ -12,7 +12,7 @@
       "title": "中文工程表达净化与风格校验 Skill",
       "version": "1.0.0",
       "url": "/r/zh-writing-polish.json",
-      "fileCount": 3
+      "fileCount": 4
     },
     {
       "name": "rag-acl-prefilter-pack",
@@ -20,6 +20,27 @@
       "version": "1.0.0",
       "url": "/r/rag-acl-prefilter-pack.json",
       "fileCount": 2
+    },
+    {
+      "name": "agents-md-25-line-starter",
+      "title": "25 行仓级 AGENTS.md 与 CI 硬闸起步包",
+      "version": "1.0.0",
+      "url": "/r/agents-md-25-line-starter.json",
+      "fileCount": 1
+    },
+    {
+      "name": "agent-memory-write-gate-sql",
+      "title": "Agent 记忆写入门禁与激活视图 SQL 契约包",
+      "version": "1.0.0",
+      "url": "/r/agent-memory-write-gate-sql.json",
+      "fileCount": 1
+    },
+    {
+      "name": "karpathy-3layer-kb-starter",
+      "title": "Karpathy 三层第二大脑（raw/wiki/CLAUDE.md）包",
+      "version": "1.0.0",
+      "url": "/r/karpathy-3layer-kb-starter.json",
+      "fileCount": 1
     }
   ]
 }

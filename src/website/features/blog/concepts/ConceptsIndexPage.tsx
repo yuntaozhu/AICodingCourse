@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { BLOG_CONCEPTS } from "@/data/blogConcepts";
-import { getPublishedBlogPosts } from "@/data/blogPosts";
+import { getPublishedBlogSummaries } from "@/data/blogLoader";
 import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
 
 interface ConceptsIndexPageProps {
@@ -11,7 +11,7 @@ interface ConceptsIndexPageProps {
 /** 原创概念永久锚点页（/concepts 与 /concepts/:slug） */
 export default function ConceptsIndexPage({ conceptSlug }: ConceptsIndexPageProps) {
   const { navigatePage, openBlogPost } = useWebsiteActions();
-  const published = getPublishedBlogPosts();
+  const published = getPublishedBlogSummaries();
   const active = conceptSlug ? BLOG_CONCEPTS.find((c) => c.slug === conceptSlug) : null;
   const list = active ? [active] : BLOG_CONCEPTS;
 

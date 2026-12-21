@@ -13,7 +13,7 @@ export const ONTOLOGY_INTRO_FOR_AGENTS_POST: BlogPostRecord = {
   publishedAt: "2026-12-13",
   updatedAt: "2026-12-14",
   readingMinutes: 10,
-  series: "本体与 Agent 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.3 (2026-12-14)：补入 X 上的 SCHEMA 与别名表：先写节点类型，先消歧再画边；节点须两份独立来源才算核实。",
     "v1.2 (2026-12-14)：结合课程 M2 / M12 语义层设计与 GEO 企业系统实践，重写为主讲人第一人称视角。",

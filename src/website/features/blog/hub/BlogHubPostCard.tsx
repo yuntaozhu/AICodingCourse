@@ -89,6 +89,9 @@ export default function BlogHubPostCard({
               可挂载经验包
             </span>
           )}
+          <span className="rounded border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-violet-800">
+            共享知识 · 可导出 .md
+          </span>
         </div>
 
         {(post.status !== "published" || isLocalPreview) && (
@@ -136,6 +139,49 @@ export default function BlogHubPostCard({
         <p className="mt-3 text-[14px] leading-[1.7] text-slate-700">
           {post.geoDirectAnswer || post.summary}
         </p>
+
+        {/* 双列锚点微目录 */}
+        {(() => {
+          const anchors =
+            post.microAnchors && post.microAnchors.length > 0
+              ? post.microAnchors.slice(0, 4)
+              : post.bodyMarkdown
+                  .split("\n")
+                  .filter((line) => line.startsWith("## "))
+                  .slice(0, 4)
+                  .map((line, idx) => ({
+                    label: line.replace(/^##\s+/, "").replace(/[`*]/g, "").slice(0, 22),
+                    status: (idx === 0 ? "verified" : "emerging") as "verified" | "emerging",
+                  }));
+
+          if (anchors.length === 0) return null;
+          return (
+            <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+              <div className="mb-2 flex items-center justify-between text-[10px] font-mono text-slate-500">
+                <span>结构微目录</span>
+                <span>点击直达正文</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {anchors.map((anchor, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => onOpenBlogPost(post.slug, post.status !== "published")}
+                    className="flex items-center gap-2 rounded-lg border border-slate-200/70 bg-white px-2.5 py-1.5 text-left text-[11px] text-slate-700 hover:border-sky-300 hover:text-sky-700 transition-colors cursor-pointer"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                        anchor.status === "verified" ? "bg-emerald-500" : "bg-amber-500"
+                      }`}
+                      title={anchor.status === "verified" ? "已验证" : "新出现"}
+                    />
+                    <span className="truncate">{anchor.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="mt-6 border-t border-slate-200 pt-4">

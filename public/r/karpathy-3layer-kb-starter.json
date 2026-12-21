@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "karpathy-3layer-kb-starter",
+  "type": "registry:item",
+  "title": "Karpathy 三层第二大脑（raw/wiki/CLAUDE.md）包",
+  "description": "定义 raw 只读证据、wiki 可修订综合页与 CLAUDE.md 操作规约的三层目录契约，配合 kb-lint 健康度体检保持长期可维护。",
+  "version": "1.0.0",
+  "meta": {
+    "hosts": [
+      "Obsidian",
+      "Git",
+      "Antigravity",
+      "Claude Code"
+    ],
+    "nonGoals": [
+      "不在第一天盲目引入重型向量库或私有云同步服务",
+      "不允许 Agent 在未留出处的前提下静默改写 raw/ 原文"
+    ],
+    "fixtureCheck": {
+      "passed": 6,
+      "total": 6,
+      "summary": "三层导出幂等、断链扫描与孤岛检测 6/6 通过"
+    },
+    "linkedPostSlugs": [
+      "second-brain-markdown-git-china-course",
+      "durable-ai-kb-markdown-git",
+      "tiny-4b-big-harness-deep-research"
+    ]
+  },
+  "files": [
+    {
+      "path": "CLAUDE.kb.md",
+      "target": "CLAUDE.md",
+      "type": "registry:file",
+      "content": "# Knowledge Base Contract\n1. raw/ is read-only source evidence. Never overwrite it silently.\n2. wiki/ stores synthesized notes with YAML frontmatter and [[wikilinks]].\n3. Run kb-lint before finalizing edits to catch broken links or orphan pages.\n"
+    }
+  ]
+}

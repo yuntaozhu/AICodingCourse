@@ -13,7 +13,7 @@ export const HARNESS_ENGINEERING_NEXTJS_NESTJS_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-20",
   readingMinutes: 14,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.3 (2026-12-20)：嵌入六层 Harness 中文 SVG 架构图与交互式因果干预图。",
     "v1.2 (2026-12-14)：补入 X 上的仓库记忆：AGENTS.md 按重复错误逐条生长，会话开始读进度、结束写回，卡住就停。",

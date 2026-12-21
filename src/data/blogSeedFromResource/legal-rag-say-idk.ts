@@ -13,7 +13,7 @@ export const LEGAL_RAG_SAY_IDK_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-15",
   readingMinutes: 12,
-  series: "本体与 Agent 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.3 (2026-12-15)：主叙事改回哲学平台/GEO；土耳其语仓库明确标成对照实验；去掉「作者采用了」旁白；案例挂 philosophy-platform + geo。",
     "v1.2 (2026-12-14)：补入两条拒答纪律：检索片段白名单，以及判例是否存在必须由确定性查询裁决。",

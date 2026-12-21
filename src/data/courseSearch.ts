@@ -11,7 +11,7 @@ import {
   TEAM_KNOWLEDGE_BASE,
   type KnowledgeBaseTrack,
 } from "./teamKnowledgeBase.ts";
-import { getPublishedBlogPosts } from "./blogPosts.ts";
+import { getPublishedBlogSummaries } from "./blogLoader.ts";
 import type { PersonalVaultItem } from "./personalVaultStore.ts";
 import {
   RUNTIME_PIPELINE_STAGE_LABELS,
@@ -284,7 +284,7 @@ export function searchCourseWorkspace(
   }
 
   // 3b. Search Published Author Blog Articles / Videos / Q&As
-  for (const post of getPublishedBlogPosts()) {
+  for (const post of getPublishedBlogSummaries()) {
     const bodyFields = [post.subtitle, post.summary, post.tags.join(" "), post.bodyMarkdown.slice(0, 800)];
     const score = scoreMatch(
       post.title,

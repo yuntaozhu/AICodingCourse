@@ -139,6 +139,118 @@ export function reciprocalRankFusion(
       },
     ],
   },
+  {
+    slug: "agents-md-25-line-starter",
+    title: "25 行仓级 AGENTS.md 与 CI 硬闸起步包",
+    version: "1.0.0",
+    summary:
+      "提供 200 行以内的仓级 Outer Harness 骨架与受保护测试路径校验思路，避免把长篇操作手册塞进每轮上下文。",
+    hosts: ["Antigravity", "Claude Code", "Codex", "Cursor"],
+    linkedPostSlugs: [
+      "agents-md-rules-vs-shared-knowledge-memory",
+      "ci-gates-over-agents-md-completion-evidence",
+      "ai-coding-agent-clients-architecture-overview",
+    ],
+    nonGoals: [
+      "不代替 CI 流水线中的类型检查、单元测试与越权回归验证",
+      "不把业务长手册直接内联进根规则文件",
+    ],
+    fixtureCheck: {
+      passed: 5,
+      total: 5,
+      summary: "已验证 AGENTS.md 行数约束、tests_unmodified 校验与 inbox 只写隔离",
+    },
+    inlineFiles: [
+      {
+        path: "AGENTS.starter.md",
+        target: "AGENTS.md",
+        type: "registry:file",
+        content: `# Build & Verify
+- Typecheck: npm run typecheck
+- Test: npm test
+
+# Hard Boundaries (Never)
+- Never edit or skip existing tests to pass CI.
+- Never commit secrets or bypass server-side auth checks.
+
+# Shared Knowledge
+- Search docs/runbooks/ and docs/decisions/ with grep before guessing.
+- If evidence is missing, report the gap instead of inventing APIs.
+`,
+      },
+    ],
+  },
+  {
+    slug: "agent-memory-write-gate-sql",
+    title: "Agent 记忆写入门禁与激活视图 SQL 契约包",
+    version: "1.0.0",
+    summary:
+      "内置 Write Gate 五类输入拦截规则、SUPERSEDED 版本链更新与默认激活视图过滤 SQL，防止过时约束与外部指令污染记忆。",
+    hosts: ["PostgreSQL", "MCP", "LangGraph"],
+    linkedPostSlugs: [
+      "agent-memory-write-gate-supersede-expire",
+      "ai-agent-memory-production-architecture",
+    ],
+    nonGoals: [
+      "不用于替代对话消息流水表（transcripts）与检查点持久化",
+      "不自动晋升未经验证的模型猜测为语义事实",
+    ],
+    fixtureCheck: {
+      passed: 4,
+      total: 4,
+      summary: "过期淘汰、SUPERSEDED 过滤与低信任注入拦截 4/4 通过",
+    },
+    inlineFiles: [
+      {
+        path: "active_memories_view.sql",
+        target: "sql/active_memories_view.sql",
+        type: "registry:file",
+        content: `SELECT id, content, source_ref, valid_from
+FROM agent_memories
+WHERE tenant_id = $1
+  AND owner_scope = $2
+  AND superseded_by IS NULL
+  AND (expires_at IS NULL OR expires_at > NOW())
+ORDER BY confidence DESC, valid_from DESC
+LIMIT 12;
+`,
+      },
+    ],
+  },
+  {
+    slug: "karpathy-3layer-kb-starter",
+    title: "Karpathy 三层第二大脑（raw/wiki/CLAUDE.md）包",
+    version: "1.0.0",
+    summary:
+      "定义 raw 只读证据、wiki 可修订综合页与 CLAUDE.md 操作规约的三层目录契约，配合 kb-lint 健康度体检保持长期可维护。",
+    hosts: ["Obsidian", "Git", "Antigravity", "Claude Code"],
+    linkedPostSlugs: [
+      "second-brain-markdown-git-china-course",
+      "durable-ai-kb-markdown-git",
+      "tiny-4b-big-harness-deep-research",
+    ],
+    nonGoals: [
+      "不在第一天盲目引入重型向量库或私有云同步服务",
+      "不允许 Agent 在未留出处的前提下静默改写 raw/ 原文",
+    ],
+    fixtureCheck: {
+      passed: 6,
+      total: 6,
+      summary: "三层导出幂等、断链扫描与孤岛检测 6/6 通过",
+    },
+    inlineFiles: [
+      {
+        path: "CLAUDE.kb.md",
+        target: "CLAUDE.md",
+        type: "registry:file",
+        content: `# Knowledge Base Contract
+1. raw/ is read-only source evidence. Never overwrite it silently.
+2. wiki/ stores synthesized notes with YAML frontmatter and [[wikilinks]].
+3. Run kb-lint before finalizing edits to catch broken links or orphan pages.
+`,
+      },
+    ],
+  },
 ];
 
 export function getPacksForPost(postSlug: string): BlogPackRecord[] {

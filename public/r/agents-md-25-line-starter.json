@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agents-md-25-line-starter",
+  "type": "registry:item",
+  "title": "25 行仓级 AGENTS.md 与 CI 硬闸起步包",
+  "description": "提供 200 行以内的仓级 Outer Harness 骨架与受保护测试路径校验思路，避免把长篇操作手册塞进每轮上下文。",
+  "version": "1.0.0",
+  "meta": {
+    "hosts": [
+      "Antigravity",
+      "Claude Code",
+      "Codex",
+      "Cursor"
+    ],
+    "nonGoals": [
+      "不代替 CI 流水线中的类型检查、单元测试与越权回归验证",
+      "不把业务长手册直接内联进根规则文件"
+    ],
+    "fixtureCheck": {
+      "passed": 5,
+      "total": 5,
+      "summary": "已验证 AGENTS.md 行数约束、tests_unmodified 校验与 inbox 只写隔离"
+    },
+    "linkedPostSlugs": [
+      "agents-md-rules-vs-shared-knowledge-memory",
+      "ci-gates-over-agents-md-completion-evidence",
+      "ai-coding-agent-clients-architecture-overview"
+    ]
+  },
+  "files": [
+    {
+      "path": "AGENTS.starter.md",
+      "target": "AGENTS.md",
+      "type": "registry:file",
+      "content": "# Build & Verify\n- Typecheck: npm run typecheck\n- Test: npm test\n\n# Hard Boundaries (Never)\n- Never edit or skip existing tests to pass CI.\n- Never commit secrets or bypass server-side auth checks.\n\n# Shared Knowledge\n- Search docs/runbooks/ and docs/decisions/ with grep before guessing.\n- If evidence is missing, report the gap instead of inventing APIs.\n"
+    }
+  ]
+}

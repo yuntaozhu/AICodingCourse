@@ -13,7 +13,7 @@ export const TINY_4B_BIG_HARNESS_POST: BlogPostRecord = {
   publishedAt: "2026-12-20",
   updatedAt: "2026-12-20",
   readingMinutes: 16,
-  series: "本体与 Agent 工程系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.0 (2026-12-20)：基于 qwen-researcher 开源实验与课程 M8/M10/M12 控制面方法发布完整工程复盘。",
   ],

@@ -1,12 +1,254 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-sans: "Manrope", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Bebas Neue", "Bahnschrift", "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", "Manrope", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Space Mono", "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  --in-oklab: ;
+  --ce-lime: #bef264;
+  --ce-amber: #ff6b00;
+  --ce-cyan: #38bdf8;
+  --ce-obsidian: #050507;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  html,
   body {
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
+
+  :target {
+    scroll-margin-top: 5rem;
+  }
+}
+
+.liquid-glass-pill {
+  background: rgba(255, 255, 255, 0.048);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 30px -14px rgba(0, 0, 0, 0.7);
+}
+
+.liquid-glass-pill:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 海报级几何窄体标题与响应式平衡排版 */
+.ce-display-wordmark {
+  font-family: var(--font-display);
+  font-stretch: condensed;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  line-height: 0.92;
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    #ffffff 0%,
+    #f1f5f9 54%,
+    color-mix(in oklab, #bef264 42%, #cbd5e1) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ce-headline-balance {
+  text-wrap: balance;
+}
+
+.ce-body-pretty {
+  text-wrap: pretty;
+}
+
+/* 建筑感精密坐标暗格与浅色宣言纸格 */
+.ce-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.ce-architectural-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.ce-refrain-pill {
+  background: linear-gradient(
+    90deg var(--in-oklab),
+    rgba(190, 242, 100, 0.12) 0%,
+    rgba(56, 189, 248, 0.08) 55%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  border: 1px solid color-mix(in oklab, #bef264 34%, rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* 幕间哲学宣言横幅律动（无障碍自动降级） */
+@keyframes ce-marquee-slide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ce-marquee-track {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: ce-marquee-slide 34s linear infinite;
+}
+
+.ce-marquee-track:hover,
+.ce-marquee-track:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-marquee-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.5rem;
+  }
+
+  .ce-marquee-dup {
+    display: none;
+  }
+}
+
+/* 长文舒适阅读排版（68ch 黄金行宽 + 宽松行距） */
+.blog-reading-prose {
+  max-width: 68ch;
+  margin-inline: auto;
+  font-size: 1.035rem;
+  line-height: 1.85;
+}
+
+/* 黑曜石沉浸阅读模式覆写（覆盖内部浅色工具类） */
+.blog-obsidian-shell .bg-white,
+.blog-obsidian-shell .bg-slate-50,
+.blog-obsidian-shell .bg-slate-50\/70,
+.blog-obsidian-shell .bg-slate-50\/80,
+.blog-obsidian-shell .bg-sky-50\/70,
+.blog-obsidian-shell .bg-sky-50 {
+  background-color: #0b0d14 !important;
+}
+
+.blog-obsidian-shell .border-slate-200,
+.blog-obsidian-shell .border-slate-200\/80,
+.blog-obsidian-shell .border-sky-200 {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.blog-obsidian-shell .text-slate-950,
+.blog-obsidian-shell .text-slate-900,
+.blog-obsidian-shell .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+.blog-obsidian-shell .text-slate-700,
+.blog-obsidian-shell .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+.blog-obsidian-shell .text-slate-500,
+.blog-obsidian-shell .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+.blog-obsidian-shell .text-sky-800,
+.blog-obsidian-shell .text-sky-700 {
+  color: #38bdf8 !important;
+}
+
+.blog-obsidian-shell .text-emerald-800,
+.blog-obsidian-shell .text-emerald-700 {
+  color: #bef264 !important;
+}
+
+.blog-obsidian {
+  color: #e2e8f0;
+}
+
+.blog-obsidian h1,
+.blog-obsidian h2,
+.blog-obsidian h3,
+.blog-obsidian h4,
+.blog-obsidian strong {
+  color: #f8fafc !important;
+}
+
+.blog-obsidian p,
+.blog-obsidian li {
+  color: #cbd5e1 !important;
+}
+
+.blog-obsidian blockquote {
+  border-left-color: #bef264 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #e2e8f0 !important;
+}
+
+.blog-obsidian a {
+  color: #38bdf8 !important;
+}
+
+.blog-obsidian table th {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f8fafc !important;
+}
+
+.blog-obsidian table td,
+.blog-obsidian table th {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.blog-obsidian .bg-slate-100,
+.blog-obsidian .bg-amber-50\/40,
+.blog-obsidian .bg-emerald-50\/35 {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.blog-obsidian .border-amber-300,
+.blog-obsidian .border-emerald-300,
+.blog-obsidian .border-slate-100 {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.blog-obsidian .text-sky-900,
+.blog-obsidian .text-amber-800 {
+  color: #7dd3fc !important;
+}
+
+.blog-obsidian img[src$=".svg"] {
+  filter: brightness(0.92) contrast(1.03);
 }

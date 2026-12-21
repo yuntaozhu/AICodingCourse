@@ -13,7 +13,7 @@ export const FROM_RAG_TO_OAG_POST: BlogPostRecord = {
   publishedAt: "2026-12-13",
   updatedAt: "2026-12-15",
   readingMinutes: 11,
-  series: "本体与 Agent 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.4 (2026-12-15)：补入 X 上查询门禁两条：只用 schema 已有关系、不确定就拒答，接到 OAG 规范层。",
     "v1.3 (2026-12-14)：补入 X 上从切片检索走到上下文图的九步：先写下 RAG 答不出的多跳问题，单跳查询不必建图。",

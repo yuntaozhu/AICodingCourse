@@ -13,7 +13,7 @@ export const RESEARCH_EVIDENCE_LEDGER_CITATION_PASS_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-15",
   readingMinutes: 10,
-  series: "企业知识库与 GEO 工程",
+  series: "Agent 记忆与长程上下文",
   changelog: [
     "v1.0 (2026-12-15)：首发。对照 X 上证据账本与 citation pass，接到 GEO cite-or-refuse 与缺证据门禁。",
   ],

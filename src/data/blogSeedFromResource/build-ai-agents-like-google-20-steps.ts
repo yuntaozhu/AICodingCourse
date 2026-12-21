@@ -13,7 +13,7 @@ export const BUILD_AI_AGENTS_LIKE_GOOGLE_POST: BlogPostRecord = {
   publishedAt: "2026-12-18",
   updatedAt: "2026-12-18",
   readingMinutes: 14,
-  series: "本体与 Agent 工程系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.0 (2026-12-18)：结合 Google Cloud 架构中心三份官方指南（核心组件、设计模式、多 Agent 安全运行）、ADK 官方文档及课程 M1/M4/M7/M8 实战首发。",
   ],

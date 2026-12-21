@@ -13,7 +13,7 @@ export const CI_GATES_OVER_AGENTS_MD_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-20",
   readingMinutes: 13,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.1 (2026-12-20)：补充可直接放进 CI 的「受保护测试 + 禁区路径 + 最后改动后校验」门禁脚本示例。",
     "v1.0 (2026-12-15)：首发。对照 X 上 CI 硬闸与 Done/DOES NOT COUNT，接到 M1 边界与里程碑审校。",
@@ -24,6 +24,7 @@ export const CI_GATES_OVER_AGENTS_MD_POST: BlogPostRecord = {
   editorialKind: "empirical",
   maturityStage: "growing",
   sourceOrigin: "seed",
+  coverImageUrl: "/assets/blog/ci-gates-over-agents-md-zh.svg",
   evidenceChain: [
     {
       type: "repo",
@@ -133,6 +134,8 @@ flowchart LR
 接到 [[how-to-turn-an-idea-into-spec-before-asking-ai]] 的「3+1 样本集」与负向验收：越权 403、字段缺失 400，就是 DOES NOT COUNT 的可机检版。
 
 ## 四、课程落地：三层分工，而不是一份巨型说明书
+
+![把「完成」写进 CI：软规则地图 vs 不可绕过的硬闸](/assets/blog/ci-gates-over-agents-md-zh.svg)
 
 | 层 | 放什么 | 不放什么 |
 | :--- | :--- | :--- |

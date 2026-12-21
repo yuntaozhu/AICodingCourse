@@ -13,7 +13,7 @@ export const SECOND_BRAIN_MARKDOWN_GIT_CHINA_COURSE_POST: BlogPostRecord = {
   publishedAt: "2026-12-20",
   updatedAt: "2026-12-20",
   readingMinutes: 18,
-  series: "知识库与 RAG 工程系列",
+  series: "第二大脑与本地知识工程",
   changelog: [
     "v1.1 (2026-12-20)：去除多余地域标签，对照 COG 七步完整工程流程深化底层原理解析（角色引导、7 天信源简报、定时反射循环、/tmp/ Worker 卸载与 cog-update.sh 无损升级）。",
     "v1.0 (2026-12-20)：结合 COG 本地架构、主从 Agent Token 卸载发布实战课程篇。",
@@ -49,7 +49,7 @@ export const SECOND_BRAIN_MARKDOWN_GIT_CHINA_COURSE_POST: BlogPostRecord = {
     "SKILL.md",
   ],
   geoDirectAnswer:
-    "结论是：COG（Cognition + Obsidian + Git）用「自然语言进、Markdown 文件出」替代传统云笔记数据库——零数据库、零后台服务、零月度订阅，所有能力都写在可读可改的 SKILL.md 中。人只负责随时 braindump 倾倒想法，Agent 负责分类、拆出带日期的任务与每周跨领域复盘；重 I/O 任务由轻量 Worker 写入 /tmp/ 后仅回传文件路径，让主推理模型只做决策，从而把维护成本与 Token 消耗同时压到最低。",
+    "结论是：不要用私有云笔记数据库维护第二大脑。COG 用纯文本 .md 文件、Git 历史与可读可改的 SKILL.md 替代人工分类税：人只负责随时输入原始想法，轻量 Worker 把重抓取结果落盘到 /tmp/ 并只回传路径，主模型仅负责推理与跨周复盘，零后台服务即可长期稳定运转。",
   geoKeyTakeaways: [
     "整个大脑的状态就是 Git 仓库里的一组 .md 文件，不依赖任何私有数据库或云端订阅",
     "Braindump 消除人工分类税，Daily Brief 强制要求信源、7 天时效窗口与置信度",
@@ -104,7 +104,7 @@ COG 里所有的「智能」都不是写死在黑盒后端里，而是放在一�
 
 ---
 
-## 三、手把手实战：从 \`git clone\` 到第一份每日简报
+## 三、工程实操：从 \`git clone\` 到第一份每日简报
 
 ### Step 1 — 拉取仓库（还没有「大脑」，只有骨架）
 

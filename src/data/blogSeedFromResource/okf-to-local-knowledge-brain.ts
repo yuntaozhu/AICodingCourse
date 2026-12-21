@@ -13,7 +13,7 @@ export const OKF_TO_LOCAL_KNOWLEDGE_BRAIN_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-14",
   readingMinutes: 12,
-  series: "本体与 Agent 工程系列",
+  series: "第二大脑与本地知识工程",
   changelog: [
     "v1.2 (2026-12-14)：补入 X 上的三层记忆分工与本地只据上下文作答：内置记忆宜短，GBrain 管按需召回，Markdown 事实源人可读。",
     "v1.1 (2026-12-14)：结合课程 M2/M12 双层知识库实践重写，去除外部平台标记。",

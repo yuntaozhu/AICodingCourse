@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getPublishedBlogPosts, type BlogPostRecord } from "@/data/blogPosts";
+import { type BlogPostRecord } from "@/data/blogPosts";
+import { getPublishedBlogSummaries } from "@/data/blogLoader";
 import {
   deleteLocalPreviewBlogPost,
   loadLocalPreviewBlogPosts,
@@ -13,7 +14,9 @@ export function useBlogHubPosts({
   isStaff: boolean;
   includeDrafts: boolean;
 }) {
-  const [serverPosts, setServerPosts] = useState<BlogPostRecord[]>(() => getPublishedBlogPosts());
+  const [serverPosts, setServerPosts] = useState<BlogPostRecord[]>(() =>
+    getPublishedBlogSummaries()
+  );
   const [localPreviewPosts, setLocalPreviewPosts] = useState<BlogPostRecord[]>(() =>
     loadLocalPreviewBlogPosts()
   );

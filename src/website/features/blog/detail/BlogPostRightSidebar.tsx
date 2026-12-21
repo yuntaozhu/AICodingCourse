@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { BookOpen, ChevronDown, ChevronUp, Sparkles } from "lucide-react";
 import { matchConceptsForPost } from "@/data/blogConcepts";
-import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "@/data/blogPosts";
+import { AUTHOR_PROFILE_CONFIG } from "@/data/blogAuthorAndFeatured";
+import type { BlogPostRecord } from "@/data/blogPosts";
 import type { BlogSeoAuditReport } from "@/data/blogSeoAndImport";
 import type { ProjectIntakePrefillPayload } from "@/data/projectCustomStore";
 import { useModuleAccessGate } from "@/lib/useModuleAccessGate";
@@ -11,6 +12,7 @@ import type { WebsitePageRoute } from "@/website/shell/routeRegistry";
 interface BlogPostRightSidebarProps {
   post: BlogPostRecord;
   seoAudit: BlogSeoAuditReport | null;
+  isObsidian?: boolean;
   onStartCustomProject?: (prefill?: ProjectIntakePrefillPayload) => void;
   onNavigatePage: (page: WebsitePageRoute) => void;
   onEnterWorkspace: (moduleId?: string) => void;
@@ -20,6 +22,7 @@ interface BlogPostRightSidebarProps {
 export default function BlogPostRightSidebar({
   post,
   seoAudit,
+  isObsidian = false,
   onStartCustomProject,
   onNavigatePage,
   onEnterWorkspace,
@@ -41,40 +44,48 @@ export default function BlogPostRightSidebar({
     });
   };
 
+  const cardClass = isObsidian
+    ? "rounded-xl border border-white/12 bg-[#0B0D14] text-slate-200 shadow-sm"
+    : "rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm";
+
   return (
     <aside className="w-full space-y-3.5 lg:sticky lg:top-28 lg:max-w-[228px] lg:justify-self-end">
       {/* 主讲人卡片 */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-700">
+      <div className={`${cardClass} p-4`}>
+        <div className={`text-[11px] font-mono font-semibold uppercase tracking-wider ${isObsidian ? "text-[#bef264]" : "text-sky-700"}`}>
           主讲人专栏
         </div>
-        <div className="mt-1.5 text-sm font-bold leading-snug text-slate-900">
+        <div className={`mt-1.5 text-sm font-bold leading-snug ${isObsidian ? "text-white" : "text-slate-900"}`}>
           {AUTHOR_PROFILE_CONFIG.displayName}
         </div>
-        <div className="mt-0.5 text-[11px] font-medium text-slate-500">
+        <div className={`mt-0.5 text-[11px] font-medium ${isObsidian ? "text-slate-400" : "text-slate-500"}`}>
           {AUTHOR_PROFILE_CONFIG.roleTitle}
         </div>
         <div className="mt-2 flex flex-wrap gap-1">
           {["AI 知识库", "企业 AI / GEO 咨询", "数学建模"].map((badge) => (
             <span
               key={badge}
-              className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-800"
+              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                isObsidian
+                  ? "border-white/15 bg-white/[0.06] text-sky-300"
+                  : "border-sky-200 bg-sky-50 text-sky-800"
+              }`}
             >
               {badge}
             </span>
           ))}
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
+        <p className={`mt-2 text-[11px] leading-relaxed ${isObsidian ? "text-slate-300" : "text-slate-600"}`}>
           {AUTHOR_PROFILE_CONFIG.tagline}
         </p>
       </div>
 
       {/* 新增：本文核心概念（按需展开释义与边界） */}
       {matchedConcepts.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className={`${cardClass} p-3.5`}>
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-              <BookOpen className="h-3.5 w-3.5 text-sky-700" />
+            <span className={`flex items-center gap-1.5 text-xs font-semibold ${isObsidian ? "text-white" : "text-slate-900"}`}>
+              <BookOpen className={`h-3.5 w-3.5 ${isObsidian ? "text-[#bef264]" : "text-sky-700"}`} />
               本文核心概念
             </span>
             <button
@@ -106,9 +117,15 @@ export default function BlogPostRightSidebar({
                     )}
                   </button>
                   {isOpen && (
-                    <div className="mt-1.5 space-y-1 border-t border-slate-200/80 pt-1.5 text-[11px] leading-relaxed text-slate-600">
-                      <p>{c.summary}</p>
-                      <p className="text-[10px] text-amber-800">边界：{c.boundary}</p>
+                    <div className="mt-1.5 space-y-1.5 border-t border-slate-200/80 pt-1.5 text-[11px] leading-relaxed text-slate-600">
+                      <p>
+                        <span className="font-semibold text-emerald-800">支持依据：</span>
+                        {c.summary}
+                      </p>
+                      <p className="text-[10px] text-amber-800">
+                        <span className="font-semibold">反方边界：</span>
+                        {c.boundary}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -184,6 +201,36 @@ export default function BlogPostRightSidebar({
             咨询内训
           </button>
         </div>
+      </div>
+
+      {/* 真实付费课目录剧透 + 诚实微文案 */}
+      <div className={`${cardClass} p-3.5 space-y-2.5`}>
+        <div className="flex items-center justify-between gap-2">
+          <span className={`text-xs font-semibold ${isObsidian ? "text-white" : "text-slate-900"}`}>系统课完整目录</span>
+          <span className={`rounded px-1.5 py-0.5 text-[10px] font-mono ${isObsidian ? "bg-[#bef264]/15 text-[#bef264]" : "bg-emerald-50 text-emerald-800"}`}>
+            腾讯会议直播带练
+          </span>
+        </div>
+        <ul className={`space-y-1 text-[11px] ${isObsidian ? "text-slate-300" : "text-slate-700"}`}>
+          <li>· M1–M3：控制面与规格边界</li>
+          <li>· M4–M7：Karpathy 三层知识库</li>
+          <li>· M8–M11：数理建模与全栈交付</li>
+          <li>· M12–M14：GEO 合规与工程验收</li>
+        </ul>
+        <p className={`text-[10px] leading-relaxed ${isObsidian ? "text-slate-400" : "text-slate-500"}`}>
+          目录与直播安排真实透明；解锁后可进入全部沙盒与腾讯会议直播带练。
+        </p>
+        <button
+          type="button"
+          onClick={() => onNavigatePage("courses")}
+          className={`w-full rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer ${
+            isObsidian
+              ? "border-white/15 bg-white/[0.06] text-[#bef264] hover:bg-white/[0.12]"
+              : "border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100"
+          }`}
+        >
+          查看完整课程与定价 →
+        </button>
       </div>
 
       {/* 弱化后的极简 SEO / GEO 状态条 */}

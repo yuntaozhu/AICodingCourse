@@ -13,7 +13,7 @@ export const ENTERPRISE_KL_OPERATING_STRUCTURE_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-15",
   readingMinutes: 14,
-  series: "本体与 Agent 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.3 (2026-12-15)：补入 X 上共享企业本体：同一客户 ID 多义、权限与能力写进语义层，接到 Role 节点。",
     "v1.2 (2026-12-14)：补入 X 上的命名岗位合同：每个角色写清拥有、接收、产出、可决、升级与完成标准，否则只有聊天名单没有组织图。",

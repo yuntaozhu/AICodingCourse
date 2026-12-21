@@ -13,7 +13,7 @@ export const GREEN_CI_WEAK_AGENT_MAINTAINABILITY_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-20",
   readingMinutes: 12,
-  series: "Coding Everything 控制面方法论",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.2 (2026-12-20)：补充三种「测试全绿但仍打回」的典型半成品拆改模式与 M6 审稿清单。",
     "v1.1 (2026-12-15)：首模块改挂 M6；案例只保留 ai-squash-coach；外部基准收成对照。",

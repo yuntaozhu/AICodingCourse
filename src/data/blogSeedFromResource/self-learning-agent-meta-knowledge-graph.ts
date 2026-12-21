@@ -13,7 +13,7 @@ export const SELF_LEARNING_AGENT_MKG_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-14",
   readingMinutes: 17,
-  series: "本体与 Agent 工程系列",
+  series: "Agent 记忆与长程上下文",
   changelog: [
     "v1.1 (2026-12-14)：补入 X 上的会话钩子与学习提案：SessionStart 注入教训，Stop 拦住未过检；晋升先写提案等人点头。",
     "v1.0 (2026-12-14)：整合元知识图谱定义、自学习架构（Part 1A）、Hooks/Tools 接线（Part 1B）与课程 M2/M4/M8/M12 实战经验首发。",

@@ -1,22 +1,30 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
+  CheckCircle2,
   Download,
   FileUp,
+  Layers,
+  LayoutGrid,
   Rss,
   Search,
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
-import {
-  AUTHOR_PROFILE_CONFIG,
-  type BlogContentType,
-  type BlogEditorialKind,
-  type BlogPostRecord,
+import { AUTHOR_PROFILE_CONFIG } from "@/data/blogAuthorAndFeatured";
+import type {
+  BlogContentType,
+  BlogEditorialKind,
+  BlogPostRecord,
 } from "@/data/blogPosts";
-import { downloadBlogSubscribersCsvApi, upsertBlogPostApi } from "@/lib/apiClient";
+import {
+  downloadBlogSubscribersCsvApi,
+  fetchBlogPostsApi,
+  upsertBlogPostApi,
+} from "@/lib/apiClient";
 import BlogSubscribeCard from "@/website/features/blog/BlogSubscribeCard";
 import BlogFeaturedLeadCard from "@/website/features/blog/hub/BlogFeaturedLeadCard";
+import BlogQuickSearchModal from "@/website/features/blog/detail/BlogQuickSearchModal";
 import BlogImportStudioModal from "@/website/features/blog/import-studio/BlogImportStudioModal";
 import BlogHubPostCard from "@/website/features/blog/hub/BlogHubPostCard";
 import { useBlogHubPosts } from "@/website/features/blog/hub/useBlogHubPosts";
@@ -52,6 +60,29 @@ export default function BlogHubPage() {
   const [studioOpen, setStudioOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPostRecord | null>(null);
   const [showAllTags, setShowAllTags] = useState(false);
+  const [viewMode, setViewMode] = useState<"feed" | "paths">("feed");
+  const [visibleCount, setVisibleCount] = useState(12);
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+
+  const readSlugs = useMemo(() => {
+    try {
+      const raw = window.localStorage.getItem("cc_blog_read_slugs");
+      return new Set<string>(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      return new Set<string>();
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setQuickSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const {
     posts,
@@ -253,6 +284,17 @@ export default function BlogHubPage() {
 
   const featuredPost = isDefaultUnfiltered ? filteredPosts[0] : null;
   const gridPosts = featuredPost ? filteredPosts.slice(1) : filteredPosts;
+  const paginatedGridPosts = gridPosts.slice(0, visibleCount);
+  const seriesGroups = useMemo(() => {
+    const map = new Map<string, BlogPostRecord[]>();
+    for (const p of filteredPosts) {
+      const key = p.series?.trim() || "专栏精选";
+      const arr = map.get(key) ?? [];
+      arr.push(p);
+      map.set(key, arr);
+    }
+    return Array.from(map.entries());
+  }, [filteredPosts]);
 
   const handleOpenCreateOrImport = (targetPost?: BlogPostRecord | null) => {
     setEditingPost(targetPost ?? null);
@@ -287,11 +329,26 @@ export default function BlogHubPage() {
     refreshPosts();
   };
 
-  const handleExportBlogBundleJson = () => {
+  const handleExportBlogBundleJson = async () => {
+    let exportPosts = filteredPosts;
+    try {
+      const res = await fetchBlogPostsApi({
+        includeDrafts: isStaff && includeDrafts,
+        includeBody: true,
+      });
+      if (Array.isArray(res.posts) && res.posts.length > 0) {
+        const visibleSet = new Set(filteredPosts.map((p) => p.slug));
+        exportPosts = res.posts.filter((p) => visibleSet.has(p.slug));
+      }
+    } catch {
+      const { BLOG_POSTS } = await import("@/data/blogPosts");
+      const visibleSet = new Set(filteredPosts.map((p) => p.slug));
+      exportPosts = BLOG_POSTS.filter((p) => visibleSet.has(p.slug));
+    }
     const payload = {
       exportedAt: new Date().toISOString(),
       author: AUTHOR_PROFILE_CONFIG.displayName,
-      posts: filteredPosts,
+      posts: exportPosts,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json;charset=utf-8",
@@ -312,22 +369,23 @@ export default function BlogHubPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
-      <main className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 sm:pt-12">
-        {/* Editorial Masthead */}
-        <header className="border-b border-slate-200 pb-7">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div className="min-h-screen bg-[#FAF9F6] text-slate-900">
+      {/* Phase 1 同源黑曜石专栏宣言头 */}
+      <header className="bg-[#050507] text-white border-b border-white/10">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <div className="text-xs font-mono font-semibold uppercase tracking-[0.18em] text-sky-700">
-                Coding Everything · AI Knowledge Sharing
+              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#bef264]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff6b00]" />
+                <span>Coding Everything · AI Knowledge Sharing</span>
               </div>
-              <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 公开分享：可带走的 AI 知识
               </h1>
-              <p className="mt-2.5 max-w-[66ch] text-[15px] sm:text-base leading-[1.75] text-slate-600">
+              <p className="mt-3 max-w-[66ch] text-[15px] sm:text-base leading-[1.8] text-white/70">
                 把 Agent、知识库、评测与工程边界写成可读的公开笔记。读到有用的方法，可存进「我的知识库」；也可订阅更新，按自己的节奏继续读。
               </p>
-              <p className="mt-2 text-xs text-slate-500 font-medium">
+              <p className="mt-2.5 text-xs text-white/45 font-mono">
                 {AUTHOR_PROFILE_CONFIG.displayName} · {AUTHOR_PROFILE_CONFIG.roleTitle}
               </p>
             </div>
@@ -336,21 +394,21 @@ export default function BlogHubPage() {
               <button
                 type="button"
                 onClick={() => navigatePage("packs")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+                className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white/90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 可挂载经验包
               </button>
               <button
                 type="button"
                 onClick={() => navigatePage("concepts")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+                className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white/90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 概念词库
               </button>
               <button
                 type="button"
                 onClick={() => enterPersonalVault()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sky-800 whitespace-nowrap shrink-0 cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-[#bef264] whitespace-nowrap shrink-0 cursor-pointer shadow-sm"
               >
                 <Bookmark className="h-3.5 w-3.5" />
                 打开我的知识库
@@ -365,7 +423,7 @@ export default function BlogHubPage() {
                   }
                   window.open("/rss.xml", "_blank", "noopener,noreferrer");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 whitespace-nowrap shrink-0 cursor-pointer"
+                className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-[#bef264] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Rss className="h-3.5 w-3.5" />
                 订阅专栏更新
@@ -395,8 +453,40 @@ export default function BlogHubPage() {
               )}
             </div>
           </div>
-        </header>
 
+          {/* 与读者共享的知识循环 */}
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-white/10 pt-6">
+            {[
+              {
+                step: "01 · 公开共享",
+                title: `已开放 ${posts.length} 篇工程长文与实证笔记`,
+                desc: "不设试读门槛，支持 .md 原文、JSON Feed 与 RSS 自由订阅。",
+              },
+              {
+                step: "02 · 存入外脑",
+                title: "一键存进你的「我的知识库」",
+                desc: "读到有启发的方法，直接收录并附带只读来源快照，再补充你的个人批注。",
+              },
+              {
+                step: "03 · 二次生长",
+                title: "导出为 Obsidian 或 CLAUDE.md",
+                desc: "把共享知识转化为你自己的项目规则与双链笔记，在本地持续复用。",
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="rounded-2xl border border-white/12 bg-white/[0.04] p-4 space-y-1"
+              >
+                <div className="text-[10px] font-mono text-[#bef264]">{item.step}</div>
+                <div className="text-xs font-semibold text-white">{item.title}</div>
+                <p className="text-[11px] text-white/60 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6">
         {/* Featured Lead Monograph Split */}
         {featuredPost && (
           <BlogFeaturedLeadCard
@@ -507,11 +597,50 @@ export default function BlogHubPage() {
           </div>
         )}
 
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode("feed")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                viewMode === "feed"
+                  ? "bg-sky-700 text-white"
+                  : "text-slate-600 hover:text-slate-950"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              全部文章流（{filteredPosts.length}）
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("paths")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                viewMode === "paths"
+                  ? "bg-sky-700 text-white"
+                  : "text-slate-600 hover:text-slate-950"
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              专题学习路线（{seriesGroups.length}）
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setQuickSearchOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono text-slate-700 hover:border-sky-400 cursor-pointer"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>全局快速检索 ⌘K</span>
+          </button>
+        </div>
+
+        <BlogQuickSearchModal open={quickSearchOpen} onClose={() => setQuickSearchOpen(false)} />
+
         <div className="mt-6">
           <BlogSubscribeCard compact />
         </div>
 
-        {/* Feed Grid */}
+        {/* Feed Grid / Learning Paths */}
         {actionError && (
           <div className="mt-6 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
             <span>{actionError}</span>
@@ -524,21 +653,83 @@ export default function BlogHubPage() {
             </button>
           </div>
         )}
-        <section className="deferred-section mt-8 grid gap-6 md:grid-cols-2">
-          {gridPosts.map((post) => (
-            <BlogHubPostCard
-              key={post.slug}
-              post={post}
-              isStaff={isStaff}
-              isLocalPreview={isLocalPreviewPost(post.slug)}
-              onOpenBlogPost={onOpenBlogPost}
-              onEditPost={handleOpenCreateOrImport}
-              onDeletePost={(target) => void handleDeletePost(target)}
-              onEnterWorkspace={onEnterWorkspace}
-              onPromoteToEvergreen={(target) => void handlePromoteToEvergreen(target)}
-            />
-          ))}
-        </section>
+        {viewMode === "paths" ? (
+          <section className="mt-8 space-y-6">
+            {seriesGroups.map(([seriesName, items]) => {
+              const readCount = items.filter((p) => readSlugs.has(p.slug)).length;
+              return (
+                <div
+                  key={seriesName}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 className="text-base font-bold text-slate-900">{seriesName}</h2>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-mono text-slate-600">
+                      共 {items.length} 篇 · 已读 {readCount} 篇
+                    </span>
+                  </div>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {items.map((item, idx) => {
+                      const isRead = readSlugs.has(item.slug);
+                      return (
+                        <button
+                          key={item.slug}
+                          type="button"
+                          onClick={() => onOpenBlogPost(item.slug, false)}
+                          className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-left transition hover:border-sky-300 hover:bg-sky-50/50 cursor-pointer"
+                        >
+                          <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-100 font-mono text-xs font-bold text-sky-800">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                              <span className="truncate">{item.title}</span>
+                              {isRead && (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                              )}
+                            </div>
+                            <div className="mt-1 line-clamp-2 text-xs text-slate-600">
+                              {item.geoDirectAnswer || item.summary}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        ) : (
+          <>
+            <section className="deferred-section mt-8 grid gap-6 md:grid-cols-2">
+              {paginatedGridPosts.map((post) => (
+                <BlogHubPostCard
+                  key={post.slug}
+                  post={post}
+                  isStaff={isStaff}
+                  isLocalPreview={isLocalPreviewPost(post.slug)}
+                  onOpenBlogPost={onOpenBlogPost}
+                  onEditPost={handleOpenCreateOrImport}
+                  onDeletePost={(target) => void handleDeletePost(target)}
+                  onEnterWorkspace={onEnterWorkspace}
+                  onPromoteToEvergreen={(target) => void handlePromoteToEvergreen(target)}
+                />
+              ))}
+            </section>
+            {gridPosts.length > paginatedGridPosts.length && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((c) => c + 12)}
+                  className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 shadow-xs transition hover:border-sky-400 hover:text-sky-800 cursor-pointer"
+                >
+                  加载更多文章（剩余 {gridPosts.length - paginatedGridPosts.length} 篇）
+                </button>
+              </div>
+            )}
+          </>
+        )}
 
         {!loading && filteredPosts.length === 0 && (
           <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-10 text-center">

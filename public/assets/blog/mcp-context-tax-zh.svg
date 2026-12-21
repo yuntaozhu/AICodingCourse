@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="100%" role="img" aria-label="MCP 工具描述税与按需懒加载对比图">
+  <rect width="920" height="380" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">MCP 工具描述税：全量注入 vs 按需检索懒加载</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">把「目录可发现」和「每轮可见 Schema」拆开，才能在提示词读入前守住上下文预算</text>
+
+  <rect x="28" y="82" width="416" height="222" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="236" y="108" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#9f1239">全量注入（100+ 工具直接塞进每轮窗口）</text>
+  <rect x="48" y="128" width="376" height="58" rx="8" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="236" y="152" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#be123c">用户还没提问，先烧 50k–70k Token</text>
+  <text x="236" y="172" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#64748b">10 轮对话重传 10 次，仅说明书就超过 500k Token</text>
+  <rect x="48" y="200" width="376" height="84" rx="8" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="236" y="226" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#9f1239">三类典型故障</text>
+  <text x="236" y="248" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#881337">1. 同名工具互抢触发选错</text>
+  <text x="236" y="268" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#881337">2. 描述过长被客户端截断，副作用提示丢失</text>
+
+  <rect x="476" y="82" width="416" height="222" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="684" y="108" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#065f46">降税三招（Tool Search + 精简 + Code Mode）</text>
+  <rect x="496" y="128" width="376" height="58" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="684" y="152" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#047857">1. 先搜目录再按需加载 3–5 个 Schema</text>
+  <text x="684" y="172" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">单工具描述压到 30–40 Token：对象 + 必填 + 副作用前置</text>
+  <rect x="496" y="200" width="376" height="84" rx="8" fill="#d1fae5" stroke="#34d399"/>
+  <text x="684" y="226" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#065f46">2. 字段裁剪与大结果落盘</text>
+  <text x="684" y="248" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#064e3b">Trimming 丢弃无用响应体；Code Mode 写盘后按需读</text>
+  <text x="684" y="268" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#064e3b">readOnlyHint 仅作声明，沙盒与网络策略负责硬隔离</text>
+
+  <rect x="28" y="322" width="864" height="40" rx="10" fill="#0f172a"/>
+  <text x="460" y="347" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">控制准则：每轮可见工具数与描述长度必须进预算审计，而不是接完 MCP 就全量暴露</text>
+</svg>

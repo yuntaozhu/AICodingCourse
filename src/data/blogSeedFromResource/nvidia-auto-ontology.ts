@@ -13,7 +13,7 @@ export const NVIDIA_AUTO_ONTOLOGY_POST: BlogPostRecord = {
   publishedAt: "2026-12-13",
   updatedAt: "2026-12-14",
   readingMinutes: 16,
-  series: "本体与 Agent 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.3 (2026-12-14)：补入 X 上的 Data Agent 评测与指标作者权：脏仓里先败在规划，口径定义写在循环够不着的地方；查询不得发明 schema 外的关系。",
     "v1.2 (2026-12-14)：融入课程 M2 / M4 / M13-Eng 与 GEO 企业口径治理实战经验，重写为主讲人视角。",

@@ -326,9 +326,81 @@ export function buildJsonFeed(baseUrl: string, posts: BlogPostRecord[]) {
   };
 }
 
+function preprocessInteractiveFencesForStatic(
+  markdown: string,
+  target: "html" | "markdown"
+): string {
+  return markdown.replace(
+    /```(depth-lens|explorable-causal|mermaid)\r?\n([\s\S]*?)```/g,
+    (full, lang: string, rawBody: string) => {
+      const body = rawBody.trim();
+      if (lang === "depth-lens") {
+        const axiom = /:::axiom\s*([\s\S]*?)(?=:::(?:mechanism|evidence)|$)/.exec(body)?.[1]?.trim();
+        const mechanism = /:::mechanism\s*([\s\S]*?)(?=:::evidence|$)/.exec(body)?.[1]?.trim();
+        const evidence = /:::evidence\s*([\s\S]*?)$/.exec(body)?.[1]?.trim();
+        const lines = [
+          axiom ? `- **核心公理**：${axiom.replace(/\s+/g, " ")}` : "",
+          mechanism ? `- **运行机制**：${mechanism.replace(/\s+/g, " ")}` : "",
+          evidence ? `- **实证依据**：${evidence.replace(/\s+/g, " ")}` : "",
+        ].filter(Boolean);
+        return lines.length ? lines.join("\n") : full;
+      }
+
+      if (lang === "explorable-causal") {
+        try {
+          const parsed = JSON.parse(body) as {
+            nodes?: Array<{ id: string; label: string }>;
+            edges?: Array<{ from: string; to: string }>;
+          };
+          const labelById = new Map((parsed.nodes || []).map((n) => [n.id, n.label]));
+          const steps = (parsed.edges || []).map(
+            (e) => `- **因果路径**：${labelById.get(e.from) || e.from} → ${labelById.get(e.to) || e.to}`
+          );
+          return steps.length ? steps.join("\n") : full;
+        } catch {
+          return full;
+        }
+      }
+
+      if (lang === "mermaid" && target === "html") {
+        const lines = body
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("%%") && !/^(?:flowchart|graph)\s+/i.test(l));
+        const nodeLabels = new Map<string, string>();
+        const edges: string[] = [];
+        const regNode = (tok: string): string => {
+          const clean = tok.trim();
+          const m = /^([A-Za-z0-9_-]+)\s*(?:\["([^"]+)"\]|\[([^\]]+)\]|\(([^)]+)\)|\{([^}]+)\})?$/.exec(clean);
+          if (!m) return clean;
+          const id = m[1];
+          const lbl = (m[2] || m[3] || m[4] || m[5] || id).trim();
+          if (!nodeLabels.has(id) || lbl !== id) nodeLabels.set(id, lbl);
+          return id;
+        };
+        for (const l of lines) {
+          const em = /^(.+?)\s*(?:-->|-.->|==>)\s*(?:\|([^|]+)\|\s*)?(.+)$/.exec(l);
+          if (em) {
+            const fromId = regNode(em[1]);
+            const toId = regNode(em[3]);
+            const cond = em[2] ? `（${em[2].trim()}）` : "";
+            edges.push(`${nodeLabels.get(fromId) || fromId} →${cond} ${nodeLabels.get(toId) || toId}`);
+          } else {
+            regNode(l);
+          }
+        }
+        return edges.length ? edges.map((e, i) => `${i + 1}. ${e}`).join("\n") : full;
+      }
+
+      return full;
+    }
+  );
+}
+
 /** Minimal safe Markdown → HTML for AX / bot readers (no JS, no raw HTML passthrough). */
 export function markdownToSafeHtml(markdown: string): string {
-  const escaped = escapeXml(markdown);
+  const normalized = preprocessInteractiveFencesForStatic(markdown, "html");
+  const escaped = escapeXml(normalized);
   const lines = escaped.split(/\r?\n/);
   const out: string[] = [];
   let inCode = false;
@@ -486,7 +558,7 @@ export function buildBlogPostServerHtml(baseUrl: string, rawPost: BlogPostRecord
     ? /^https?:\/\//i.test(rawCover)
       ? rawCover
       : `${cleanBase}${rawCover.startsWith("/") ? "" : "/"}${rawCover}`
-    : `${cleanBase}/assets/og-cover.png`;
+    : `${cleanBase}/api/blog/og/${encodeURIComponent(post.slug)}.svg`;
   const snapshot = tryExplorableSnapshotMarkdown(post.explorableModelId);
   const evidenceHtml = (post.evidenceChain || [])
     .map(
@@ -604,6 +676,7 @@ export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostReco
   const cleanBase = baseUrl.replace(/\/+$/, "");
   const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(post.slug)}`;
   const snapshot = tryExplorableSnapshotMarkdown(post.explorableModelId);
+  const cleanBody = preprocessInteractiveFencesForStatic(post.bodyMarkdown || "", "markdown");
   const evidence = (post.evidenceChain || [])
     .map(
       (e) =>
@@ -628,7 +701,7 @@ export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostReco
     "",
     post.geoDirectAnswer || post.summary,
     "",
-    post.bodyMarkdown,
+    cleanBody,
     "",
     snapshot ? `## 可探索模型 · 默认参数结论\n\n${snapshot}\n` : "",
     evidence ? `## 作者在场 · 证据链\n\n${evidence}\n` : "",
@@ -638,5 +711,40 @@ export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostReco
     "",
   ]
     .filter((line) => line !== undefined)
+    .join("\n");
+}
+
+/** 自动生成 1200×630 专栏社交分享 SVG 封面（用于缺省 coverImageUrl 的文章） */
+export function buildBlogOgSvg(rawPost: BlogPostRecord): string {
+  const post = autoEnrichPostSeoAndGeo(rawPost);
+  const series = escapeXml(post.series || "Coding Everything 公开专栏");
+  const title = (post.title || "").trim();
+  const mid = title.length > 22 ? Math.min(22, title.length) : title.length;
+  const line1 = escapeXml(title.slice(0, mid));
+  const line2 = title.length > mid ? escapeXml(title.slice(mid, mid + 24) + (title.length > mid + 24 ? "…" : "")) : "";
+  const summary = escapeXml((post.geoDirectAnswer || post.summary || "").slice(0, 58) + "…");
+  const tags = (post.tags || []).slice(0, 3).map((t) => escapeXml(t));
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">`,
+    `  <rect width="1200" height="630" fill="#0f172a"/>`,
+    `  <rect x="44" y="44" width="1112" height="542" rx="24" fill="#1e293b" stroke="#334155" stroke-width="2"/>`,
+    `  <rect x="84" y="88" width="${Math.max(180, series.length * 16 + 44)}" height="40" rx="20" fill="#0284c7"/>`,
+    `  <text x="106" y="114" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600" fill="#ffffff">${series}</text>`,
+    `  <text x="84" y="210" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="44" font-weight="700" fill="#f8fafc">${line1}</text>`,
+    line2
+      ? `  <text x="84" y="272" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="44" font-weight="700" fill="#f8fafc">${line2}</text>`
+      : "",
+    `  <text x="84" y="${line2 ? 344 : 292}" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="24" fill="#cbd5e1">${summary}</text>`,
+    tags
+      .map(
+        (tag, i) =>
+          `  <rect x="${84 + i * 210}" y="438" width="190" height="42" rx="10" fill="#0f172a" stroke="#475569"/>\n  <text x="${179 + i * 210}" y="465" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#38bdf8">${tag}</text>`
+      )
+      .join("\n"),
+    `  <text x="84" y="542" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="600" fill="#94a3b8">${escapeXml(AUTHOR_PROFILE_CONFIG.displayName)} · ${post.readingMinutes} 分钟精读 · ${escapeXml(post.version)}</text>`,
+    `</svg>`,
+  ]
+    .filter(Boolean)
     .join("\n");
 }

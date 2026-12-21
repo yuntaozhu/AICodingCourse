@@ -1,4 +1,4 @@
-import { BLOG_POSTS } from "./blogPosts.ts";
+import { getBlogSummaryBySlug } from "./blogLoader.ts";
 import { COURSE_WORKSPACE_STORAGE_KEY, type CustomKnowledgeDraft } from "./courseWorkspaceStore.ts";
 import { RUNTIME_WORKSHOP_KNOWLEDGE_BASE } from "./runtimeKnowledgeBase.ts";
 import { TEAM_KNOWLEDGE_BASE } from "./teamKnowledgeBase.ts";
@@ -86,7 +86,7 @@ export function extractWikilinks(text: string): string[] {
   const regex = /\[\[([^[\]\n]{1,64})\]\]/g;
   let match: RegExpExecArray | null = regex.exec(text);
   while (match) {
-    const cleaned = match[1].trim();
+    const cleaned = match[1].split("|")[0].trim();
     if (cleaned) matches.add(cleaned);
     match = regex.exec(text);
   }
@@ -119,12 +119,12 @@ export function resolveLatestSourceInfo(
   if (!sourceId) return null;
 
   if (sourceType === "blog") {
-    const post = BLOG_POSTS.find((p) => p.slug === sourceId && p.status === "published");
+    const post = getBlogSummaryBySlug(sourceId);
     if (!post) return null;
     return {
       version: post.version,
       title: post.title,
-      snapshot: `${post.summary}\n\n${post.bodyMarkdown.slice(0, 700)}`,
+      snapshot: `${post.summary}\n\n${post.geoDirectAnswer || ""}`.trim(),
       url: `/blog/${post.slug}`,
       changelog: post.changelog,
     };

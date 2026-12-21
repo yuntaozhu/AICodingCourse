@@ -13,7 +13,7 @@ export const AI_CODING_TOOLS_WORKFLOWS_2027_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-15",
   readingMinutes: 12,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.4 (2026-12-15)：补入 Google Cloud Tech 在 X 上的三份 Markdown 分工：AGENTS.md / DESIGN.md / SKILL.md，接到三件套起步。",
     "v1.3 (2026-12-14)：补入 Google Cloud Tech 在 X 上的编码修理环：测试日志回喂、轮次熔断，以及沙盒内 allow_all 不能当成仓库权限。",

@@ -13,7 +13,7 @@ export const ENTERPRISE_RAG_INGESTION_RETRIEVAL_POST: BlogPostRecord = {
   publishedAt: "2026-12-18",
   updatedAt: "2026-12-19",
   readingMinutes: 18,
-  series: "知识库与 RAG 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.2 (2026-12-19)：补充翻车对照表、content_hash 与 acl_hash 双指纹更新、在线延迟预算账本，并接入概念词库锚点。",
     "v1.1 (2026-12-18)：升级更易懂的主标题，嵌入中英文完整架构蓝图（1/3 摄取与索引、2/3 混合检索与有据生成）并补充对照解释。",

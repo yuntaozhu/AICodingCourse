@@ -13,7 +13,7 @@ export const CHOOSE_RIGHT_LLM_FOR_AGENT_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-20",
   readingMinutes: 13,
-  series: "本体与 Agent 工程系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.4 (2026-12-20)：嵌入八步模型选型 SVG 决策图与 pass^k 三层深度视图。",
     "v1.3 (2026-12-15)：补入 X 上评测工程长文：轨迹与成本、评测打分器自测、故意注入故障，接到 pass^k 与硬门禁。",

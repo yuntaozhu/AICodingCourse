@@ -10,7 +10,7 @@ export const AGENT_DESIGN_PATTERNS_POST: BlogPostRecord = {
   status: "published",
   editorialKind: "curated_til",
   maturityStage: "growing",
-  series: "本体与 Agent 工程系列",
+  series: "Agent Harness 与工程门禁",
   version: "v1.2",
   publishedAt: "2026-12-13",
   updatedAt: "2026-12-14",

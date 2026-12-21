@@ -13,7 +13,7 @@ export const CONSULTING_GRADE_AI_KB_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-15",
   readingMinutes: 12,
-  series: "本体与 Agent 工程系列",
+  series: "第二大脑与本地知识工程",
   changelog: [
     "v1.3 (2026-12-15)：补入 X 上「Wiki 正在变成代码库」：Agent 流量与结构化文档 64% 更准、约一半 token。",
     "v1.2 (2026-12-14)：补入 X 上的编译器心智：检索每次重推，预编译 Wiki 一次写透；坏源会先摸到十几页再被发现。",

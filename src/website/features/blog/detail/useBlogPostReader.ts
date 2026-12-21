@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import type { BlogPostRecord } from "@/data/blogPosts";
 import {
-  BLOG_POSTS,
-  getBlogPostBySlug,
-  type BlogPostRecord,
-} from "@/data/blogPosts";
+  getBlogSummaryBySlug,
+  getPrecomputedBlogBacklinks,
+  getPublishedBlogSummaries,
+  loadBlogPostBySlug,
+} from "@/data/blogLoader";
 import {
   auditBlogSeoAndGeo,
   autoEnrichPostSeoAndGeo,
   buildPostCitationText,
-  computeBlogBacklinks,
   exportBlogPostAsMarkdownWithFrontmatter,
   exportBlogPostAsMarpSlides,
   extractBlogToc,
@@ -18,7 +19,6 @@ import {
 } from "@/data/blogSeoAndImport";
 import {
   fetchBlogPostDetailApi,
-  fetchBlogPostsApi,
   postBlogCommentApi,
   type BlogCommentItem,
 } from "@/lib/apiClient";
@@ -36,25 +36,19 @@ export function useBlogPostReader({
   onPostLoaded?: (post: BlogPostRecord) => void;
 }) {
   const [post, setPost] = useState<BlogPostRecord | null>(() => {
-    const seeded = getBlogPostBySlug(slug, preview);
-    if (seeded) return autoEnrichPostSeoAndGeo(seeded);
     const localHit = loadLocalPreviewBlogPosts().find((p) => p.slug === slug);
-    return localHit ? autoEnrichPostSeoAndGeo(localHit) : null;
+    if (localHit) return autoEnrichPostSeoAndGeo(localHit);
+    const summaryHit = getBlogSummaryBySlug(slug);
+    return summaryHit ? autoEnrichPostSeoAndGeo(summaryHit) : null;
   });
 
   const [toc, setToc] = useState<BlogHeadingTocItem[]>(() =>
-    post ? extractBlogToc(post.bodyMarkdown) : []
+    post?.bodyMarkdown ? extractBlogToc(post.bodyMarkdown) : []
   );
   const [backlinks, setBacklinks] = useState<BlogBacklinkItem[]>(() =>
-    post
-      ? computeBlogBacklinks(
-          post,
-          [...BLOG_POSTS.filter((p) => p.status === "published"), ...loadLocalPreviewBlogPosts()]
-        )
-      : []
+    getPrecomputedBlogBacklinks(slug)
   );
   const [comments, setComments] = useState<BlogCommentItem[]>([]);
-  const [remotePosts, setRemotePosts] = useState<BlogPostRecord[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [copiedCitation, setCopiedCitation] = useState(false);
@@ -74,43 +68,28 @@ export function useBlogPostReader({
 
   useEffect(() => {
     let active = true;
-    fetchBlogPostsApi({ includeDrafts: false })
-      .then((res) => {
-        if (active && Array.isArray(res.posts)) {
-          setRemotePosts(res.posts);
-        }
-      })
-      .catch(() => {
-        // Keep seeded + local preview pool on offline/fallback
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
     const localMatch = loadLocalPreviewBlogPosts().find((p) => p.slug === slug);
-    const immediate = getBlogPostBySlug(slug, preview) || localMatch;
-
-    if (immediate) {
-      const enrichedImmediate = autoEnrichPostSeoAndGeo(immediate);
-      setPost(enrichedImmediate);
-      setToc(extractBlogToc(enrichedImmediate.bodyMarkdown));
-      setBacklinks(
-        computeBlogBacklinks(enrichedImmediate, [
-          ...BLOG_POSTS.filter((p) => p.status === "published"),
-          ...loadLocalPreviewBlogPosts(),
-        ])
-      );
+    if (localMatch) {
+      const enrichedLocal = autoEnrichPostSeoAndGeo(localMatch);
+      setPost(enrichedLocal);
+      setToc(extractBlogToc(enrichedLocal.bodyMarkdown));
+      setBacklinks(getPrecomputedBlogBacklinks(slug));
       setErrorMsg(null);
     } else {
-      setPost(null);
+      const summaryHit = getBlogSummaryBySlug(slug);
+      setPost(summaryHit ? autoEnrichPostSeoAndGeo(summaryHit) : null);
       setToc([]);
-      setBacklinks([]);
+      setBacklinks(getPrecomputedBlogBacklinks(slug));
       setErrorMsg(null);
     }
     setComments([]);
+
+    void loadBlogPostBySlug(slug, preview).then((loadedSeed) => {
+      if (!active || !loadedSeed) return;
+      const enrichedSeed = autoEnrichPostSeoAndGeo(loadedSeed);
+      setPost((curr) => (curr?.bodyMarkdown ? curr : enrichedSeed));
+      setToc((curr) => (curr.length > 0 ? curr : extractBlogToc(enrichedSeed.bodyMarkdown)));
+    });
 
     fetchBlogPostDetailApi(slug, preview)
       .then((res) => {
@@ -119,24 +98,19 @@ export function useBlogPostReader({
         setErrorMsg(null);
         setPost(enriched);
         setToc(res.toc && res.toc.length > 0 ? res.toc : extractBlogToc(enriched.bodyMarkdown));
-        setBacklinks(res.backlinks || []);
+        setBacklinks(res.backlinks?.length ? res.backlinks : getPrecomputedBlogBacklinks(slug));
         setComments(res.comments || []);
         onPostLoadedRef.current?.(enriched);
       })
-      .catch((err) => {
+      .catch(async (err) => {
         if (!active) return;
-        const fallback = localMatch || getBlogPostBySlug(slug, false);
+        const fallback = localMatch || (await loadBlogPostBySlug(slug, false));
         if (fallback) {
           const enriched = autoEnrichPostSeoAndGeo(fallback);
           setErrorMsg(null);
           setPost(enriched);
           setToc(extractBlogToc(enriched.bodyMarkdown));
-          setBacklinks(
-            computeBlogBacklinks(enriched, [
-              ...BLOG_POSTS.filter((p) => p.status === "published"),
-              ...loadLocalPreviewBlogPosts(),
-            ])
-          );
+          setBacklinks(getPrecomputedBlogBacklinks(slug));
           onPostLoadedRef.current?.(enriched);
         } else {
           setPost(null);
@@ -166,18 +140,15 @@ export function useBlogPostReader({
 
   const allKnownPosts = useMemo(() => {
     const map = new Map<string, BlogPostRecord>();
-    for (const p of BLOG_POSTS.filter((item) => item.status === "published")) {
+    for (const p of getPublishedBlogSummaries()) {
       map.set(p.slug, p);
-    }
-    for (const rp of remotePosts) {
-      map.set(rp.slug, rp);
     }
     for (const lp of loadLocalPreviewBlogPosts()) {
       map.set(lp.slug, lp);
     }
     if (post) map.set(post.slug, post);
     return Array.from(map.values());
-  }, [post, remotePosts]);
+  }, [post]);
 
   const adjacentPosts = useMemo(() => {
     if (!post) return { prev: null as BlogPostRecord | null, next: null as BlogPostRecord | null };

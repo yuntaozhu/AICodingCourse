@@ -2151,6 +2151,7 @@ export function fetchBlogPostsApi(params?: {
   tag?: string;
   q?: string;
   includeDrafts?: boolean;
+  includeBody?: boolean;
 }) {
   const sp = new URLSearchParams();
   if (params?.type) sp.set("type", params.type);
@@ -2158,6 +2159,7 @@ export function fetchBlogPostsApi(params?: {
   if (params?.tag) sp.set("tag", params.tag);
   if (params?.q) sp.set("q", params.q);
   if (params?.includeDrafts) sp.set("includeDrafts", "1");
+  if (params?.includeBody) sp.set("includeBody", "1");
   const qs = sp.toString();
   return apiFetch<{
     ok: true;

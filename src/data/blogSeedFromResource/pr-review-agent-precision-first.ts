@@ -13,7 +13,7 @@ export const PR_REVIEW_AGENT_PRECISION_FIRST_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-20",
   readingMinutes: 13,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.2 (2026-12-20)：补充 PR 金标数据集标注示例与三类高发误报拦截规则。",
     "v1.1 (2026-12-15)：首模块改挂 M6；主线接到 bugbot-review / 异步交接手；去掉未展开的案例挂载。",

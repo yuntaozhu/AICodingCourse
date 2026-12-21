@@ -398,18 +398,60 @@ export default function MarkdownEditorTab({
         </div>
 
         <div>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="block text-xs font-medium text-slate-300">
               正文 Markdown *（支持 Frontmatter、## 目录、[[双向链接]] 与 ## Q1：问答）
             </label>
-            <button
-              type="button"
-              onClick={() => setPreviewMarkdown((v) => !v)}
-              className="inline-flex items-center gap-1 rounded border border-white/15 bg-[#05070e] px-2.5 py-1 text-[11px] text-[#00d2ff] hover:border-[#00d2ff]/50 cursor-pointer"
-            >
-              <Eye className="h-3 w-3" />
-              {previewMarkdown ? "返回源码编辑" : "实时排版预览"}
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {!previewMarkdown && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        bodyMarkdown: `${prev.bodyMarkdown}\n\n\`\`\`mermaid\nflowchart LR\n  A["输入与校验"] --> B["核心处理"]\n  B --> C["输出与验收"]\n\`\`\`\n`,
+                      }))
+                    }
+                    className="rounded border border-white/15 bg-[#05070e] px-2 py-1 text-[11px] text-slate-300 hover:border-sky-400/50 hover:text-white cursor-pointer"
+                  >
+                    + 流程图
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        bodyMarkdown: `${prev.bodyMarkdown}\n\n\`\`\`depth-lens\n:::axiom\n这里写核心工程公理。\n:::mechanism\n这里写具体运行机制。\n:::evidence\n这里写实测指标或案例证据。\n\`\`\`\n`,
+                      }))
+                    }
+                    className="rounded border border-white/15 bg-[#05070e] px-2 py-1 text-[11px] text-slate-300 hover:border-sky-400/50 hover:text-white cursor-pointer"
+                  >
+                    + 三层透镜
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        bodyMarkdown: `${prev.bodyMarkdown}\n\n\`\`\`explorable-causal\n{\n  "nodes": [\n    { "id": "a", "label": "前置约束" },\n    { "id": "b", "label": "受控输出" }\n  ],\n  "edges": [\n    { "from": "a", "to": "b" }\n  ]\n}\n\`\`\`\n`,
+                      }))
+                    }
+                    className="rounded border border-white/15 bg-[#05070e] px-2 py-1 text-[11px] text-slate-300 hover:border-sky-400/50 hover:text-white cursor-pointer"
+                  >
+                    + 因果图
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setPreviewMarkdown((v) => !v)}
+                className="inline-flex items-center gap-1 rounded border border-white/15 bg-[#05070e] px-2.5 py-1 text-[11px] text-[#00d2ff] hover:border-[#00d2ff]/50 cursor-pointer"
+              >
+                <Eye className="h-3 w-3" />
+                {previewMarkdown ? "返回源码编辑" : "实时排版预览"}
+              </button>
+            </div>
           </div>
           {previewMarkdown ? (
             <div className="mt-1 max-h-64 overflow-y-auto rounded-md border border-white/[0.12] bg-[#05070e] p-4 text-xs text-slate-300">

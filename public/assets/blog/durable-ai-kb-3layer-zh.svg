@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="100%" role="img" aria-label="Markdown 与 Git 耐用知识库三层契约图">
+  <rect width="920" height="380" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">用 Markdown 与 Git 搭耐用 AI 知识库：三层目录与变更契约</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">分文件夹不是为了整洁，而是用目录与陈述分级锁住「可修订结论」与「不可篡改证据」的边界</text>
+
+  <rect x="28" y="84" width="272" height="218" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="164" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#9f1239">1. 原始来源（只读证据）</text>
+  <text x="48" y="144" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#881337">• 保留抓取时间与原文出处</text>
+  <text x="48" y="172" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#881337">• 严禁 Agent 静默覆写原文</text>
+  <text x="48" y="200" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#881337">• 日志仅追加，不因失败篡改</text>
+  <text x="48" y="238" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#be123c">保证审计轨迹真实可回溯</text>
+
+  <rect x="324" y="84" width="272" height="218" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="460" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#065f46">2. 维护知识（可修订综合页）</text>
+  <text x="344" y="144" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• 显式标注 Fact / Inference /</text>
+  <text x="344" y="164" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">  Hypothesis / Opinion / Decision</text>
+  <text x="344" y="196" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• 防止压缩失真把观点当事实</text>
+  <text x="344" y="238" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#047857">新证据出现时可安全修订并保留 Git 历史</text>
+
+  <rect x="620" y="84" width="272" height="218" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="756" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1e40af">3. 协议与脚本门禁</text>
+  <text x="640" y="144" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• AGENTS.md + YAML Frontmatter</text>
+  <text x="640" y="172" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 脚本校验重复 ID / 断链 / 漏索引</text>
+  <text x="640" y="200" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 先跑索引，真找不到再加向量检索</text>
+  <text x="640" y="238" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#1d4ed8">语义判断归模型，机械门禁归代码</text>
+
+  <rect x="28" y="322" width="864" height="40" rx="10" fill="#0f172a"/>
+  <text x="460" y="347" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">核心判断：不要在第一天就上向量库，先把目录契约、陈述分级与确定性脚本跑稳</text>
+</svg>

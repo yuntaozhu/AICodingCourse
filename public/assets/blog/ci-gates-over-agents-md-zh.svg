@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="100%" role="img" aria-label="AGENTS.md 软提示与 CI 硬闸门禁分工示意图">
+  <rect width="920" height="380" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">把「完成」写进 CI：软规则地图 vs 不可绕过的硬闸</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">AGENTS.md 负责指路（200 行内），真正拦住半成品与改测试换绿灯的是 CI 红灯检查</text>
+
+  <rect x="28" y="82" width="272" height="222" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="164" y="108" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1e40af">1. 短 AGENTS.md（地图）</text>
+  <text x="48" y="140" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 构建与验证命令</text>
+  <text x="48" y="168" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 禁止触碰目录与红线</text>
+  <text x="48" y="196" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 团队知识库 grep 入口</text>
+  <text x="48" y="232" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#64748b">不放长操作手册，不靠口头自觉</text>
+
+  <rect x="324" y="82" width="272" height="222" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="460" y="108" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#92400e">2. Spec（完成与不算完成）</text>
+  <text x="344" y="140" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#78350f">• 明确 DOES NOT COUNT 清单</text>
+  <text x="344" y="168" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#78350f">• 仅测 Happy Path 不算完成</text>
+  <text x="344" y="196" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#78350f">• 越权 403 / 缺参 400 必测</text>
+  <text x="344" y="232" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#64748b">证明命令须在最后一次编辑后执行</text>
+
+  <rect x="620" y="82" width="272" height="222" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="756" y="108" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#065f46">3. CI 硬闸（确定性裁决）</text>
+  <text x="640" y="140" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• tests_pass 且 tests_unmodified</text>
+  <text x="640" y="168" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• 类型、体积与边界导入校验</text>
+  <text x="640" y="196" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• 红灯即阻断合入主干</text>
+  <text x="640" y="232" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#047857">Model 提议补丁，CI 决定能否合入</text>
+
+  <rect x="28" y="322" width="864" height="40" rx="10" fill="#0f172a"/>
+  <text x="460" y="347" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">工程铁律：Agent 只有在看见 CI 红灯后才会退回去找更合规的实现，文字嘱咐拦不住越界</text>
+</svg>

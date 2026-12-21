@@ -13,7 +13,7 @@ export const PERSONAL_AGENTIC_SYSTEM_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-14",
   readingMinutes: 11,
-  series: "本体与 Agent 工程系列",
+  series: "Agent 记忆与长程上下文",
   changelog: [
     "v1.2 (2026-12-14)：补入 X 上的三角色下限与交接格式：建造、裁决、路由分开，交接用结构化字段而不是自由对话。",
     "v1.1 (2026-12-14)：按课程 M1 / M4 / M7 工程实践与 KeyMaster / HiMCM #19243 案例重写为主讲人第一人称实战视角。",

@@ -13,7 +13,7 @@ export const LONG_RUN_CONTEXT_OFFLOAD_COMPACTION_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-20",
   readingMinutes: 13,
-  series: "本体与 Agent 工程系列",
+  series: "Agent 记忆与长程上下文",
   changelog: [
     "v1.1 (2026-12-20)：补充「截断 vs 卸载 vs 压缩」工程对比表与可回溯摘要固定格式模板，接入概念词库锚点。",
     "v1.0 (2026-12-15)：首发。对照 X 上 Deep Agents 卸载/压缩/子代理记忆，接到 M4/M7 与成功成本。",
@@ -24,6 +24,7 @@ export const LONG_RUN_CONTEXT_OFFLOAD_COMPACTION_POST: BlogPostRecord = {
   editorialKind: "empirical",
   maturityStage: "growing",
   sourceOrigin: "seed",
+  coverImageUrl: "/assets/blog/long-run-offload-compaction-zh.svg",
   evidenceChain: [
     {
       type: "repo",
@@ -128,6 +129,8 @@ flowchart LR
 接到 [[agents-md-rules-vs-shared-knowledge-memory]]：短规则是地图；可检索知识页与会话历史文件才是可回溯证据层。
 
 ## 四、课程落地：进窗前先问四句
+
+![长跑 Agent 上下文管理：卸载落盘、子代理隔噪与可回溯压缩](/assets/blog/long-run-offload-compaction-zh.svg)
 
 | 层 | 默认动作 | 验收 |
 | :--- | :--- | :--- |

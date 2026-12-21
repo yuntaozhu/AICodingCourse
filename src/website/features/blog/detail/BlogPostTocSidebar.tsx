@@ -8,6 +8,7 @@ interface BlogPostTocSidebarProps {
   activeHeadingId: string;
   faqCount: number;
   backlinksCount: number;
+  isObsidian?: boolean;
 }
 
 export default function BlogPostTocSidebar({
@@ -17,12 +18,23 @@ export default function BlogPostTocSidebar({
   activeHeadingId,
   faqCount,
   backlinksCount,
+  isObsidian = false,
 }: BlogPostTocSidebarProps) {
   return (
     <aside className="hidden xl:block sticky top-28 space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-        <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-500">
-          <span className="inline-flex items-center gap-1.5 text-sky-700 font-semibold">
+      <div
+        className={`rounded-xl border p-3.5 shadow-sm transition-colors ${
+          isObsidian
+            ? "border-white/12 bg-[#0B0D14] text-slate-200"
+            : "border-slate-200 bg-white text-slate-900"
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between text-[11px] font-mono uppercase tracking-wider ${
+            isObsidian ? "text-slate-400" : "text-slate-500"
+          }`}
+        >
+          <span className={`inline-flex items-center gap-1.5 font-semibold ${isObsidian ? "text-[#bef264]" : "text-sky-700"}`}>
             <ListTree className="h-3.5 w-3.5" />
             文章导航
           </span>

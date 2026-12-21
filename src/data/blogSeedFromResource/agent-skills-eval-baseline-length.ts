@@ -13,7 +13,7 @@ export const AGENT_SKILLS_EVAL_BASELINE_LENGTH_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-15",
   readingMinutes: 10,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.0 (2026-12-15)：首发。对照 X 上 Skill 评测框架与等长对照纪律，接到 M4/M7 与 CI 硬闸。",
   ],

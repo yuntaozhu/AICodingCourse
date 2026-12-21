@@ -13,7 +13,7 @@ export const ENTERPRISE_KNOWLEDGE_OS_GOVERNED_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-15",
   readingMinutes: 11,
-  series: "本体与 Agent 工程系列",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.3 (2026-12-15)：补入 X 上 Wiki 代码化与 Agent 读者：过期页会误导整条自动化链，结构化文档约 64% 更准。",
     "v1.2 (2026-12-14)：补入 X 上的知识工程师职责：权威来源、责任人、复审标准和答不上的问题，由人决定，不由工具决定。",

@@ -13,7 +13,7 @@ export const AI_AGENT_EXECUTION_PLATFORM_POST: BlogPostRecord = {
   publishedAt: "2026-12-18",
   updatedAt: "2026-12-18",
   readingMinutes: 17,
-  series: "本体与 Agent 工程系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.0 (2026-12-18)：整合 AI 智能体执行平台 1/3~3/3 中英文全景图、3 张核心机制 SVG 图示与 Temporal / LangGraph 官方文档首发。",
   ],

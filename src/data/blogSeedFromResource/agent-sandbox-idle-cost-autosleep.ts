@@ -13,7 +13,7 @@ export const AGENT_SANDBOX_IDLE_COST_AUTOSLEEP_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-15",
   readingMinutes: 9,
-  series: "本体与 Agent 工程系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.0 (2026-12-15)：首发。对照 X 上 GKE 沙盒降本与 Sailboxes auto-sleep，接到 M7/M12 与成功成本口径。",
   ],

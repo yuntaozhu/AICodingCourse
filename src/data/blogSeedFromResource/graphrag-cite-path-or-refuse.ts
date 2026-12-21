@@ -13,7 +13,7 @@ export const GRAPHRAG_CITE_PATH_OR_REFUSE_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-15",
   readingMinutes: 9,
-  series: "企业知识库与 GEO 工程",
+  series: "生产级 RAG 与企业知识层",
   changelog: [
     "v1.0 (2026-12-15)：首发。对照 X 上 cite-or-refuse 与本体检查器假警报研究，接到 GEO 拒答与 OAG 纪律。",
   ],

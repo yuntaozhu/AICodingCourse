@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="100%" role="img" aria-label="长程 Agent 上下文：卸载、隔噪与可回溯压缩示意图">
+  <rect width="920" height="380" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">长跑 Agent 上下文管理：卸载落盘、子代理隔噪与可回溯压缩</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">核心区别：截断是永久丢信息，卸载与归档压缩则是移出活动窗口并保留原文回读指针</text>
+
+  <rect x="28" y="84" width="272" height="218" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="164" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1e40af">1. 大结果卸载（&gt; 20k Token）</text>
+  <text x="48" y="144" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 全文落盘至 /large_tool_results/</text>
+  <text x="48" y="172" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 主窗口只留首尾预览 + 路径</text>
+  <text x="48" y="200" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#1e3a8a">• 需要细节时用 read_file 翻页</text>
+  <text x="48" y="238" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#475569">不丢原始数据，父上下文不膨胀</text>
+
+  <rect x="324" y="84" width="272" height="218" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="460" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#065f46">2. 子代理隔噪（独立窗口）</text>
+  <text x="344" y="144" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• 繁琐检索与日志排查进子代理</text>
+  <text x="344" y="172" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• 父 Agent 只收 3 条结构化结论</text>
+  <text x="344" y="200" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#064e3b">• 子分支可用更低成本模型并行</text>
+  <text x="344" y="238" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#047857">父窗口 Token 不随探索页数线性暴涨</text>
+
+  <rect x="620" y="84" width="272" height="218" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="756" y="112" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#92400e">3. 阈值压缩（逼近 85% 窗口）</text>
+  <text x="640" y="144" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#78350f">• 近期消息保留原文不断层</text>
+  <text x="640" y="172" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#78350f">• 旧轮次按固定模板生成摘要</text>
+  <text x="640" y="200" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#78350f">• 原文完整归档供随时回读</text>
+  <text x="640" y="238" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#b45309">防止摘要套摘要导致的细节失真</text>
+
+  <rect x="28" y="322" width="864" height="40" rx="10" fill="#0f172a"/>
+  <text x="460" y="347" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">连续性原则：连续性取决于信息住在哪、活多久、下一轮能否按路径找回，而不是全背进窗口</text>
+</svg>

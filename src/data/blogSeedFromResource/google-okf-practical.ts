@@ -13,7 +13,7 @@ export const GOOGLE_OKF_PRACTICAL_POST: BlogPostRecord = {
   publishedAt: "2026-12-13",
   updatedAt: "2026-12-15",
   readingMinutes: 15,
-  series: "本体与 Agent 工程系列",
+  series: "第二大脑与本地知识工程",
   changelog: [
     "v1.5 (2026-12-15)：补入 X 上知识图工作流：文档稳定 ID、边带证据跨度、不足则指出缺口而非猜测。",
     "v1.4 (2026-12-14)：补入 X 上的声明—证据版本：过期先由确定性比对标出，整页核完才标已验证。",

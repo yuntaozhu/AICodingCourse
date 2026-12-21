@@ -10,9 +10,12 @@ import {
 } from "react";
 import ReactMarkdown from "react-markdown";
 import { safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
-import { ArrowUpRight, Copy } from "lucide-react";
+import { ArrowUpRight, Copy, ZoomIn } from "lucide-react";
 import { BLOG_CONCEPTS } from "@/data/blogConcepts";
 import type { BlogPostRecord } from "@/data/blogPosts";
+import BlogImageLightbox, {
+  type LightboxImageItem,
+} from "@/website/features/blog/detail/BlogImageLightbox";
 import MermaidDiagramBlock from "@/website/features/blog/detail/MermaidDiagramBlock";
 import { slugifyHeadingAnchor } from "@/data/blogSeoAndImport";
 import {
@@ -178,6 +181,7 @@ interface BlogMarkdownRendererProps {
   markdown: string;
   allKnownPosts: BlogPostRecord[];
   unmatchedHrefBase?: string;
+  isObsidian?: boolean;
   onNavigatePage: (page: WebsitePageRoute) => void;
   onOpenPostBySlug: (slug: string) => void;
 }
@@ -186,16 +190,35 @@ export default function BlogMarkdownRenderer({
   markdown,
   allKnownPosts,
   unmatchedHrefBase = "/blog?q=",
+  isObsidian = false,
   onNavigatePage,
   onOpenPostBySlug,
 }: BlogMarkdownRendererProps) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
   const renderedMarkdown = useMemo(
     () => preprocessWikilinks(markdown, allKnownPosts, unmatchedHrefBase),
     [markdown, allKnownPosts, unmatchedHrefBase]
   );
 
+  const articleImages = useMemo<LightboxImageItem[]>(() => {
+    const items: LightboxImageItem[] = [];
+    const matches = renderedMarkdown.matchAll(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g);
+    for (const m of matches) {
+      items.push({ alt: m[1] || "专栏配图", src: m[2] });
+    }
+    return items;
+  }, [renderedMarkdown]);
+
   return (
-    <div className="blog-md-body mt-8 max-w-none text-slate-800">
+    <div className={`blog-md-body mt-8 max-w-none ${isObsidian ? "text-slate-200" : "text-slate-800"}`}>
+      {lightboxIndex !== null && articleImages.length > 0 && (
+        <BlogImageLightbox
+          images={articleImages}
+          initialIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
       <ReactMarkdown
         urlTransform={safeMarkdownUrlTransform}
         components={{
@@ -204,7 +227,9 @@ export default function BlogMarkdownRenderer({
             return (
               <h2
                 id={id}
-                className="mt-10 mb-4 scroll-mt-24 border-b border-slate-200 pb-2.5 text-xl font-bold tracking-tight text-slate-900"
+                className={`mt-10 mb-4 scroll-mt-24 border-b pb-2.5 text-xl font-bold tracking-tight ${
+                  isObsidian ? "border-white/15 text-white" : "border-slate-200 text-slate-900"
+                }`}
               >
                 {children}
               </h2>
@@ -215,58 +240,121 @@ export default function BlogMarkdownRenderer({
             return (
               <h3
                 id={id}
-                className="mt-7 mb-3 scroll-mt-24 text-lg font-semibold text-slate-900"
+                className={`mt-7 mb-3 scroll-mt-24 text-lg font-semibold ${
+                  isObsidian ? "text-slate-100" : "text-slate-900"
+                }`}
               >
                 {children}
               </h3>
             );
           },
           h4: ({ children }) => (
-            <h4 className="mt-5 mb-2 text-base font-semibold text-slate-800">
+            <h4 className={`mt-5 mb-2 text-base font-semibold ${isObsidian ? "text-slate-200" : "text-slate-800"}`}>
               {children}
             </h4>
           ),
           p: ({ children }) => (
-            <p className="my-4 text-[15.5px] leading-[1.85] text-slate-700">
+            <p className={`my-4 text-[15.5px] leading-[1.85] ${isObsidian ? "text-slate-300" : "text-slate-700"}`}>
               {children}
             </p>
           ),
           ul: ({ children }) => (
-            <ul className="my-4 ml-5 list-disc space-y-2 text-[15.5px] leading-[1.8] text-slate-700 marker:text-sky-700">
+            <ul
+              className={`my-4 ml-5 list-disc space-y-2 text-[15.5px] leading-[1.8] ${
+                isObsidian ? "text-slate-300 marker:text-[#bef264]" : "text-slate-700 marker:text-sky-700"
+              }`}
+            >
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="my-4 ml-5 list-decimal space-y-2 text-[15.5px] leading-[1.8] text-slate-700 marker:font-mono marker:text-sky-700">
+            <ol
+              className={`my-4 ml-5 list-decimal space-y-2 text-[15.5px] leading-[1.8] ${
+                isObsidian
+                  ? "text-slate-300 marker:font-mono marker:text-[#bef264]"
+                  : "text-slate-700 marker:font-mono marker:text-sky-700"
+              }`}
+            >
               {children}
             </ol>
           ),
           li: ({ children }) => <li className="pl-1 leading-[1.8]">{children}</li>,
           strong: ({ children }) => (
-            <strong className="font-semibold text-slate-950">{children}</strong>
+            <strong className={`font-semibold ${isObsidian ? "text-white" : "text-slate-950"}`}>{children}</strong>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-5 rounded-r-lg border-l-2 border-sky-600 bg-sky-50/70 px-4 py-3 text-[14.5px] leading-relaxed text-slate-800">
+            <blockquote
+              className={`my-5 rounded-r-lg border-l-2 px-4 py-3 text-[14.5px] leading-relaxed ${
+                isObsidian
+                  ? "border-[#bef264] bg-white/[0.04] text-slate-200"
+                  : "border-sky-600 bg-sky-50/70 text-slate-800"
+              }`}
+            >
               {children}
             </blockquote>
           ),
-          hr: () => <hr className="my-8 border-slate-200" />,
+          hr: () => <hr className={`my-8 ${isObsidian ? "border-white/15" : "border-slate-200"}`} />,
           table: ({ children }) => (
-            <div className="my-6 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table className="w-full border-collapse text-left text-xs text-slate-700">
+            <div
+              className={`my-6 overflow-x-auto rounded-xl border ${
+                isObsidian ? "border-white/15 bg-white/[0.03]" : "border-slate-200 bg-white"
+              }`}
+            >
+              <table className={`w-full border-collapse text-left text-xs ${isObsidian ? "text-slate-300" : "text-slate-700"}`}>
                 {children}
               </table>
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-900">
+            <thead
+              className={`border-b ${
+                isObsidian ? "border-white/15 bg-white/[0.06] text-white" : "border-slate-200 bg-slate-50 text-slate-900"
+              }`}
+            >
               {children}
             </thead>
           ),
           th: ({ children }) => <th className="px-3.5 py-2.5 font-semibold">{children}</th>,
           td: ({ children }) => (
-            <td className="border-t border-slate-200 px-3.5 py-2.5">{children}</td>
+            <td className={`border-t px-3.5 py-2.5 ${isObsidian ? "border-white/10" : "border-slate-200"}`}>{children}</td>
           ),
+          img: ({ src, alt }) => {
+            const safeSrc = src || "";
+            const idx = articleImages.findIndex((item) => item.src === safeSrc);
+            return (
+              <figure className="group my-6">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(idx >= 0 ? idx : 0)}
+                  className={`relative block w-full overflow-hidden rounded-xl border text-left transition hover:shadow-md cursor-zoom-in ${
+                    isObsidian
+                      ? "border-white/15 bg-slate-900/70"
+                      : "border-slate-200 bg-white"
+                  }`}
+                >
+                  <img
+                    src={safeSrc}
+                    alt={alt || "专栏配图"}
+                    loading="lazy"
+                    className="mx-auto max-h-[560px] w-full object-contain"
+                  />
+                  <span className="pointer-events-none absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    <ZoomIn className="h-3 w-3" />
+                    点击放大
+                  </span>
+                </button>
+                {alt && (
+                  <figcaption
+                    className={`mt-2 text-center text-xs ${
+                      isObsidian ? "text-slate-400" : "text-slate-500"
+                    }`}
+                  >
+                    {alt}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          },
           a: ({ href, children }) => {
             // urlTransform blanks non-whitelisted protocols (javascript:, data:, ...); render inert text.
             if (!href) return <span className="text-slate-500">{children}</span>;

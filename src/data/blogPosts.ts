@@ -16,6 +16,15 @@ export interface BlogEvidenceChainItem {
   note: string;
 }
 
+export interface BlogVideoChapter {
+  timeLabel: string;
+  seconds: number;
+  title: string;
+  takeaway: string;
+  quote?: string;
+  codeHint?: string;
+}
+
 export interface BlogVideoEmbed {
   platform: "bilibili" | "weixin_channels" | "external";
   platformLabel: string;
@@ -23,6 +32,18 @@ export interface BlogVideoEmbed {
   duration: string;
   coverCaption: string;
   coverImageUrl?: string;
+  chapters?: BlogVideoChapter[];
+}
+
+export interface BlogMicroAnchor {
+  label: string;
+  status: "verified" | "emerging";
+}
+
+export interface BlogCalibrationReview {
+  prevObservation: string;
+  noiseFiltered: string;
+  aiTransparencyNote: string;
 }
 
 export interface BlogSocialLinks {
@@ -82,6 +103,16 @@ export interface BlogPostRecord {
   evidenceChain?: BlogEvidenceChainItem[];
   /** 可探索纯函数模型 ID（年度旗舰文） */
   explorableModelId?: string;
+  /** 列表页双列锚点微目录 */
+  microAnchors?: BlogMicroAnchor[];
+  /** 回看校准与噪音过滤 */
+  calibrationReview?: BlogCalibrationReview;
+  /** 构建期索引标记：是否包含架构图/流程图 */
+  hasVisualDiagram?: boolean;
+  /** 构建期索引标记：是否包含可探索交互原语 */
+  hasExplorable?: boolean;
+  /** 构建期匹配的核心概念 slug */
+  matchedConceptSlugs?: string[];
   bodyMarkdown: string;
 }
 
@@ -117,7 +148,7 @@ export const BLOG_POSTS: BlogPostRecord[] = [
     publishedAt: "2026-11-18",
     updatedAt: "2026-12-15",
     readingMinutes: 10,
-    series: "AI Coding 工程边界系列",
+    series: "非技术控制面与 Spec 入门",
     changelog: [
       "v1.4 (2026-12-15)：枢纽回链边缘文；文末点名 PLAN_SPEC / DOD 交付物与延伸阅读。",
       "v1.3 (2026-12-14)：补入 X 上的早停与自审偏见：完成必须由测试或构建判定；同一窗口里的自我评分靠不住。",
@@ -345,7 +376,7 @@ AI 生成前 30% 原型很快，但缺少权限边界、数据契约和回归自
     publishedAt: "2026-11-24",
     updatedAt: "2026-12-15",
     readingMinutes: 12,
-    series: "领域 AI 实战实录",
+    series: "非技术控制面与 Spec 入门",
     coverImageUrl: "/assets/aistudio/image_c6791953.png",
     changelog: [
       "v1.4 (2026-12-15)：物理上界与课程/AiCoachSanityLab 校准为 ≤9.0 m/s（此前正文误写 12）。",
@@ -538,7 +569,7 @@ def step_metric_distance(prev_px, curr_px, homography_H, dt_sec):
     publishedAt: "2026-11-27",
     updatedAt: "2026-12-15",
     readingMinutes: 9,
-    series: "企业知识库与 GEO 工程",
+    series: "生产级 RAG 与企业知识层",
     changelog: [
       "v1.1 (2026-12-15)：补入 X 上的工具级授权与检索前滤权：授权粒度要落到调用，过期内容可审计但默认不进回答。",
       "v1.0 (2026-11-27)：整理 M11/M12 实战营 3 个典型设计问答。",
@@ -714,7 +745,7 @@ Q1 说权限不能靠 Prompt，Q2 说过期不能靠硬删。[2026 年 9 月 18 
     publishedAt: "2026-11-28",
     updatedAt: "2026-12-15",
     readingMinutes: 9,
-    series: "Coding Everything 控制面方法论",
+    series: "非技术控制面与 Spec 入门",
     changelog: [
       "v1.1 (2026-12-15)：补入 X 上的任务合同五问与政策在环外：完成由环境证明，不可逆动作必须硬闸。",
       "v1.0 (2026-11-28)：提炼 M1 免费体验与 M9/M11 治理主线核心破冰指南。",
@@ -871,7 +902,7 @@ AI 的默认目标是在最短时间内交出一个“看起来能点”的界�
     publishedAt: "2026-11-29",
     updatedAt: "2026-12-15",
     readingMinutes: 9,
-    series: "Coding Everything 控制面方法论",
+    series: "非技术控制面与 Spec 入门",
     changelog: [
       "v1.1 (2026-12-15)：补入 X 上的任务合同五问与 DOES NOT COUNT：把「看起来完成」写成负向验收，接到三动作 Spec。",
       "v1.0 (2026-11-29)：配合项目定制入口整理 3 步需求澄清清单。",
@@ -1023,7 +1054,7 @@ flowchart LR
     publishedAt: "2026-12-05",
     updatedAt: "2026-12-15",
     readingMinutes: 8,
-    series: "Coding Everything 控制面方法论",
+    series: "非技术控制面与 Spec 入门",
     changelog: [
       "v1.1 (2026-12-15)：补入 X 上的 CI 硬闸与七条 AGENTS 规则：里程碑证据必须可红灯，不能只写在提示词里。",
       "v1.0 (2026-12-05)：梳理从 M1 沙盒试学到里程碑审校通过的完整实践流程。",
@@ -1177,7 +1208,7 @@ flowchart LR
     publishedAt: "2026-12-08",
     updatedAt: "2026-12-15",
     readingMinutes: 13,
-    series: "AI 工程边界系列",
+    series: "Agent 记忆与长程上下文",
     changelog: [
       "v1.1 (2026-12-15)：补入 X 上 WildAI / Pangram 野外 AI 网页文本配比：31% AI token 与人文本验证门禁，接到 α 下限。",
       "v1.0 (2026-12-13)：首发可探索旗舰文，挂载 model-collapse 零依赖沙盘。",

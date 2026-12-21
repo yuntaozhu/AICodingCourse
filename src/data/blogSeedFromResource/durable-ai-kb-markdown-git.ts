@@ -13,7 +13,7 @@ export const DURABLE_AI_KB_MARKDOWN_GIT_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-15",
   readingMinutes: 12,
-  series: "本体与 Agent 工程系列",
+  series: "第二大脑与本地知识工程",
   changelog: [
     "v1.3 (2026-12-15)：补入 X 上 AGENTS.md 与知识库分流：规则≤200 行，runbooks/decisions 按 grep 友好拆文件。",
     "v1.2 (2026-12-14)：补入 Karpathy 2026-04-02 在 X 上的 LLM 知识库操作记录：raw 目录、约 100 篇 / 40 万词的索引阈值，以及查询回写不能进入证据目录。",
@@ -26,6 +26,7 @@ export const DURABLE_AI_KB_MARKDOWN_GIT_POST: BlogPostRecord = {
   editorialKind: "curated_til",
   maturityStage: "evergreen",
   sourceOrigin: "seed",
+  coverImageUrl: "/assets/blog/durable-ai-kb-3layer-zh.svg",
   evidenceChain: [
     {
       type: "repo",
@@ -119,6 +120,8 @@ export const DURABLE_AI_KB_MARKDOWN_GIT_POST: BlogPostRecord = {
 **不可修订的结论会变成教条，可任意篡改的证据会毁掉审计轨迹。** 这种区分比选哪家大模型或哪款笔记软件重要得多。
 
 ## 三、三层最小骨架与“压缩失真”防线
+
+![用 Markdown 与 Git 搭耐用 AI 知识库：三层目录与变更契约](/assets/blog/durable-ai-kb-3layer-zh.svg)
 
 把复杂结构收拢，底层只有三层：**原始来源（raw sources）→ 持续维护的知识（maintained knowledge）→ Agent 协议（agent schema）**。
 

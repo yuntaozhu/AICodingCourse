@@ -13,7 +13,7 @@ export const AI_CODING_AGENT_CLIENTS_POST: BlogPostRecord = {
   publishedAt: "2026-12-14",
   updatedAt: "2026-12-14",
   readingMinutes: 14,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.2 (2026-12-14)：补入 X 上的上下文文件评测：模型代写的 AGENTS.md 会伤成功率并抬成本；人手写短文件只写模型看不见的约定。",
     "v1.1 (2026-12-14)：结合课程 Outer Harness 规范与多客户端实测重写，去除外部平台标记。",

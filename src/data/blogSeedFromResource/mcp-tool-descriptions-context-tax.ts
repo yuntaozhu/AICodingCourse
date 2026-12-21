@@ -13,7 +13,7 @@ export const MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST: BlogPostRecord = {
   publishedAt: "2026-12-15",
   updatedAt: "2026-12-20",
   readingMinutes: 12,
-  series: "AI Coding 工程边界系列",
+  series: "Agent Harness 与工程门禁",
   changelog: [
     "v1.2 (2026-12-20)：补充 100 工具 10 轮对话的 Token 成本账本与「虚胖 vs 精简」工具描述写法对照。",
     "v1.1 (2026-12-15)：首模块改挂 M4；主证据改写为 mcp-toolbox 审计清单；外部长文收成对照旁证。",
@@ -25,6 +25,7 @@ export const MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST: BlogPostRecord = {
   editorialKind: "empirical",
   maturityStage: "growing",
   sourceOrigin: "seed",
+  coverImageUrl: "/assets/blog/mcp-context-tax-zh.svg",
   evidenceChain: [
     {
       type: "repo",
@@ -122,6 +123,8 @@ export const MCP_TOOL_DESCRIPTIONS_CONTEXT_TAX_POST: BlogPostRecord = {
 | **Code Mode（脚本调用落盘）** | ~1,200 token | **~12,000 token** | 极低（脚本逻辑由类型检查兜底） |
 
 ### 工具描述精简对照：Bad vs Good
+
+![MCP 工具描述税：全量注入 vs 按需检索懒加载](/assets/blog/mcp-context-tax-zh.svg)
 
 很多团队写工具描述喜欢堆砌背景故事，结果客户端截断后反而把最关键的副作用提示截没了。下面是一组可直接照改的写法：
 
