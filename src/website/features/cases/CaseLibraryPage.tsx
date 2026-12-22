@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  Briefcase,
   GraduationCap,
   ShieldCheck,
   Users,
@@ -11,9 +12,12 @@ import {
   DESIGN_PATTERN_LINES,
   PATTERN_REFLECTION_QUESTIONS,
   type CaseDomainKey,
+  type CaseStudyRecord,
 } from "@/data/caseStudies";
 import CaseCurriculumMatrixSection from "@/website/features/cases/CaseCurriculumMatrixSection";
 import CaseStudyCard from "@/website/features/cases/CaseStudyCard";
+import HomeInquiryForm from "@/website/features/home/HomeInquiryForm";
+import ProjectIntakeWidget from "@/website/shared/widgets/ProjectIntakeWidget";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
 import { fetchPublicCasesApi, type PublicPortfolioHighlight } from "@/lib/apiClient";
 import { useCatalogFilter } from "@/website/shared/hooks/useCatalogFilter";
@@ -40,6 +44,27 @@ export default function CaseLibraryPage() {
   const hasPaidAccess = Boolean(session?.hasPaidAccess);
   const metrics = getPublicCourseMetrics();
   const [publicHighlights, setPublicHighlights] = useState<PublicPortfolioHighlight[]>([]);
+  const [consultPrefill, setConsultPrefill] = useState<{
+    projectGoal?: string;
+    expectedOutcome?: string;
+    suggestedModuleIds?: string[];
+  } | null>(null);
+  const [consultSummary, setConsultSummary] = useState<string>("");
+
+  const handleConsultCase = useCallback((cs: CaseStudyRecord) => {
+    setConsultPrefill({
+      projectGoal: `评估同款方案：${cs.title}`,
+      expectedOutcome: cs.template.deliverables,
+      suggestedModuleIds: cs.moduleIds,
+    });
+    setConsultSummary(
+      `咨询参考案例：${cs.code} ${cs.title}（${cs.domainLabel}）。期望了解两周可验证原型 / FDE 驻场评估排期。`
+    );
+    document.getElementById("case-consultation")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, []);
 
   const casePredicate = useCallback(
     (
@@ -82,24 +107,25 @@ export default function CaseLibraryPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-sky-100 selection:text-sky-900">
-      {/* Hero: Real Projects & Honest Product Positioning */}
-      <section className="border-b border-slate-200 bg-[#F8FAFC] cyber-grid">
+    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 selection:bg-sky-100 selection:text-sky-900">
+      {/* Hero: Phase 1 同源黑曜石视觉 + B2B AI 咨询与 FDE 交付定位 */}
+      <section className="border-b border-white/10 bg-[#050507] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-16 space-y-8">
           <div className="space-y-4 max-w-3xl">
-            <div className="text-xs font-mono font-semibold text-sky-700 tracking-wide">
-              CODING EVERYTHING · 真实项目案例库与工程实践路径
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#bef264] tracking-wide">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff6b00]" />
+              <span>CODING EVERYTHING · 实证案例库与 FDE 企业咨询</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15] [text-wrap:balance]">
               真实项目，不止学会使用 AI
             </h1>
-            <p className="text-[15px] sm:text-base text-slate-700 leading-[1.75] max-w-2xl">
-              我们将 <strong className="text-slate-950 font-semibold">KeyMaster 考试诊断</strong>、
-              <strong className="text-slate-950 font-semibold">HiMCM #19243 数学建模</strong>、
-              <strong className="text-slate-950 font-semibold">ECE-Brain AI 会议系统</strong>、
-              <strong className="text-slate-950 font-semibold">GEO 企业事实工作台</strong> 与{" "}
-              <strong className="text-slate-950 font-semibold">AI Squash Coach 个人运动教练分支</strong>{" "}
-              整理为可进入课程、Project Studio 与教师评审的实证项目主线。每个案例都明确标出「已实现 / 演示模拟 / 规划中」，用可核验的交付物代替空泛宣传。
+            <p className="text-[15px] sm:text-base text-white/70 leading-[1.75] max-w-2xl">
+              我们将 <strong className="text-white font-semibold">KeyMaster 考试诊断</strong>、
+              <strong className="text-white font-semibold">HiMCM #19243 数学建模</strong>、
+              <strong className="text-white font-semibold">ECE-Brain AI 会议系统</strong>、
+              <strong className="text-white font-semibold">GEO 企业事实工作台</strong> 与{" "}
+              <strong className="text-white font-semibold">AI Squash Coach 个人运动教练分支</strong>{" "}
+              整理为可进入课程、Project Studio 与企业 FDE（前线驻场工程师）评估的实证项目。点击任意案例即可直接带入上下文预约 AI 咨询。
             </p>
           </div>
 
@@ -108,12 +134,12 @@ export default function CaseLibraryPage() {
             {CORE_TEACHING_FLOW_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5 shadow-sm"
+                className="p-3.5 rounded-xl border border-white/12 bg-white/[0.04] space-y-1.5"
               >
-                <div className="text-[11px] font-mono font-semibold text-sky-700 tabular-nums">
+                <div className="text-[11px] font-mono font-semibold text-[#bef264] tabular-nums">
                   {item.step}. {item.title}
                 </div>
-                <p className="text-[11.5px] text-slate-600 leading-relaxed">{item.detail}</p>
+                <p className="text-[11.5px] text-white/65 leading-relaxed">{item.detail}</p>
               </div>
             ))}
           </div>
@@ -149,6 +175,7 @@ export default function CaseLibraryPage() {
               onEnterCaseStudio={onEnterCaseStudio}
               onEnterProjects={onEnterProjects}
               onEnterDiagnosis={onEnterDiagnosis}
+              onConsultCase={handleConsultCase}
             />
           ))}
         </div>
@@ -331,6 +358,51 @@ export default function CaseLibraryPage() {
                 <span>启动 GEO Evidence Lab</span>
               </button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* AI 咨询与 FDE 前线驻场工程评估工作台（承接首页迁出的项目定制与咨询表单） */}
+      <section id="case-consultation" className="border-t border-slate-200 bg-white py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+            <div className="space-y-2 max-w-3xl">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-violet-700">
+                <Briefcase className="w-4 h-4" />
+                <span>FDE &amp; ENTERPRISE CONSULTING · 咨询与项目评估</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                预约 AI 咨询、定制原型或 FDE 前线驻场评估
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                面向企业与个人建造者：两周交付可验证原型，四周完成核心控制面与知识底座上线。填写左侧需求生成器可即时匹配对应课程模块，或在右侧直接提交咨询预约。
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px] font-mono text-slate-600">
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+                2 周可验证原型
+              </span>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+                4 周控制面上线
+              </span>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+                源码与规格一并交付
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-6">
+              <ProjectIntakeWidget
+                initialPrefill={consultPrefill}
+                onEnterWorkspace={onEnterWorkspace}
+                onOpenCustomWorkspace={() => onEnterProjects()}
+              />
+            </div>
+            <HomeInquiryForm
+              prefillMessage={consultSummary}
+              sourcePage="cases-fde-inquiry"
+            />
           </div>
         </div>
       </section>

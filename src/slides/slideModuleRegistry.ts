@@ -46,7 +46,7 @@ interface LabAnchorDef {
 /* ------------------------------------------------------------------ modules */
 
 export const SLIDE_MODULES: readonly SlideModuleDef[] = [
-  { id: "m1", label: "M1 全景体验", title: "Module 1: 30 分钟全景体验——用代码控制面驾驭强模型", load: () => import("@/components/slides/Module1").then((m) => m.Module1Slides) },
+  { id: "m1", label: "M1 全景体验", title: "Module 1: 30 分钟全景体验——一个人，就是一支软件团队", load: () => import("@/components/slides/Module1").then((m) => m.Module1Slides) },
   { id: "m2", label: "M2 上下文治理", title: "Module 2: 上下文工程与知识库治理——用 4 格蓝图管住大资料库", load: () => import("@/components/slides/Module2").then((m) => m.Module2Slides) },
   { id: "m3", label: "M3 真实交付", title: "Module 3: 从蓝图到真实交付——轻量三层结构与第一个可验真作品", load: () => import("@/components/slides/Module3").then((m) => m.Module3Slides) },
   { id: "m4", label: "M4 Rules·MCP", title: "Module 4: .cursor/rules、AGENTS.md 与 MCP 架构", load: () => import("@/components/slides/Module4").then((m) => m.Module4Slides) },

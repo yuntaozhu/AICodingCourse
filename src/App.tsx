@@ -751,7 +751,7 @@ function AppContent() {
           })()}
         >
           {appMode === "website" && (
-            <LazyRoute>
+            <LazyRoute dark>
               <OfficialHomePage />
             </LazyRoute>
           )}

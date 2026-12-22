@@ -172,7 +172,7 @@ export default function CohortLearnerPanel({
         setSelectedMilestoneId("");
       }
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "加载班级与作业记录失败，请检查网络后重试。");
+      setLoadError(err instanceof Error ? err.message : "加载直播带练与审校记录失败，请检查网络后重试。");
     } finally {
       setLoading(false);
     }
@@ -206,9 +206,9 @@ export default function CohortLearnerPanel({
   if (!session) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center space-y-4">
-        <h2 className="text-xl font-bold text-slate-900">登录后查看您的班级课表与作业批改记录</h2>
+        <h2 className="text-xl font-bold text-slate-900">登录后查看腾讯会议直播安排与项目审校记录</h2>
         <p className="text-xs text-slate-600">
-          自助学习账号也可在此查看已提交的模块作业与实验记录。
+          可在此查看直播带练日程、阶段里程碑审校反馈与实验提交记录。
         </p>
         <button
           type="button"
@@ -404,11 +404,11 @@ export default function CohortLearnerPanel({
           <div className="font-mono text-[11px] text-sky-700">
             COHORT MILESTONES &amp; ARTIFACT SUBMISSIONS
           </div>
-          <h1 className="text-xl font-bold text-slate-900">我的班级课表、里程碑与作业交付</h1>
+          <h1 className="text-xl font-bold text-slate-900">直播带练安排、里程碑与项目审校</h1>
           <p className="text-slate-600">
             {enrolled
-              ? `当前已加入 ${cohorts.length} 个指导班期，可按里程碑提交或重交产物并查看老师批改反馈。`
-              : "您当前暂未加入带班期次（自助账号可继续学习已解锁模块，或升级深度指导班）。"}
+              ? `当前已加入 ${cohorts.length} 个直播带练营期，可按里程碑提交或重交产物并查看主讲人审校反馈。`
+              : "您当前暂未加入直播带练营期（自助账号可继续学习已解锁模块，或按需升级带练与审校服务）。"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -479,7 +479,7 @@ export default function CohortLearnerPanel({
       )}
 
       {loading && cohorts.length === 0 ? (
-        <div className="p-8 text-center text-slate-600">正在加载班级与作业记录...</div>
+        <div className="p-8 text-center text-slate-600">正在加载直播带练与审校记录...</div>
       ) : loadError && cohorts.length === 0 && submissions.length === 0 ? null : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Enrolled Cohorts + Milestones */}

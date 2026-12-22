@@ -1197,7 +1197,7 @@ export default function CourseSystemApp({
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>班级与作业</span>
+              <span>直播带练与审校</span>
               {subView === "cohort" && (
                 <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600" />
               )}

@@ -31,7 +31,7 @@ export default function CoursesFilterBar({
   onSearchChange,
 }: CoursesFilterBarProps) {
   return (
-    <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="sticky top-16 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
@@ -96,6 +96,8 @@ export default function CoursesFilterBar({
           <div className="flex flex-wrap items-center gap-3">
             <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-700">
               <input
+                id="courses-live-only"
+                name="liveOnly"
                 type="checkbox"
                 checked={liveOnly}
                 onChange={(e) => onToggleLiveOnly(e.target.checked)}
@@ -107,7 +109,10 @@ export default function CoursesFilterBar({
             <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
+                id="courses-search-input"
+                name="coursesSearch"
                 type="search"
+                aria-label="搜索课程、故障或产出"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="搜索课程、故障或产出..."

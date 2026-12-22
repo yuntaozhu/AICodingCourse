@@ -1,8 +1,17 @@
+import { useEffect } from "react";
 import { Send } from "lucide-react";
 import { useInquiryForm } from "@/website/shared/hooks/useInquiryForm";
 import InquiryReceiptNotice from "@/website/shared/ui/InquiryReceiptNotice";
 
-export default function HomeInquiryForm() {
+interface HomeInquiryFormProps {
+  prefillMessage?: string;
+  sourcePage?: string;
+}
+
+export default function HomeInquiryForm({
+  prefillMessage,
+  sourcePage = "cases-fde-inquiry",
+}: HomeInquiryFormProps) {
   const {
     name: inqName,
     setName: setInqName,
@@ -22,9 +31,16 @@ export default function HomeInquiryForm() {
     handleSubmit: handleInquirySubmit,
   } = useInquiryForm<"cohort" | "enterprise" | "school">({
     defaultType: "enterprise",
-    sourcePage: "home-inquiry",
-    successText: "登记成功，教务或内训顾问将在 1 个工作日内联系您。",
+    sourcePage,
+    successText: "登记成功，咨询与 FDE 顾问将在 1 个工作日内联系您。",
   });
+
+  useEffect(() => {
+    if (prefillMessage) {
+      setInqType("enterprise");
+      setInqMessage(prefillMessage);
+    }
+  }, [prefillMessage, setInqMessage, setInqType]);
 
   return (
     <form

@@ -91,26 +91,6 @@ export default function WebsiteNavbar({
     };
   }, [session?.user?.id]);
 
-  const handleAnchor = (anchorId: string) => {
-    if (anchorId === "curriculum" || anchorId === "cases") {
-      handleNavigatePage("cases");
-      return;
-    }
-    const mappedId = anchorId === "experience" ? "method-demo" : anchorId;
-    if (websiteActions) {
-      // pendingAnchorId is consumed by WebsiteShell once the home page has mounted.
-      websiteActions.navigateToAnchor("home", mappedId);
-      return;
-    }
-    if (resolvedPage === "home") {
-      document.getElementById(mappedId)?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    window.dispatchEvent(
-      new CustomEvent("app:navigate-anchor", { detail: { page: "home", anchorId: mappedId } })
-    );
-  };
-
   const handleGoVault = () => {
     if (onEnterPersonalVault) {
       onEnterPersonalVault();
@@ -163,7 +143,13 @@ export default function WebsiteNavbar({
       key: "pricing",
       label: "学习方案",
       active: false,
-      onClick: () => handleAnchor("pricing"),
+      onClick: () => {
+        if (websiteActions) {
+          websiteActions.navigateToAnchor("courses", "courses-pricing");
+          return;
+        }
+        handleNavigatePage("courses");
+      },
     },
   ];
 
@@ -174,13 +160,13 @@ export default function WebsiteNavbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#050507]/90 text-white backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3 sm:gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-6">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => handleNavigatePage("home")}
-            className="justify-self-start text-[13px] sm:text-[15px] font-bold tracking-tight text-slate-900 hover:text-sky-700 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/60 rounded-sm"
+            className="justify-self-start text-[13px] sm:text-[15px] font-bold tracking-tight text-white hover:text-[#bef264] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bef264]/60 rounded-sm"
           >
             Coding Everything · 用代码控制面驾驭 AI
           </button>
@@ -195,17 +181,17 @@ export default function WebsiteNavbar({
                 key={item.key}
                 type="button"
                 onClick={item.onClick}
-                className={`relative h-full inline-flex items-center text-[13.5px] whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/60 ${
+                className={`relative h-full inline-flex items-center text-[13.5px] whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bef264]/60 ${
                   item.active
-                    ? "text-slate-950 font-semibold"
-                    : "text-slate-600 hover:text-slate-950 font-medium"
+                    ? "text-white font-semibold"
+                    : "text-white/65 hover:text-white font-medium"
                 }`}
               >
                 <span>{item.label}</span>
                 {item.active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-700"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#bef264]"
                   />
                 )}
               </button>
@@ -219,10 +205,10 @@ export default function WebsiteNavbar({
                 <button
                   type="button"
                   onClick={handleOpenBilling}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs text-slate-700 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors duration-150"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-xs text-white/90 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors duration-150"
                   title={`已登录：${accountLabel || session.user.email}`}
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-sky-700" />
+                  <CreditCard className="w-3.5 h-3.5 text-[#bef264]" />
                   <span className="max-w-[96px] truncate hidden sm:inline font-medium">
                     {session.user.displayName || accountLabel}
                   </span>
@@ -231,7 +217,7 @@ export default function WebsiteNavbar({
                   type="button"
                   onClick={() => void signOutUser()}
                   aria-label="退出登录"
-                  className="p-1.5 sm:p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors duration-150 cursor-pointer"
+                  className="p-1.5 sm:p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors duration-150 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -248,9 +234,9 @@ export default function WebsiteNavbar({
                     }
                     window.dispatchEvent(new CustomEvent("app:open-login", { detail: { mode: "login" } }));
                   }}
-                  className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-[13px] font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors duration-150 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-white/80 hover:text-white hover:bg-white/10 transition-colors duration-150 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
-                  <LogIn className="w-3.5 h-3.5 text-sky-700 hidden sm:inline-block" />
+                  <LogIn className="w-3.5 h-3.5 text-[#bef264] hidden sm:inline-block" />
                   <span>登录</span>
                 </button>
                 <button
@@ -263,26 +249,28 @@ export default function WebsiteNavbar({
                     }
                     window.dispatchEvent(new CustomEvent("app:open-register"));
                   }}
-                  className="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs sm:text-[13px] font-medium text-slate-800 transition-colors duration-150 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-xs sm:text-[13px] font-medium text-white transition-colors duration-150 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   注册
                 </button>
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => handleEnterWorkspace("m1")}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-sky-700 text-white hover:bg-sky-800 font-semibold text-xs sm:text-[13px] tracking-tight transition-colors duration-150 inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
-            >
-              <span>{hasPaidAccess ? "进入工作台" : "免费体验 M1"}</span>
-              <ArrowRight className="w-3.5 h-3.5 hidden sm:inline-block" />
-            </button>
+            {hasPaidAccess && (
+              <button
+                type="button"
+                onClick={() => handleEnterWorkspace("m1")}
+                className="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white text-black hover:bg-[#bef264] font-bold text-xs sm:text-[13px] tracking-tight transition-colors duration-150 inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
+              >
+                <span>进入工作台</span>
+                <ArrowRight className="w-3.5 h-3.5 hidden sm:inline-block" />
+              </button>
+            )}
           </div>
         </div>
 
         {/* Compact mobile & tablet sub-nav bar */}
-        <div className="lg:hidden border-t border-slate-200 px-4 sm:px-8 py-2 flex items-center gap-6 overflow-x-auto text-xs bg-white">
+        <div className="lg:hidden border-t border-white/10 px-4 sm:px-8 py-2 flex items-center gap-6 overflow-x-auto text-xs bg-[#050507]">
           {navItems.map((item) => (
             <button
               key={item.key}
@@ -290,8 +278,8 @@ export default function WebsiteNavbar({
               onClick={item.onClick}
               className={`whitespace-nowrap shrink-0 py-0.5 transition-colors cursor-pointer ${
                 item.active
-                  ? "text-slate-950 font-semibold border-b-2 border-sky-700"
-                  : "text-slate-600 hover:text-slate-950"
+                  ? "text-white font-semibold border-b-2 border-[#bef264]"
+                  : "text-white/60 hover:text-white"
               }`}
             >
               {item.label}

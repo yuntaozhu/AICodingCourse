@@ -1,4 +1,5 @@
-import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "@/data/blogPosts";
+import { AUTHOR_PROFILE_CONFIG } from "@/data/blogAuthorAndFeatured";
+import type { BlogPostRecord } from "@/data/blogPosts";
 
 function upsertMetaTag(attr: "name" | "property", key: string, content: string): void {
   if (typeof document === "undefined") return;

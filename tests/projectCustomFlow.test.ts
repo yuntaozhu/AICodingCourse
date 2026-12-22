@@ -88,13 +88,37 @@ test("Website 5-block streamline, Blog P0/P1/P2 fixes, and non-overwrite workspa
   const customPanelSrc = read("src/components/course/CustomProjectsGuidancePanel.tsx");
   const serviceSrc = read("src/server/services/projectCustomService.ts");
 
-  // 5-block anchors across OfficialHomePage + extracted home sections
-  for (const anchor of ['id="hero"', 'id="method-demo"', 'id="custom-project"', 'id="pricing"', 'id="inquiry"']) {
-    assert.ok(homeSrc.includes(anchor), `OfficialHomePage missing 5-block anchor ${anchor}`);
+  // v2 6-act pure philosophy script anchors on OfficialHomePage
+  for (const anchor of [
+    'id="hero"',
+    'id="copernican-turn"',
+    'id="method-demo"',
+    'id="coding-everything"',
+    'id="sovereign-brain"',
+    'id="long-termism"',
+    'id="epilogue"',
+  ]) {
+    assert.ok(homePageSrc.includes(anchor), `OfficialHomePage missing v2 story anchor ${anchor}`);
   }
   assert.ok(
-    homePageSrc.includes("<ProjectIntakeWidget"),
-    "Homepage Block 3 must render ProjectIntakeWidget"
+    homePageSrc.includes("SplitLegislativeStage") &&
+      homePageSrc.includes("CodingEverythingThesis") &&
+      homePageSrc.includes("SovereignLatticeCanvas") &&
+      homePageSrc.includes("CompoundingLongTermismCanvas"),
+    "Homepage must render the v2 full-bleed interactive visual components"
+  );
+  assert.ok(
+    homePageSrc.includes('"blog"') && homePageSrc.includes('"courses"'),
+    "Homepage Epilogue must link to blog and courses"
+  );
+  assert.equal(
+    homePageSrc.includes("<ProjectIntakeWidget") || homePageSrc.includes("<HomePricingSection"),
+    false,
+    "Phase 1 pure-story homepage must not embed hard-sell pricing or long intake forms"
+  );
+  assert.ok(
+    fs.existsSync(path.resolve(process.cwd(), "src/website/shared/widgets/ProjectIntakeWidget.tsx")),
+    "ProjectIntakeWidget must remain available for /cases migration"
   );
 
   // CaseLibraryPage curriculum matrix migration (may live in extracted section components)

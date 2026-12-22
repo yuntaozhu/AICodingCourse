@@ -279,13 +279,13 @@ export default function ThreeMobiusCanvas({
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const clock = new THREE.Clock();
+    const startMs = performance.now();
     const tmpPt = new THREE.Vector3();
     let currentLeftWeight = activeSideRef.current === "left" ? 1 : 0.38;
     let currentRightWeight = activeSideRef.current === "right" ? 1 : 0.38;
 
     const renderFrame = () => {
-      const elapsed = clock.getElapsedTime();
+      const elapsed = (performance.now() - startMs) * 0.001;
 
       // Gentle 3D tilt breathing without breaking alignment with the 6 hex nodes
       group.rotation.x = Math.sin(elapsed * 0.45) * 0.045;
@@ -350,7 +350,6 @@ export default function ThreeMobiusCanvas({
       if (isDisposed || prefersReducedMotion) return;
       if (!isPaused && rafId !== 0) return;
       isPaused = false;
-      clock.start();
       animate();
     };
 

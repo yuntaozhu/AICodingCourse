@@ -36,58 +36,58 @@ const HEX_PALETTE: Record<
   }
 > = {
   sky: {
-    stroke: "#BAE6FD",
-    activeStroke: "#0369A1",
-    fill: "#FFFFFF",
-    activeFill: "#F0F9FF",
-    badgeBg: "bg-sky-50 text-sky-700 border-sky-200",
-    textAccent: "text-sky-700",
-    lineStroke: "#0369A1",
+    stroke: "rgba(56, 189, 248, 0.38)",
+    activeStroke: "#38bdf8",
+    fill: "#0B111C",
+    activeFill: "#0F1D32",
+    badgeBg: "bg-sky-500/15 text-sky-300 border-sky-400/35",
+    textAccent: "text-sky-300",
+    lineStroke: "#38bdf8",
   },
   indigo: {
-    stroke: "#C7D2FE",
-    activeStroke: "#4338CA",
-    fill: "#FFFFFF",
-    activeFill: "#EEF2FF",
-    badgeBg: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    textAccent: "text-indigo-700",
-    lineStroke: "#4338CA",
+    stroke: "rgba(129, 140, 248, 0.38)",
+    activeStroke: "#818cf8",
+    fill: "#0C0F1D",
+    activeFill: "#151935",
+    badgeBg: "bg-indigo-500/15 text-indigo-300 border-indigo-400/35",
+    textAccent: "text-indigo-300",
+    lineStroke: "#818cf8",
   },
   amber: {
-    stroke: "#FDE68A",
-    activeStroke: "#B45309",
-    fill: "#FFFFFF",
-    activeFill: "#FFFBEB",
-    badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
-    textAccent: "text-amber-700",
-    lineStroke: "#B45309",
+    stroke: "rgba(251, 191, 36, 0.38)",
+    activeStroke: "#fbbf24",
+    fill: "#141009",
+    activeFill: "#241B0B",
+    badgeBg: "bg-amber-500/15 text-amber-300 border-amber-400/35",
+    textAccent: "text-amber-300",
+    lineStroke: "#fbbf24",
   },
   emerald: {
-    stroke: "#A7F3D0",
-    activeStroke: "#047857",
-    fill: "#FFFFFF",
-    activeFill: "#ECFDF5",
-    badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    textAccent: "text-emerald-700",
-    lineStroke: "#047857",
+    stroke: "rgba(52, 211, 153, 0.38)",
+    activeStroke: "#34d399",
+    fill: "#081411",
+    activeFill: "#0C241D",
+    badgeBg: "bg-emerald-500/15 text-emerald-300 border-emerald-400/35",
+    textAccent: "text-emerald-300",
+    lineStroke: "#34d399",
   },
   cyan: {
-    stroke: "#A5F3FC",
-    activeStroke: "#0E7490",
-    fill: "#FFFFFF",
-    activeFill: "#ECFEFF",
-    badgeBg: "bg-cyan-50 text-cyan-800 border-cyan-200",
-    textAccent: "text-cyan-700",
-    lineStroke: "#0E7490",
+    stroke: "rgba(34, 211, 238, 0.38)",
+    activeStroke: "#22d3ee",
+    fill: "#081318",
+    activeFill: "#0B222B",
+    badgeBg: "bg-cyan-500/15 text-cyan-300 border-cyan-400/35",
+    textAccent: "text-cyan-300",
+    lineStroke: "#22d3ee",
   },
   slate: {
-    stroke: "#CBD5E1",
-    activeStroke: "#334155",
-    fill: "#FFFFFF",
-    activeFill: "#F8FAFC",
-    badgeBg: "bg-slate-100 text-slate-700 border-slate-300",
-    textAccent: "text-slate-700",
-    lineStroke: "#334155",
+    stroke: "rgba(190, 242, 100, 0.38)",
+    activeStroke: "#bef264",
+    fill: "#0E120B",
+    activeFill: "#182112",
+    badgeBg: "bg-[#bef264]/15 text-[#bef264] border-[#bef264]/35",
+    textAccent: "text-[#bef264]",
+    lineStroke: "#bef264",
   },
 };
 
@@ -173,10 +173,10 @@ function HexNode({
         >
           {category.code} · {category.name}
         </span>
-        <span className="mt-1 text-[11px] sm:text-xs font-bold leading-tight text-slate-900">
+        <span className="mt-1 text-[11px] sm:text-xs font-bold leading-tight text-white">
           {SHORT_ROLE_LABELS[category.id]}
         </span>
-        <span className="mt-1 font-mono text-[10px] tabular-nums text-slate-500">
+        <span className="mt-1 font-mono text-[10px] tabular-nums text-white/50">
           {courseCount} 门课
         </span>
       </button>
@@ -209,7 +209,7 @@ export default function SecondBrainHoneycomb({
       <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[13fr_7fr]">
         {/* Left 65% (6.5): Larger Honeycomb Brain + Figure-8 3D Three.js Particle Möbius */}
         <div className="flex flex-col">
-          <div className="relative w-full flex-1 min-h-[460px] lg:min-h-[540px] aspect-[600/460] rounded-2xl border border-slate-200 bg-[#F8FAFC] overflow-hidden">
+          <div className="relative w-full flex-1 min-h-[460px] lg:min-h-[540px] aspect-[600/460] rounded-2xl border border-white/12 bg-[#080B12] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
             {/* Layer 1 (z-0): Subtle Brain Cortex Outer Silhouette */}
             <svg
               viewBox="0 0 600 480"
@@ -219,7 +219,7 @@ export default function SecondBrainHoneycomb({
               <path
                 d="M 300 22 C 175 18, 42 98, 32 230 C 24 338, 110 444, 232 458 C 264 462, 286 448, 300 434 C 314 448, 336 462, 368 458 C 490 444, 576 338, 568 230 C 558 98, 425 18, 300 22 Z"
                 fill="none"
-                stroke="#CBD5E1"
+                stroke="rgba(148, 163, 184, 0.2)"
                 strokeWidth="1.5"
                 strokeDasharray="5 5"
               />
@@ -228,7 +228,7 @@ export default function SecondBrainHoneycomb({
                 y1="34"
                 x2="300"
                 y2="432"
-                stroke="#E2E8F0"
+                stroke="rgba(148, 163, 184, 0.16)"
                 strokeWidth="1.2"
                 strokeDasharray="3 4"
               />
@@ -315,7 +315,7 @@ export default function SecondBrainHoneycomb({
 
         {/* Right 35% (3.5): Active Functional Zone Inspector matching diagram height */}
         <div className="flex flex-col">
-          <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex h-full flex-col justify-between rounded-2xl border border-white/12 bg-[#0B0D14] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -324,27 +324,27 @@ export default function SecondBrainHoneycomb({
                   {activeCategory.code} · {activeCategory.name}（
                   {activeCategory.englishName}）
                 </span>
-                <span className="font-mono text-xs tabular-nums text-slate-500">
+                <span className="font-mono text-xs tabular-nums text-white/50">
                   {activeCourses.length} 门专题课
                 </span>
               </div>
 
               {(activeCategory.upstream || activeCategory.downstream || activeCategory.loopRole) ? (
-                <div className="mt-3 space-y-1.5 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600">
+                <div className="mt-3 space-y-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11px] leading-relaxed text-white/70">
                   {activeCategory.upstream ? (
                     <div>
-                      <strong className="text-slate-800">上游输入：</strong>
+                      <strong className="text-white">上游输入：</strong>
                       {activeCategory.upstream}
                     </div>
                   ) : null}
                   {activeCategory.downstream ? (
                     <div>
-                      <strong className="text-slate-800">下游输出：</strong>
+                      <strong className="text-white">下游输出：</strong>
                       {activeCategory.downstream}
                     </div>
                   ) : null}
                   {activeCategory.loopRole ? (
-                    <div className="text-sky-800">
+                    <div className="text-[#bef264]">
                       <strong>微循环职责：</strong>
                       {activeCategory.loopRole}
                     </div>
@@ -352,16 +352,16 @@ export default function SecondBrainHoneycomb({
                 </div>
               ) : null}
 
-              <h2 className="mt-4 text-xl font-bold text-slate-900">
+              <h2 className="mt-4 text-xl font-bold text-white">
                 {activeCategory.organRole}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-white/70">
                 {activeCategory.coreQuestion}
               </p>
 
               {activeCategory.theoryAnchor ? (
-                <div className="mt-4 rounded-lg bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-700">
-                  <span className="inline-flex items-center gap-1 font-semibold text-sky-700">
+                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-xs leading-relaxed text-white/75">
+                  <span className="inline-flex items-center gap-1 font-semibold text-sky-300">
                     <Sparkles className="h-3 w-3" />
                     <span>方法锚点：</span>
                   </span>
@@ -369,27 +369,27 @@ export default function SecondBrainHoneycomb({
                 </div>
               ) : null}
 
-              <div className="mt-5 border-t border-slate-100 pt-4">
-                <div className="text-xs font-semibold text-slate-500">
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <div className="text-xs font-semibold text-white/50">
                   本功能区包含课程
                 </div>
-                <ul className="mt-3 divide-y divide-slate-100">
+                <ul className="mt-3 divide-y divide-white/10">
                   {activeCourses.map((course) => (
                     <li key={course.slug} className="py-2.5 first:pt-0 last:pb-0">
                       <button
                         type="button"
                         onClick={() => onOpenCourseDetail(course.slug)}
-                        className="group flex w-full items-center justify-between gap-2 text-left text-xs"
+                        className="group flex w-full items-center justify-between gap-2 text-left text-xs cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <span className="mr-2 font-mono font-semibold tabular-nums text-slate-400">
+                          <span className="mr-2 font-mono font-semibold tabular-nums text-white/40">
                             {String(course.order).padStart(2, "0")}
                           </span>
-                          <span className="font-semibold text-slate-800 group-hover:text-sky-700">
+                          <span className="font-semibold text-white/90 group-hover:text-[#bef264]">
                             {course.title}
                           </span>
                         </div>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-sky-700" />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-white/40 group-hover:text-[#bef264]" />
                       </button>
                     </li>
                   ))}
@@ -400,7 +400,7 @@ export default function SecondBrainHoneycomb({
             <button
               type="button"
               onClick={() => onSelectCategoryScroll(activeCategory.id)}
-              className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100"
+              className="mt-6 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.12] hover:border-[#bef264]/50 cursor-pointer"
             >
               <span>定位到下方「{activeCategory.name}」课程卡片</span>
               <ArrowDown className="h-3.5 w-3.5" />
@@ -408,7 +408,7 @@ export default function SecondBrainHoneycomb({
           </div>
         </div>
       </div>
-      <p className="mt-2.5 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-white/50">
         悬停或点击蜂窝脑区查看详情，∞ 字形莫比乌斯粒子带代表「编码规则 → 验真 → 写回外脑」的持续循环。
       </p>
     </>

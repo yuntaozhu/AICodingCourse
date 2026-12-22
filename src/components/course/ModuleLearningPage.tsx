@@ -99,7 +99,7 @@ import { AccessPolicy } from "@/lib/accessPolicy";
 import AiCoachSanityLab from "@/components/sandboxes/AiCoachSanityLab";
 import BlueprintLearningStage from "./BlueprintLearningStage";
 import DesignPatternPilotStudio from "./DesignPatternPilotStudio";
-import DualBayesianSandboxLab from "./DualBayesianSandboxLab";
+import M1DreamFactoryLab from "./M1DreamFactoryLab";
 import LectureMdReaderStage from "./LectureMdReaderStage";
 import {
   consumeRevealReturnContext,
@@ -758,7 +758,7 @@ export default function ModuleLearningPage({
     setDiagFeedbackBySkill((prev) => ({
       ...prev,
       [skillId]: isSignedIn
-        ? "已记录本地草稿；如需正式服务端认证，请在「班级与作业」提交后由老师审校授予 SkillGrant。"
+        ? "已记录本地草稿；如需正式服务端认证，请在「直播带练与审校」提交后由老师审校授予 SkillGrant。"
         : "Starter 证据草稿已暂存本地。",
     }));
   };
@@ -1367,11 +1367,9 @@ export default function ModuleLearningPage({
         </div>
       )}
 
-      {/* M1 Dual-Bayesian Living Courseware Sandbox */}
+      {/* M1 个人软件梦工厂体验台 */}
       {serverModuleAllowed && moduleRecord.id === "m1" && (
-        <DualBayesianSandboxLab
-          isSignedIn={isSignedIn}
-          onProgressUpdated={() => onRefreshCloudState?.()}
+        <M1DreamFactoryLab
           onSaveSnapshotToVault={(summaryMarkdown, title) => {
             void saveVaultReference(
               {
@@ -1379,14 +1377,14 @@ export default function ModuleLearningPage({
                 title,
                 entryKind: "concept",
                 moduleCode: "M1",
-                tags: ["人机双向校准", "M1活体沙盒"],
+                tags: ["一个人就是一支软件团队", "M1未来软件启动包"],
                 personalNotes: summaryMarkdown,
                 personalQuestions: "",
                 sourceType: "unit",
-                sourceId: "m1-living-sandbox",
-                sourceTitle: "M1 活体认知沙盒参数快照",
+                sourceId: "m1-dream-factory",
+                sourceTitle: "M1 个人软件梦工厂体验台",
                 sourceUrl: "/app?module=m1",
-                sourceVersion: "v4.1",
+                sourceVersion: "v5.0",
                 sourceSnapshot: summaryMarkdown,
               },
               { isSignedIn, allowDuplicate: true }

@@ -34,7 +34,9 @@ export function resolveCspMode(env: NodeJS.ProcessEnv = process.env): CspMode {
 
 export const CSP_REPORT_PATH = "/api/csp-report";
 
-export function buildCspPolicy(opts: { dev?: boolean; reportUri?: string } = {}): string {
+export function buildCspPolicy(
+  opts: { dev?: boolean; reportUri?: string; includeUpgradeInsecureRequests?: boolean } = {}
+): string {
   const dev = Boolean(opts.dev);
   const scriptSrc = dev
     ? ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://apis.google.com"]
@@ -74,7 +76,8 @@ export function buildCspPolicy(opts: { dev?: boolean; reportUri?: string } = {})
   ];
 
   const parts = directives.map(([name, values]) => `${name} ${values.join(" ")}`);
-  if (!dev) parts.push("upgrade-insecure-requests");
+  const shouldUpgrade = opts.includeUpgradeInsecureRequests ?? !dev;
+  if (shouldUpgrade) parts.push("upgrade-insecure-requests");
   if (opts.reportUri) parts.push(`report-uri ${opts.reportUri}`);
   return parts.join("; ");
 }
@@ -82,7 +85,11 @@ export function buildCspPolicy(opts: { dev?: boolean; reportUri?: string } = {})
 export function securityHeaders(env: NodeJS.ProcessEnv = process.env) {
   const mode = resolveCspMode(env);
   const dev = !isProductionRuntime(env);
-  const policy = buildCspPolicy({ dev, reportUri: CSP_REPORT_PATH });
+  const policy = buildCspPolicy({
+    dev,
+    reportUri: CSP_REPORT_PATH,
+    includeUpgradeInsecureRequests: mode === "enforce" && !dev,
+  });
 
   return function securityHeadersMiddleware(_req: Request, res: Response, next: NextFunction) {
     res.setHeader("X-Content-Type-Options", "nosniff");

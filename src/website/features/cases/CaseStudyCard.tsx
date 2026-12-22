@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, FolderGit2 } from "lucide-react";
+import { ArrowRight, Briefcase, ExternalLink, FolderGit2 } from "lucide-react";
 import type { CaseStudyRecord } from "@/data/caseStudies";
 
 interface CaseStudyCardProps {
@@ -6,6 +6,7 @@ interface CaseStudyCardProps {
   onEnterCaseStudio: (caseId?: string) => void;
   onEnterProjects: (templateSlug?: string) => void;
   onEnterDiagnosis: () => void;
+  onConsultCase?: (cs: CaseStudyRecord) => void;
 }
 
 export default function CaseStudyCard({
@@ -13,6 +14,7 @@ export default function CaseStudyCard({
   onEnterCaseStudio,
   onEnterProjects,
   onEnterDiagnosis,
+  onConsultCase,
 }: CaseStudyCardProps) {
 
   return (
@@ -170,6 +172,17 @@ export default function CaseStudyCard({
               className="px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs text-emerald-800 font-medium cursor-pointer whitespace-nowrap shrink-0"
             >
               体验学习诊断档案
+            </button>
+          )}
+
+          {onConsultCase && (
+            <button
+              type="button"
+              onClick={() => onConsultCase(cs)}
+              className="px-3.5 py-2 rounded-lg border border-violet-300 bg-violet-50 hover:bg-violet-100 text-xs text-violet-900 font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <Briefcase className="w-3.5 h-3.5 text-violet-700" />
+              <span>预约同款 AI 咨询 / FDE 评估</span>
             </button>
           )}
         </div>

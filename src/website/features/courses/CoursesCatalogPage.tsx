@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, BookOpen, Sparkles, Terminal } from "lucide-react";
+import { useCallback, useEffect, useMemo } from "react";
+import { ArrowRight, BookOpen, CreditCard, Gift, Sparkles, Terminal, Video } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
+import { getPublicCourseMetrics } from "@/data/courseMetrics";
+import { captureReferralAttributionFromUrl } from "@/lib/referralAttribution";
 import {
   CATALOG_COURSES,
-  MICRO_LOOPS,
   MVP_USER_LOOPS,
   SECOND_BRAIN_CATEGORIES,
   type AudienceSegment,
@@ -14,6 +15,7 @@ import { COURSE_ACCENT_STYLES } from "@/website/shared/ui/coursePresentation";
 import CourseCatalogCard from "@/website/features/courses/CourseCatalogCard";
 import CoursesCatalogExtras from "@/website/features/courses/CoursesCatalogExtras";
 import CoursesFilterBar from "@/website/features/courses/CoursesFilterBar";
+import HomePricingSection from "@/website/features/home/HomePricingSection";
 import SecondBrainHoneycomb from "@/website/shared/visuals/SecondBrainHoneycomb";
 import { useCatalogFilter } from "@/website/shared/hooks/useCatalogFilter";
 import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
@@ -43,11 +45,11 @@ export default function CoursesCatalogPage() {
     enterWorkspace(moduleId, { queryParams });
   const { session } = useAuth();
   const hasPaidAccess = Boolean(session?.hasPaidAccess);
-  const [activeMicroLoopId, setActiveMicroLoopId] = useState<string | null>(null);
-  const highlightedHubs = useMemo(() => {
-    if (!activeMicroLoopId) return undefined;
-    return MICRO_LOOPS.find((l) => l.id === activeMicroLoopId)?.hubs;
-  }, [activeMicroLoopId]);
+  const metrics = getPublicCourseMetrics();
+
+  useEffect(() => {
+    captureReferralAttributionFromUrl();
+  }, []);
 
   const initialFilters = useMemo(
     () => ({
@@ -149,36 +151,37 @@ export default function CoursesCatalogPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Hero + Honeycomb Second Brain Topology */}
-      <section className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 overflow-x-hidden">
+      {/* Hero + Honeycomb Second Brain Topology (Phase 1 同源黑曜石视觉) */}
+      <section className="border-b border-white/10 bg-[#050507] text-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 font-mono text-xs font-medium text-sky-700">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 font-mono text-xs font-medium text-[#bef264]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff6b00]" />
                 <span>CODING EVERYTHING × 6 FUNCTIONAL ZONES × 12 COURSES</span>
               </div>
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                用 Coding Everything，重塑你的第二外脑
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                用 Coding Everything，搭建你的第二外脑与课程体系
               </h1>
-              <p className="mt-3 text-base leading-relaxed text-slate-600">
-                Coding Everything 是方法与控制底座，第二外脑是你亲手搭起来的六个功能区。所有课程均由你在本地部署 AI Coding 工具完成，站内提供大纲、验真标准与持续更新的前沿研究知识包。
+              <p className="mt-3 text-base leading-relaxed text-white/70">
+                采用「腾讯会议直播带练 + 站内活体沙盒 + 老师审校 + Karpathy 三层外脑」交付模式，所有核心实战均由你在本地 AI 工具中亲手完成。
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onEnterWorkspace("m1")}
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-black transition-colors hover:bg-[#bef264] cursor-pointer"
                 >
-                  <Terminal className="h-3.5 w-3.5 text-sky-300" />
-                  <span>《AI Coding 工程全栈课》独立底座（14 模块 · PPT · 20 沙盘）</span>
+                  <Terminal className="h-3.5 w-3.5" />
+                  <span>《AI Coding 工程全栈课》独立底座（{metrics.moduleCount} 模块 · {metrics.unitCount} 讲）</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
                 {selectedAudience !== "all" ? (
                   (() => {
                     const loop = MVP_USER_LOOPS.find((l) => l.id === selectedAudience);
                     return loop ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs text-sky-800">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs text-[#bef264]">
                         <Sparkles className="h-3.5 w-3.5 shrink-0" />
                         <span>最小学习环：{loop.label}</span>
                       </span>
@@ -188,24 +191,24 @@ export default function CoursesCatalogPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-center sm:shrink-0">
+            <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-4 text-center sm:shrink-0">
               <div>
-                <div className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+                <div className="font-mono text-2xl font-bold tabular-nums text-white">
                   6
                 </div>
-                <div className="mt-0.5 text-xs text-slate-500">外脑功能区</div>
+                <div className="mt-0.5 text-xs text-white/55">外脑功能区</div>
               </div>
               <div>
-                <div className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+                <div className="font-mono text-2xl font-bold tabular-nums text-white">
                   {CATALOG_COURSES.length}
                 </div>
-                <div className="mt-0.5 text-xs text-slate-500">专题实战课程</div>
+                <div className="mt-0.5 text-xs text-white/55">专题实战课程</div>
               </div>
               <div>
-                <div className="font-mono text-2xl font-bold tabular-nums text-emerald-700">
+                <div className="font-mono text-2xl font-bold tabular-nums text-[#bef264]">
                   {totalLiveCount}
                 </div>
-                <div className="mt-0.5 text-xs text-slate-500">已上线工作台</div>
+                <div className="mt-0.5 text-xs text-white/55">已上线工作台</div>
               </div>
             </div>
           </div>
@@ -215,41 +218,7 @@ export default function CoursesCatalogPage() {
             onSelectCategoryScroll={scrollToOrgan}
             onOpenCourseDetail={onOpenCourseDetail}
             onEnterBaseWorkspace={() => onEnterWorkspace("m1")}
-            highlightedHubs={highlightedHubs}
           />
-
-          {/* Three High-Frequency Micro-Loops */}
-          <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3">
-            {MICRO_LOOPS.map((loop) => {
-              const isSelected = activeMicroLoopId === loop.id;
-              return (
-                <button
-                  key={loop.id}
-                  type="button"
-                  onClick={() =>
-                    setActiveMicroLoopId((prev) =>
-                      prev === loop.id ? null : loop.id,
-                    )
-                  }
-                  className={`rounded-xl border p-4 text-left transition-colors ${
-                    isSelected
-                      ? "border-sky-400 bg-sky-50/70"
-                      : "border-slate-200 bg-slate-50/70 hover:border-slate-300"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-900">
-                    <span>{loop.name}</span>
-                    <span className="font-mono text-[10px] font-medium text-sky-700">
-                      {isSelected ? "已高亮中枢" : "点击高亮"}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                    {loop.summary}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </section>
 
@@ -325,6 +294,75 @@ export default function CoursesCatalogPage() {
             );
           })
         )}
+
+        {/* 课程交付独特性与会员权益说明 */}
+        <section className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+            <div className="space-y-1.5 max-w-3xl">
+              <div className="text-xs font-mono font-semibold text-sky-700">
+                DELIVERY &amp; MEMBERSHIP · 直播交付与无套路权益
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                腾讯会议直播带练 × 一次性年付（无自动续费）
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                每期核心模块通过腾讯会议直播完成「先猜后验」实战带练，配合站内交互沙盒、作业审校与 Karpathy 三层个人外脑导出。
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenBilling}
+              className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-800 cursor-pointer shrink-0"
+            >
+              <span>查看解锁方案与权益</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-4 text-xs">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+              <div className="flex items-center gap-2 font-semibold text-slate-900">
+                <Video className="w-4 h-4 text-sky-700" />
+                <span>腾讯会议直播带练</span>
+              </div>
+              <p className="text-slate-600 leading-relaxed">
+                不只发录播视频，定期在腾讯会议直接剖析报错现场、演示 Spec 边界与验收门禁。
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+              <div className="flex items-center gap-2 font-semibold text-slate-900">
+                <CreditCard className="w-4 h-4 text-emerald-700" />
+                <span>支付宝 / 微信一次性年付</span>
+              </div>
+              <p className="text-slate-600 leading-relaxed">
+                明确标注一次性买断周期，绝不绑定静默自动续费，支持前 100 名创始会员编号 VIP 卡记录。
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+              <div className="flex items-center gap-2 font-semibold text-slate-900">
+                <Gift className="w-4 h-4 text-violet-700" />
+                <span>好友赠课与渠道归因</span>
+              </div>
+              <p className="text-slate-600 leading-relaxed">
+                支持通过专属兑换码为团队同事或朋友赠课；所有合作渠道参数自动随报名记录透传核对。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 承接从首页迁出的定价梯度与三类人群起步路径 */}
+        <section id="courses-pricing" className="mt-10 scroll-mt-20 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <HomePricingSection
+            moduleCount={metrics.moduleCount}
+            hasPaidAccess={hasPaidAccess}
+            isLoggedIn={Boolean(session)}
+            onNavigatePage={onNavigatePage}
+            onEnterWorkspace={onEnterWorkspace}
+            onOpenBilling={onOpenBilling}
+          />
+        </section>
 
         <CoursesCatalogExtras
           hasPaidAccess={hasPaidAccess}

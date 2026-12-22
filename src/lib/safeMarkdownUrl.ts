@@ -14,9 +14,15 @@ const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
 export function isSafeMarkdownUrl(raw: string | null | undefined): boolean {
   if (typeof raw !== "string") return false;
+  // Decode HTML numeric/named colons & whitespace entities before scheme checks
+  // so obfuscations like "javascript&#58;alert(1)" or "javascript&#x3a;..." are blocked.
+  const entityDecoded = raw
+    .replace(/&#0*58;?/gi, ":")
+    .replace(/&#x0*3a;?/gi, ":")
+    .replace(/&colon;/gi, ":");
   // Strip ASCII control chars / whitespace browsers ignore inside schemes ("java\nscript:").
   // eslint-disable-next-line no-control-regex
-  const url = raw.replace(/[\u0000-\u0020\u007f-\u009f]/g, "");
+  const url = entityDecoded.replace(/[\u0000-\u0020\u007f-\u009f]/g, "");
   if (!url) return false;
 
   // Anchors, root-relative, protocol-relative is NOT allowed (could point anywhere w/o scheme check).

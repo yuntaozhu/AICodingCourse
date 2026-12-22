@@ -33,7 +33,7 @@ export default function P95() {
             “核心护城河不是背诵语法，而是用五大软件工程基本功驾驶 AI 在七维权衡中做出正确取舍。”
           </p>
           <p className="text-xs font-mono text-slate-400">
-            复盘基础心法：全栈构建 · 数据与 Agent 基建 · 动态演进架构 · 安全左移韧性 · 生产扩展运维（见 M1 · P2b）
+            复盘基础心法：全栈构建 · 数据与 Agent 基建 · 动态演进架构 · 安全左移韧性 · 生产扩展运维
           </p>
         </div>
       </div>

@@ -826,8 +826,8 @@ export default function PersonalVaultWorkspace({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       {/* Header Zone */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1.5">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col gap-5">
+        <div className="space-y-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="font-mono font-semibold text-sky-700">个人学习笔记与实战规则工作台</span>
             <span aria-hidden="true">·</span>
@@ -855,11 +855,15 @@ export default function PersonalVaultWorkspace({
             我的知识库（笔记整理 & 项目 AI 规则导出）
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
-            随时记录学习复盘、踩坑总结与待解疑问；支持切换「双栏笔记编辑器」与「空间画布」，并可一键导出为 Obsidian Markdown 或直接放进代码仓库的 `CLAUDE.md` 规则文件。
+            随时记录学习复盘、踩坑总结与待解疑问；支持切换「双栏笔记编辑器」与「空间画布」，并可一键导出为 Obsidian Markdown 或直接放进代码仓库的{" "}
+            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-sky-800">
+              CLAUDE.md
+            </code>{" "}
+            规则文件。
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 w-full pt-4 border-t border-slate-100">
           <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs">
             <button
               type="button"
@@ -1225,7 +1229,7 @@ export default function PersonalVaultWorkspace({
         <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-5">
           <div className="space-y-1.5 max-w-2xl">
             <h2 className="text-lg font-bold text-slate-900">
-              你的个人认知知识库还是空的 — 从下面任意一步开始沉淀
+              你的个人认知知识库还是空的 — 从下面任意一步开始积累
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               老师发布的公开专栏与课程讲义会在你保存时附带只读出处快照；所有个人理解、踩坑记录和未解疑问完全归属于你，随时可导出为附带 Mermaid 拓扑图与 Obsidian 兼容的活体 Markdown。

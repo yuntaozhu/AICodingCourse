@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { submitInquiry } from "@/lib/apiClient";
+import {
+  captureReferralAttributionFromUrl,
+  formatReferralAttributionTag,
+} from "@/lib/referralAttribution";
 
 export type InquiryKind = "cohort" | "enterprise" | "school";
 
@@ -40,8 +44,10 @@ export interface InquiryReceipt {
 }
 
 export function buildInquiryAttribution(sourcePage?: string, trackTab?: string): string {
-  if (!sourcePage && !trackTab) return "";
-  const parts = [sourcePage, trackTab ? `轨道:${trackTab}` : ""].filter(Boolean);
+  captureReferralAttributionFromUrl();
+  const refTag = formatReferralAttributionTag();
+  if (!sourcePage && !trackTab && !refTag) return "";
+  const parts = [sourcePage, trackTab ? `轨道:${trackTab}` : "", refTag].filter(Boolean);
   return `[来源:${parts.join("|")}] `;
 }
 

@@ -100,17 +100,19 @@ export async function validateSafeExternalHttpUrl(rawUrl: string): Promise<{
   }
 
   const hostname = parsed.hostname.toLowerCase();
+  const bareHost =
+    hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
   if (
-    hostname === "localhost" ||
-    hostname.endsWith(".localhost") ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".internal") ||
-    hostname.endsWith(".lan")
+    bareHost === "localhost" ||
+    bareHost.endsWith(".localhost") ||
+    bareHost.endsWith(".local") ||
+    bareHost.endsWith(".internal") ||
+    bareHost.endsWith(".lan")
   ) {
     return { safe: false, reason: "安全拦截：禁止抓取内网域名或本机地址。" };
   }
 
-  if (net.isIP(hostname) && isPrivateOrReservedIp(hostname)) {
+  if (net.isIP(bareHost) && isPrivateOrReservedIp(bareHost)) {
     return { safe: false, reason: "安全拦截：禁止抓取私有网段、回环地址或云元数据 IP。" };
   }
 
