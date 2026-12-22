@@ -3,18 +3,19 @@ import type { BlogPostRecord } from "../blogPosts";
 /** 结合课程 M1–M13 与生产工程主线整理的 15 个 AI Agent 五层实战路线 */
 export const FIFTEEN_AI_AGENTS_SHOULD_BUILD_POST: BlogPostRecord = {
   slug: "15-ai-agents-software-engineers-should-build",
-  title: "别再只写聊天机器人了：工程师真正该动手搭建的 15 个 AI Agent 阶梯",
+  title: "别再只写聊天机器人了：真正能进生产的 15 个 AI Agent 实战路线",
   subtitle: "从单次工具调用、SQL/RAG 接入到评测平台与安全沙盒：一份按工程复杂度递进的五层实操路线",
   summary:
     "调用一次大模型 API 做出聊天演示只需要半小时，但真正能进生产的 AI Agent 必须解决工具路由、记忆过期、权限边界、状态持久化、评测基线与沙盒隔离六大工程难题。结合我在 CodingEverything 课程 M1–M13 与项目实战中的教学路径，本文把 15 个实战 Agent 拆为五个递增层级，逐一给出核心架构、最小代码骨架与关键工程门禁。",
   contentType: "article",
   status: "published",
-  version: "v1.1",
+  version: "v1.2",
   publishedAt: "2026-12-22",
   updatedAt: "2026-12-22",
   readingMinutes: 22,
   series: "Agent Harness 与工程门禁",
   changelog: [
+    "v1.2 (2026-12-22)：优化标题聚焦生产实战，补全 RAG 约束提示词、多 Agent 编排函数签名、代码审校结构化 JSON、沙盒测试执行器代码，并新增 Level 4–5 协同与路线技术栈两张中文 SVG 图表。",
     "v1.1 (2026-12-22)：补全全部 15 个 Agent 的独立架构流、最小 Python/SQL/Pydantic 代码骨架、工程挑战与课程映射。",
     "v1.0 (2026-12-22)：结合课程 M1–M13 控制面主线与生产级评测/沙盒要求发布五层 15 项实战路线。",
   ],
@@ -39,9 +40,9 @@ export const FIFTEEN_AI_AGENTS_SHOULD_BUILD_POST: BlogPostRecord = {
       note: "覆盖受控文件白名单、SQL/RAG 权限预过滤、Worktree 沙盒与离线 Eval 回归",
     },
   ],
-  seoTitle: "工程师真正该搭建的 15 个 AI Agent：五层工程阶梯与生产门禁",
+  seoTitle: "别再只写聊天机器人了：真正能进生产的 15 个 AI Agent 实战路线",
   seoDescription:
-    "逐一详解 15 个工程师必建 AI Agent：工具调用、研究、记忆、RAG、只读 SQL、文档抽取、规划、多 Agent、工作流、AI Coding、代码审校、自主测试、评测平台、安全沙盒与自我修正。",
+    "逐一详解 15 个必建 AI Agent：工具调用、研究、记忆、RAG、只读 SQL、文档抽取、规划、多 Agent、工作流、AI Coding、代码审校、自主测试、评测平台、安全沙盒与自我修正。",
   seoKeywords: ["AI Agent", "AI Coding Agent", "Agent评测", "安全沙盒", "软件工程"],
   geoDirectAnswer:
     "结论是：会调大模型接口只是做出聊天演示，真正决定工程师上限的是围绕模型搭建控制面。15 个必建 Agent 分为五层——前两层（工具调用、研究、记忆、RAG、只读 SQL、文档抽取）解决「能不能接入系统」，后三层（规划协同、编码审校、评测平台、安全沙盒、自我修正）解决「敢不敢进生产」。若只选三个优先动手：AI Coding Agent、Agent 评测平台与安全执行沙盒。",
@@ -193,6 +194,14 @@ CREATE TABLE memories (
 - **离线摄取**：文档解析 → 切块 → 生成向量 → 连同权限与来源元数据一起入库。
 - **在线检索**：问题向量化 → 召回候选片段 → 在提示词中明确约束「仅依据给定上下文作答，信息不足必须直说不知道」。
 
+\`\`\`python
+RAG_GROUNDED_PROMPT = """
+Answer the question using only the retrieved context below.
+If the context does not contain enough evidence, say so explicitly.
+Cite source file names and section titles for every factual claim.
+"""
+\`\`\`
+
 **工程难点**：检索质量往往是整套系统的上限。如果关键段落根本没被召回，换再强的模型也只能靠猜填洞。重点要打磨切块大小与重叠率、权限元数据前置过滤、BM25 + 向量混合检索以及重排（见 [[enterprise-rag-ingestion-hybrid-retrieval]]）。
 
 ### 5. SQL 数据库 Agent
@@ -263,6 +272,14 @@ class Task(BaseModel):
 
 将复杂研究按职责分工：协调者（Coordinator）把任务派发给**研究员、分析员、事实核查员**，最后汇总交给**报告撰写员**。
 
+\`\`\`python
+def run_multi_agent_research(topic: str) -> str:
+    raw_sources = research_agent(topic)
+    structured_notes = analyst_agent(raw_sources)
+    verified_claims = fact_checker_agent(structured_notes, raw_sources)
+    return writer_agent(topic, verified_claims)
+\`\`\`
+
 **工程难点**：多个 Agent 并不自动带来更好的结果，反而容易重复劳动、各自搜出矛盾结论并成倍推高延迟与费用。给每个角色划清输入输出契约后，**必须用同一套题集对照单 Agent 基线**——如果单个模型配好提示词就一样好，就坚决不要多 Agent（见 [[agent-design-patterns-react-hitl]]）。
 
 ### 9. 工作流自动化 Agent
@@ -295,6 +312,17 @@ PENDING ─▶ VERIFICATION_COMPLETE ─▶ ACCOUNT_CREATED ─▶ EMAIL_SENT �
 
 别让模型通读整个仓库，而是只喂给它 \`git diff main...feature-branch\` 与必要的调用上下文，输出带精确文件、行号、严重度与修改建议的结构化评审 JSON，并在发布评论前校验证明该行号确实位于当前 Diff 中。
 
+\`\`\`json
+{
+  "file": "src/auth/token.ts",
+  "line": 42,
+  "severity": "high",
+  "category": "security",
+  "comment": "Verify token signature before reading tenant_id from claims.",
+  "suggested_fix": "Call verifyJwtSignature(token) prior to decodeClaims(token)."
+}
+\`\`\`
+
 **工程难点**：代码审校最怕高误报率。一条听起来头头是道但其实是错的机器人评论，会迅速消磨团队耐心。必须像我们在 [[pr-review-agent-precision-first-own-history]] 里总结的那样，以历史人工审校记录为金标，重点度量**精确度、严重度准确度与人类采纳率**。
 
 ### 12. 自主测试 Agent
@@ -303,6 +331,19 @@ PENDING ─▶ VERIFICATION_COMPLETE ─▶ ACCOUNT_CREATED ─▶ EMAIL_SENT �
 
 读取业务函数（如 \`calculate_discount(price, percentage)\`），自动梳理正常输入、零折扣、全额折扣、负价格、负折扣、超 100% 折扣与非法类型等边界，在隔离环境中执行 \`pytest\`（设 \`timeout=60\`）并根据报错信息改写测试或定位 Bug。
 
+\`\`\`python
+import subprocess
+
+def run_tests(test_dir: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["pytest", test_dir, "--tb=short", "-q"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+\`\`\`
+
 **工程难点**：高覆盖率可能是虚假繁荣——模型很容易顺着实现代码里的错误假设来写测试，导致「测试全绿但 Bug 照旧」。必须结合变异测试（Mutation Testing）或人工设计的破坏性边缘用例，验证测试集是否真能抓出缺陷。
 
 ---
@@ -310,6 +351,8 @@ PENDING ─▶ VERIFICATION_COMPLETE ─▶ ACCOUNT_CREATED ─▶ EMAIL_SENT �
 ## 六、Level 5：生产级 Agent 基础设施（第 13–15 项）
 
 前两层让模型「能干活」，而真正决定系统「能不能上线」的，是第 13 到第 15 项底座。
+
+![Level 4–5 生产级协同：编码、沙盒、自我修正与评测平台](/assets/blog/15-ai-agents-l4-l5-loop-zh.svg)
 
 \`\`\`explorable-causal
 {
@@ -378,8 +421,10 @@ for attempt in range(MAX_ATTEMPTS):
 ## 七、时间有限时怎么选：先手写循环，再重点攻克 3 个系统
 
 不需要一次做完 15 个项目，更不要上来就堆十几个编排框架。我的建议路径是：
-1. **先不靠任何框架，手写通 1 号工具调用 Agent**：真正看懂模型怎么请求工具、你的代码怎么校验参数并把结果喂回去，再去对比 LangGraph 等框架替你省了什么、隐藏了什么。
+1. **先不靠任何框架，手写通 1 号工具调用 Agent（不用 LangChain）**：真正看懂模型怎么请求工具、你的代码怎么校验参数并把结果喂回去，再去对比 LangGraph 等框架替你省了什么、隐藏了什么。
 2. **如果只能精做 3 个项目，选 10 号、13 号与 14 号**：它们分别是 **AI Coding Agent**（全套工具与仓库上下文编排）、**Agent 评测平台**（客观度量是否变好）与 **安全执行沙盒**（控制权限与故障边界）。
+
+![先建什么再建什么：四阶段学习路线与极简技术栈](/assets/blog/15-ai-agents-roadmap-stack-zh.svg)
 
 \`\`\`depth-lens
 :::axiom

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="100%" role="img" aria-label="15 个 AI Agent 推荐上手路线图与最小技术栈">
+  <defs>
+    <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="420" rx="16" fill="#f8fafc"/>
+  <text x="460" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">先建什么再建什么：四阶段学习路线与极简技术栈</text>
+  <text x="460" y="56" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">不要一上来就堆十几个框架：先不用框架手写通工具循环，再按可复用底座逐级加厚</text>
+
+  <!-- Left: 4-Stage Roadmap -->
+  <rect x="28" y="80" width="430" height="270" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="243" y="106" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">推荐动手顺序（按底座复用度递进）</text>
+
+  <rect x="48" y="124" width="390" height="46" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="64" y="144" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">第 1 站：手写 ① 工具调用 + ② 研究 Agent</text>
+  <text x="64" y="162" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">不用任何编排框架，看懂 Schema、循环与工具返回值回传</text>
+
+  <rect x="48" y="180" width="390" height="46" rx="8" fill="#f0f9ff" stroke="#7dd3fc"/>
+  <text x="64" y="200" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0369a1">第 2 站：③ 记忆 + ④ RAG + ⑤ 只读 SQL</text>
+  <text x="64" y="218" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">把外部数据接进来，同时立住只读权限、TTL 过期与拒答红线</text>
+
+  <rect x="48" y="236" width="390" height="46" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="64" y="256" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#92400e">第 3 站：⑦ 规划 + ⑨ 工作流 + ⑩ AI Coding</text>
+  <text x="64" y="274" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">引入持久化状态机与 Git Diff，用框架对比自己手写的差异</text>
+
+  <rect x="48" y="292" width="390" height="46" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="64" y="312" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#065f46">第 4 站：⑬ 评测平台 + ⑭ 安全沙盒 + ⑮ 自我修正</text>
+  <text x="64" y="330" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">补齐生产上线前的客观回归测试、容器隔离与有界重试</text>
+
+  <!-- Right: Minimal Tech Stack -->
+  <rect x="478" y="80" width="414" height="270" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="685" y="106" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">够用且不臃肿的六层核心技术栈</text>
+
+  <rect x="498" y="124" width="180" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="588" y="148" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">推理层</text>
+  <text x="588" y="168" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">Python · Ollama / Qwen3</text>
+
+  <rect x="692" y="124" width="180" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="782" y="148" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">结构化契约</text>
+  <text x="782" y="168" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">Pydantic · JSON Schema</text>
+
+  <rect x="498" y="198" width="180" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="588" y="222" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">存储与检索</text>
+  <text x="588" y="242" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">PostgreSQL / pgvector / Redis</text>
+
+  <rect x="692" y="198" width="180" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="782" y="222" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">状态编排</text>
+  <text x="782" y="242" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">LangGraph / Worker 队列</text>
+
+  <rect x="498" y="272" width="180" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="588" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">隔离沙盒</text>
+  <text x="588" y="316" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">Docker · Git worktree</text>
+
+  <rect x="692" y="272" width="180" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="782" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">验证与评测</text>
+  <text x="782" y="316" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">pytest · Playwright · Eval</text>
+
+  <rect x="28" y="366" width="864" height="38" rx="10" fill="#0f172a"/>
+  <text x="460" y="390" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">框架的作用是简化已经理解的工程问题，而不是把架构细节藏进黑盒</text>
+</svg>

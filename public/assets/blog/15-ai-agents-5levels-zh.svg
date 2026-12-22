@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="100%" role="img" aria-label="工程师必建的 15 个 AI Agent 五层递进路线图">
   <rect width="920" height="460" rx="16" fill="#f8fafc"/>
-  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">工程师必建的 15 个 AI Agent：从「给能力」到「保可靠」的五层阶梯</text>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">真正能进生产的 15 个 AI Agent：从「给能力」到「保可靠」的五层阶梯</text>
   <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">前两层解决「能不能干活」，后三层解决「敢不敢进生产」——对应 CodingEverything M1–M13 核心训练主线</text>
 
   <!-- Level 1 -->

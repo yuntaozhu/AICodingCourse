@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="100%" role="img" aria-label="Level 4–5 生产级编码、沙盒、评测与自我修正协同架构图">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="430" rx="16" fill="#f8fafc"/>
+  <text x="460" y="34" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">Level 4–5 生产级协同：编码、沙盒、自我修正与评测平台</text>
+  <text x="460" y="56" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">10–15 号项目并不是孤立演示，而是共同组成「修改 → 隔离验证 → 有界修正 → 度量发布」的生产底座</text>
+
+  <!-- Step 1: Coding Agent -->
+  <rect x="28" y="84" width="196" height="128" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="126" y="110" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#1e40af">⑩ AI Coding Agent</text>
+  <text x="126" y="134" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#1e3a8a">勘察仓库与读写分离</text>
+  <text x="126" y="156" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#1e3a8a">生成局部 Git Diff</text>
+  <text x="126" y="182" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#64748b">禁止直接覆盖全仓</text>
+
+  <line x1="226" y1="148" x2="256" y2="148" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+  <!-- Step 2: Sandbox -->
+  <rect x="260" y="84" width="196" height="128" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="358" y="110" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#065f46">⑭ 安全执行沙盒</text>
+  <text x="358" y="134" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#064e3b">Git worktree / Docker</text>
+  <text x="358" y="156" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#064e3b">目录白名单 + CPU/网络限额</text>
+  <text x="358" y="182" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#047857">剥离全部生产凭证</text>
+
+  <line x1="458" y1="148" x2="488" y2="148" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+  <!-- Step 3: Review + Test -->
+  <rect x="492" y="84" width="196" height="128" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="590" y="110" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#92400e">⑪ 审校 + ⑫ 测试</text>
+  <text x="590" y="134" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#78350f">校验 Diff 行号防误报</text>
+  <text x="590" y="156" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#78350f">pytest + 边界/变异测试</text>
+  <text x="590" y="182" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#b45309">输出结构化校验结果</text>
+
+  <line x1="690" y1="148" x2="720" y2="148" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+  <!-- Step 4: Self-Correcting -->
+  <rect x="724" y="84" width="168" height="128" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="808" y="110" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#9f1239">⑮ 自我修正循环</text>
+  <text x="808" y="134" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#881337">有界重试（最多 3 次）</text>
+  <text x="808" y="156" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#881337">回喂报错栈 + 留存 Diff</text>
+  <text x="808" y="182" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#be123c">触顶立即熔断交人</text>
+
+  <!-- Feedback Arrow -->
+  <path d="M 808 214 L 808 242 L 126 242 L 126 218" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arr-rose)"/>
+  <text x="460" y="236" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#be123c">校验未通过：携带结构化错误上下文重新修正（保留每轮 Diff）</text>
+
+  <!-- Bottom: Eval Platform -->
+  <rect x="28" y="264" width="864" height="92" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="460" y="290" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="700" fill="#0369a1">⑬ Agent 评测平台（横跨全程的度量和回归账本）</text>
+  <text x="460" y="316" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#334155">固定任务集对照 Agent A vs Agent B · 记录模型/提示词/工具版本 · 追踪 7 项指标：</text>
+  <text x="460" y="338" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#0f172a">任务成功率 · 工具准确度 · P50/P95 延迟 · Token 用量 · 单次成本 · 重试恢复率 · 人工介入率</text>
+
+  <!-- Summary Bar -->
+  <rect x="28" y="372" width="864" height="40" rx="10" fill="#0f172a"/>
+  <text x="460" y="397" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">工程原则：重试不等于修正；没有独立评测与隔离沙盒，越自动化的 Agent 破坏力越大</text>
+</svg>
