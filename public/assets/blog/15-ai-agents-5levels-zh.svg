@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="100%" role="img" aria-label="工程师必建的 15 个 AI Agent 五层递进路线图">
+  <rect width="920" height="460" rx="16" fill="#f8fafc"/>
+  <text x="460" y="36" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="700" fill="#0f172a">工程师必建的 15 个 AI Agent：从「给能力」到「保可靠」的五层阶梯</text>
+  <text x="460" y="58" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" fill="#475569">前两层解决「能不能干活」，后三层解决「敢不敢进生产」——对应 CodingEverything M1–M13 核心训练主线</text>
+
+  <!-- Level 1 -->
+  <rect x="28" y="82" width="864" height="54" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="48" y="106" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#1e40af">Level 1｜理解执行循环（M1 / M4 / M12）</text>
+  <text x="48" y="126" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#1e3a8a">① 工具调用 Agent（只限白名单） · ② 深度研究 Agent（多源核验） · ③ 记忆增强 Agent（过期与去重）</text>
+
+  <!-- Level 2 -->
+  <rect x="28" y="146" width="864" height="54" rx="10" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.4"/>
+  <text x="48" y="170" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0369a1">Level 2｜接入真实系统（M4 / M12 / M13）</text>
+  <text x="48" y="190" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#0c4a6e">④ RAG 知识库（召回决定上限） · ⑤ SQL 数据库（只读库+权限隔离） · ⑥ 文档智能抽取（Schema+人工复核）</text>
+
+  <!-- Level 3 -->
+  <rect x="28" y="210" width="864" height="54" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="48" y="234" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#92400e">Level 3｜规划与多角色协同（M7 / M8）</text>
+  <text x="48" y="254" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#78350f">⑦ 任务规划 Agent（依赖图防成环） · ⑧ 多 Agent 研究（对照单 Agent 基线） · ⑨ 工作流自动化（幂等键与断点续跑）</text>
+
+  <!-- Level 4 -->
+  <rect x="28" y="274" width="864" height="54" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+  <text x="48" y="298" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#9f1239">Level 4｜软件工程 Agent（M5 / M6 / M9）</text>
+  <text x="48" y="318" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#881337">⑩ AI Coding Agent（Diff+读写隔离）★ · ⑪ 自动代码审校（压低误报） · ⑫ 自主测试 Agent（变异测试防假覆盖）</text>
+
+  <!-- Level 5 -->
+  <rect x="28" y="338" width="864" height="54" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.6"/>
+  <text x="48" y="362" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#065f46">Level 5｜生产级基础设施（M7 / M8 / M10）</text>
+  <text x="48" y="382" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#064e3b">⑬ Agent 评测平台（成功率/成本/延迟）★ · ⑭ 安全执行沙盒（Worktree/容器隔离）★ · ⑮ 自我修正 Agent（有界重试+留存 Diff）</text>
+
+  <!-- Summary Bar -->
+  <rect x="28" y="406" width="864" height="40" rx="10" fill="#0f172a"/>
+  <text x="460" y="431" text-anchor="middle" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#f8fafc">★ 若只精选 3 个项目：⑩ AI Coding Agent + ⑬ Agent 评测平台 + ⑭ 安全执行沙盒，直击生产级工程核心</text>
+</svg>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>15 个工程师必建 AI Agent 五层技术蓝图归档 · Coding Everything</title>
+    <style>
+      body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; color: #0f172a; background: #f8fafc; margin: 0; padding: 32px 16px; }
+      main { max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; }
+      h1 { font-size: 24px; margin-top: 0; }
+      table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13.5px; }
+      th, td { border: 1px solid #cbd5e1; padding: 9px 11px; text-align: left; }
+      th { background: #f1f5f9; }
+      .tag { display: inline-block; background: #e0f2fe; color: #0369a1; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>15 个 AI Agent 五层工程阶梯与门禁对照归档</h1>
+      <p>整理自 2027 工程师 Agent 实战路线，按「能力构建 → 系统接入 → 协同编排 → 软件工程 → 生产底座」五层梳理工程难点与验收边界。</p>
+      <table>
+        <thead>
+          <tr><th>层级</th><th>项目名称</th><th>核心技术栈</th><th>关键工程门禁</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="tag">L1</span></td><td>1. 工具调用 Agent</td><td>Python, OpenAI API / Ollama</td><td>禁止执行任意代码，仅允许注册工具 + 参数校验 + 写文件审批</td></tr>
+          <tr><td><span class="tag">L1</span></td><td>2. 研究 Agent</td><td>Python, Search API, LLM</td><td>保留来源元数据与 URL，区分核验事实与模型推论</td></tr>
+          <tr><td><span class="tag">L1</span></td><td>3. 记忆增强 Agent</td><td>Python, SQLite, 向量库</td><td>实现过期淘汰、重要度评分、去重与旧事实修正</td></tr>
+          <tr><td><span class="tag">L2</span></td><td>4. RAG 知识库 Agent</td><td>Python, PostgreSQL/pgvector</td><td>切块策略、元数据过滤、混合检索与重排；缺证据拒答</td></tr>
+          <tr><td><span class="tag">L2</span></td><td>5. SQL 数据库 Agent</td><td>Python, PostgreSQL, SQLAlchemy</td><td>仅限 SELECT、只读数据库账号、超时限制与表白名单</td></tr>
+          <tr><td><span class="tag">L2</span></td><td>6. 文档智能抽取 Agent</td><td>Python, PyMuPDF, Pydantic, OCR</td><td>Pydantic 校验之外增加算术核对与低置信人工复核</td></tr>
+          <tr><td><span class="tag">L3</span></td><td>7. 任务规划 Agent</td><td>Python, Pydantic, 持久化库</td><td>执行前校验任务 DAG 无环且依赖完整，支持动态修订</td></tr>
+          <tr><td><span class="tag">L3</span></td><td>8. 多 Agent 研究系统</td><td>Python, LangGraph / 自定义编排</td><td>明确分工，必须与单 Agent 基线对比证明增量价值</td></tr>
+          <tr><td><span class="tag">L3</span></td><td>9. 工作流自动化 Agent</td><td>Python, Redis, PostgreSQL, Queue</td><td>持久化状态机、幂等键防重放、指数退避有界重试</td></tr>
+          <tr><td><span class="tag">L4</span></td><td>10. AI Coding Agent ★</td><td>Python, Ollama/Qwen3, Git</td><td>Diff 变更、读写权限隔离、敏感动作审批与测试验收</td></tr>
+          <tr><td><span class="tag">L4</span></td><td>11. 自动代码审校 Agent</td><td>Python, GitHub API, 静态分析</td><td>核验行号存在 Diff 中，统计误报率与人类采纳率</td></tr>
+          <tr><td><span class="tag">L4</span></td><td>12. 自主测试 Agent</td><td>Python, pytest, Playwright</td><td>隔离沙盒运行，结合变异测试或手工边界防虚假覆盖</td></tr>
+          <tr><td><span class="tag">L5</span></td><td>13. Agent 评测平台 ★</td><td>Python, PostgreSQL, Redis</td><td>多次运行取稳态，客观校验与模型裁判分离，记录版本</td></tr>
+          <tr><td><span class="tag">L5</span></td><td>14. 安全执行沙盒 ★</td><td>Python, Docker, Git worktree</td><td>最小权限、无生产凭证、CPU/内存/网络硬隔离</td></tr>
+          <tr><td><span class="tag">L5</span></td><td>15. 自我修正 Agent</td><td>Python, LangGraph, PostgreSQL</td><td>有界重试（MAX_ATTEMPTS）、结构化错误回喂与 Diff 留存</td></tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>
