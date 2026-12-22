@@ -6,15 +6,16 @@ export const FIFTEEN_AI_AGENTS_SHOULD_BUILD_POST: BlogPostRecord = {
   title: "别再只写聊天机器人了：工程师真正该动手搭建的 15 个 AI Agent 阶梯",
   subtitle: "从单次工具调用、SQL/RAG 接入到评测平台与安全沙盒：一份按工程复杂度递进的五层实操路线",
   summary:
-    "调用一次大模型 API 做出聊天演示只需要半小时，但真正能进生产的 AI Agent 必须解决工具路由、记忆过期、权限边界、状态持久化、评测基线与沙盒隔离六大工程难题。结合我在 CodingEverything 课程 M1–M13 与项目实战中的教学路径，本文把 15 个实战 Agent 拆为五个递增层级，并指出其中最值得优先攻克的三个核心系统。",
+    "调用一次大模型 API 做出聊天演示只需要半小时，但真正能进生产的 AI Agent 必须解决工具路由、记忆过期、权限边界、状态持久化、评测基线与沙盒隔离六大工程难题。结合我在 CodingEverything 课程 M1–M13 与项目实战中的教学路径，本文把 15 个实战 Agent 拆为五个递增层级，逐一给出核心架构、最小代码骨架与关键工程门禁。",
   contentType: "article",
   status: "published",
-  version: "v1.0",
+  version: "v1.1",
   publishedAt: "2026-12-22",
   updatedAt: "2026-12-22",
-  readingMinutes: 16,
+  readingMinutes: 22,
   series: "Agent Harness 与工程门禁",
   changelog: [
+    "v1.1 (2026-12-22)：补全全部 15 个 Agent 的独立架构流、最小 Python/SQL/Pydantic 代码骨架、工程挑战与课程映射。",
     "v1.0 (2026-12-22)：结合课程 M1–M13 控制面主线与生产级评测/沙盒要求发布五层 15 项实战路线。",
   ],
   tags: ["AIAgent", "Harness工程", "工具调用", "评测平台", "安全沙盒"],
@@ -40,7 +41,7 @@ export const FIFTEEN_AI_AGENTS_SHOULD_BUILD_POST: BlogPostRecord = {
   ],
   seoTitle: "工程师真正该搭建的 15 个 AI Agent：五层工程阶梯与生产门禁",
   seoDescription:
-    "从工具调用、RAG 与只读 SQL Agent 到多角色协同、AI Coding Agent、评测平台与安全沙盒，梳理工程师从 LLM 演示走向生产级系统的完整路线。",
+    "逐一详解 15 个工程师必建 AI Agent：工具调用、研究、记忆、RAG、只读 SQL、文档抽取、规划、多 Agent、工作流、AI Coding、代码审校、自主测试、评测平台、安全沙盒与自我修正。",
   seoKeywords: ["AI Agent", "AI Coding Agent", "Agent评测", "安全沙盒", "软件工程"],
   geoDirectAnswer:
     "结论是：会调大模型接口只是做出聊天演示，真正决定工程师上限的是围绕模型搭建控制面。15 个必建 Agent 分为五层——前两层（工具调用、研究、记忆、RAG、只读 SQL、文档抽取）解决「能不能接入系统」，后三层（规划协同、编码审校、评测平台、安全沙盒、自我修正）解决「敢不敢进生产」。若只选三个优先动手：AI Coding Agent、Agent 评测平台与安全执行沙盒。",
@@ -75,7 +76,9 @@ export const FIFTEEN_AI_AGENTS_SHOULD_BUILD_POST: BlogPostRecord = {
   ],
   bodyMarkdown: `## 一、先划清界限：聊天演示 vs 生产级 Agent
 
-我在带 **CodingEverything** 课程时，几乎每位同学都跑通过几行代码调大模型接口、做过一个能对话的网页或基础 RAG 演示。但从「调用接口」跨到「构建 Agent」，工程复杂度会发生一次断崖式跃迁：
+我在带 **CodingEverything** 课程时，几乎每位同学都跑通过几行代码调大模型接口、做过一个能对话的网页或基础 RAG 演示。那是一个不错的起点，但「给大模型发消息并拿回文本」与「构建一个能独立完成工程任务的 AI Agent」之间，隔着一整套软件工程边界。
+
+普通 LLM 应用走的是一条直线：\`用户输入 → 模型 API → 生成回复 → 返回用户\`。而 Agent 必须理解目标、自主选择外部工具、观察真实返回并决定下一步继续还是结束：
 
 \`\`\`mermaid
 flowchart LR
@@ -88,7 +91,15 @@ flowchart LR
   Judge -->|完成或触顶熔断| Out["7. 输出可核对结论或交人工"]
 \`\`\`
 
-一旦进入这个循环，你就必须回答六个纯软件工程问题：模型如何选对工具、跨步如何记住状态、多角色怎样协同、怎样阻止危险动作、如何判断结果对不对，以及工具报错后怎样恢复。下面这 **15 个实战项目**，正是按这六个问题从浅入深排出来的五层阶梯。
+一旦进入这个循环，六个躲不开的工程问题立刻浮出水面：
+- 模型如何稳定选对工具？
+- 跨步之间如何记住并淘汰信息？
+- 多角色之间如何协调而不是互相打架？
+- 怎样防止模型执行高危操作？
+- 怎样证明输出真的对了？
+- 工具报错或服务崩溃后怎样安全恢复？
+
+下面这 **15 个实战项目**，按难度与系统复杂度分成五层，不需要一口气全做完，但每一层都在补齐一块真实的工程拼图。
 
 ![工程师必建的 15 个 AI Agent：从「给能力」到「保可靠」的五层阶梯](/assets/blog/15-ai-agents-5levels-zh.svg)
 
@@ -98,47 +109,201 @@ flowchart LR
 
 这一层只需要一台笔记本、Python 与本地 Ollama 或兼容接口，重点是看清「模型提议、代码执行」的边界。
 
-| 序号 | 项目名称 | 建议周期与栈 | 核心实现要点 | 必守工程边界 |
-| :--- | :--- | :--- | :--- | :--- |
-| **1** | **工具调用 Agent** | 3–5 小时 · Python / Ollama | 实现 \`list_files\`、\`read_file\`、\`search_code\` 三个只读工具与循环体 | **绝不让模型执行任意 Python 代码**；仅开放注册工具、校验参数、写文件必须人工审批且设最大步数 |
-| **2** | **研究 Agent** | 5–7 小时 · Python / Search API | 规划子问题列表 → \`search_web\` → \`extract_page\` → 对比证据出报告 | 搜到的网页可能过时或互相矛盾；必须保存来源元数据与 URL，严格区分核验事实与模型推论 |
-| **3** | **记忆增强 Agent** | 5–8 小时 · Python / SQLite / 向量 | 区分当前任务短期记忆与跨会话长期记忆（语言偏好、架构决策） | 记忆不是越多越好；必须实现过期淘汰（TTL）、重要度评分、去重与旧决策修正机制（对照 [[agent-memory-write-gate-supersede-expire]]） |
+### 1. 工具调用 Agent（Tool-Calling Agent）
+
+- **难度**：初级 ｜ **预计工时**：3–5 小时 ｜ **技术栈**：Python、OpenAI 兼容接口、Ollama
+
+普通聊天机器人被问到「列出我项目里的所有 Python 文件」时，只能教你用 \`os.walk()\`；而接了文件系统工具的 Agent 可以直接扫目录并返回真实结果。
+
+**执行流程**：\`用户请求 → 模型选工具 → Python 路由分发（list_files / read_file / search_code）→ 回传结果 → 循环直至给出最终答案\`。
+
+\`\`\`python
+import os
+
+def list_files(directory: str) -> list[str]:
+    results = []
+    for root, _dirs, files in os.walk(directory):
+        for filename in files:
+            results.append(os.path.join(root, filename))
+    return results
+
+def read_file(path: str) -> str:
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+def search_code(directory: str, keyword: str) -> list[str]:
+    matches = []
+    for root, _dirs, files in os.walk(directory):
+        for filename in files:
+            if not filename.endswith(".py"):
+                continue
+            path = os.path.join(root, filename)
+            if keyword in read_file(path):
+                matches.append(path)
+    return matches
+\`\`\`
+
+**工程难点与进阶**：绝不允许模型直接执行任意 Python 代码。它只能请求显式注册白名单里的工具，所有路径参数必须校验且限制在工作目录内；如果后续要加 \`write_file()\`，必须要求修改已有文件前经过人工确认，并设死最大循环步数（对应课程 **M1 / M4** 工具门禁）。
+
+### 2. 研究 Agent（Research Agent）
+
+- **难度**：初级 ｜ **预计工时**：5–7 小时 ｜ **技术栈**：Python、搜索 API、LLM
+
+研究 Agent 不能靠模型背过的旧知识答「高并发事务场景下 PostgreSQL 与 MongoDB 的差异」，而必须走完：**问题规划 → 搜索网页 → 抓取正文 → 抽取证据 → 对比综合 → 输出带引用的报告**。
+
+\`\`\`python
+def search_web(query: str):
+    """检索网页并返回候选链接与摘要"""
+    pass
+
+def extract_page(url: str):
+    """打开原文并抽取可读正文"""
+    pass
+\`\`\`
+
+规划器先产出子问题清单（如事务机制、索引差异、扩展权衡），逐条检索后再合并撰写。**工程难点**在于搜索结果往往过时、重复或夹带无依据吹嘘，必须在系统侧保存来源元数据与 URL，严格把「打开核验过的原文证据」与「模型自己的综合推断」分开（可对照 [[research-evidence-ledger-citation-pass]]）。
+
+### 3. 记忆增强 Agent（Memory-Augmented Agent）
+
+- **难度**：初中级 ｜ **预计工时**：5–8 小时 ｜ **技术栈**：Python、SQLite、嵌入模型、向量库
+
+默认 Agent 每次会话结束就彻底失忆，但真实助手需要记住「团队后端用 Go」「已否决 Redis」「上线前必须人工审批」等长期事实。设计上至少分两层：**短期工作记忆**（近期消息与当前任务状态）与**长期记忆**（跨会话持久化事实）。
+
+\`\`\`sql
+CREATE TABLE memories (
+    id INTEGER PRIMARY KEY,
+    content TEXT NOT NULL,
+    category TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+\`\`\`
+
+**工程难点**：记忆越多并不代表系统越聪明。过时、无关或互相矛盾的记忆会把回答带偏。从第一版起就要加上过期时间（TTL）、重要度评分、去重与旧决策取代机制（详见 [[agent-memory-write-gate-supersede-expire]]）。
 
 ---
 
 ## 三、Level 2：接入真实数据与业务系统（第 4–6 项）
 
-从这一层开始，Agent 接入真实文档库、关系型数据库与票据流，任何一次幻觉或越权都会直接伤及业务。
+### 4. RAG 知识库 Agent
 
-| 序号 | 项目名称 | 建议周期与栈 | 核心实现要点 | 必守工程边界 |
-| :--- | :--- | :--- | :--- | :--- |
-| **4** | **RAG 知识库 Agent** | 1–2 天 · PostgreSQL / pgvector | 文档解析 → 切块 → 嵌入入库；检索时注入上下文并声明「无证据即拒答」 | **系统上限由检索决定**，不在模型；重点调切块重叠、元数据前置过滤、混合检索与重排（见 [[enterprise-rag-ingestion-hybrid-retrieval]]） |
-| **5** | **SQL 数据库 Agent** | 1–2 天 · PostgreSQL / SQLAlchemy | 先通过 \`information_schema\` 读取表结构，再生成查询并解释结果 | **永不因 SQL 看起来合理就放行**；必须限定只读数据库账号、仅允许 \`SELECT\`、强制超时与返回行数上限 |
-| **6** | **文档智能抽取 Agent** | 1–2 天 · PyMuPDF / Pydantic / OCR | 从发票或合同抽取编号、供应商、金额与明细，并用 Pydantic 严格校验 | **JSON 结构合法不代表数字正确**；必须叠加算术校验（如税额加总）与低置信度/高金额人工复核 |
+- **难度**：中级 ｜ **预计工时**：1–2 天 ｜ **技术栈**：Python、PostgreSQL / pgvector、嵌入模型
+
+让 Agent 基于工程文档、API 规格、产品手册与架构决策记录回答「为什么这个服务选了 Kafka 而不是 RabbitMQ」。
+
+- **离线摄取**：文档解析 → 切块 → 生成向量 → 连同权限与来源元数据一起入库。
+- **在线检索**：问题向量化 → 召回候选片段 → 在提示词中明确约束「仅依据给定上下文作答，信息不足必须直说不知道」。
+
+**工程难点**：检索质量往往是整套系统的上限。如果关键段落根本没被召回，换再强的模型也只能靠猜填洞。重点要打磨切块大小与重叠率、权限元数据前置过滤、BM25 + 向量混合检索以及重排（见 [[enterprise-rag-ingestion-hybrid-retrieval]]）。
+
+### 5. SQL 数据库 Agent
+
+- **难度**：中级 ｜ **预计工时**：1–2 天 ｜ **技术栈**：Python、PostgreSQL、SQLAlchemy
+
+后端开发最实用的 Agent 之一：把「上个月贡献收入最高的 5 位客户是谁」这类自然语言转成 SQL 并解释结果。核心流为：**自然语言 → 表结构探查 → SQL 生成 → 语法与规则校验 → 只读执行 → 结果解释**。
+
+\`\`\`python
+def get_schema(connection, table_name: str):
+    query = """
+        SELECT column_name, data_type
+        FROM information_schema.columns
+        WHERE table_name = :table_name
+    """
+    return connection.execute(query, {"table_name": table_name}).fetchall()
+\`\`\`
+
+**工程难点**：永远不要因为模型生成的 SQL「看起来很像对的」就直接放行。第一版就必须写死五道防线：仅允许 \`SELECT\`、使用**数据库级只读账号**、强制查询超时、限制最大返回行数、拒绝多语句拼接并锁定可访问的表白名单。
+
+### 6. 文档智能抽取 Agent
+
+- **难度**：中级 ｜ **预计工时**：1–2 天 ｜ **技术栈**：Python、PyMuPDF、Pydantic、OCR
+
+给它一个发票目录，自动抽取发票号、供应商、开票日期、到期日、总金额、税额与明细行，并落入数据库或 CSV。
+
+\`\`\`python
+from pydantic import BaseModel
+from decimal import Decimal
+from datetime import date
+
+class Invoice(BaseModel):
+    invoice_number: str
+    vendor_name: str
+    invoice_date: date
+    total_amount: Decimal
+    tax_amount: Decimal
+\`\`\`
+
+**工程难点**：Pydantic 校验通过只说明「JSON 格式合法」，不代表「提取的数字真的对」。必须在抽取后增加算术恒等式校验（如明细之和与税额是否等于总额），以及低置信度、高金额单据的人工复核队列。
 
 ---
 
 ## 四、Level 3：规划、协同与持久化工作流（第 7–9 项）
 
-当任务跨越多步骤、多系统且执行耗时拉长到分钟乃至小时级时，内存里的 \`while\` 循环会立刻失效。
+### 7. 任务规划 Agent（Planning Agent）
 
-| 序号 | 项目名称 | 建议周期与栈 | 核心实现要点 | 必守工程边界 |
-| :--- | :--- | :--- | :--- | :--- |
-| **7** | **任务规划 Agent** | 1–2 天 · Python / Pydantic | 将目标转为带 \`dependencies\` 与 \`status\` 的结构化任务列表并持久化 | 模型生成的计划可能缺依赖或成环；执行前必须做 DAG 无环校验，并允许运行时发现新信息后动态修订 |
-| **8** | **多 Agent 研究系统** | 2–3 天 · LangGraph / 自定义编排 | 拆分为研究员、分析员、事实核查员与报告撰写员四角色协同 | **多 Agent 并不自动更强**；常见翻车是重复搜同一批词或结论打架，必须用同题集对照单 Agent 基线 |
-| **9** | **工作流自动化 Agent** | 3–5 天 · Redis / PostgreSQL / 队列 | 用持久化状态机（\`PENDING → VERIFIED → ACCOUNT_CREATED → COMPLETED\`）驱动跨系统动作 | 应对进程崩溃与消息重放；每步落库状态、全局绑定幂等键（Idempotency Key），瞬态失败走指数退避有界重试 |
+- **难度**：中级 ｜ **预计工时**：1–2 天 ｜ **技术栈**：Python、Pydantic、持久化数据库
+
+普通工具 Agent 走一步看一步；规划 Agent 先把「搭建图书管理 REST API」这样的大目标展开为可独立验收的子任务清单（勘察仓库 → 识别框架 → 设计数据模型 → 实现接口 → 写单测 → 跑测试）。
+
+\`\`\`python
+from pydantic import BaseModel
+from typing import List
+
+class Task(BaseModel):
+    id: str
+    description: str
+    dependencies: List[str]
+    status: str = "pending"
+\`\`\`
+
+**工程难点**：模型生成的计划经常缺依赖甚至循环依赖，且进程重启会丢计划。必须把计划持久化进数据库，调度器在执行前校验任务图（DAG）无环，并允许执行中途发现新事实后动态修订后续步骤。
+
+### 8. 多 Agent 研究系统
+
+- **难度**：中高级 ｜ **预计工时**：2–3 天 ｜ **技术栈**：Python、LangGraph 或自研编排
+
+将复杂研究按职责分工：协调者（Coordinator）把任务派发给**研究员、分析员、事实核查员**，最后汇总交给**报告撰写员**。
+
+**工程难点**：多个 Agent 并不自动带来更好的结果，反而容易重复劳动、各自搜出矛盾结论并成倍推高延迟与费用。给每个角色划清输入输出契约后，**必须用同一套题集对照单 Agent 基线**——如果单个模型配好提示词就一样好，就坚决不要多 Agent（见 [[agent-design-patterns-react-hitl]]）。
+
+### 9. 工作流自动化 Agent
+
+- **难度**：高级 ｜ **预计工时**：3–5 天 ｜ **技术栈**：Python、Redis、PostgreSQL、任务队列
+
+处理「新客户注册 → 核验资料 → 创建账户 → 发欢迎邮件 → 通知销售团队」这类跨系统长流程。真实线上一定会遇到账户建好了但邮件服务商挂了、Worker 执行到一半崩溃、或者消息队列重复投递同一事件的情况。
+
+\`\`\`text
+PENDING ─▶ VERIFICATION_COMPLETE ─▶ ACCOUNT_CREATED ─▶ EMAIL_SENT ─▶ COMPLETED
+\`\`\`
+
+**工程难点**：长流程绝不能靠内存里的 Python 循环撑着。必须建成持久化状态机：每成功一步立刻落库状态、所有外部写操作绑定幂等键（Idempotency Key）防重复扣款或重发，瞬态故障采用带上限的指数退避重试，确保崩溃后能从断点安全续跑。
 
 ---
 
 ## 五、Level 4：软件工程专用 Agent（第 10–12 项）
 
-这一层把能力反哺回研发流水线本身，也是我们在课程 **M5 / M6 / M9** 中重点演练的区域。
+### 10. AI Coding Agent ★
 
-| 序号 | 项目名称 | 建议周期与栈 | 核心实现要点 | 必守工程边界 |
-| :--- | :--- | :--- | :--- | :--- |
-| **10** | **AI Coding Agent ★** | 4–7 天 · Ollama / Qwen3 / Git | 探索仓库 → 读文件 → 搜符号 → 提交局部 Diff → 跑测试 → 解释变更 | 能写片段不等于能安全改全仓；必须做读写权限分离、目录白名单、局部 Diff 交付与人工合入审批 |
-| **11** | **自动代码审校 Agent** | 3–5 天 · GitHub API / 静态分析 | 只传 \`git diff\` 与必要上下文，输出带文件、行号与严重度的结构化评审 | 发布前校验行号确实存在于当前 Diff；核心指标是**精确度与人类采纳率**，防止噪声评论耗尽团队耐心（见 [[pr-review-agent-precision-first-own-history]]） |
-| **12** | **自主测试 Agent** | 4–7 天 · pytest / Playwright | 分析函数分支与边界条件（零值、负数、超界、类型错误），在受限环境中执行测试并依据报错修正 | **高覆盖率可能是假象**，因为模型常照着实现里的错误假设写测试；需配合变异测试或手工边界集验证抓虫能力 |
+- **难度**：高级 ｜ **预计工时**：4–7 天 ｜ **技术栈**：Python、Ollama / Qwen3、Git、文件工具
+
+这是最值得每位后端与平台工程师至少亲手搭一遍的项目。不是让模型贴一段代码，而是让它直接操作真实代码仓：**勘察目录 → 读源码 → 搜符号 → 提出局部 Diff → 创建文件 → 跑测试 → 解释最终 Diff**。
+
+**工程难点**：能写出能跑的代码片段，不代表能安全修改现有工程。模型经常改错文件、误解函数职责或顺手重写无关逻辑。你必须亲手在它外面包一层 Harness（对应课程 **M5 / M8**）：读写权限分离、目录白名单、局部 Diff 交付、敏感文件人工审批、强制运行测试以及保留可审计的 Git 记录。
+
+### 11. 自动代码审校 Agent
+
+- **难度**：高级 ｜ **预计工时**：3–5 天 ｜ **技术栈**：Python、GitHub API、静态分析工具
+
+别让模型通读整个仓库，而是只喂给它 \`git diff main...feature-branch\` 与必要的调用上下文，输出带精确文件、行号、严重度与修改建议的结构化评审 JSON，并在发布评论前校验证明该行号确实位于当前 Diff 中。
+
+**工程难点**：代码审校最怕高误报率。一条听起来头头是道但其实是错的机器人评论，会迅速消磨团队耐心。必须像我们在 [[pr-review-agent-precision-first-own-history]] 里总结的那样，以历史人工审校记录为金标，重点度量**精确度、严重度准确度与人类采纳率**。
+
+### 12. 自主测试 Agent
+
+- **难度**：高级 ｜ **预计工时**：4–7 天 ｜ **技术栈**：Python、pytest、Playwright
+
+读取业务函数（如 \`calculate_discount(price, percentage)\`），自动梳理正常输入、零折扣、全额折扣、负价格、负折扣、超 100% 折扣与非法类型等边界，在隔离环境中执行 \`pytest\`（设 \`timeout=60\`）并根据报错信息改写测试或定位 Bug。
+
+**工程难点**：高覆盖率可能是虚假繁荣——模型很容易顺着实现代码里的错误假设来写测试，导致「测试全绿但 Bug 照旧」。必须结合变异测试（Mutation Testing）或人工设计的破坏性边缘用例，验证测试集是否真能抓出缺陷。
 
 ---
 
@@ -165,7 +330,9 @@ flowchart LR
 
 ### 13. Agent 评测平台 ★
 
-不要凭「体感好像变好了」升级模型或改提示词。一个最小可用的评测平台需要用同一批固定任务集对照不同配置（例如「基础直调」vs「带仓库地图 + 有界重试」），并持久化记录模型版本、提示词版本与工具配置，长期追踪以下七项指标：
+- **难度**：高级 ｜ **预计工时**：5–7 天 ｜ **技术栈**：Python、PostgreSQL、Redis、可观测工具
+
+换新模型可能提高完成率却让成本翻倍，改提示词可能减少幻觉却拉长延迟。没有评测平台，一切改动都是盲人摸象。用固定任务集并行对比不同配置（例如「基础直调」vs「带仓库上下文 + 校验 + 有界重试」），追踪以下七项核心指标：
 
 | 核心指标 | 度量含义 |
 | :--- | :--- |
@@ -176,23 +343,43 @@ flowchart LR
 | **Retry Count** | 工具或格式出错后自我恢复的频率 |
 | **Intervention Rate** | 多大比例的任务最终仍需人工接管 |
 
+**工程难点**：大模型输出具有随机性。必须做多次重复采样、把客观确定性检查（测试、Schema、SQL 结果）与模型主观裁判分开，并在每次实验里完整锁定模型版本、提示词版本与工具配置。
+
 ### 14. 安全执行沙盒 ★
 
-只要 Agent 拿到了文件系统与终端权限，它就能删文件、装依赖、跑脚本甚至读取敏感环境变量。工程起步可以先用 **临时 Git worktree** 把变更锁在独立分支，生产级则必须引入容器与权限隔离：文件目录白名单、受限外网出口、CPU/内存硬限额、执行超时、严禁注入生产凭证，以及敏感动作二次审批。
+- **难度**：高级 ｜ **预计工时**：5–7 天 ｜ **技术栈**：Python、Docker、Git worktree、Linux 权限
+
+一旦 Agent 拥有文件读写与终端权限，就必须把爆炸半径锁死：为每个任务分配独立的 **临时 Git worktree** 或隔离容器，强制实施目录白名单、受限网络出口、CPU/内存限额、执行超时、严禁注入生产密钥、受控包安装与高危动作人工审批（费用优化与自动休眠策略见 [[agent-sandbox-idle-cost-autosleep]]）。
 
 ### 15. 自我修正 Agent
 
-把规划、实现、校验与失败恢复串进有界循环（例如 \`MAX_ATTEMPTS = 3\`）。关键点在于：**重试不等于修正**。如果只喂回一句「执行失败」，模型大概率换个姿势犯同一个错；必须把结构化报错堆栈、变更 Diff 留存与最后一次编辑后的测试结果回喂给模型，并在到达上限后立即熔断交人。
+- **难度**：高级 ｜ **预计工时**：5–7 天 ｜ **技术栈**：Python、LangGraph 或自研编排、PostgreSQL
+
+把规划、代码实现、校验与失败恢复串成有界循环（例如 \`MAX_ATTEMPTS = 3\`）：
+
+\`\`\`python
+MAX_ATTEMPTS = 3
+
+for attempt in range(MAX_ATTEMPTS):
+    result = execute_agent_task()
+    validation = validate_result(result)
+    if validation["success"]:
+        break
+    if attempt == MAX_ATTEMPTS - 1:
+        escalate_to_human(result, validation["errors"])
+        break
+    provide_feedback_to_agent(validation["errors"])
+\`\`\`
+
+**工程难点**：重试不等于修正。如果只把一句泛泛的「失败了」丢回给模型，它极易反复犯同一个错，甚至在修 A 时改坏 B。必须向模型回喂**结构化校验错误**、完整留存每轮 Diff，并在到达重试上限后立刻熔断交由人类接手。
 
 ---
 
-## 七、时间有限时怎么选：最值得优先攻克的 3 个项目
+## 七、时间有限时怎么选：先手写循环，再重点攻克 3 个系统
 
-如果你不想一下子铺开 15 个项目，我在课程和带团队时最推荐先做通以下三项，它们覆盖了生产级 Agent 工程 80% 的核心矛盾：
-
-1. **10 号：AI Coding Agent** —— 一次练全工具调用、仓库上下文收集、局部 Diff 与 Git 门禁。
-2. **13 号：Agent 评测平台** —— 用可复现的任务集、多次采样与客观断言，终结「盲改提示词」。
-3. **14 号：安全执行沙盒** —— 把爆炸半径锁在 Worktree 与隔离容器里，守住权限与成本红线。
+不需要一次做完 15 个项目，更不要上来就堆十几个编排框架。我的建议路径是：
+1. **先不靠任何框架，手写通 1 号工具调用 Agent**：真正看懂模型怎么请求工具、你的代码怎么校验参数并把结果喂回去，再去对比 LangGraph 等框架替你省了什么、隐藏了什么。
+2. **如果只能精做 3 个项目，选 10 号、13 号与 14 号**：它们分别是 **AI Coding Agent**（全套工具与仓库上下文编排）、**Agent 评测平台**（客观度量是否变好）与 **安全执行沙盒**（控制权限与故障边界）。
 
 \`\`\`depth-lens
 :::axiom

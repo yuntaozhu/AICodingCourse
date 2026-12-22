@@ -177,6 +177,78 @@ function CopyableCodeBlock({ rawText, children }: { rawText: string; children: R
   );
 }
 
+type MarkdownSegment =
+  | { type: "markdown"; content: string }
+  | { type: "table"; headers: string[]; rows: string[][] };
+
+function splitTableCells(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
+function isGfmSeparatorLine(line: string): boolean {
+  return /^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*(?::?-{3,}:?\s*\|?)?\s*$/.test(line);
+}
+
+function splitMarkdownWithGfmTables(markdown: string): MarkdownSegment[] {
+  const lines = markdown.split(/\r?\n/);
+  const segments: MarkdownSegment[] = [];
+  let mdBuffer: string[] = [];
+  let inFence = false;
+
+  const flushMd = () => {
+    if (mdBuffer.length > 0) {
+      segments.push({ type: "markdown", content: mdBuffer.join("\n") });
+      mdBuffer = [];
+    }
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (line.trimStart().startsWith("```")) {
+      inFence = !inFence;
+      mdBuffer.push(line);
+      continue;
+    }
+
+    if (
+      !inFence &&
+      line.includes("|") &&
+      i + 1 < lines.length &&
+      isGfmSeparatorLine(lines[i + 1])
+    ) {
+      flushMd();
+      const headers = splitTableCells(line);
+      const rows: string[][] = [];
+      i += 1;
+      while (
+        i + 1 < lines.length &&
+        lines[i + 1].includes("|") &&
+        lines[i + 1].trim() !== "" &&
+        !lines[i + 1].trimStart().startsWith("```")
+      ) {
+        i += 1;
+        rows.push(splitTableCells(lines[i]));
+      }
+      segments.push({ type: "table", headers, rows });
+      continue;
+    }
+
+    const normalizedLine = !inFence
+      ? line
+          .replace(/^(\s*[-*])\s+\[ \]\s+/, "$1 ☐ ")
+          .replace(/^(\s*[-*])\s+\[[xX]\]\s+/, "$1 ☑ ")
+      : line;
+    mdBuffer.push(normalizedLine);
+  }
+  flushMd();
+  return segments;
+}
+
 interface BlogMarkdownRendererProps {
   markdown: string;
   allKnownPosts: BlogPostRecord[];
@@ -210,18 +282,12 @@ export default function BlogMarkdownRenderer({
     return items;
   }, [renderedMarkdown]);
 
-  return (
-    <div className={`blog-md-body mt-8 max-w-none ${isObsidian ? "text-slate-200" : "text-slate-800"}`}>
-      {lightboxIndex !== null && articleImages.length > 0 && (
-        <BlogImageLightbox
-          images={articleImages}
-          initialIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
-      )}
-      <ReactMarkdown
-        urlTransform={safeMarkdownUrlTransform}
-        components={{
+  const segments = useMemo(
+    () => splitMarkdownWithGfmTables(renderedMarkdown),
+    [renderedMarkdown]
+  );
+
+  const markdownComponents: Parameters<typeof ReactMarkdown>[0]["components"] = {
           h2: ({ children }) => {
             const id = slugifyHeadingAnchor(extractNodeText(children));
             return (
@@ -492,10 +558,92 @@ export default function BlogMarkdownRenderer({
               </code>
             );
           },
-        }}
-      >
-        {renderedMarkdown}
-      </ReactMarkdown>
+        };
+
+  return (
+    <div className={`blog-md-body mt-8 max-w-none ${isObsidian ? "text-slate-200" : "text-slate-800"}`}>
+      {lightboxIndex !== null && articleImages.length > 0 && (
+        <BlogImageLightbox
+          images={articleImages}
+          initialIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
+      {segments.map((seg, segIdx) => {
+        if (seg.type === "table") {
+          return (
+            <div
+              key={`tbl-${segIdx}`}
+              className={`my-6 overflow-x-auto rounded-xl border ${
+                isObsidian ? "border-white/15 bg-white/[0.03]" : "border-slate-200 bg-white"
+              }`}
+            >
+              <table
+                className={`w-full border-collapse text-left text-[13px] leading-relaxed ${
+                  isObsidian ? "text-slate-300" : "text-slate-700"
+                }`}
+              >
+                <thead
+                  className={`border-b ${
+                    isObsidian
+                      ? "border-white/15 bg-white/[0.06] text-white"
+                      : "border-slate-200 bg-slate-50 text-slate-900"
+                  }`}
+                >
+                  <tr>
+                    {seg.headers.map((header, hIdx) => (
+                      <th key={hIdx} className="px-3.5 py-2.5 font-semibold whitespace-nowrap">
+                        <ReactMarkdown
+                          urlTransform={safeMarkdownUrlTransform}
+                          components={{
+                            ...markdownComponents,
+                            p: ({ children }) => <>{children}</>,
+                          }}
+                        >
+                          {header}
+                        </ReactMarkdown>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {seg.rows.map((row, rIdx) => (
+                    <tr key={rIdx}>
+                      {seg.headers.map((_, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className={`border-t px-3.5 py-2.5 align-top ${
+                            isObsidian ? "border-white/10" : "border-slate-200"
+                          }`}
+                        >
+                          <ReactMarkdown
+                            urlTransform={safeMarkdownUrlTransform}
+                            components={{
+                              ...markdownComponents,
+                              p: ({ children }) => <>{children}</>,
+                            }}
+                          >
+                            {row[cIdx] ?? ""}
+                          </ReactMarkdown>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        return (
+          <ReactMarkdown
+            key={`md-${segIdx}`}
+            urlTransform={safeMarkdownUrlTransform}
+            components={markdownComponents}
+          >
+            {seg.content}
+          </ReactMarkdown>
+        );
+      })}
     </div>
   );
 }
