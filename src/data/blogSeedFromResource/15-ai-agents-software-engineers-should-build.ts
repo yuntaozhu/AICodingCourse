@@ -3,7 +3,7 @@ import type { BlogPostRecord } from "../blogPosts";
 /** 结合课程 M1–M13 与生产工程主线整理的 15 个 AI Agent 五层实战路线 */
 export const FIFTEEN_AI_AGENTS_SHOULD_BUILD_POST: BlogPostRecord = {
   slug: "15-ai-agents-software-engineers-should-build",
-  title: "别再只写聊天机器人了：真正能进生产的 15 个 AI Agent 实战路线",
+  title: "真正能进生产的 15 个 AI Agent：从工具调用到评测沙盒的五层实战路线",
   subtitle: "从单次工具调用、SQL/RAG 接入到评测平台与安全沙盒：一份按工程复杂度递进的五层实操路线",
   summary:
     "调用一次大模型 API 做出聊天演示只需要半小时，但真正能进生产的 AI Agent 必须解决工具路由、记忆过期、权限边界、状态持久化、评测基线与沙盒隔离六大工程难题。结合我在 CodingEverything 课程 M1–M13 与项目实战中的教学路径，本文把 15 个实战 Agent 拆为五个递增层级，逐一给出核心架构、最小代码骨架与关键工程门禁。",
@@ -40,7 +40,7 @@ export const FIFTEEN_AI_AGENTS_SHOULD_BUILD_POST: BlogPostRecord = {
       note: "覆盖受控文件白名单、SQL/RAG 权限预过滤、Worktree 沙盒与离线 Eval 回归",
     },
   ],
-  seoTitle: "别再只写聊天机器人了：真正能进生产的 15 个 AI Agent 实战路线",
+  seoTitle: "真正能进生产的 15 个 AI Agent：从工具调用到评测沙盒的五层实战路线",
   seoDescription:
     "逐一详解 15 个必建 AI Agent：工具调用、研究、记忆、RAG、只读 SQL、文档抽取、规划、多 Agent、工作流、AI Coding、代码审校、自主测试、评测平台、安全沙盒与自我修正。",
   seoKeywords: ["AI Agent", "AI Coding Agent", "Agent评测", "安全沙盒", "软件工程"],
