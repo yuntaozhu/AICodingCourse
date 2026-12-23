@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import type { KnowledgeOntology, OntologyScrollyStep } from "@/data/ontology/schema";
 import CausalDagCanvas from "./CausalDagCanvas";
@@ -69,19 +69,26 @@ export default function ScrollytellingStage({
   const [activeStepId, setActiveStepId] = useState<string>(
     ontology.scrollytelling[0]?.id ?? ""
   );
+  const activeStepIdRef = useRef<string>(activeStepId);
+  activeStepIdRef.current = activeStepId;
   const [activeStageLens, setActiveStageLens] = useState<
     "dag" | "evidence" | "diff"
   >("dag");
 
-  const handleActivate = (step: OntologyScrollyStep) => {
-    setActiveStepId(step.id);
-    setFocusedEntityIds(step.focusEntityIds);
-    if (step.scenarioId) {
-      setActiveScenarioId(step.scenarioId);
-    }
-    setActiveStageLens(step.lens);
-    setZoomLayer(step.lens === "evidence" ? 2 : 1);
-  };
+  const handleActivate = useCallback(
+    (step: OntologyScrollyStep) => {
+      if (activeStepIdRef.current === step.id) return;
+      activeStepIdRef.current = step.id;
+      setActiveStepId(step.id);
+      setFocusedEntityIds(step.focusEntityIds);
+      if (step.scenarioId) {
+        setActiveScenarioId(step.scenarioId);
+      }
+      setActiveStageLens(step.lens);
+      setZoomLayer(step.lens === "evidence" ? 2 : 1);
+    },
+    [setFocusedEntityIds, setActiveScenarioId, setZoomLayer]
+  );
 
   if (ontology.scrollytelling.length === 0) {
     return <CausalDagCanvas ontology={ontology} />;

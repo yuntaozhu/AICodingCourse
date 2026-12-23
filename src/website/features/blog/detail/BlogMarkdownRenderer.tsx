@@ -360,11 +360,17 @@ export default function BlogMarkdownRenderer({
               {children}
             </h4>
           ),
-          p: ({ children }) => (
-            <p className={`my-4 text-[15.5px] leading-[1.85] ${isObsidian ? "text-slate-300" : "text-slate-700"}`}>
-              {children}
-            </p>
-          ),
+          p: ({ node, children }) => {
+            const hasImageChild = Boolean(
+              node?.children?.some(
+                (child) => child.type === "element" && child.tagName === "img"
+              )
+            );
+            const cls = `my-4 text-[15.5px] leading-[1.85] ${
+              isObsidian ? "text-slate-300" : "text-slate-700"
+            }`;
+            return hasImageChild ? <div className={cls}>{children}</div> : <p className={cls}>{children}</p>;
+          },
           ul: ({ children }) => (
             <ul
               className={`my-4 ml-5 list-disc space-y-2 text-[15.5px] leading-[1.8] ${

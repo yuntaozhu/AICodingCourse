@@ -301,7 +301,6 @@ export default function CausalDagCanvas({
           fitView
           fitViewOptions={{ padding: 0.18 }}
           onNodeClick={(_, node) => setSelectedEntityId(node.id)}
-          proOptions={{ hideAttribution: true }}
         >
           <Background gap={18} size={1} color="#e2e8f0" />
           <Controls showInteractive={false} />
