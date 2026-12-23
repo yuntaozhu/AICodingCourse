@@ -1,39 +1,39 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import type { KnowledgeOntology, OntologyScrollyStep } from "@/data/ontology/schema";
 import CausalDagCanvas from "./CausalDagCanvas";
-import EvidenceChart from "./EvidenceChart";
 import { useOntologyStore } from "./ontologyStore";
 
 interface ScrollyCardProps {
   step: OntologyScrollyStep;
   index: number;
   isActive: boolean;
-  onActivate: (step: OntologyScrollyStep) => void;
+  onScrollEnter: (step: OntologyScrollyStep) => void;
+  onSelect: (step: OntologyScrollyStep) => void;
 }
 
 function ScrollyAssertionCard({
   step,
   index,
   isActive,
-  onActivate,
+  onScrollEnter,
+  onSelect,
 }: ScrollyCardProps) {
-  const { ref, inView } = useInView({
-    threshold: 0.55,
-    rootMargin: "-15% 0px -35% 0px",
+  const { ref } = useInView({
+    threshold: 0.6,
+    rootMargin: "-20% 0px -35% 0px",
+    onChange: (inView) => {
+      if (inView) {
+        onScrollEnter(step);
+      }
+    },
   });
-
-  useEffect(() => {
-    if (inView) {
-      onActivate(step);
-    }
-  }, [inView, step, onActivate]);
 
   return (
     <div
       ref={ref}
-      onClick={() => onActivate(step)}
-      onMouseEnter={() => onActivate(step)}
+      onClick={() => onSelect(step)}
+      onMouseEnter={() => onSelect(step)}
       className={`cursor-pointer rounded-2xl border p-4 transition-all ${
         isActive
           ? "border-sky-500 bg-sky-50/70 shadow-sm"
@@ -64,18 +64,17 @@ interface ScrollytellingStageProps {
 export default function ScrollytellingStage({
   ontology,
 }: ScrollytellingStageProps) {
-  const { setFocusedEntityIds, setActiveScenarioId, setZoomLayer } =
-    useOntologyStore();
+  const setFocusedEntityIds = useOntologyStore((s) => s.setFocusedEntityIds);
+  const setActiveScenarioId = useOntologyStore((s) => s.setActiveScenarioId);
+  const setZoomLayer = useOntologyStore((s) => s.setZoomLayer);
+
   const [activeStepId, setActiveStepId] = useState<string>(
     ontology.scrollytelling[0]?.id ?? ""
   );
   const activeStepIdRef = useRef<string>(activeStepId);
-  activeStepIdRef.current = activeStepId;
-  const [activeStageLens, setActiveStageLens] = useState<
-    "dag" | "evidence" | "diff"
-  >("dag");
+  const lastSwitchTimeRef = useRef<number>(0);
 
-  const handleActivate = useCallback(
+  const applyStep = useCallback(
     (step: OntologyScrollyStep) => {
       if (activeStepIdRef.current === step.id) return;
       activeStepIdRef.current = step.id;
@@ -84,10 +83,20 @@ export default function ScrollytellingStage({
       if (step.scenarioId) {
         setActiveScenarioId(step.scenarioId);
       }
-      setActiveStageLens(step.lens);
       setZoomLayer(step.lens === "evidence" ? 2 : 1);
     },
     [setFocusedEntityIds, setActiveScenarioId, setZoomLayer]
+  );
+
+  const handleScrollEnter = useCallback(
+    (step: OntologyScrollyStep) => {
+      const now = Date.now();
+      // 防止首屏多张卡片同时进入视口时发生高频互抢
+      if (now - lastSwitchTimeRef.current < 150) return;
+      lastSwitchTimeRef.current = now;
+      applyStep(step);
+    },
+    [applyStep]
   );
 
   if (ontology.scrollytelling.length === 0) {
@@ -104,17 +113,15 @@ export default function ScrollytellingStage({
             step={step}
             index={idx}
             isActive={activeStepId === step.id}
-            onActivate={handleActivate}
+            onScrollEnter={handleScrollEnter}
+            onSelect={applyStep}
           />
         ))}
       </div>
 
-      {/* 右侧 65% (7/12) Sticky 联动画布 */}
-      <div className="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+      {/* 右侧 65% (7/12) Sticky 联动画布（固定高度避免滚动重排抖动） */}
+      <div className="lg:col-span-7 lg:sticky lg:top-20">
         <CausalDagCanvas ontology={ontology} heightClass="h-[520px]" />
-        {activeStageLens === "evidence" && (
-          <EvidenceChart ontology={ontology} />
-        )}
       </div>
     </div>
   );
