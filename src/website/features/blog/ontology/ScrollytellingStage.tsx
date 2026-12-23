@@ -33,6 +33,7 @@ function ScrollyAssertionCard({
     <div
       ref={ref}
       onClick={() => onActivate(step)}
+      onMouseEnter={() => onActivate(step)}
       className={`cursor-pointer rounded-2xl border p-4 transition-all ${
         isActive
           ? "border-sky-500 bg-sky-50/70 shadow-sm"

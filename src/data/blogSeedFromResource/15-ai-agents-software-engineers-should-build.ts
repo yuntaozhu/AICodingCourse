@@ -426,6 +426,10 @@ for attempt in range(MAX_ATTEMPTS):
 
 ![先建什么再建什么：四阶段学习路线与极简技术栈](/assets/blog/15-ai-agents-roadmap-stack-zh.svg)
 
+\`\`\`ontology-projection
+{"lens": "sandbox"}
+\`\`\`
+
 \`\`\`depth-lens
 :::axiom
 会调大模型接口只能做出聊天演示；围绕模型搭建状态机、权限边界、客观评测与隔离沙盒，才是把能力变成工程系统的分水岭。

@@ -189,6 +189,10 @@ export const AI_AGENT_EXECUTION_PLATFORM_POST: BlogPostRecord = {
 3. **带副作用的工具全部加幂等键**：区分可安全重试的只读查询与必须对账的写入操作。
 4. **锁死最大步数、超时与费用熔断**：由运行时代码强制终止失控循环，绝不把停机开关交给模型自己。
 
+\`\`\`ontology-projection
+{"lens": "dag"}
+\`\`\`
+
 ---
 
 > 方法与溯源见 [/colophon](/colophon) · 课程配套门禁、长程恢复与平台工程实操见 **M4 / M7 / M8 / M13-Eng 单元**

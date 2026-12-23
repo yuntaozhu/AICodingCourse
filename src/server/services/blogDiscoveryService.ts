@@ -336,9 +336,19 @@ function preprocessInteractiveFencesForStatic(
   target: "html" | "markdown"
 ): string {
   return markdown.replace(
-    /```(depth-lens|explorable-causal|mermaid)\r?\n([\s\S]*?)```/g,
+    /```(depth-lens|explorable-causal|mermaid|ontology-projection)\r?\n([\s\S]*?)```/g,
     (full, lang: string, rawBody: string) => {
       const body = rawBody.trim();
+      if (lang === "ontology-projection") {
+        let lens = "dag";
+        try {
+          const parsed = JSON.parse(body) as { lens?: string };
+          if (parsed.lens) lens = parsed.lens;
+        } catch {
+          /* ignore */
+        }
+        return `> **本体交互投影（${lens}）**：完整结构已编译至本文「本体知识编译摘要」与语义图谱。`;
+      }
       if (lang === "depth-lens") {
         const axiom = /:::axiom\s*([\s\S]*?)(?=:::(?:mechanism|evidence)|$)/.exec(body)?.[1]?.trim();
         const mechanism = /:::mechanism\s*([\s\S]*?)(?=:::evidence|$)/.exec(body)?.[1]?.trim();

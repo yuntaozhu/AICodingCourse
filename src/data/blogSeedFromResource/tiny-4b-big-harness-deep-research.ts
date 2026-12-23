@@ -219,6 +219,10 @@ flowchart LR
 2. **用轻量子窗口做「读后写笔记」，别把整页塞进主循环**：主循环只看 \`Facts / Answer / Match\` 笔记和唯一来源 ID，既压住上下文腐烂（Context Rot），又能借助 \`TokenPrompt\` 复用 97% 以上的 KV 缓存。
 3. **所有对比必须保留密封测试集**：文章最后作者坦诚指出，121 题测试未过 \`0.80\` 下界、第二代 Harness 曾参考早期 34 题调参等局限。做工程评测时，像 [[agent-skills-eval-baseline-length]] 一样守住“不看测试集调参”的底线，数字才真正可信。
 
+\`\`\`ontology-projection
+{"lens": "evidence"}
+\`\`\`
+
 ---
 > 方法与溯源见 [/colophon](/colophon) · Harness 边界与上下文工程见 **M8 / M10 / M12 单元**
 `,
