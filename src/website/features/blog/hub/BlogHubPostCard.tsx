@@ -10,7 +10,10 @@ import {
 import type { BlogContentType, BlogPostRecord } from "@/data/blogPosts";
 import { getPacksForPost } from "@/data/blogPacks";
 import { auditBlogSeoAndGeo } from "@/data/blogSeoAndImport";
+import { listOntologySlugsInBrowser } from "@/data/ontology/loader";
 import { useModuleAccessGate } from "@/lib/useModuleAccessGate";
+
+const ONTOLOGY_SLUG_SET = new Set(listOntologySlugsInBrowser());
 
 const CONTENT_TYPE_LABELS: Record<BlogContentType, string> = {
   article: "图文专栏",
@@ -87,6 +90,11 @@ export default function BlogHubPostCard({
           {getPacksForPost(post.slug).length > 0 && (
             <span className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-sky-800">
               可挂载经验包
+            </span>
+          )}
+          {ONTOLOGY_SLUG_SET.has(post.slug) && (
+            <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-800">
+              交互本体 · 图谱推演
             </span>
           )}
           <span className="rounded border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-violet-800">

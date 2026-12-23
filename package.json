@@ -19,6 +19,7 @@
     "typecheck": "tsc --noEmit",
     "check:copy": "node scripts/check-copy.mjs",
     "check:blog": "tsx scripts/check-blog-quality.mjs",
+    "ontology:extract": "tsx scripts/extract-ontology.mjs",
     "test": "tsx --test tests/*.test.ts",
     "verify": "npm run typecheck && npm run lint && npm run check:copy && npm test",
     "smoke": "node scripts/smoke.mjs",

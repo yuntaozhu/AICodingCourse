@@ -30,7 +30,10 @@ import BlogHubPostCard from "@/website/features/blog/hub/BlogHubPostCard";
 import { useBlogHubPosts } from "@/website/features/blog/hub/useBlogHubPosts";
 import { useCatalogFilter } from "@/website/shared/hooks/useCatalogFilter";
 import { writeStoredBlogHubSearch } from "@/website/shell/routeRegistry";
+import { listOntologySlugsInBrowser } from "@/data/ontology/loader";
 import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
+
+const HUB_ONTOLOGY_SLUGS = new Set(listOntologySlugsInBrowser());
 
 const CONTENT_TYPE_LABELS: Record<"all" | BlogContentType, string> = {
   all: "全部内容",
@@ -83,6 +86,8 @@ export default function BlogHubPage() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const [onlyOntology, setOnlyOntology] = useState(false);
 
   const {
     posts,
@@ -145,6 +150,7 @@ export default function BlogHubPage() {
       },
       q: string
     ) => {
+      if (onlyOntology && !HUB_ONTOLOGY_SLUGS.has(post.slug)) return false;
       if (filters.contentType !== "all" && post.contentType !== filters.contentType) return false;
       if (
         filters.editorialKind !== "all" &&
@@ -527,6 +533,18 @@ export default function BlogHubPage() {
                 {EDITORIAL_KIND_LABELS[kindKey]}
               </button>
             ))}
+
+            <button
+              type="button"
+              onClick={() => setOnlyOntology((v) => !v)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                onlyOntology
+                  ? "border-indigo-700 bg-indigo-700 text-white font-semibold"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950"
+              }`}
+            >
+              交互本体（{HUB_ONTOLOGY_SLUGS.size}）
+            </button>
 
             {allSeries.length > 0 && (
               <select
