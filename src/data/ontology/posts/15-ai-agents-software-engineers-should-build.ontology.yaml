@@ -1,0 +1,143 @@
+version: "1.0"
+slug: "15-ai-agents-software-engineers-should-build"
+thesis: "会调大模型接口只能做出聊天演示；围绕模型搭建工具边界、状态持久化、客观评测与隔离沙盒，才是把能力变成生产系统的五层分水岭。"
+entities:
+  - id: q_prod_gap
+    type: question
+    label: "聊天演示为何难进生产"
+    summary: "单次请求响应无法解决工具误用、记忆过期、权限越界与崩溃恢复。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_five_levels
+    type: claim
+    label: "五层递进工程阶梯"
+    summary: "前两层解决接入数据与工具，后三层解决规划协同、评测与安全隔离。"
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: m_tool_loop
+    type: mechanism
+    label: "有界工具调用循环"
+    summary: "先不用 LangChain 手写一次循环，看清参数校验与步数上限。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_eval_first
+    type: claim
+    label: "先建评测再扩多 Agent"
+    summary: "多 Agent 会放大延迟与费用，必须用固定题集对比单模型基线。"
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: c_sandbox_gate
+    type: constraint
+    label: "沙盒隔离与零生产密钥"
+    summary: "用独立 Git worktree 或容器限制目录、网络与超时，剥离生产密钥。"
+    epistemicStatus: fact
+    layer: 0
+  - id: m_self_correct
+    type: mechanism
+    label: "有界自我修正与熔断"
+    summary: "回喂结构化校验错误而非泛泛重试，达到 MAX_ATTEMPTS=3 交人工。"
+    epistemicStatus: verified_experience
+    layer: 1
+  - id: p_max_attempts
+    type: parameter
+    label: "最大重试上限 MAX=3"
+    summary: "限制自我修正循环次数，防止无休止消耗 Token 或改坏邻近文件。"
+    epistemicStatus: verified_experience
+    layer: 1
+    parameterSpec:
+      min: 1
+      max: 8
+      step: 1
+      defaultValue: 3
+      unit: "次"
+  - id: ev_top3_roi
+    type: evidence
+    label: "高回报前三项工程评分"
+    summary: "时间有限时优先投入 AI Coding、评测平台与安全沙盒。"
+    epistemicStatus: verified_experience
+    layer: 2
+    metrics:
+      - label: "10. AI Coding Agent"
+        value: 95
+        unit: "分"
+      - label: "13. Agent 评测平台"
+        value: 92
+        unit: "分"
+      - label: "14. 安全执行沙盒"
+        value: 90
+        unit: "分"
+      - label: "08. 多 Agent 研究系统"
+        value: 68
+        unit: "分"
+      - label: "01. 基础工具调用"
+        value: 82
+        unit: "分"
+relations:
+  - id: r_gap_loop
+    from: q_prod_gap
+    to: m_tool_loop
+    predicate: causes
+    label: "需要有界循环"
+  - id: r_loop_five
+    from: m_tool_loop
+    to: c_five_levels
+    predicate: supports
+    label: "构成 Level 1 基础"
+  - id: r_ev_eval
+    from: ev_top3_roi
+    to: c_eval_first
+    predicate: supports
+    label: "实证高回报"
+  - id: r_sandbox_five
+    from: c_sandbox_gate
+    to: c_five_levels
+    predicate: constrains
+    label: "锁定爆炸半径"
+  - id: r_param_correct
+    from: p_max_attempts
+    to: m_self_correct
+    predicate: constrains
+    label: "触发熔断"
+  - id: r_correct_eval
+    from: m_self_correct
+    to: c_eval_first
+    predicate: depends_on
+    label: "依赖结构化校验"
+    isFeedbackLoop: true
+scenarios:
+  - id: baseline_prod
+    title: "生产基线（先评测后沙盒）"
+    description: "先手写工具循环，再补齐评测平台与 Git worktree 沙盒，MAX_ATTEMPTS=3 触发人工接手。"
+    highlightEntityIds: ["c_five_levels", "c_eval_first", "c_sandbox_gate", "m_self_correct"]
+    brokenEntityIds: []
+    parameterOverrides:
+      p_max_attempts: 3
+  - id: multi_agent_rush
+    title: "反事实：第一天直接堆多 Agent"
+    description: "跳过单 Agent 工具循环与评测基线直接上多角色协同，重复检索与状态冲突导致准确率不升反降。"
+    highlightEntityIds: ["q_prod_gap"]
+    brokenEntityIds: ["c_eval_first", "m_self_correct"]
+    parameterOverrides:
+      p_max_attempts: 8
+scrollytelling:
+  - id: step_1
+    stepTitle: "先分清聊天演示与 Agent 边界"
+    assertion: "聊天应用是单向请求响应；生产 Agent 必须围绕目标跑通「选工具 → 观察 → 校验 → 终止」循环。"
+    focusEntityIds: ["q_prod_gap", "m_tool_loop"]
+    lens: dag
+  - id: step_2
+    stepTitle: "用五层阶梯替代盲目堆框架"
+    assertion: "先不靠 LangChain 手写一次工具循环，再按接入数据、规划协同、编码审校与生产底座逐级叠加。"
+    focusEntityIds: ["c_five_levels", "m_tool_loop"]
+    lens: dag
+  - id: step_3
+    stepTitle: "补齐评测平台与隔离沙盒"
+    assertion: "换模型可能提高完成率却翻倍烧钱；没有固定题集对比与 worktree 隔离，系统不敢上线。"
+    focusEntityIds: ["c_eval_first", "c_sandbox_gate", "ev_top3_roi"]
+    lens: evidence
+  - id: step_4
+    stepTitle: "用结构化错误驱动有界自修"
+    assertion: "重试不等于修正；必须回喂结构化错误，并在到达 MAX_ATTEMPTS=3 上限时交由人工接管。"
+    focusEntityIds: ["m_self_correct", "p_max_attempts"]
+    scenarioId: baseline_prod
+    lens: dag

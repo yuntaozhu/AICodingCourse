@@ -1,0 +1,118 @@
+version: "1.0"
+slug: "enterprise-rag-ingestion-hybrid-retrieval"
+thesis: "企业级 RAG 的难点不在调通大模型，而在离线摄取的 SHA-256 增量同步与五类存储解耦，以及在线检索的 ACL 权限前置过滤与双路召回重排。"
+entities:
+  - id: q_rag_fail
+    type: question
+    label: "RAG 上线后为何翻车"
+    summary: "把 RAG 简化成切块塞向量库，会导致权限越权、删文残留与专有名词漏召回。"
+    epistemicStatus: fact
+    layer: 0
+  - id: m_sha_ingest
+    type: mechanism
+    label: "SHA-256 差异重跑摄取"
+    summary: "仅对新增或变更的文档切块重算向量，避免全量重建与状态漂移。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_five_stores
+    type: claim
+    label: "五类存储产物各司其职"
+    summary: "对象存储、向量库、关系库、图谱与 BM25 倒排索引必须解耦同步。"
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: c_acl_prefilter
+    type: constraint
+    label: "ACL 权限前置过滤"
+    summary: "权限标签必须在召回阶段下推到向量与 BM25 查询中，绝不事后截断。"
+    epistemicStatus: fact
+    layer: 0
+  - id: m_hybrid_rrf
+    type: mechanism
+    label: "BM25 + 稠密双路召回"
+    summary: "用 RRF 融合精确关键词与语义向量，再经 Cross-Encoder 精排输出。"
+    epistemicStatus: fact
+    layer: 1
+  - id: p_rrf_k
+    type: parameter
+    label: "RRF 平滑系数 k=60"
+    summary: "控制头部排名与长尾召回的权重衰减斜率。"
+    epistemicStatus: verified_experience
+    layer: 1
+    parameterSpec:
+      min: 10
+      max: 100
+      step: 10
+      defaultValue: 60
+  - id: ev_rag_recall
+    type: evidence
+    label: "检索策略命中率对比"
+    summary: "双路召回加精排在专业术语与长尾问题上明显高于纯向量检索。"
+    epistemicStatus: verified_experience
+    layer: 2
+    metrics:
+      - label: "纯稠密向量 Top-5"
+        value: 62
+        unit: "%"
+      - label: "BM25 + 向量 RRF"
+        value: 81
+        unit: "%"
+      - label: "RRF + 重排 + 引用校验"
+        value: 91
+        unit: "%"
+relations:
+  - id: r_fail_ingest
+    from: q_rag_fail
+    to: m_sha_ingest
+    predicate: causes
+    label: "要求幂等更新"
+  - id: r_ingest_stores
+    from: m_sha_ingest
+    to: c_five_stores
+    predicate: supports
+    label: "驱动多库同步"
+  - id: r_acl_hybrid
+    from: c_acl_prefilter
+    to: m_hybrid_rrf
+    predicate: constrains
+    label: "召回前过滤"
+  - id: r_rrf_param
+    from: p_rrf_k
+    to: m_hybrid_rrf
+    predicate: constrains
+    label: "调节融合权重"
+  - id: r_ev_stores
+    from: ev_rag_recall
+    to: c_five_stores
+    predicate: supports
+    label: "验证双路收益"
+scenarios:
+  - id: rag_secure_hybrid
+    title: "生产规范：ACL 前置 + 双路重排"
+    description: "离线按 SHA-256 同步五类存储，在线先过滤用户权限再做 BM25+向量融合与重排。"
+    highlightEntityIds: ["m_sha_ingest", "c_five_stores", "c_acl_prefilter", "m_hybrid_rrf"]
+    brokenEntityIds: []
+    parameterOverrides:
+      p_rrf_k: 60
+  - id: rag_naive_vector
+    title: "反事实：仅用纯向量库 + 后过滤"
+    description: "缺少 BM25 导致工单号与 API 名称漏召回，事后过滤权限导致可用上下文数量骤减甚至为空。"
+    highlightEntityIds: ["q_rag_fail"]
+    brokenEntityIds: ["c_acl_prefilter", "m_hybrid_rrf"]
+    parameterOverrides:
+      p_rrf_k: 10
+scrollytelling:
+  - id: rag_step_1
+    stepTitle: "别把 RAG 简化成切块塞向量库"
+    assertion: "文档删除不同步、工单编号查不到、不同部门越权看见机密，根源都在摄取与存储单薄。"
+    focusEntityIds: ["q_rag_fail", "c_five_stores"]
+    lens: dag
+  - id: rag_step_2
+    stepTitle: "权限必须下推到召回之前"
+    assertion: "先全库召回 Top-10 再按权限踢掉 9 条，不仅浪费算力，还会把真正有权限的答案挤出窗口。"
+    focusEntityIds: ["c_acl_prefilter", "m_hybrid_rrf"]
+    lens: dag
+  - id: rag_step_3
+    stepTitle: "用双路召回与重排拉高上限"
+    assertion: "BM25 保住精确符号与专有名词，稠密向量补足语义同义词，实测命中率从 62% 升至 91%。"
+    focusEntityIds: ["m_hybrid_rrf", "ev_rag_recall"]
+    lens: evidence

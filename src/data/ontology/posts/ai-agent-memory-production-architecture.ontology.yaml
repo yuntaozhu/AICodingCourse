@@ -1,0 +1,124 @@
+version: "1.0"
+slug: "ai-agent-memory-production-architecture"
+thesis: "对话历史不是工作记忆，长期记忆不是向量库，召回内容只是数据不是指令；生产级记忆系统必须分层存储、异步整合、严格隔离并对照实测。"
+entities:
+  - id: q_mem_chaos
+    type: question
+    label: "全塞进聊天记录为何失效"
+    summary: "上下文塞满冗余历史会稀释注意力，还会把过时决策和跨租户数据混在一起。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_layer_sep
+    type: claim
+    label: "工作记忆与长期记忆分离"
+    summary: "短期工作记忆服务当前任务裁剪，长期记忆按语义、情景与程序分层持久化。"
+    epistemicStatus: fact
+    layer: 0
+  - id: m_async_consolidate
+    type: mechanism
+    label: "轮次后异步抽取与整合"
+    summary: "不阻塞主回复延迟，在后台执行去重、重要度评分、冲突取代与过期淘汰。"
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: c_data_not_prompt
+    type: constraint
+    label: "召回记忆只作数据非指令"
+    summary: "注入上下文时必须隔离系统指令与召回文本，防止记忆投毒劫持控制流。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_tenant_iso
+    type: constraint
+    label: "多租户与作用域硬隔离"
+    summary: "每次检索必须强制绑定 tenant_id、user_id 与 agent_id 作用域。"
+    epistemicStatus: fact
+    layer: 1
+  - id: p_ttl_days
+    type: parameter
+    label: "情景记忆保留期 TTL=30天"
+    summary: "超过保留期且低重要度的记录自动归档或清理，防止历史噪音堆积。"
+    epistemicStatus: verified_experience
+    layer: 1
+    parameterSpec:
+      min: 7
+      max: 180
+      step: 7
+      defaultValue: 30
+      unit: "天"
+  - id: ev_mem_ablation
+    type: evidence
+    label: "记忆系统对照实测指标"
+    summary: "开启写入门禁与过期淘汰后，多轮任务准确性提升而额外 Token 开销受控。"
+    epistemicStatus: verified_experience
+    layer: 2
+    metrics:
+      - label: "无记忆基线准确率"
+        value: 58
+        unit: "%"
+      - label: "全量塞历史准确率"
+        value: 64
+        unit: "%"
+      - label: "分层门禁+整合准确率"
+        value: 87
+        unit: "%"
+relations:
+  - id: r_chaos_sep
+    from: q_mem_chaos
+    to: c_layer_sep
+    predicate: causes
+    label: "迫使职责分层"
+  - id: r_async_sep
+    from: m_async_consolidate
+    to: c_layer_sep
+    predicate: supports
+    label: "维持长期记忆纯度"
+  - id: r_ev_sep
+    from: ev_mem_ablation
+    to: c_layer_sep
+    predicate: supports
+    label: "对照实测验证"
+  - id: r_prompt_guard
+    from: c_data_not_prompt
+    to: m_async_consolidate
+    predicate: constrains
+    label: "防记忆投毒"
+  - id: r_tenant_guard
+    from: c_tenant_iso
+    to: c_layer_sep
+    predicate: constrains
+    label: "锁定检索边界"
+  - id: r_ttl_async
+    from: p_ttl_days
+    to: m_async_consolidate
+    predicate: constrains
+    label: "控制遗忘节奏"
+scenarios:
+  - id: mem_governed
+    title: "受控记忆：分层 + 异步整合 + 隔离"
+    description: "主循环仅组装当前工作窗口，后台异步去重取代旧事实，检索强绑定租户作用域。"
+    highlightEntityIds: ["c_layer_sep", "m_async_consolidate", "c_data_not_prompt", "c_tenant_iso"]
+    brokenEntityIds: []
+    parameterOverrides:
+      p_ttl_days: 30
+  - id: mem_append_only
+    title: "反事实：只增不删全塞向量库"
+    description: "新旧矛盾偏好同时召回，历史草稿长期占用上下文预算，导致跨租户泄漏与准确率下滑。"
+    highlightEntityIds: ["q_mem_chaos"]
+    brokenEntityIds: ["m_async_consolidate", "c_tenant_iso"]
+    parameterOverrides:
+      p_ttl_days: 180
+scrollytelling:
+  - id: mem_step_1
+    stepTitle: "模型无状态，连续性全靠应用层组装"
+    assertion: "每次调用 LLM 都是独立请求；把全部聊天记录原样塞回窗口，只会很快触发长度上限与注意力分散。"
+    focusEntityIds: ["q_mem_chaos", "c_layer_sep"]
+    lens: dag
+  - id: mem_step_2
+    stepTitle: "写入后置异步整合，别在主路硬算"
+    assertion: "记忆提取、去重和旧决策覆盖放到每轮结束后的异步队列执行，既守住延迟，又避免脏数据入库。"
+    focusEntityIds: ["m_async_consolidate", "p_ttl_days"]
+    lens: dag
+  - id: mem_step_3
+    stepTitle: "安全红线：数据归数据，指令归指令"
+    assertion: "召回记忆只当不可信外部数据传入上下文，并强绑定租户作用域；对照实测准确率从 64% 升至 87%。"
+    focusEntityIds: ["c_data_not_prompt", "c_tenant_iso", "ev_mem_ablation"]
+    lens: evidence

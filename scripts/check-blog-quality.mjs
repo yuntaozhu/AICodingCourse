@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { BLOG_CONCEPTS } from "../src/data/blogConcepts.ts";
 import { BLOG_POSTS } from "../src/data/blogPosts.ts";
 import { auditBlogSeoAndGeo, autoEnrichPostSeoAndGeo } from "../src/data/blogSeoAndImport.ts";
+import { lintOntologyGraph } from "../src/data/ontology/compiler.ts";
+import { listOntologySlugsInNode, loadOntologyBySlugInNode } from "../src/data/ontology/nodeLoader.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,6 +71,21 @@ function main() {
         // 允许历史别名做模糊提示，但记录为警告
         console.warn(`[WARN:wikilink] ${post.slug} -> [[${target}]] 未精确匹配 slug 或概念词库`);
       }
+    }
+  }
+
+  // 检查本体模型（Phase 1 采用温和警告 WARN，不阻断构建）
+  for (const ontSlug of listOntologySlugsInNode()) {
+    try {
+      const ont = loadOntologyBySlugInNode(ontSlug);
+      if (ont) {
+        const issues = lintOntologyGraph(ont);
+        for (const issue of issues) {
+          console.warn(`[WARN:ontology] ${ontSlug} (${issue.code}): ${issue.message}`);
+        }
+      }
+    } catch (err) {
+      errors.push(`[ONTOLOGY_SCHEMA] ${ontSlug}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 

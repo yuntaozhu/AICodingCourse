@@ -1,0 +1,124 @@
+version: "1.0"
+slug: "ai-agent-execution-platform-architecture"
+thesis: "大模型在执行平台中只负责「提议下一步」，而权限校验、预算上限、检查点持久化与人工审批恢复全部由确定性运行时控制。"
+entities:
+  - id: q_exec_risk
+    type: question
+    label: "长时 Agent 如何不失控"
+    summary: "Worker 随时可能崩溃、工具可能越权写库、循环可能失控烧光预算。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_llm_proposes
+    type: claim
+    label: "模型只提议，运行时掌控制权"
+    summary: "工具白名单、Schema 校验、预算上限与终止条件全部放在确定性控制面。"
+    epistemicStatus: fact
+    layer: 0
+  - id: m_checkpoint_loop
+    type: mechanism
+    label: "每步检查点持久化"
+    summary: "每次工具返回后立即落库状态快照，Worker 崩溃后可由其他节点无缝续跑。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_hitl_pause
+    type: constraint
+    label: "高危动作挂起等人工审批"
+    summary: "发送邮件或外部写入触发 WAITING_FOR_APPROVAL，释放 Worker 不空占算力。"
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: m_tool_sandbox
+    type: mechanism
+    label: "容器/微虚机沙盒执行器"
+    summary: "代码与浏览器操作跑在受限 CPU、内存与出口白名单的隔离环境。"
+    epistemicStatus: fact
+    layer: 1
+  - id: p_max_iter
+    type: parameter
+    label: "单任务步数上限=25"
+    summary: "防止规划器陷入无限推理循环，触发上限立即强制终止。"
+    epistemicStatus: verified_experience
+    layer: 1
+    parameterSpec:
+      min: 5
+      max: 50
+      step: 5
+      defaultValue: 25
+      unit: "步"
+  - id: ev_exec_recovery
+    type: evidence
+    label: "故障恢复与拦截实测"
+    summary: "引入检查点与工具授权门禁后，崩溃续跑成功率与越权拦截率显著提升。"
+    epistemicStatus: verified_experience
+    layer: 2
+    metrics:
+      - label: "崩溃后断点续跑率"
+        value: 98
+        unit: "%"
+      - label: "未授权写操作拦截率"
+        value: 100
+        unit: "%"
+      - label: "审批挂起 Worker 占用"
+        value: 0
+        unit: "%"
+relations:
+  - id: r_risk_propose
+    from: q_exec_risk
+    to: c_llm_proposes
+    predicate: causes
+    label: "要求权责分离"
+  - id: r_ckpt_propose
+    from: m_checkpoint_loop
+    to: c_llm_proposes
+    predicate: supports
+    label: "保障持久化恢复"
+  - id: r_ev_propose
+    from: ev_exec_recovery
+    to: c_llm_proposes
+    predicate: supports
+    label: "实证可恢复性"
+  - id: r_hitl_ckpt
+    from: c_hitl_pause
+    to: m_checkpoint_loop
+    predicate: depends_on
+    label: "挂起并释放节点"
+  - id: r_iter_propose
+    from: p_max_iter
+    to: c_llm_proposes
+    predicate: constrains
+    label: "强制步数熔断"
+  - id: r_sandbox_propose
+    from: m_tool_sandbox
+    to: c_llm_proposes
+    predicate: supports
+    label: "隔离高危执行"
+scenarios:
+  - id: exec_durable
+    title: "生产规范：持久检查点 + 异步审批"
+    description: "每次调用后落库状态，高危操作挂起释放 Worker，崩溃时由任意无状态节点接手。"
+    highlightEntityIds: ["c_llm_proposes", "m_checkpoint_loop", "c_hitl_pause", "m_tool_sandbox"]
+    brokenEntityIds: []
+    parameterOverrides:
+      p_max_iter: 25
+  - id: exec_in_memory
+    title: "反事实：纯内存循环 + 同步阻塞"
+    description: "所有状态留在单进程内存，一旦进程重启或等待人类审批超时，整条长任务直接丢失重来。"
+    highlightEntityIds: ["q_exec_risk"]
+    brokenEntityIds: ["m_checkpoint_loop", "c_hitl_pause"]
+    parameterOverrides:
+      p_max_iter: 50
+scrollytelling:
+  - id: exec_step_1
+    stepTitle: "把提议权留给模型，控制权收归代码"
+    assertion: "LLM 输出的计划和工具调用都只是「提案」，必须过 Schema 校验、作用域检查与预算门禁才可执行。"
+    focusEntityIds: ["q_exec_risk", "c_llm_proposes"]
+    lens: dag
+  - id: exec_step_2
+    stepTitle: "用检查点把崩溃变成可恢复常规事件"
+    assertion: "每一步状态变更立刻持久化到 Checkpoint 存储，Worker 宕机后可直接从断点恢复而不重跑已成功动作。"
+    focusEntityIds: ["m_checkpoint_loop", "m_tool_sandbox"]
+    lens: dag
+  - id: exec_step_3
+    stepTitle: "人工审批挂起时释放计算节点"
+    assertion: "触发高危副作用时写库挂起并彻底释放 Worker，审批通过后再由事件唤醒恢复执行。"
+    focusEntityIds: ["c_hitl_pause", "ev_exec_recovery"]
+    lens: evidence

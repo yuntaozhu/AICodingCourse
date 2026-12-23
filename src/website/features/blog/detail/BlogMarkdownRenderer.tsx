@@ -1,6 +1,8 @@
 import {
   Children,
+  Suspense,
   isValidElement,
+  lazy,
   useEffect,
   useMemo,
   useRef,
@@ -13,6 +15,12 @@ import { safeMarkdownUrlTransform } from "@/lib/safeMarkdownUrl";
 import { ArrowUpRight, Copy, ZoomIn } from "lucide-react";
 import { BLOG_CONCEPTS } from "@/data/blogConcepts";
 import type { BlogPostRecord } from "@/data/blogPosts";
+import type { KnowledgeOntology } from "@/data/ontology/schema";
+import type { OntologyLens } from "@/website/features/blog/ontology/ontologyStore";
+
+const OntologyProjection = lazy(
+  () => import("@/website/features/blog/ontology/OntologyProjection")
+);
 import BlogImageLightbox, {
   type LightboxImageItem,
 } from "@/website/features/blog/detail/BlogImageLightbox";
@@ -55,8 +63,37 @@ function parseFenceLanguage(className?: string): string | null {
   return match?.[1] ?? null;
 }
 
-function renderExplorableFence(lang: string, raw: string): ReactNode | null {
+function renderExplorableFence(
+  lang: string,
+  raw: string,
+  ontology?: KnowledgeOntology | null,
+  postTitle?: string
+): ReactNode | null {
   const text = raw.replace(/\n$/, "").trim();
+  if (lang === "ontology-projection" && ontology) {
+    let lens: OntologyLens = "dag";
+    try {
+      const cfg = JSON.parse(text) as { lens?: OntologyLens };
+      if (cfg.lens) lens = cfg.lens;
+    } catch {
+      /* default to dag */
+    }
+    const canonicalUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/blog/${encodeURIComponent(ontology.slug)}`
+        : `/blog/${encodeURIComponent(ontology.slug)}`;
+    return (
+      <Suspense fallback={<div className="my-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">正在加载本体视图…</div>}>
+        <OntologyProjection
+          ontology={ontology}
+          title={postTitle || ontology.thesis}
+          canonicalUrl={canonicalUrl}
+          lens={lens}
+          showExportBar={false}
+        />
+      </Suspense>
+    );
+  }
   if (lang === "explorable-param") {
     try {
       const config = JSON.parse(text) as { modelId?: string };
@@ -254,6 +291,8 @@ interface BlogMarkdownRendererProps {
   allKnownPosts: BlogPostRecord[];
   unmatchedHrefBase?: string;
   isObsidian?: boolean;
+  ontology?: KnowledgeOntology | null;
+  postTitle?: string;
   onNavigatePage: (page: WebsitePageRoute) => void;
   onOpenPostBySlug: (slug: string) => void;
 }
@@ -263,6 +302,8 @@ export default function BlogMarkdownRenderer({
   allKnownPosts,
   unmatchedHrefBase = "/blog?q=",
   isObsidian = false,
+  ontology = null,
+  postTitle,
   onNavigatePage,
   onOpenPostBySlug,
 }: BlogMarkdownRendererProps) {
@@ -534,7 +575,12 @@ export default function BlogMarkdownRenderer({
             if (isValidElement<{ className?: string; children?: ReactNode }>(onlyChild)) {
               const lang = parseFenceLanguage(onlyChild.props?.className);
               if (lang) {
-                const explorable = renderExplorableFence(lang, extractNodeText(onlyChild.props?.children));
+                const explorable = renderExplorableFence(
+                  lang,
+                  extractNodeText(onlyChild.props?.children),
+                  ontology,
+                  postTitle
+                );
                 if (explorable) return explorable;
               }
             }
@@ -547,7 +593,12 @@ export default function BlogMarkdownRenderer({
             if (isBlock) {
               const lang = parseFenceLanguage(className);
               if (lang) {
-                const explorable = renderExplorableFence(lang, String(children));
+                const explorable = renderExplorableFence(
+                  lang,
+                  String(children),
+                  ontology,
+                  postTitle
+                );
                 if (explorable) return explorable;
               }
               return <code className={className}>{children}</code>;

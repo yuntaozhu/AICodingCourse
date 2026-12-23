@@ -1,0 +1,113 @@
+version: "1.0"
+slug: "tiny-4b-big-harness-deep-research"
+thesis: "在 4B 小参数模型外部搭建搜索门禁、子窗口笔记提炼与来源台账 Harness，可以在深研究基准上超越纯靠大模型堆参数的效果。"
+entities:
+  - id: q_tiny_limit
+    type: question
+    label: "4B 小模型为何能做深研究"
+    summary: "小模型直接塞入整页网页会立刻上下文腐烂，但参数规模不是唯一瓶颈。"
+    epistemicStatus: fact
+    layer: 0
+  - id: c_big_harness
+    type: claim
+    label: "强控制面放大 4B 模型"
+    summary: "把检索、阅读、核验拆成受控微步骤，4B 模型也能稳定完成复杂研究。"
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: m_subwindow_notes
+    type: mechanism
+    label: "子窗口读后写结构化笔记"
+    summary: "主循环不直接吞整页网页，而是由子窗口提炼 Facts / Answer / Match 笔记。"
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: c_evidence_ledger
+    type: constraint
+    label: "来源 ID 台账与引文核查"
+    summary: "最终报告每条事实必须对应真实抓回的来源 ID，未核验禁止写入。"
+    epistemicStatus: fact
+    layer: 0
+  - id: p_context_budget
+    type: parameter
+    label: "主循环单页摘录上限"
+    summary: "限制单次注入主循环的事实条目数，防止注意力被无关网页稀释。"
+    epistemicStatus: verified_experience
+    layer: 1
+    parameterSpec:
+      min: 2
+      max: 12
+      step: 2
+      defaultValue: 6
+      unit: "条"
+  - id: ev_deepresearch_bench
+    type: evidence
+    label: "基准测试得分对比"
+    summary: "v2 Big Harness 将 4B 小模型得分从裸跑基线拉升至超越更大模型的水平。"
+    epistemicStatus: fact
+    layer: 2
+    metrics:
+      - label: "4B 裸跑基线"
+        value: 34
+        unit: "分"
+      - label: "4B + v1 基础搜索"
+        value: 58
+        unit: "分"
+      - label: "4B + v2 Big Harness"
+        value: 78
+        unit: "分"
+relations:
+  - id: r_limit_harness
+    from: q_tiny_limit
+    to: c_big_harness
+    predicate: causes
+    label: "倒逼外部控制面"
+  - id: r_notes_harness
+    from: m_subwindow_notes
+    to: c_big_harness
+    predicate: supports
+    label: "阻断上下文腐烂"
+  - id: r_ev_harness
+    from: ev_deepresearch_bench
+    to: c_big_harness
+    predicate: supports
+    label: "基准分数跃升"
+  - id: r_ledger_harness
+    from: c_evidence_ledger
+    to: c_big_harness
+    predicate: constrains
+    label: "守住引文真实性"
+  - id: r_budget_notes
+    from: p_context_budget
+    to: m_subwindow_notes
+    predicate: constrains
+    label: "控制主窗口负载"
+scenarios:
+  - id: tiny_v2_harness
+    title: "v2 Big Harness（子窗口笔记 + 台账）"
+    description: "网页正文在隔离窗口消化为 Facts 笔记，主循环只读压缩事实与来源 ID，最终通过引文核查。"
+    highlightEntityIds: ["c_big_harness", "m_subwindow_notes", "c_evidence_ledger"]
+    brokenEntityIds: []
+    parameterOverrides:
+      p_context_budget: 6
+  - id: tiny_raw_dump
+    title: "反事实：整页网页直塞 4B 主循环"
+    description: "几轮搜索后 HTML 噪音占满上下文窗口，模型迷失目标并开始编造不存在的引用来源。"
+    highlightEntityIds: ["q_tiny_limit"]
+    brokenEntityIds: ["m_subwindow_notes", "c_evidence_ledger"]
+    parameterOverrides:
+      p_context_budget: 12
+scrollytelling:
+  - id: tiny_step_1
+    stepTitle: "小模型怕的不是智商低，而是窗口脏"
+    assertion: "4B 模型在干净的局部上下文里推理很稳，一旦把几万字抓取网页直接塞进主循环就会立刻迷失。"
+    focusEntityIds: ["q_tiny_limit", "m_subwindow_notes"]
+    lens: dag
+  - id: tiny_step_2
+    stepTitle: "用子窗口做「读后写笔记」"
+    assertion: "每次打开网页只输出 Facts / Answer / Match 笔记与来源 ID，主循环永远保持轻量与聚焦。"
+    focusEntityIds: ["m_subwindow_notes", "p_context_budget"]
+    lens: dag
+  - id: tiny_step_3
+    stepTitle: "用密封测试集证明 Harness 增益"
+    assertion: "加入 v2 Big Harness 与来源台账核查后，4B 模型在基准题集上从 34 分跃升至 78 分。"
+    focusEntityIds: ["c_big_harness", "c_evidence_ledger", "ev_deepresearch_bench"]
+    lens: evidence

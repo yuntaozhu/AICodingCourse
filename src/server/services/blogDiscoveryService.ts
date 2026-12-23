@@ -3,6 +3,11 @@ import { BLOG_CONCEPTS } from "../../data/blogConcepts.ts";
 import { AUTHOR_PROFILE_CONFIG, type BlogPostRecord } from "../../data/blogPosts.ts";
 import { autoEnrichPostSeoAndGeo } from "../../data/blogSeoAndImport.ts";
 import { CATALOG_COURSES } from "../../data/coursesCatalogData.ts";
+import {
+  compileOntologyToAiMarkdown,
+  compileOntologyToJsonLd,
+} from "../../data/ontology/compiler.ts";
+import { loadOntologyBySlugInNode } from "../../data/ontology/nodeLoader.ts";
 
 // ============================================================
 // GEO & SEO Machine Discovery Endpoints (/llms.txt, /sitemap.xml, /robots.txt, /rss.xml, JSON Feed)
@@ -603,9 +608,31 @@ export function buildBlogPostServerHtml(baseUrl: string, rawPost: BlogPostRecord
           })),
         }
       : null;
-  const graph = faqPage
-    ? { "@context": "https://schema.org", "@graph": [blogPosting, faqPage] }
-    : blogPosting;
+  const ontology = (() => {
+    try {
+      return loadOntologyBySlugInNode(post.slug);
+    } catch {
+      return null;
+    }
+  })();
+  const ontologyJsonLd = ontology ? compileOntologyToJsonLd(ontology, canonicalUrl) : null;
+  const ontologyDlHtml = ontology
+    ? `<section aria-label="本体语义图谱"><h2>本体知识图谱</h2><p>${escapeXml(
+        ontology.thesis
+      )}</p><dl>${ontology.entities
+        .map(
+          (e) =>
+            `<dt>${escapeXml(e.label)}（${escapeXml(e.type)} / ${escapeXml(
+              e.epistemicStatus
+            )}）</dt><dd>${escapeXml(e.summary)}</dd>`
+        )
+        .join("")}</dl></section>`
+    : "";
+  const graphItems = [blogPosting, ...(faqPage ? [faqPage] : []), ...(ontologyJsonLd ? [ontologyJsonLd] : [])];
+  const graph =
+    graphItems.length > 1
+      ? { "@context": "https://schema.org", "@graph": graphItems }
+      : blogPosting;
   const safeJsonLd = JSON.stringify(graph).replace(/</g, "\\u003c");
   const bodyHtml = markdownToSafeHtml(post.bodyMarkdown || "");
 
@@ -653,6 +680,7 @@ export function buildBlogPostServerHtml(baseUrl: string, rawPost: BlogPostRecord
     evidenceHtml
       ? `  <section aria-label="作者在场证据链"><h2>作者在场 · 证据链</h2><ul>${evidenceHtml}</ul></section>`
       : "",
+    ontologyDlHtml,
     faqHtml ? `  <section aria-label="FAQ"><h2>FAQ</h2>${faqHtml}</section>` : "",
     `  <p><a href="${escapeXml(canonicalUrl)}">在浏览器中打开交互版</a> · <a href="${escapeXml(
       mdUrl
@@ -675,6 +703,14 @@ export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostReco
   const post = autoEnrichPostSeoAndGeo(rawPost);
   const cleanBase = baseUrl.replace(/\/+$/, "");
   const canonicalUrl = `${cleanBase}/blog/${encodeURIComponent(post.slug)}`;
+  const ontology = (() => {
+    try {
+      return loadOntologyBySlugInNode(post.slug);
+    } catch {
+      return null;
+    }
+  })();
+  const ontologyMarkdown = ontology ? compileOntologyToAiMarkdown(ontology, post.title) : "";
   const snapshot = tryExplorableSnapshotMarkdown(post.explorableModelId);
   const cleanBody = preprocessInteractiveFencesForStatic(post.bodyMarkdown || "", "markdown");
   const evidence = (post.evidenceChain || [])
@@ -701,6 +737,7 @@ export function buildBlogPostMarkdownTwin(baseUrl: string, rawPost: BlogPostReco
     "",
     post.geoDirectAnswer || post.summary,
     "",
+    ontologyMarkdown ? `${ontologyMarkdown}\n` : "",
     cleanBody,
     "",
     snapshot ? `## 可探索模型 · 默认参数结论\n\n${snapshot}\n` : "",

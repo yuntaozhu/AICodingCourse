@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   ArrowLeft,
   ChevronDown,
@@ -11,7 +11,15 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import type { BlogPostRecord } from "@/data/blogPosts";
+import { loadOntologyBySlug } from "@/data/ontology/loader";
+import type { KnowledgeOntology } from "@/data/ontology/schema";
 import type { ProjectIntakePrefillPayload } from "@/data/projectCustomStore";
+import AiContextExportBar from "@/website/features/blog/ontology/AiContextExportBar";
+import SemanticDomMirror from "@/website/features/blog/ontology/SemanticDomMirror";
+
+const OntologyProjection = lazy(
+  () => import("@/website/features/blog/ontology/OntologyProjection")
+);
 import { moderateInstructorBlogCommentApi } from "@/lib/apiClient";
 import BlogCommentSection from "@/website/features/blog/detail/BlogCommentSection";
 import BlogArticleMindmap from "@/website/features/blog/detail/BlogArticleMindmap";
@@ -58,6 +66,28 @@ export default function BlogPostDetailPage({
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [intakePrefill, setIntakePrefill] = useState<ProjectIntakePrefillPayload | null>(null);
+  const [ontology, setOntology] = useState<KnowledgeOntology | null>(null);
+  const [ontologyViewMode, setOntologyViewMode] = useState<"interactive" | "article">(
+    "interactive"
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    setOntology(null);
+    loadOntologyBySlug(slug)
+      .then((loaded) => {
+        if (!cancelled) {
+          setOntology(loaded);
+          if (loaded) setOntologyViewMode("interactive");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setOntology(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -368,6 +398,76 @@ export default function BlogPostDetailPage({
               {/* 一文一包挂载条（仅关联了透明经验包的文章显示） */}
               <MountBar postSlug={post.slug} />
 
+              {/* 本体双轨入口：AI 原生导出栏 + 交互推演视图 / 全文阅读视图切换 */}
+              {ontology && (
+                <div className="mt-5 space-y-3">
+                  <SemanticDomMirror
+                    ontology={ontology}
+                    canonicalUrl={
+                      typeof window !== "undefined"
+                        ? `${window.location.origin}/blog/${encodeURIComponent(post.slug)}`
+                        : `/blog/${encodeURIComponent(post.slug)}`
+                    }
+                  />
+                  <AiContextExportBar
+                    ontology={ontology}
+                    title={post.title}
+                    slug={post.slug}
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setOntologyViewMode("interactive")}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          ontologyViewMode === "interactive"
+                            ? "bg-slate-900 text-white shadow-sm"
+                            : "text-slate-600 hover:bg-white"
+                        }`}
+                      >
+                        交互推演视图（图谱 + 滚动叙事）
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOntologyViewMode("article")}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          ontologyViewMode === "article"
+                            ? "bg-slate-900 text-white shadow-sm"
+                            : "text-slate-600 hover:bg-white"
+                        }`}
+                      >
+                        全文精读视图（Markdown + 局部图谱）
+                      </button>
+                    </div>
+                    <span className="px-2 text-[11px] text-slate-500">
+                      同一本体数据源同步渲染
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {ontology && ontologyViewMode === "interactive" ? (
+                <Suspense
+                  fallback={
+                    <div className="my-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-xs text-slate-500 animate-pulse">
+                      正在按需加载本体推演视图…
+                    </div>
+                  }
+                >
+                  <OntologyProjection
+                    ontology={ontology}
+                    title={post.title}
+                    canonicalUrl={
+                      typeof window !== "undefined"
+                        ? `${window.location.origin}/blog/${encodeURIComponent(post.slug)}`
+                        : `/blog/${encodeURIComponent(post.slug)}`
+                    }
+                    lens="full"
+                    showExportBar={false}
+                  />
+                </Suspense>
+              ) : (
+                <>
               {/* Markmap 风格文章结构导图 */}
               <BlogArticleMindmap
                 title={post.title}
@@ -445,10 +545,14 @@ export default function BlogPostDetailPage({
                   allKnownPosts={allKnownPosts}
                   unmatchedHrefBase="/blog?q="
                   isObsidian={isObsidian}
+                  ontology={ontology}
+                  postTitle={post.title}
                   onNavigatePage={onNavigatePage}
                   onOpenPostBySlug={handleOpenPostBySlug}
                 />
               </div>
+              </>
+              )}
 
               {/* 回看校准 · 噪音过滤 · AI 协同透明声明 */}
               <section className="mt-8 rounded-xl border border-slate-200 bg-slate-50/80 p-5 space-y-3">

@@ -1,8 +1,12 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { BLOG_CONCEPTS } from "@/data/blogConcepts";
 import { getPublishedBlogSummaries } from "@/data/blogLoader";
 import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
+
+const GlobalOntologyGraph = lazy(
+  () => import("@/website/features/blog/ontology/GlobalOntologyGraph")
+);
 
 interface ConceptsIndexPageProps {
   conceptSlug?: string;
@@ -69,6 +73,18 @@ export default function ConceptsIndexPage({ conceptSlug }: ConceptsIndexPageProp
           ? active.summary
           : "把专栏中反复出现的架构概念整理为固定锚点与适用边界，方便跨文章对照与机器实体识别。"}
       </p>
+
+      {!active && (
+        <Suspense
+          fallback={
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-xs text-slate-500">
+              正在加载跨文章 WebGL 概念网络…
+            </div>
+          }
+        >
+          <GlobalOntologyGraph onOpenPost={openBlogPost} />
+        </Suspense>
+      )}
 
       <div className="mt-8 space-y-5">
         {list.map((concept) => {
