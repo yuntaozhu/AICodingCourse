@@ -42,8 +42,9 @@ description: >-
 2. **多层架构与对比图使用自绘 / 预编译 SVG**：
    - 遇到多层嵌套架构（参考 D2 / Excalidraw 风格）或对比对照表时，生成静态 SVG 存放于 `public/assets/blog/<diagram-name>.svg`，在 `bodyMarkdown` 中以 `![图注](/assets/blog/<diagram-name>.svg)` 引用（渲染安全规则由 [safeMarkdownUrl.ts](../../../../src/lib/safeMarkdownUrl.ts) 放行）。
    - **SVG 制图规范**：使用 `viewBox` 自适应宽度（`820`–`960`）、`width="100%"`、填写 `role="img"` 与 `aria-label`；亮色编辑风格（`#f8fafc` 底板、`#0f172a` 主标题、`#0284c7` / `#059669` 高亮）；中文字体栈统一为 `-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif`。
-3. **交互式因果与三层深度原语**：
-   - 需要演示因果干预或公理/机制/证据分层时，按需嵌入 ` ```explorable-causal ` 或 ` ```depth-lens `（保持四个交互原语冻结，不新增重型图表依赖）。
+3. **交互式因果、三层深度与 Ontology 知识本体**：
+   - 需要演示因果干预或公理/机制/证据分层时，按需嵌入 ` ```explorable-causal ` 或 ` ```depth-lens `。
+   - 对核心长文与深度报告，运行 `npm run ontology:extract -- --slug <slug>` 由 AI 生成 `src/data/ontology/posts/<slug>.ontology.yaml`（并自动跑 `graphology` 逻辑检查），在正文按需嵌入 ` ```ontology-projection `（支持 `dag` / `evidence` / `diff` / `sandbox` 视图），详情页会自动开启「交互推演视图 / 全文精读视图」切换、AI 高密度导出栏与可分叉白板。
 4. **结构导图（Markmap）与幻灯片导出（Marp / Slidev）兼容**：
    - 正文保持清晰的 `## H2` 与 `### H3` 层级并写好 `geoDirectAnswer`、`geoKeyTakeaways`，详情页会自动生成可折叠 **Markmap 思维导图**，并支持一键导出 **Marp 幻灯片（`.slides.md`）**。
 5. **HTML/CSS 视觉配套**：归档页 HTML 与微信/爬虫直出页（[blogDiscoveryService.ts](../../../../src/server/services/blogDiscoveryService.ts)）统一使用响应式图片（`max-width: 100%; height: auto`）、清晰表格边框与代码块样式。
@@ -54,8 +55,8 @@ description: >-
 2. **运行四项校验**：
    ```bash
    python .agent/skills/zh-writing-polish/scripts/lint_zh_style.py src/data/blogSeedFromResource/<slug>.ts
-   npx tsx -e "import { BLOG_POSTS } from './src/data/blogPosts'; import { auditBlogSeoAndGeo } from './src/data/blogSeoAndImport'; console.log(auditBlogSeoAndGeo(BLOG_POSTS.find(p => p.slug === '<slug>')!));"
-   npx tsx --test tests/blogActivityPubInbox.test.ts tests/blogExplorableLab.test.ts
+   npm run check:blog
+   npx tsx --test tests/blogOntology.test.ts tests/blogAndVault.test.ts tests/stressBlogSeoGeo.test.ts
    npm run build
    ```
    - 中文规范脚本须为 `0 ERROR(s)`；
