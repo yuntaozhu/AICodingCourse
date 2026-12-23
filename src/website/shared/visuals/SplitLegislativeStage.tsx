@@ -80,6 +80,7 @@ export default function SplitLegislativeStage() {
   const [scenarioId, setScenarioId] = useState<string>(SCENARIOS[0].id);
   const [splitPct, setSplitPct] = useState(46);
   const [dragging, setDragging] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"law" | "vibe">("law");
 
   const current = SCENARIOS.find((s) => s.id === scenarioId) ?? SCENARIOS[0];
   const orderDominance = 100 - splitPct;
@@ -96,8 +97,8 @@ export default function SplitLegislativeStage() {
   return (
     <div className="w-full border-y border-white/12 bg-[#050507] select-none">
       {/* 顶部跨界现场切换栏：体现万物皆可 Coding */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full md:w-auto pb-0.5 md:pb-0">
           {SCENARIOS.map((item) => {
             const active = item.id === scenarioId;
             return (
@@ -105,7 +106,7 @@ export default function SplitLegislativeStage() {
                 key={item.id}
                 type="button"
                 onClick={() => setScenarioId(item.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? "bg-[#bef264] text-black font-bold shadow-[0_0_20px_rgba(190,242,100,0.25)]"
                     : "text-white/65 hover:text-white border border-white/14 bg-white/[0.03]"
@@ -260,40 +261,70 @@ export default function SplitLegislativeStage() {
         </div>
       </div>
 
-      {/* 移动端上下高对比排版 */}
-      <div className="md:hidden divide-y divide-white/10">
-        <div className="p-6 space-y-4 bg-[#0d0606]">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#ff8c38]">
-            <span>PRAY · 向黑盒祈求</span>
-            <span>{current.vibeMetrics}</span>
-          </div>
-          <div className="space-y-2.5">
-            {current.vibeSteps.map((row) => (
-              <div key={row.round} className="border-l-2 border-[#ff6b00]/80 pl-3 py-1">
-                <div className="text-[11px] font-mono text-[#ff8c38]">
-                  {row.round} · {row.note}
-                </div>
-                <div className="text-xs text-white/75">{row.text}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="p-6 space-y-4 bg-[#050806]">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#bef264]">
-            <span>LEGISLATE · CODING EVERYTHING</span>
-            <span>{current.lawMetrics}</span>
-          </div>
-          <div className="space-y-2.5">
-            {current.lawSteps.map((row) => (
-              <div key={row.gate} className="border-l-2 border-[#bef264] pl-3 py-1">
-                <div className="text-[11px] font-mono text-[#bef264]">
-                  {row.gate} · {row.note}
-                </div>
-                <div className="text-xs text-white/85">{row.text}</div>
-              </div>
-            ))}
+      {/* 移动端紧凑分段对比视图 */}
+      <div className="md:hidden">
+        <div className="px-4 py-3 border-b border-white/10 bg-[#080a0f] flex items-center justify-between gap-2">
+          <div className="grid grid-cols-2 gap-1.5 w-full rounded-full border border-white/12 bg-black/60 p-1 text-xs font-mono">
+            <button
+              type="button"
+              onClick={() => setMobileTab("law")}
+              className={`py-2 px-3 rounded-full transition-colors cursor-pointer ${
+                mobileTab === "law"
+                  ? "bg-[#bef264] text-black font-bold"
+                  : "text-white/70 hover:text-white"
+              }`}
+            >
+              先立边界（秩序）
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab("vibe")}
+              className={`py-2 px-3 rounded-full transition-colors cursor-pointer ${
+                mobileTab === "vibe"
+                  ? "bg-[#ff8c38] text-black font-bold"
+                  : "text-white/70 hover:text-white"
+              }`}
+            >
+              靠聊天猜（失控）
+            </button>
           </div>
         </div>
+
+        {mobileTab === "vibe" ? (
+          <div className="p-5 space-y-4 bg-[#0d0606]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#ff8c38]">
+              <span>PRAY · 向黑盒祈求</span>
+              <span>{current.vibeMetrics}</span>
+            </div>
+            <div className="space-y-2.5">
+              {current.vibeSteps.map((row) => (
+                <div key={row.round} className="border-l-2 border-[#ff6b00]/80 bg-black/50 pl-3 pr-2.5 py-2 space-y-0.5">
+                  <div className="text-[11px] font-mono text-[#ff8c38]">
+                    {row.round} · {row.note}
+                  </div>
+                  <div className="text-xs text-white/80 leading-relaxed">{row.text}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="p-5 space-y-4 bg-[#050806]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#bef264]">
+              <span>LEGISLATE · CODING EVERYTHING</span>
+              <span>{current.lawMetrics}</span>
+            </div>
+            <div className="space-y-2.5">
+              {current.lawSteps.map((row) => (
+                <div key={row.gate} className="border-l-2 border-[#bef264] bg-[#08100a]/85 pl-3 pr-2.5 py-2 space-y-0.5">
+                  <div className="text-[11px] font-mono text-[#bef264]">
+                    {row.gate} · {row.note}
+                  </div>
+                  <div className="text-xs text-white/90 leading-relaxed">{row.text}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

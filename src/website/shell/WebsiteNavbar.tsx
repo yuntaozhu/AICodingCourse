@@ -165,10 +165,12 @@ export default function WebsiteNavbar({
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
+            aria-label="Coding Everything · 用代码控制面驾驭 AI"
             onClick={() => handleNavigatePage("home")}
-            className="justify-self-start text-[13px] sm:text-[15px] font-bold tracking-tight text-white hover:text-[#bef264] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bef264]/60 rounded-sm"
+            className="justify-self-start text-[14px] sm:text-[15px] font-bold tracking-tight text-white hover:text-[#bef264] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bef264]/60 rounded-sm"
           >
-            Coding Everything · 用代码控制面驾驭 AI
+            Coding Everything
+            <span className="hidden sm:inline"> · 用代码控制面驾驭 AI</span>
           </button>
 
           {/* Zone 2: Centered Single-Line Typographic Nav */}

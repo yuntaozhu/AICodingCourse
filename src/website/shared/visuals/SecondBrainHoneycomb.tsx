@@ -206,9 +206,61 @@ export default function SecondBrainHoneycomb({
 
   return (
     <>
-      <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[13fr_7fr]">
-        {/* Left 65% (6.5): Larger Honeycomb Brain + Figure-8 3D Three.js Particle Möbius */}
-        <div className="flex flex-col">
+      <div className="mt-6 sm:mt-8 grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:grid-cols-[13fr_7fr]">
+        {/* Mobile (< md): Clean 2-column Organ Selector Grid + Hub CTA without squished hexagons */}
+        <div className="md:hidden space-y-3">
+          <button
+            type="button"
+            onClick={() => onEnterBaseWorkspace?.()}
+            className="w-full rounded-2xl border border-sky-400/35 bg-[#0F172A] px-4 py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer"
+          >
+            <div>
+              <div className="font-mono text-[10px] tracking-wider text-sky-300">
+                方法内核 · CODING EVERYTHING
+              </div>
+              <div className="text-sm font-bold text-white mt-0.5">
+                AI Coding 工程全栈底座工作台
+              </div>
+            </div>
+            <span className="text-xs font-mono text-[#bef264] shrink-0">进入 →</span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {SECOND_BRAIN_CATEGORIES.map((cat) => {
+              const count = CATALOG_COURSES.filter((c) => c.categoryId === cat.id).length;
+              const isHighlighted =
+                cat.id === activeId || Boolean(highlightedHubs?.includes(cat.id));
+              const palette = HEX_PALETTE[cat.accent];
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveId(cat.id);
+                    onSelectCategoryScroll(cat.id);
+                  }}
+                  className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                    isHighlighted
+                      ? `${palette.badgeBg} shadow-sm`
+                      : "border-white/12 bg-[#0B0D14] text-white/80"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-mono opacity-80">
+                    <span>{cat.code}</span>
+                    <span>{count} 门课</span>
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-white">{cat.name}</div>
+                  <div className="mt-0.5 text-[11px] text-white/60 line-clamp-1">
+                    {SHORT_ROLE_LABELS[cat.id]}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop/Tablet (md+): Honeycomb Brain + Figure-8 3D Three.js Particle Möbius */}
+        <div className="hidden md:flex flex-col">
           <div className="relative w-full flex-1 min-h-[460px] lg:min-h-[540px] aspect-[600/460] rounded-2xl border border-white/12 bg-[#080B12] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
             {/* Layer 1 (z-0): Subtle Brain Cortex Outer Silhouette */}
             <svg

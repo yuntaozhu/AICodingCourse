@@ -259,22 +259,22 @@ export default function OfficialHomePage() {
       </nav>
 
       {/* 序幕：精简纵深构图，把呼吸感还给 3D 陀螺尺度环 */}
-      <section id="hero" className="relative min-h-[calc(100svh-64px)] border-b border-white/12">
+      <section id="hero" className="relative min-h-[calc(100svh-100px)] lg:min-h-[calc(100svh-64px)] border-b border-white/12">
         <Suspense fallback={<Hero3DFallback />}>
           <HeroControlPlane3D />
         </Suspense>
 
         {/* 居中巨幕宣言层（pointer-events-none 确保底部 3D 尺度开关可顺畅点击） */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-5 sm:px-8 pb-20 pt-6 text-center">
-          <div className="max-w-4xl mx-auto space-y-5">
-            <div className="space-y-3">
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 sm:px-8 pb-20 pt-4 sm:pt-6 text-center">
+          <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5">
+            <div className="space-y-2.5 sm:space-y-3">
               <div
-                style={{ fontSize: "clamp(3rem, 1.9rem + 5vw, 6.2rem)" }}
+                style={{ fontSize: "clamp(2.25rem, 1.4rem + 5vw, 6.2rem)" }}
                 className="ce-display-wordmark select-none"
               >
                 CODING EVERYTHING
               </div>
-              <h1 className="text-2xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15] ce-headline-balance">
+              <h1 className="text-xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.18] ce-headline-balance">
                 为什么强模型，总在第 70% 突然失控？
               </h1>
             </div>

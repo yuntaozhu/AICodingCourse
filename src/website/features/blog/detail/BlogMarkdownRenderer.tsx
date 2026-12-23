@@ -553,7 +553,11 @@ export default function BlogMarkdownRenderer({
               return <code className={className}>{children}</code>;
             }
             return (
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] text-sky-800">
+              <code
+                className={`rounded px-1.5 py-0.5 font-mono text-[0.88em] ${
+                  isObsidian ? "bg-white/10 text-sky-300" : "bg-slate-100 text-sky-800"
+                }`}
+              >
                 {children}
               </code>
             );

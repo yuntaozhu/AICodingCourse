@@ -397,7 +397,7 @@ export default function HeroControlPlane3D() {
   }, [webglReady]);
 
   return (
-    <div className="relative w-full h-full min-h-[calc(100svh-64px)] bg-[#050507] overflow-hidden flex flex-col justify-between">
+    <div className="relative w-full h-full min-h-[calc(100svh-100px)] lg:min-h-[calc(100svh-64px)] bg-[#050507] overflow-hidden flex flex-col justify-between">
       {/* 0ms 瞬开高精度星环底图：在 WebGL 首帧就绪前与减弱动画模式下常驻展示 */}
       <HeroGyroscopeBackdrop mode={mode} />
 
@@ -428,9 +428,9 @@ export default function HeroControlPlane3D() {
       </div>
 
       {/* 底部实时遥测与双态交互控制台 */}
-      <div className="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-8 pb-7 pt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-8 pb-5 sm:pb-7 pt-4 flex flex-wrap items-center justify-center sm:justify-between gap-3">
         <div
-          className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full border backdrop-blur-md text-[11px] font-mono transition-colors ${
+          className={`hidden sm:inline-flex items-center gap-2.5 px-4 py-2 rounded-full border backdrop-blur-md text-[11px] font-mono transition-colors ${
             mode === "control"
               ? "border-[#bef264]/35 bg-black/70 text-white/90"
               : "border-[#ff6b00]/55 bg-[#170905]/85 text-[#ffd7ba]"
@@ -448,7 +448,7 @@ export default function HeroControlPlane3D() {
           </span>
         </div>
 
-        <div className="inline-flex rounded-full border border-white/20 bg-black/75 backdrop-blur-md p-1 text-[11px] font-mono shadow-lg">
+        <div className="inline-flex rounded-full border border-white/20 bg-black/75 backdrop-blur-md p-1 text-[10px] sm:text-[11px] font-mono shadow-lg">
           {(
             [
               { id: "control", label: "代码控制面（锁定尺度）" },
@@ -461,7 +461,7 @@ export default function HeroControlPlane3D() {
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
-                className={`relative px-4 py-1.5 rounded-full cursor-pointer transition-colors ${
+                className={`relative px-3 sm:px-4 py-1.5 rounded-full cursor-pointer transition-colors whitespace-nowrap ${
                   active ? "text-black font-bold" : "text-white/75 hover:text-white"
                 }`}
               >

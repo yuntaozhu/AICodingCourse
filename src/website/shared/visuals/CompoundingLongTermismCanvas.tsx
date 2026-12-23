@@ -81,16 +81,17 @@ export default function CompoundingLongTermismCanvas() {
 
     const draw = () => {
       const width = container.clientWidth || 800;
-      const height = 340;
+      const isNarrow = width < 520;
+      const height = isNarrow ? 240 : 340;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const padL = 44;
-      const padR = 36;
-      const padT = 32;
-      const padB = 44;
+      const padL = isNarrow ? 22 : 44;
+      const padR = isNarrow ? 18 : 36;
+      const padT = isNarrow ? 24 : 32;
+      const padB = isNarrow ? 36 : 44;
       const plotW = width - padL - padR;
       const plotH = height - padT - padB;
 
@@ -126,14 +127,16 @@ export default function CompoundingLongTermismCanvas() {
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.fillStyle = isCurrentEpoch
-          ? "#38bdf8"
-          : passed
-            ? "rgba(255,255,255,0.48)"
-            : "rgba(255,255,255,0.2)";
-        ctx.font = "10px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(`M${m}`, x, height - 18);
+        if (!isNarrow || m % 6 === 0) {
+          ctx.fillStyle = isCurrentEpoch
+            ? "#38bdf8"
+            : passed
+              ? "rgba(255,255,255,0.48)"
+              : "rgba(255,255,255,0.2)";
+          ctx.font = "10px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`M${m}`, x, height - 14);
+        }
       }
 
       ctx.strokeStyle = "rgba(255,255,255,0.2)";
@@ -300,7 +303,7 @@ export default function CompoundingLongTermismCanvas() {
           </div>
         </div>
 
-        <div ref={containerRef} className="w-full h-[340px]">
+        <div ref={containerRef} className="w-full h-[240px] sm:h-[340px]">
           <canvas
             ref={canvasRef}
             className="w-full h-full block"
@@ -309,7 +312,7 @@ export default function CompoundingLongTermismCanvas() {
         </div>
 
         {/* 三项复利驱动指标 */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-white/10 pt-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 border-t border-white/10 pt-5">
           <div className="space-y-1">
             <div className="text-[11px] font-mono text-white/45">01 规则跨课题复用率</div>
             <div className="font-[family-name:var(--font-display)] text-3xl tracking-wider text-[#bef264] tabular-nums">
