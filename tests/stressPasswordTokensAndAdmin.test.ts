@@ -49,12 +49,13 @@ const INVALID_CREDS: Array<[string, string]> = [
   ["ab", "StrongPass2026!"],
   ["", "StrongPass2026!"],
   ["bad user", "StrongPass2026!"],
-  ["bad@user", "StrongPass2026!"],
+  ["bad$user", "StrongPass2026!"],
+  ["user@example.com", "123"],
   ["sql';--", "StrongPass2026!"],
   ["valid_user", "123"],
   ["valid_user", ""],
   ["valid_user", "12345"],
-  ["a".repeat(60), "StrongPass2026!"],
+  ["a".repeat(70), "StrongPass2026!"],
   ["<script>", "StrongPass2026!"],
 ];
 

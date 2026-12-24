@@ -73,7 +73,9 @@ export default function BlogPostDetailPage({
 
   useEffect(() => {
     let cancelled = false;
-    setOntology(null);
+    queueMicrotask(() => {
+      if (!cancelled) setOntology(null);
+    });
     loadOntologyBySlug(slug)
       .then((loaded) => {
         if (!cancelled) {

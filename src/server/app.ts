@@ -525,7 +525,7 @@ app.post("/api/auth/login-email", (_req: Request, res: Response) => {
 });
 
 const passwordAuthSchema = z.object({
-  username: z.string().trim().min(3, "用户名至少 3 个字符").max(32, "用户名最多 32 个字符"),
+  username: z.string().trim().min(3, "用户名至少 3 个字符").max(64, "用户名最多 64 个字符"),
   password: z.string().min(6, "密码至少 6 个字符").max(128, "密码最多 128 个字符"),
   displayName: z.string().trim().max(40).optional(),
 });

@@ -480,10 +480,10 @@ export default function EmailLoginModal({
                       autoComplete="username"
                       required
                       minLength={3}
-                      maxLength={32}
+                      maxLength={64}
                       value={usernameInput}
                       onChange={(e) => setUsernameInput(e.target.value)}
-                      placeholder="3 至 32 位字母、数字或下划线"
+                      placeholder="支持英文用户名或邮箱地址（3 至 64 位）"
                       className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-600"
                     />
                   </div>

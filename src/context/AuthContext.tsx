@@ -168,11 +168,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await loadBackendSession(cred.user);
     } catch (err) {
       setLoading(false);
-      const msg = err instanceof Error ? err.message : "登录取消或失败";
-      if (!msg.includes("popup-closed-by-user")) {
-        setAuthError(msg);
+      const rawMsg = err instanceof Error ? err.message : "登录取消或失败";
+      const friendlyMsg = rawMsg.includes("unauthorized-domain")
+        ? "当前域名尚未在 Firebase 授权域名列表中添加，请先使用账号密码或邮箱验证码登录。"
+        : rawMsg;
+      if (!rawMsg.includes("popup-closed-by-user")) {
+        setAuthError(friendlyMsg);
       }
-      throw err instanceof Error ? err : new Error(msg);
+      throw err instanceof Error ? err : new Error(friendlyMsg);
     }
   }, [ensureFirebase, loadBackendSession]);
 

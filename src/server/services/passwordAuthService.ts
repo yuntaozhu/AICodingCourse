@@ -5,7 +5,7 @@ import { passwordAccounts, users } from "../../db/schema.ts";
 import { getOrCreateUser } from "../../db/users.ts";
 import { signToken } from "./tokenService.ts";
 
-const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
+const USERNAME_PATTERN = /^[a-zA-Z0-9_.+\-@]{3,64}$/;
 
 export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase();
@@ -13,7 +13,7 @@ export function normalizeUsername(raw: string): string {
 
 export function validateUsernameAndPassword(username: string, password: string): string | null {
   if (!USERNAME_PATTERN.test(username.trim())) {
-    return "用户名需为 3 至 32 位字母、数字、下划线、点或连字符。";
+    return "用户名需为 3 至 64 位字母、数字、下划线、点、加号、连字符或邮箱地址。";
   }
   if (password.length < 6 || password.length > 128) {
     return "密码长度需在 6 至 128 个字符之间。";
@@ -66,9 +66,10 @@ export async function registerWithPassword(input: {
   }
 
   const cleanDisplayName = (input.displayName ?? "").replace(/\s+/g, " ").trim() || input.username.trim();
+  const derivedEmail = normalized.includes("@") ? normalized : `${normalized}@local.test`;
   const dbUser = await getOrCreateUser({
     uid: `pwd-${normalized}`,
-    email: `${normalized}@local.test`,
+    email: derivedEmail,
     displayName: cleanDisplayName.slice(0, 40),
     avatarUrl: "",
   });

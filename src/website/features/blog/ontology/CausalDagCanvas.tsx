@@ -185,8 +185,10 @@ export default function CausalDagCanvas({
         },
       }));
 
-    setRfEdges(buildEdges());
-    setRfNodes(fallbackNodes());
+    queueMicrotask(() => {
+      setRfEdges(buildEdges());
+      setRfNodes(fallbackNodes());
+    });
 
     elk
       .layout({

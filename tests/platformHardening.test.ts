@@ -140,7 +140,11 @@ test("vercel.json static headers stay in sync with the server CSP policy", () =>
   assert.match(byKey.get("Content-Security-Policy") || "", /frame-ancestors 'none'/);
   assert.equal(
     byKey.get("Content-Security-Policy-Report-Only"),
-    buildCspPolicy({ dev: false, reportUri: CSP_REPORT_PATH }),
+    buildCspPolicy({
+      dev: false,
+      reportUri: CSP_REPORT_PATH,
+      includeUpgradeInsecureRequests: false,
+    }),
     "Report-Only policy in vercel.json drifted from buildCspPolicy(); update vercel.json."
   );
 });
