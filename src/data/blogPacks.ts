@@ -226,7 +226,7 @@ LIMIT 12;
     hosts: ["Obsidian", "Git", "Antigravity", "Claude Code"],
     linkedPostSlugs: [
       "second-brain-markdown-git-china-course",
-      "durable-ai-kb-markdown-git",
+      "durable-ai-knowledge-base-markdown-and-git",
       "tiny-4b-big-harness-deep-research",
     ],
     nonGoals: [

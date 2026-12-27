@@ -641,6 +641,16 @@ export function parseImportedBlogBundle(
   ];
 }
 
+function extractInlineBlogSlugs(markdown: string): string[] {
+  const matches = markdown.matchAll(/\/blog\/([a-z0-9-]+)(?:[)#?\s]|$)/gi);
+  const slugs = new Set<string>();
+  for (const m of matches) {
+    if (m[1]) slugs.add(m[1].toLowerCase());
+  }
+  return Array.from(slugs);
+}
+
+/** Compute up to 4 most relevant bidirectional backlinks for the article detail footer. */
 export function computeBlogBacklinks(
   currentPost: BlogPostRecord,
   allPosts: BlogPostRecord[]
@@ -649,6 +659,7 @@ export function computeBlogBacklinks(
     [
       ...(currentPost.wikilinks || []),
       ...extractWikilinksFromMarkdown(currentPost.bodyMarkdown),
+      ...extractInlineBlogSlugs(currentPost.bodyMarkdown),
     ].map((w) => w.toLowerCase())
   );
   const currentMods = new Set(currentPost.relatedModuleIds.map((m) => m.toLowerCase()));
@@ -665,6 +676,7 @@ export function computeBlogBacklinks(
       [
         ...(candidate.wikilinks || []),
         ...extractWikilinksFromMarkdown(candidate.bodyMarkdown),
+        ...extractInlineBlogSlugs(candidate.bodyMarkdown),
       ].map((w) => w.toLowerCase())
     );
 

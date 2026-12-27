@@ -440,6 +440,7 @@ export function markdownToSafeHtml(markdown: string): string {
   };
   const inlineFormat = (text: string) =>
     text
+      .replace(/\[([^\]]+)\]\((?:javascript|vbscript|data):[^)]*\)/gi, "$1")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(

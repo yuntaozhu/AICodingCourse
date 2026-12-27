@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express, { type Request, type Response } from "express";
@@ -171,6 +172,7 @@ import {
   upsertBlogPostToDb,
 } from "./services/blogService.ts";
 import { evaluateEnterpriseSeoAeoGeo } from "../data/seoAeoGeoAuditor.ts";
+import { BLOG_PACKS } from "../data/blogPacks.ts";
 import {
   exportOntologyMdcRulesMcp,
   getBlogMcpToolsManifest,
@@ -3323,6 +3325,24 @@ app.get("/api/blog/mcp/tools", (req: Request, res: Response) => {
   res.json(getBlogMcpToolsManifest(resolveRequestBaseUrl(req)));
 });
 
+app.get("/r/index.json", (_req: Request, res: Response) => {
+  const staticPath = path.join(process.cwd(), "public", "r", "index.json");
+  if (fs.existsSync(staticPath)) {
+    res.type("application/json").send(fs.readFileSync(staticPath, "utf8"));
+    return;
+  }
+  res.json({
+    $schema: "https://ui.shadcn.com/schema/registry.json",
+    name: "coding-everything-blog-packs",
+    items: BLOG_PACKS.map((p) => ({
+      name: p.slug,
+      type: "registry:block",
+      title: p.title,
+      description: p.summary,
+    })),
+  });
+});
+
 app.get("/api/blog/mcp/boundaries", (req: Request, res: Response) => {
   const concept = typeof req.query.concept === "string" ? req.query.concept : "";
   if (!concept.trim()) {
@@ -3493,10 +3513,10 @@ app.post("/api/blog/events", async (req: Request, res: Response) => {
   }
   try {
     await recordBlogEvent(parsed.data);
-    res.status(202).json({ ok: true });
-  } catch (err) {
-    console.error("[/api/blog/events POST] error:", err);
-    res.status(500).json({ error: "记录事件失败。" });
+    res.status(202).json({ ok: true, persisted: true });
+  } catch {
+    // 无数据库配置或本地离线时静默降级，避免阻塞前端阅读与控制台 500 噪音
+    res.status(202).json({ ok: true, persisted: false });
   }
 });
 

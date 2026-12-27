@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BLOG_CONCEPTS } from "../src/data/blogConcepts.ts";
+import { BLOG_PACKS } from "../src/data/blogPacks.ts";
 import { BLOG_POSTS } from "../src/data/blogPosts.ts";
 import { auditBlogSeoAndGeo, autoEnrichPostSeoAndGeo } from "../src/data/blogSeoAndImport.ts";
 import {
@@ -73,6 +74,14 @@ function main() {
       if (!hit) {
         // 允许历史别名做模糊提示，但记录为警告
         console.warn(`[WARN:wikilink] ${post.slug} -> [[${target}]] 未精确匹配 slug 或概念词库`);
+      }
+    }
+  }
+
+  for (const pack of BLOG_PACKS) {
+    for (const linked of pack.linkedPostSlugs) {
+      if (!validSlugs.has(linked)) {
+        errors.push(`[PACK_LINK] ${pack.slug}: linkedPostSlugs 包含未知文章 ${linked}`);
       }
     }
   }
