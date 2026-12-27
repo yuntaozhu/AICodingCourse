@@ -1,0 +1,65 @@
+version: "2.0"
+slug: agent-memory-write-gate-supersede-expire
+articleArchetype: engineering
+thesis: 生产级 Agent 记忆不能只做「只增不减的写入」，必须配备写入门禁、决策取代链（Supersede）与 TTL 过期淘汰。
+boundaries:
+  premises:
+    - Agent 需要跨会话记住用户偏好、架构决策或业务规则
+  stopsWorkingWhen:
+    - 单次无状态问答，会话结束即销毁上下文
+entities:
+  - id: q_mem_poison
+    type: question
+    label: 陈旧记忆污染新决策
+    summary: 只写不删导致半年前的临时方案和最新架构规范同时被召回，模型左右互搏。
+    epistemicStatus: fact
+    layer: 0
+  - id: guard_write_gate
+    type: constraint
+    label: Write Gate 写入门禁
+    summary: 写入长期记忆前校验来源可信度，外部网页与临时日志禁止直接升格为长期规则。
+    epistemicStatus: verified_experience
+    canonicalConceptId: write-gate-memory
+    layer: 0
+  - id: mech_supersede
+    type: mechanism
+    label: 决策取代链与 TTL
+    summary: 新结论写入时显式标记取代旧记录，并为时效性事实设置过期淘汰窗口。
+    epistemicStatus: verified_experience
+    canonicalConceptId: tombstone-invalidation
+    layer: 0
+relations:
+  - from: q_mem_poison
+    to: guard_write_gate
+    predicate: causes
+    label: 倒逼入库拦截
+  - from: guard_write_gate
+    to: mech_supersede
+    predicate: supports
+    label: 配合版本演化与淘汰
+scenarios:
+  - id: gated_memory
+    title: 写入门禁 + 取代链（推荐）
+    description: 严控入库来源、新决策取代旧决策、过期事实定时清理，记忆越用越准。
+    highlightEntityIds: [guard_write_gate, mech_supersede]
+    brokenEntityIds: []
+  - id: append_only
+    title: 只增不减的向量追加
+    description: 所有对话碎片直接塞进向量库，几个月后召回结果充满矛盾过时信息。
+    highlightEntityIds: [q_mem_poison, guard_write_gate]
+    brokenEntityIds: [q_mem_poison]
+    guessPrompt: 如果所有对话观察都直接向量化追加、不做门禁和过期清理，几个月后会怎样？
+    expectedBrokenId: q_mem_poison
+    contrastExplanation: 过时方案与临时报错会持续占据 Top-K 召回位，污染后续决策。
+    repairActions:
+      - 增加信任分级字段，拦截低信任来源入库
+      - 为规则类记忆加上 superseded_by 与 expires_at
+scrollytelling:
+  - id: step_gate
+    stepTitle: 入库先过门禁
+    assertion: 召回出来的记忆只是数据，写入前的来源核验才是防投毒第一道关。
+    focusEntityIds: [q_mem_poison, guard_write_gate]
+  - id: step_ttl
+    stepTitle: 学会取代与遗忘
+    assertion: 过时决策必须显式废止或过期淘汰，否则好记忆也会被垃圾淹没。
+    focusEntityIds: [mech_supersede]

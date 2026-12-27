@@ -21,6 +21,7 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+
 export const passwordAccounts = pgTable("password_accounts", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
@@ -32,6 +33,7 @@ export const passwordAccounts = pgTable("password_accounts", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
 
 export const emailOtpChallenges = pgTable("email_otp_challenges", {
   id: serial("id").primaryKey(),
@@ -181,6 +183,7 @@ export const entitlements = pgTable("entitlements", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
 
 export const unitProgress = pgTable(
   "unit_progress",
@@ -400,6 +403,7 @@ export const projectWorkspaces = pgTable("project_workspaces", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+
 export const staticAuditRuns = pgTable("static_audit_runs", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -514,6 +518,7 @@ export const diagnosticAssessments = pgTable("diagnostic_assessments", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+
 export const diagnosticQuestionAttempts = pgTable("diagnostic_question_attempts", {
   id: serial("id").primaryKey(),
   assessmentId: integer("assessment_id")
@@ -562,6 +567,7 @@ export const caseShowcaseConsents = pgTable("case_showcase_consents", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+
 export const lessonBlueprints = pgTable("lesson_blueprints", {
   id: serial("id").primaryKey(),
   moduleId: text("module_id").notNull().unique(),
@@ -571,6 +577,7 @@ export const lessonBlueprints = pgTable("lesson_blueprints", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
 
 export const lessonBlueprintVersions = pgTable("lesson_blueprint_versions", {
   id: serial("id").primaryKey(),
@@ -707,6 +714,7 @@ export const aiVaultProposals = pgTable("ai_vault_proposals", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
 
 export const blogComments = pgTable("blog_comments", {
   id: serial("id").primaryKey(),
@@ -884,6 +892,7 @@ export const studentProjectProposals = pgTable("student_project_proposals", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+
 export const practiceGuidanceRequests = pgTable("practice_guidance_requests", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -908,6 +917,7 @@ export const practiceGuidanceRequests = pgTable("practice_guidance_requests", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
 
 // v4.1 Living Courseware Spec & Dual-Bayesian Cognitive Resonance Tables
 export const pedagogicalConceptNodes = pgTable("pedagogical_concept_nodes", {
@@ -1129,6 +1139,7 @@ export const lectureEvidencePatches = pgTable("lecture_evidence_patches", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+
 export const trackAssessmentGates = pgTable("track_assessment_gates", {
   id: serial("id").primaryKey(),
   learnerId: integer("learner_id")
@@ -1145,6 +1156,30 @@ export const trackAssessmentGates = pgTable("track_assessment_gates", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// ============================================================
+// Blog Ontology v2.1: 预置追问缓存与每日限流计数
+// ============================================================
+
+export const blogOntologyAskCache = pgTable("blog_ontology_ask_cache", {
+  id: serial("id").primaryKey(),
+  cacheKey: text("cache_key").notNull().unique(),
+  slug: text("slug").notNull(),
+  provider: text("provider").notNull(), // 'doubao' | 'gemini'
+  intentMode: text("intent_mode").notNull(),
+  answer: text("answer").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const blogOntologyRateLimits = pgTable("blog_ontology_rate_limits", {
+  id: serial("id").primaryKey(),
+  bucketKey: text("bucket_key").notNull().unique(),
+  dayKey: text("day_key").notNull(), // YYYY-MM-DD
+  count: integer("count").notNull().default(0),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 
 
 

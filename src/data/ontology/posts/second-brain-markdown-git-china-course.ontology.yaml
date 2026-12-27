@@ -1,0 +1,76 @@
+version: "2.0"
+slug: second-brain-markdown-git-china-course
+articleArchetype: playbook
+thesis: 15 分钟用 Markdown、Git 与 AI Agent 搭起第二大脑，关键在于把可读文件与版本历史留在本地，不把知识锁死在私有应用里。
+boundaries:
+  premises:
+    - 愿意用本地纯文本 Markdown 与 Git 管理长期笔记
+    - 希望同一份知识库能同时被自己和编码 Agent 检索
+  stopsWorkingWhen:
+    - 需要重度富媒体排版或实时多人表格协同（更适合专业协同表格工具）
+    - 完全不想接触基础 Git 提交与目录结构
+entities:
+  - id: step_markdown_vault
+    type: mechanism
+    label: 1. 建 Markdown 仓
+    summary: 用纯文本目录按领域组织笔记，确保十年后不依赖任何特定软件也能直接打开。
+    epistemicStatus: fact
+    canonicalConceptId: durable-ai-kb-markdown-git
+    layer: 0
+  - id: step_git_history
+    type: constraint
+    label: 第二步：接入 Git 版本追溯
+    summary: 每次 AI 整理或改写笔记前先有 Git 快照，改坏一键回滚，杜绝静默覆盖。
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: step_agent_rules
+    type: mechanism
+    label: 3. 写 Agent 整理规范
+    summary: 在仓根目录放置简洁规则文件，约定标签命名、双链格式与禁止擅自删改原始记录。
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: step_index_derive
+    type: mechanism
+    label: 第四步：派生可替换检索索引
+    summary: 向量库或图谱索引只作为外部派生层，随时可从 Markdown 源文件一键重建。
+    epistemicStatus: verified_experience
+    layer: 1
+relations:
+  - from: step_markdown_vault
+    to: step_git_history
+    predicate: depends_on
+    label: 先有文件再建快照
+  - from: step_git_history
+    to: step_agent_rules
+    predicate: supports
+    label: 保护 AI 整理安全
+  - from: step_agent_rules
+    to: step_index_derive
+    predicate: supports
+    label: 产出可重建索引
+scenarios:
+  - id: clean_playbook
+    title: 本地文件 + Git 底座（推荐）
+    description: Markdown 做事实底座、Git 保底回滚、Agent 负责整理与索引派生，长期演进零迁移成本。
+    highlightEntityIds: [step_markdown_vault, step_git_history, step_agent_rules]
+    brokenEntityIds: []
+  - id: no_git_overwrite
+    title: 不建 Git 直接让 AI 批量改写
+    description: 让 Agent 自动整理几百篇笔记却没有版本快照，一旦误删关键段落无法找回。
+    highlightEntityIds: [step_git_history]
+    brokenEntityIds: [step_git_history]
+    guessPrompt: 如果跳过 Git 快照直接让 AI 批量整理笔记，最危险的隐患是什么？
+    expectedBrokenId: step_git_history
+    contrastExplanation: AI 批量改写时很容易把原文细节摘要丢失，没有 Git diff 就无法发现和恢复。
+    repairActions:
+      - 初始化本地 git init 并开启自动提交脚本
+      - 要求 Agent 每次只改指定目录并输出变更摘要
+scrollytelling:
+  - id: step_base
+    stepTitle: 先立本地 Markdown 底座
+    assertion: 工具会过时，但纯文本 Markdown 与 Git 仓库几十年都不会失效。
+    focusEntityIds: [step_markdown_vault, step_git_history]
+  - id: step_agent
+    stepTitle: 再接 Agent 与可重建索引
+    assertion: 用规则文件管住 AI 的写入动作，所有向量检索都当成随时可删可重建的派生缓存。
+    focusEntityIds: [step_agent_rules, step_index_derive]

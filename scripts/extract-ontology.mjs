@@ -94,13 +94,19 @@ async function extractWithGemini(post) {
   if (!apiKey) return null;
 
   const ai = new GoogleGenAI({ apiKey });
-  const prompt = `请把下面这篇技术专栏文章抽取出一个严格合法的 JSON（不要输出 Markdown 代码块标记以外的文字），字段必须符合：
-- version: "1.0"
+  const prompt = `请把下面这篇技术专栏文章抽取出一个严格合法的 JSON（不要输出 Markdown 代码块标记以外的文字），并严格遵守「反黑话与禁假数」原则：
+1. 你的读者是一线工程师或非技术学习者，严禁使用“净效用”“非线性拐点”“机制实体”“认知迷雾”“推演矩阵”等自造黑话，所有 label 与 summary 必须说人话。
+2. 严禁为了凑图表编造任何百分比、评分（如 82分/95分）或虚构数学函数。若原文未明确给出真实基准测试数据，不要编造 metrics；若原文未给出连续公式，parameterSpec 必须提供 3 档离散后果 tiers（label, value, worksFor, cost, risk, action, isRecommended），不写连续函数。
+
+字段要求：
+- version: "2.0"
 - slug: "${post.slug}"
+- articleArchetype: 从 "engineering" | "frontier_research" | "philosophy" | "enterprise_strategy" | "comparison" | "postmortem" | "playbook" 中选最匹配的一项
 - thesis: 一句话核心命题
-- entities: 6-10 个实体，每个包含 { id, type ("question"|"claim"|"evidence"|"mechanism"|"parameter"|"constraint"), label (<=15字), summary (<=80字), epistemicStatus ("fact"|"verified_experience"|"hypothesis"), layer (0|1|2) }；若有 parameter 请加 parameterSpec { min, max, step, defaultValue, unit }；若有定量数据请加 metrics [{ label, value, unit }]
+- boundaries: { premises: ["成立前提1", ...], stopsWorkingWhen: ["失效边界1（结论在哪里停止适用）", ...] }
+- entities: 6-10 个实体，每个包含 { id, type ("question"|"claim"|"evidence"|"mechanism"|"parameter"|"constraint"), label (<=15字), summary (<=36字，直白说明作用), epistemicStatus ("fact"|"verified_experience"|"hypothesis"), layer (0|1|2) }；若有真实基准数据再加 metrics [{ label, value, unit }] + metricsSource + takeaway (<=25字白话结论)
 - relations: { from, to, predicate ("causes"|"constrains"|"supports"|"opposes"|"trades_off"|"depends_on"), label }，确保每个 claim 至少有一条 supports/causes 入边，无未声明环路
-- scenarios: 2 个对照场景（基线 vs 反事实），包含 { id, title, description, highlightEntityIds, brokenEntityIds }
+- scenarios: 2 个对照场景（推荐基线 vs 反面踩坑），包含 { id, title, description, highlightEntityIds, brokenEntityIds, expectedBrokenId, contrastExplanation, repairActions }
 - scrollytelling: 3-4 个滚动叙事步骤 { id, stepTitle, assertion (<=80字), focusEntityIds, lens ("dag"|"evidence") }
 
 文章标题：${post.title}

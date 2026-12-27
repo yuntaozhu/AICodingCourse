@@ -48,6 +48,7 @@ export default function BlogPostHeader({
 }: BlogPostHeaderProps) {
   const [showChangelog, setShowChangelog] = useState(false);
   const [showWechatQr, setShowWechatQr] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [wechatQrDataUrl, setWechatQrDataUrl] = useState<string>("");
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export default function BlogPostHeader({
           {savingToVault ? "正在保存..." : "一键保存到我的知识库"}
         </button>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex flex-wrap items-center gap-2">
           {onCopyShareLink && (
             <button
               type="button"
@@ -162,85 +163,96 @@ export default function BlogPostHeader({
               )}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setShowWechatQr((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 hover:border-emerald-400 whitespace-nowrap cursor-pointer"
-          >
-            <QrCode className="h-3.5 w-3.5 text-emerald-700" />
-            微信扫码分享
-          </button>
-          {onCopyQuoteCard && (
+
+          <div className="relative">
             <button
               type="button"
-              onClick={onCopyQuoteCard}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-sky-400 whitespace-nowrap cursor-pointer"
+              onClick={() => setShowMoreMenu((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-slate-300 hover:text-slate-950 whitespace-nowrap cursor-pointer"
             >
-              {copiedQuote ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-700" />
-                  已复制金句
-                </>
+              <span>更多操作</span>
+              {showMoreMenu ? (
+                <ChevronUp className="h-3.5 w-3.5" />
               ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 text-sky-700" />
-                  金句卡片
-                </>
+                <ChevronDown className="h-3.5 w-3.5" />
               )}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={onCopyCitation}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-sky-400 whitespace-nowrap cursor-pointer"
-          >
-            {copiedCitation ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-700" />
-                已复制引用
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5 text-sky-700" />
-                规范引用
-              </>
+
+            {showMoreMenu && (
+              <div className="absolute left-0 sm:right-0 sm:left-auto top-full mt-1.5 z-30 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg space-y-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowWechatQr((v) => !v);
+                    setShowMoreMenu(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-emerald-800 hover:bg-emerald-50 cursor-pointer"
+                >
+                  <QrCode className="h-3.5 w-3.5 text-emerald-700" />
+                  <span>微信扫码分享</span>
+                </button>
+                {onCopyQuoteCard && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCopyQuoteCard();
+                      setShowMoreMenu(false);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <Copy className="h-3.5 w-3.5 text-sky-700" />
+                    <span>{copiedQuote ? "已复制金句" : "复制金句卡片"}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCopyCitation();
+                    setShowMoreMenu(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  <Copy className="h-3.5 w-3.5 text-sky-700" />
+                  <span>{copiedCitation ? "已复制引用" : "复制规范引用"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDownloadMarkdown();
+                    setShowMoreMenu(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5 text-sky-700" />
+                  <span>导出 .md 原文</span>
+                </button>
+                {onDownloadMarpSlides && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDownloadMarpSlides();
+                      setShowMoreMenu(false);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <Presentation className="h-3.5 w-3.5 text-sky-700" />
+                    <span>导出幻灯片</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowChangelog((v) => !v);
+                    setShowMoreMenu(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  <History className="h-3.5 w-3.5 text-sky-700" />
+                  <span>修订记录 ({post.changelog.length})</span>
+                </button>
+              </div>
             )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onDownloadMarkdown}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-sky-400 whitespace-nowrap cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5 text-sky-700" />
-            导出 .md
-          </button>
-
-          {onDownloadMarpSlides && (
-            <button
-              type="button"
-              onClick={onDownloadMarpSlides}
-              title="导出为 Marp / Slidev 兼容的 Markdown 幻灯片"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-sky-400 whitespace-nowrap cursor-pointer"
-            >
-              <Presentation className="h-3.5 w-3.5 text-sky-700" />
-              导出幻灯片
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setShowChangelog((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 hover:border-slate-300 hover:text-slate-950 whitespace-nowrap cursor-pointer"
-          >
-            <History className="h-3.5 w-3.5 text-sky-700" />
-            修订 ({post.changelog.length})
-            {showChangelog ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </button>
+          </div>
         </div>
       </div>
 

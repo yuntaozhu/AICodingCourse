@@ -129,6 +129,9 @@ export default function InstructorCockpit({
   >([]);
   const [blogComments, setBlogComments] = useState<BlogCommentItem[]>([]);
   const [blogEventAggregates, setBlogEventAggregates] = useState<BlogEventSlugAggregate[]>([]);
+  const [ontologyMisconceptions, setOntologyMisconceptions] = useState<
+    Array<{ slug: string; totalGuesses: number; topNodes: Array<{ nodeId: string; count: number }> }>
+  >([]);
   const [cockpitBlogPosts, setCockpitBlogPosts] = useState<BlogPostRecord[]>([]);
   const [kbCandidates, setKbCandidates] = useState<TeacherKbCandidateItem[]>([]);
   const [replyDraftById, setReplyDraftById] = useState<Record<number, string>>({});
@@ -238,7 +241,7 @@ export default function InstructorCockpit({
     setLoading(true);
     setError(null);
     try {
-      const [res, diagRes, commentsRes, eventsRes, candidatesRes, blogRes, propRes, guidRes, capRes] =
+      const [res, diagRes, commentsRes, eventsRes, candidatesRes, blogRes, propRes, guidRes, capRes, ontTelemetryRes] =
         await Promise.all([
           fetchInstructorCockpit(),
           fetchInstructorSharedDiagnosticsApi().catch(() => ({ ok: true as const, records: [] })),
@@ -253,11 +256,19 @@ export default function InstructorCockpit({
           fetchInstructorProposalsApi().catch(() => ({ ok: true as const, proposals: [] })),
           fetchInstructorGuidanceQueueApi().catch(() => ({ ok: true as const, requests: [] })),
           fetchInstructorCustomCapacityApi().catch(() => ({ ok: true as const, summary: null })),
+          fetch("/api/instructor/blog-ontology-telemetry", { credentials: "include" })
+            .then((r) => (r.ok ? r.json() : { items: [] }))
+            .catch(() => ({ items: [] })),
         ]);
       setData(res);
       setSharedDiagnostics(diagRes.records);
       setBlogComments(commentsRes.comments);
       setBlogEventAggregates(eventsRes.aggregates);
+      setOntologyMisconceptions(
+        Array.isArray((ontTelemetryRes as { items?: unknown }).items)
+          ? ((ontTelemetryRes as { items: Array<{ slug: string; totalGuesses: number; topNodes: Array<{ nodeId: string; count: number }> }> }).items)
+          : []
+      );
       setKbCandidates(candidatesRes.items);
       setCockpitBlogPosts(blogRes.posts);
       setStaffProposals(propRes.proposals);
@@ -973,6 +984,57 @@ export default function InstructorCockpit({
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </section>
+
+          {/* P4-3: 读者迷思热力表（先猜后看高频预判节点） */}
+          <section className="p-5 rounded-2xl border border-white/10 bg-[#0b0f19] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  读者迷思热力表（先猜后看高频预判节点）
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  汇总读者在「3 秒先猜后看」中最常误判的节点，用于反哺文章反例与课程迷思库
+                </p>
+              </div>
+            </div>
+            {ontologyMisconceptions.length === 0 ? (
+              <p className="text-xs text-slate-400">
+                当前尚无足够的「先猜后看」样本；读者在博客推演中点击节点预判后将自动汇聚于此。
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {ontologyMisconceptions.map((item) => (
+                  <div
+                    key={item.slug}
+                    className="rounded-xl border border-white/10 bg-black/35 p-3.5 text-xs space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-white font-semibold truncate">
+                        {item.slug}
+                      </span>
+                      <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                        共 {item.totalGuesses} 次预判
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.topNodes.map((n) => (
+                        <span
+                          key={n.nodeId}
+                          className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                        >
+                          {n.nodeId}: {n.count}次 (
+                          {item.totalGuesses > 0
+                            ? Math.round((n.count / item.totalGuesses) * 100)
+                            : 0}
+                          %)
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </section>

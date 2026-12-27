@@ -14,7 +14,9 @@ export interface OntologyLintIssue {
     | "UNDECLARED_CYCLE"
     | "COMPLEXITY_CEILING"
     | "LABEL_TOO_LONG"
-    | "UNBOUND_PARAMETER";
+    | "UNBOUND_PARAMETER"
+    | "MISSING_METRICS_SOURCE_OR_TAKEAWAY"
+    | "MISSING_TIERS_OR_FORMULA";
   message: string;
   entityId?: string;
 }
@@ -143,9 +145,32 @@ export function lintOntologyGraph(ontology: KnowledgeOntology): OntologyLintIssu
     }
   }
 
-  // 3. 参数边界覆盖检查
+  // 3. 参数边界覆盖 & 防伪科学门禁检查
   for (const entity of ontology.entities) {
+    if (entity.type === "evidence" && entity.metrics && entity.metrics.length > 0) {
+      if (!entity.metricsSource?.trim() || !entity.takeaway?.trim()) {
+        issues.push({
+          level: "warn",
+          code: "MISSING_METRICS_SOURCE_OR_TAKEAWAY",
+          entityId: entity.id,
+          message: `实证图表 [${entity.id}]「${entity.label}」必须同时填写 metricsSource 来源与 takeaway 一句话结论`,
+        });
+      }
+    }
+
     if (entity.type !== "parameter") continue;
+    if (
+      entity.parameterSpec &&
+      (!entity.parameterSpec.tiers || entity.parameterSpec.tiers.length === 0) &&
+      !entity.parameterSpec.formulaSource?.trim()
+    ) {
+      issues.push({
+        level: "warn",
+        code: "MISSING_TIERS_OR_FORMULA",
+        entityId: entity.id,
+        message: `参数 [${entity.id}]「${entity.label}」缺少分档工程后果 (tiers) 或真实公式出处 (formulaSource)`,
+      });
+    }
     const covered = ontology.scenarios.some(
       (s) =>
         s.highlightEntityIds.includes(entity.id) ||
@@ -263,11 +288,145 @@ export function compileOntologyToJsonLd(
     version: ontology.version,
     hasDefinedTerm: ontology.entities.map((e) => ({
       "@type": "DefinedTerm",
-      termCode: e.id,
+      termCode: e.canonicalConceptId || e.id,
       name: e.label,
       description: e.summary,
       additionalType: `${e.type}:${e.epistemicStatus}`,
       url: e.sourceUrl || `${canonicalUrl}#entity-${e.id}`,
     })),
   };
+}
+
+export interface CrossPostConflictIssue {
+  conceptId: string;
+  slugs: string[];
+  message: string;
+}
+
+/**
+ * 跨文章权威概念合并与参数冲突检测（v3.0）：
+ * 当多篇文章引用同一个 canonicalConceptId 且给出不同默认参数值、又未声明 supersedes 时返回告警。
+ */
+export function detectCrossPostOntologyConflicts(
+  ontologies: KnowledgeOntology[]
+): CrossPostConflictIssue[] {
+  const byConcept = new Map<
+    string,
+    Array<{ slug: string; defaultValue?: number; supersedes: string[] }>
+  >();
+
+  for (const ont of ontologies) {
+    const ontSupersedes = ont.supersedes ?? [];
+    for (const e of ont.entities) {
+      if (!e.canonicalConceptId) continue;
+      const list = byConcept.get(e.canonicalConceptId) ?? [];
+      list.push({
+        slug: ont.slug,
+        defaultValue: e.parameterSpec?.defaultValue,
+        supersedes: [...ontSupersedes, ...(e.supersedes ?? [])],
+      });
+      byConcept.set(e.canonicalConceptId, list);
+    }
+  }
+
+  const issues: CrossPostConflictIssue[] = [];
+  for (const [conceptId, entries] of byConcept.entries()) {
+    if (entries.length < 2) continue;
+    const withParam = entries.filter((x) => typeof x.defaultValue === "number");
+    const distinctValues = new Set(withParam.map((x) => x.defaultValue));
+    if (distinctValues.size > 1) {
+      const slugs = withParam.map((x) => x.slug);
+      const hasSupersedes = withParam.some((x) =>
+        x.supersedes.some((target) => slugs.includes(target) && target !== x.slug)
+      );
+      if (!hasSupersedes) {
+        issues.push({
+          conceptId,
+          slugs,
+          message: `权威概念 "${conceptId}" 在 [${slugs.join(", ")}] 中默认参数值不一致 (${Array.from(distinctValues).join(" vs ")})，且未声明 supersedes 取代关系。`,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
+/**
+ * 一源五出（目标 4）：将本体编译为 Marp 幻灯片骨架（.slides.md）。
+ */
+export function compileOntologyToMarpSlides(
+  ontology: KnowledgeOntology,
+  title?: string
+): string {
+  const stepSlides = ontology.scrollytelling.map(
+    (s, idx) =>
+      `---\n\n## ${idx + 1}. ${s.stepTitle}\n\n${s.assertion}\n`
+  );
+  const boundarySlide = ontology.boundaries
+    ? [
+        "---",
+        "",
+        "## 适用边界：什么时候成立、什么时候会失效",
+        "",
+        ...(ontology.boundaries.premises.length
+          ? ["### 成立前提", ...ontology.boundaries.premises.map((p) => `- ${p}`), ""]
+          : []),
+        ...(ontology.boundaries.stopsWorkingWhen.length
+          ? [
+              "### 已知失效边界",
+              ...ontology.boundaries.stopsWorkingWhen.map((b) => `- ⚠️ ${b}`),
+            ]
+          : []),
+      ].join("\n")
+    : "";
+
+  return [
+    "---",
+    "marp: true",
+    "theme: default",
+    "paginate: true",
+    "---",
+    "",
+    `# ${title || ontology.slug}`,
+    "",
+    `> ${ontology.thesis}`,
+    "",
+    ...stepSlides,
+    boundarySlide,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/**
+ * 一源五出（目标 5）：将本体中的 constraint 与失效边界编译为可直接落盘的 .mdc 规则文件。
+ */
+export function compileOntologyToMdcRule(
+  ontology: KnowledgeOntology,
+  title?: string
+): string {
+  const constraints = ontology.entities.filter((e) => e.type === "constraint");
+  const mechanisms = ontology.entities.filter((e) => e.type === "mechanism");
+  const rulesList = (constraints.length > 0 ? constraints : mechanisms).map(
+    (e) => `- **${e.label}**：${e.summary}`
+  );
+  const stops = ontology.boundaries?.stopsWorkingWhen ?? [];
+
+  return [
+    "---",
+    `description: ${title || ontology.slug} 工程门禁约束（由 Ontology 自动编译）`,
+    "alwaysApply: false",
+    "---",
+    "",
+    `# ${title || ontology.slug}`,
+    "",
+    `> 核心结论：${ontology.thesis}`,
+    "",
+    "## 必守工程门禁",
+    ...(rulesList.length > 0 ? rulesList : ["- 请结合本文上下文补齐输入校验与回滚门禁。"]),
+    ...(stops.length > 0
+      ? ["", "## 禁止强行套用的失效边界", ...stops.map((s) => `- ${s}`)]
+      : []),
+    "",
+  ].join("\n");
 }

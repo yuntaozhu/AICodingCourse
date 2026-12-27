@@ -1,0 +1,74 @@
+version: "2.0"
+slug: enterprise-knowledge-operating-system-governed-model
+articleArchetype: enterprise_strategy
+thesis: 企业知识库要升级为可治理的操作系统，必须把身份权限、版本废止、证据溯源与服务等级（SLO）做成七层控制面，而不是堆砌更多向量切片。
+boundaries:
+  premises:
+    - 组织内部存在多部门文档、合规密级差异与多人维护需求
+  stopsWorkingWhen:
+    - 仅有 1–2 人维护的公开笔记库（过度治理会拖慢日常记录）
+entities:
+  - id: q_silo
+    type: question
+    label: 部门知识孤岛与越权
+    summary: 各部门自建知识库导致口径打架，权限失控时低密级员工可能搜出高密级内容。
+    epistemicStatus: fact
+    layer: 0
+  - id: mech_seven_layers
+    type: mechanism
+    label: 七层治理控制面
+    summary: 从摄取校验、身份权限、版本废止到审计可观测，逐层把规则写进代码。
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: guard_acl_tombstone
+    type: constraint
+    label: 权限前置与废止硬剔除
+    summary: 查询前先下推租户与密级过滤，废止文档通过墓碑字段硬排除出默认视图。
+    epistemicStatus: fact
+    canonicalConceptId: acl-pre-filter
+    layer: 0
+  - id: guard_slo
+    type: constraint
+    label: 定义可测量的知识 SLO
+    summary: 用引用准确率、拒答率与更新延迟三个硬指标验收系统，而不是看演示效果。
+    epistemicStatus: verified_experience
+    layer: 1
+relations:
+  - from: q_silo
+    to: mech_seven_layers
+    predicate: causes
+    label: 倒逼分层治理
+  - from: guard_acl_tombstone
+    to: mech_seven_layers
+    predicate: supports
+    label: 守住安全与时效底线
+  - from: guard_slo
+    to: mech_seven_layers
+    predicate: constrains
+    label: 量化验收每层质量
+scenarios:
+  - id: governed_os
+    title: 七层控制面治理（推荐）
+    description: 先立权限前置与废止墓碑，再接入 SLO 监控，多部门共用同一套可信口径。
+    highlightEntityIds: [mech_seven_layers, guard_acl_tombstone, guard_slo]
+    brokenEntityIds: []
+  - id: no_tombstone
+    title: 只靠提示词声明以新版为准
+    description: 旧版报销或合规文档未做硬剔除，模型仍会召回过期条款误导业务方。
+    highlightEntityIds: [guard_acl_tombstone]
+    brokenEntityIds: [guard_acl_tombstone]
+    guessPrompt: 如果只靠提示词告诉模型「忽略旧文件」，而不做数据库硬剔除，最先翻车的是哪一层？
+    expectedBrokenId: guard_acl_tombstone
+    contrastExplanation: 只要过期文档还在默认检索结果里，模型就会把旧条款混进回答。
+    repairActions:
+      - 为过期记录加上 status=SUPERSEDED 墓碑字段
+      - 所有检索分支默认拼接 status = ACTIVE 过滤条件
+scrollytelling:
+  - id: step_gov
+    stepTitle: 从知识库到操作系统
+    assertion: 企业级知识系统的难点不在向量相似度，而在权限、版本与口径一致性。
+    focusEntityIds: [q_silo, mech_seven_layers]
+  - id: step_slo
+    stepTitle: 用 SLO 锁死质量下限
+    assertion: 只有把权限前置、废止剔除与引用准确率写成硬指标，系统才敢全员推广。
+    focusEntityIds: [guard_acl_tombstone, guard_slo]

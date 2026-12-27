@@ -540,6 +540,11 @@ export default function BlogMarkdownRenderer({
                       <span className="mt-1.5 block rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-900">
                         适用边界：{concept.boundary}
                       </span>
+                      {concept.relatedModuleIds.length > 0 && (
+                        <span className="mt-1.5 block text-[10px] font-mono text-sky-700">
+                          跨篇关联：{concept.relatedModuleIds.join(" · ")}（点击看演化时间线）
+                        </span>
+                      )}
                     </span>
                   )}
                 </span>

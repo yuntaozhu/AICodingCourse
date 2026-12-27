@@ -8,6 +8,15 @@ import {
   computeBlogBacklinks,
   extractBlogToc,
 } from "../src/data/blogSeoAndImport.ts";
+import {
+  compileOntologyToAiMarkdown,
+  compileOntologyToMarpSlides,
+  compileOntologyToMdcRule,
+} from "../src/data/ontology/compiler.ts";
+import {
+  listOntologySlugsInNode,
+  loadOntologyBySlugInNode,
+} from "../src/data/ontology/nodeLoader.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -114,6 +123,35 @@ export const BLOG_CONCEPTS_COUNT = ${BLOG_CONCEPTS.length};
   const kb = (Buffer.byteLength(output, "utf8") / 1024).toFixed(1);
   console.log(
     `[build-blog-index] Generated ${OUT_FILE} (${summaries.length} published summaries, ${kb} KB)`
+  );
+
+  // 一源五出：同步编译输出 .slides.md、.mdc 与 .ai.md 至 public/ontology-compiled/
+  const compiledDir = path.join(ROOT, "public", "ontology-compiled");
+  fs.mkdirSync(compiledDir, { recursive: true });
+  const postTitleMap = new Map(published.map((p) => [p.slug, p.title]));
+  const ontSlugs = listOntologySlugsInNode();
+  for (const ontSlug of ontSlugs) {
+    const ont = loadOntologyBySlugInNode(ontSlug);
+    if (!ont) continue;
+    const title = postTitleMap.get(ontSlug) || ontSlug;
+    fs.writeFileSync(
+      path.join(compiledDir, `${ontSlug}.slides.md`),
+      compileOntologyToMarpSlides(ont, title),
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(compiledDir, `${ontSlug}.mdc`),
+      compileOntologyToMdcRule(ont, title),
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(compiledDir, `${ontSlug}.ai.md`),
+      compileOntologyToAiMarkdown(ont, title),
+      "utf8"
+    );
+  }
+  console.log(
+    `[build-blog-index] Compiled ${ontSlugs.length} ontologies to public/ontology-compiled/ (.slides.md, .mdc, .ai.md)`
   );
 }
 

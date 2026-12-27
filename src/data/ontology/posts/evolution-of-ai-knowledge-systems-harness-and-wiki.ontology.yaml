@@ -1,0 +1,65 @@
+version: "2.0"
+slug: evolution-of-ai-knowledge-systems-harness-and-wiki
+articleArchetype: philosophy
+thesis: AI 知识系统正从「把一切塞进向量库」演进为「确定性外围护栏（Harness）+ 构建期预编译 Wiki」，把推理留给模型，把秩序留给工程。
+boundaries:
+  premises:
+    - 语料规模持续增长且需要长期维护准确度
+  stopsWorkingWhen:
+    - 一次性临场问答且无需跨天复用上下文
+entities:
+  - id: q_context_rot
+    type: question
+    label: 上下文腐烂与失忆
+    summary: 窗口越塞越满导致模型注意力稀释、推理退化，每次对话都像从零开始。
+    epistemicStatus: fact
+    layer: 0
+  - id: mech_context_eng
+    type: mechanism
+    label: 上下文工程与卸载
+    summary: 按阶段动态拼装窗口，大体积观察结果先落盘再按需回读。
+    epistemicStatus: verified_experience
+    canonicalConceptId: context-engineering
+    layer: 0
+  - id: mech_llm_wiki
+    type: mechanism
+    label: 构建期预编译 Wiki
+    summary: 把稳定语料提前编译为带目录与双链的 Markdown Wiki，避免每次提问现场拼接。
+    epistemicStatus: verified_experience
+    canonicalConceptId: llm-wiki-compiler
+    layer: 0
+  - id: guard_harness
+    type: constraint
+    label: 外围 Harness 护栏
+    summary: 模型只负责提议动作，停机条件、权限校验与预算熔断永远写在代码里。
+    epistemicStatus: fact
+    canonicalConceptId: harness-engineering
+    layer: 1
+relations:
+  - from: q_context_rot
+    to: mech_context_eng
+    predicate: causes
+    label: 催生窗口预算控制
+  - from: mech_context_eng
+    to: mech_llm_wiki
+    predicate: supports
+    label: 推动语料预编译
+  - from: guard_harness
+    to: mech_llm_wiki
+    predicate: constrains
+    label: 约束生成与校验边界
+scenarios:
+  - id: harness_wiki
+    title: Harness + 预编译 Wiki
+    description: 稳定知识预编译、动态证据按需检、执行边界代码锁死，兼顾速度与准确率。
+    highlightEntityIds: [mech_context_eng, mech_llm_wiki, guard_harness]
+    brokenEntityIds: []
+scrollytelling:
+  - id: step_rot
+    stepTitle: 为什么窗口越大越容易失控
+    assertion: 塞入过多无关历史和工具说明书会引发上下文腐烂，模型更容易忽略关键约束。
+    focusEntityIds: [q_context_rot, mech_context_eng]
+  - id: step_order
+    stepTitle: 把秩序交给工程护栏
+    assertion: 预编译 Wiki 解决知识结构化，外围 Harness 保证每一步执行可控可审计。
+    focusEntityIds: [mech_llm_wiki, guard_harness]

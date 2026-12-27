@@ -1,0 +1,8 @@
+# Contrastive Explanations That Anticipate Human Misconceptions Can Improve Human Decision-Making Skills
+- **arXiv ID**: `2410.04253`
+- **URL**: https://arxiv.org/abs/2410.04253
+- **PDF**: https://arxiv.org/pdf/2410.04253
+- **Published**: 2024-10-05T18:21:04Z
+- **Authors**: Zana Buçinca, Siddharth Swaroop, Amanda E. Paluch, Finale Doshi-Velez, Krzysztof Z. Gajos
+## Abstract
+People's decision-making abilities often fail to improve or may even erode when they rely on AI for decision-support, even when the AI provides informative explanations. We argue this is partly because people intuitively seek contrastive explanations, which clarify the difference between the AI's decision and their own reasoning, while most AI systems offer "unilateral" explanations that justify the AI's decision but do not account for users' thinking. To align human-AI knowledge on decision tasks, we introduce a framework for generating human-centered contrastive explanations that explain the difference between AI's choice and a predicted, likely human choice about the same task. Results from a large-scale experiment (N = 628) demonstrate that contrastive explanations significantly enhance users' independent decision-making skills compared to unilateral explanations, without sacrificing decision accuracy. Amid rising deskilling concerns, our research demonstrates that incorporating human reasoning into AI design can foster human skill development.

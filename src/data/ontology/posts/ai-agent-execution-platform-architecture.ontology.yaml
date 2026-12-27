@@ -1,6 +1,14 @@
-version: "1.0"
+version: "2.0"
 slug: "ai-agent-execution-platform-architecture"
+articleArchetype: "engineering"
 thesis: "大模型在执行平台中只负责「提议下一步」，而权限校验、预算上限、检查点持久化与人工审批恢复全部由确定性运行时控制。"
+boundaries:
+  premises:
+    - "适用于需要长时运行、跨工具调用、带人工审批或可故障恢复的后台执行平台"
+    - "工具执行涉及写库、发消息或修改外部系统状态"
+  stopsWorkingWhen:
+    - "纯只读、毫秒级响应的轻量问答接口，引入异步队列与检查点存储会带来不必要的复杂度"
+    - "外部工具本身不支持幂等键时，崩溃重跑必须额外增加人工对账或只读确认"
 entities:
   - id: q_exec_risk
     type: question
@@ -34,8 +42,8 @@ entities:
     layer: 1
   - id: p_max_iter
     type: parameter
-    label: "单任务步数上限=25"
-    summary: "防止规划器陷入无限推理循环，触发上限立即强制终止。"
+    label: "单任务步数上限"
+    summary: "限制单次执行最多调用几轮工具，防止规划器陷入无限推理循环。"
     epistemicStatus: verified_experience
     layer: 1
     parameterSpec:
@@ -44,10 +52,32 @@ entities:
       step: 5
       defaultValue: 25
       unit: "步"
+      tiers:
+        - label: "5 步（轻量快捷）"
+          value: 5
+          worksFor: "2~3 次工具检索即可收口的简单查询任务"
+          cost: "单任务预算上限极低，耗时通常在十秒内"
+          risk: "复杂多文件排查或需要多轮核验的任务会在中途被强制截断"
+          action: "适合轻量路由或快速信息检索场景"
+        - label: "25 步（生产默认）"
+          value: 25
+          isRecommended: true
+          worksFor: "覆盖绝大多数多步研究、代码排查与工具协作长任务"
+          cost: "配合单步超时与检查点，成本与完成率最均衡"
+          risk: "较低。若超过 25 步仍未收敛，通常任务目标本身存在歧义"
+          action: "触发上限后自动暂停并输出已完成进度，交由人工确认"
+        - label: "50 步以上（高消耗）"
+          value: 50
+          worksFor: "极少数超长批量重构或深研究流水线"
+          cost: "单任务 Token 与等待时间成倍上涨，容易触及平台超时"
+          risk: "高危：模型在中间迷失目标后可能空转几十步烧光预算"
+          action: "必须拆分为带里程碑检查点的子任务，不宜单环跑 50 步"
   - id: ev_exec_recovery
     type: evidence
-    label: "故障恢复与拦截实测"
+    label: "执行平台可靠性核心指标"
     summary: "引入检查点与工具授权门禁后，崩溃续跑成功率与越权拦截率显著提升。"
+    takeaway: "每步落盘检查点 + 异步审批释放节点，让断线续跑率达到 98% 且审批期间零算力空占。"
+    metricsSource: "课程 M7/M8 持久执行平台压力测试对照"
     epistemicStatus: verified_experience
     layer: 2
     metrics:
@@ -100,10 +130,16 @@ scenarios:
     parameterOverrides:
       p_max_iter: 25
   - id: exec_in_memory
-    title: "反事实：纯内存循环 + 同步阻塞"
+    title: "踩坑反例：纯内存循环 + 同步阻塞"
     description: "所有状态留在单进程内存，一旦进程重启或等待人类审批超时，整条长任务直接丢失重来。"
     highlightEntityIds: ["q_exec_risk"]
     brokenEntityIds: ["m_checkpoint_loop", "c_hitl_pause"]
+    guessPrompt: "如果把 Agent 状态全放在进程内存里同步等待人工审批，一旦服务发版重启最先失效的是哪一层？"
+    expectedBrokenId: "m_checkpoint_loop"
+    contrastExplanation: "很多原型跑在本地进程内存里看起来很顺，但线上发版、容器扩缩容或审批等待超时后，内存状态会瞬间清零，已经调用过的外部副作用还可能被重复执行。"
+    repairActions:
+      - "每完成一步工具调用立刻把状态快照持久化到数据库"
+      - "遇到人工审批改为状态挂起并释放 Worker，审批通过后再由队列唤醒"
     parameterOverrides:
       p_max_iter: 50
 scrollytelling:
@@ -112,7 +148,7 @@ scrollytelling:
     assertion: "LLM 输出的计划和工具调用都只是「提案」，必须过 Schema 校验、作用域检查与预算门禁才可执行。"
     focusEntityIds: ["q_exec_risk", "c_llm_proposes"]
     lens: dag
-  - id: exec_step_2
+  - id: step_2
     stepTitle: "用检查点把崩溃变成可恢复常规事件"
     assertion: "每一步状态变更立刻持久化到 Checkpoint 存储，Worker 宕机后可直接从断点恢复而不重跑已成功动作。"
     focusEntityIds: ["m_checkpoint_loop", "m_tool_sandbox"]

@@ -2,6 +2,11 @@ import { BLOG_CONCEPTS } from "../../data/blogConcepts.ts";
 import { BLOG_PACKS } from "../../data/blogPacks.ts";
 import type { BlogPostRecord } from "../../data/blogPosts.ts";
 import { autoEnrichPostSeoAndGeo } from "../../data/blogSeoAndImport.ts";
+import { compileOntologyToMdcRule } from "../../data/ontology/compiler.ts";
+import {
+  listOntologySlugsInNode,
+  loadOntologyBySlugInNode,
+} from "../../data/ontology/nodeLoader.ts";
 
 export interface BlogAskResultItem {
   "@type": "BlogPosting";
@@ -189,6 +194,111 @@ export function getBlogMcpToolsManifest(baseUrl: string) {
         method: "GET",
         url: `${cleanBase}/r/index.json`,
       },
+      {
+        name: "get_concept_boundaries",
+        description:
+          "Return the premises, known failure boundaries (stopsWorkingWhen), and matching ontology articles for a technical concept.",
+        method: "GET",
+        url: `${cleanBase}/api/blog/mcp/boundaries?concept={concept}`,
+      },
+      {
+        name: "get_failure_scenarios",
+        description:
+          "Return documented failure scenarios, broken nodes, and minimal repair actions for a topic.",
+        method: "GET",
+        url: `${cleanBase}/api/blog/mcp/failures?topic={topic}`,
+      },
+      {
+        name: "export_project_rules",
+        description:
+          "Compile an article ontology into a drop-in .mdc engineering constraint rule file.",
+        method: "GET",
+        url: `${cleanBase}/api/blog/mcp/rules?slug={slug}`,
+      },
     ],
+  };
+}
+
+function loadAllOntologiesInNode() {
+  return listOntologySlugsInNode()
+    .map((s) => loadOntologyBySlugInNode(s))
+    .filter((o): o is NonNullable<typeof o> => Boolean(o));
+}
+
+export function getConceptBoundariesMcp(conceptQuery: string) {
+  const q = conceptQuery.trim().toLowerCase();
+  const matchedConcepts = BLOG_CONCEPTS.filter(
+    (c) =>
+      c.slug.toLowerCase().includes(q) ||
+      c.term.toLowerCase().includes(q) ||
+      c.aliases.some((a) => a.toLowerCase().includes(q))
+  );
+  const ontologies = loadAllOntologiesInNode().filter((ont) => {
+    if (ont.slug.toLowerCase().includes(q) || ont.thesis.toLowerCase().includes(q)) {
+      return true;
+    }
+    return ont.entities.some(
+      (e) =>
+        e.canonicalConceptId?.toLowerCase().includes(q) ||
+        e.label.toLowerCase().includes(q)
+    );
+  });
+
+  return {
+    ok: true,
+    query: conceptQuery,
+    concepts: matchedConcepts.map((c) => ({
+      slug: c.slug,
+      term: c.term,
+      summary: c.summary,
+      boundary: c.boundary,
+    })),
+    ontologyBoundaries: ontologies.map((ont) => ({
+      slug: ont.slug,
+      thesis: ont.thesis,
+      premises: ont.boundaries?.premises ?? [],
+      stopsWorkingWhen: ont.boundaries?.stopsWorkingWhen ?? [],
+    })),
+  };
+}
+
+export function getFailureScenariosMcp(topicQuery: string) {
+  const q = topicQuery.trim().toLowerCase();
+  const ontologies = loadAllOntologiesInNode().filter((ont) => {
+    if (!q) return true;
+    return (
+      ont.slug.toLowerCase().includes(q) ||
+      ont.thesis.toLowerCase().includes(q) ||
+      ont.entities.some((e) => e.label.toLowerCase().includes(q))
+    );
+  });
+
+  return {
+    ok: true,
+    topic: topicQuery,
+    scenarios: ontologies.flatMap((ont) =>
+      ont.scenarios
+        .filter((s) => s.brokenEntityIds.length > 0)
+        .map((s) => ({
+          slug: ont.slug,
+          scenarioId: s.id,
+          title: s.title,
+          description: s.description,
+          brokenEntityIds: s.brokenEntityIds,
+          contrastExplanation: s.contrastExplanation,
+          repairActions: s.repairActions ?? [],
+        }))
+    ),
+  };
+}
+
+export function exportOntologyMdcRulesMcp(slug: string) {
+  const ont = loadOntologyBySlugInNode(slug.trim());
+  if (!ont) return null;
+  return {
+    ok: true,
+    slug: ont.slug,
+    filename: `${ont.slug}.mdc`,
+    content: compileOntologyToMdcRule(ont),
   };
 }

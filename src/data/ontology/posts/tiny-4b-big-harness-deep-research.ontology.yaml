@@ -1,6 +1,14 @@
-version: "1.0"
+version: "2.0"
 slug: "tiny-4b-big-harness-deep-research"
+articleArchetype: "frontier_research"
 thesis: "在 4B 小参数模型外部搭建搜索门禁、子窗口笔记提炼与来源台账 Harness，可以在深研究基准上超越纯靠大模型堆参数的效果。"
+boundaries:
+  premises:
+    - "适用于信息分散在多篇网页/文档、需要跨页交叉核对的深度研究任务"
+    - "主循环配合轻量子窗口做结构化笔记提炼（Facts / Answer / Match）"
+  stopsWorkingWhen:
+    - "需要极强开放式创意写作或复杂数学证明时，4B 模型本身推理上限仍是瓶颈"
+    - "如果检索工具本身搜不到目标网页，再强的阅读 Harness 也无法凭空造出答案"
 entities:
   - id: q_tiny_limit
     type: question
@@ -29,7 +37,7 @@ entities:
   - id: p_context_budget
     type: parameter
     label: "主循环单页摘录上限"
-    summary: "限制单次注入主循环的事实条目数，防止注意力被无关网页稀释。"
+    summary: "限制每次注回主循环的笔记条数，防止无关网页噪音淹没真正有用的事实。"
     epistemicStatus: verified_experience
     layer: 1
     parameterSpec:
@@ -38,10 +46,32 @@ entities:
       step: 2
       defaultValue: 6
       unit: "条"
+      tiers:
+        - label: "2 条（极简摘录）"
+          value: 2
+          worksFor: "问题答案高度集中在单一权威页面的定向检索"
+          cost: "主循环 Token 极省，KV 缓存复用率最高"
+          risk: "复杂跨页对比题容易漏掉第二、第三条交叉佐证"
+          action: "仅适合单跳事实核查"
+        - label: "6 条（实验推荐）"
+          value: 6
+          isRecommended: true
+          worksFor: "在主窗口保持干净的同时覆盖多来源交叉验证"
+          cost: "子窗口并行提取后主循环负载轻，得分跃升最稳"
+          risk: "较低。配合 Match 相关性评级能过滤大部分垃圾网页"
+          action: "作为深度研究默认摘录上限，只保留 strong/some 匹配条目"
+        - label: "12 条以上（窗口过载）"
+          value: 12
+          worksFor: "试图把整页所有细节都塞回主循环"
+          cost: "主循环上下文迅速膨胀，4B 模型注意力被稀释"
+          risk: "高危：出现上下文腐烂，模型漏掉真正答案甚至开始幻觉"
+          action: "严格限制子窗口输出长度，不要把原文直接堆回主循环"
   - id: ev_deepresearch_bench
     type: evidence
-    label: "基准测试得分对比"
+    label: "密封基准得分对比"
     summary: "v2 Big Harness 将 4B 小模型得分从裸跑基线拉升至超越更大模型的水平。"
+    takeaway: "不微调模型权重，仅靠 v2 Reading Harness 就让 4B 模型从 34 分跃升至 78 分。"
+    metricsSource: "原文 BrowseComp-Plus 密封测试集实测对比（4B 基线 vs v1 vs v2 Harness）"
     epistemicStatus: fact
     layer: 2
     metrics:
@@ -89,12 +119,29 @@ scenarios:
     parameterOverrides:
       p_context_budget: 6
   - id: tiny_raw_dump
-    title: "反事实：整页网页直塞 4B 主循环"
+    title: "踩坑反例：整页网页直塞 4B 主循环"
     description: "几轮搜索后 HTML 噪音占满上下文窗口，模型迷失目标并开始编造不存在的引用来源。"
     highlightEntityIds: ["q_tiny_limit"]
     brokenEntityIds: ["m_subwindow_notes", "c_evidence_ledger"]
+    guessPrompt: "如果把抓到的几万字网页直接塞给 4B 模型主循环，最先崩溃的是哪一环？"
+    expectedBrokenId: "m_subwindow_notes"
+    contrastExplanation: "很多失败并不是模型“没搜到”或“智商不够”，而是整页 HTML 噪音直接污染了主窗口，导致后面几步的注意力完全迷失。"
+    repairActions:
+      - "把网页阅读拆到独立无状态子窗口，只返回 3 行结构化笔记"
+      - "最终报告强制核对来源 ID 台账，未抓回的链接一律拦截"
     parameterOverrides:
       p_context_budget: 12
+ablationControls:
+  - id: ab_subwindow
+    label: "子窗口读后写笔记"
+    deltaLabel: "-20 分"
+    effectSummary: "关闭子窗口隔离后，HTML 噪音直接淹没主循环，得分从 78 分回落到 58 分左右。"
+    targetEntityId: "m_subwindow_notes"
+  - id: ab_ledger
+    label: "来源 ID 引文台账"
+    deltaLabel: "防幻觉"
+    effectSummary: "关闭台账核验后，模型虽能作答，但最终报告可能混入未核验的编造来源。"
+    targetEntityId: "c_evidence_ledger"
 scrollytelling:
   - id: tiny_step_1
     stepTitle: "小模型怕的不是智商低，而是窗口脏"

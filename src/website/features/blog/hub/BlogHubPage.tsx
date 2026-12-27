@@ -24,6 +24,7 @@ import {
 } from "@/lib/apiClient";
 import BlogSubscribeCard from "@/website/features/blog/BlogSubscribeCard";
 import BlogFeaturedLeadCard from "@/website/features/blog/hub/BlogFeaturedLeadCard";
+import BlogReadingPathComposer from "@/website/features/blog/hub/BlogReadingPathComposer";
 import BlogQuickSearchModal from "@/website/features/blog/detail/BlogQuickSearchModal";
 import BlogImportStudioModal from "@/website/features/blog/import-studio/BlogImportStudioModal";
 import BlogHubPostCard from "@/website/features/blog/hub/BlogHubPostCard";
@@ -653,6 +654,12 @@ export default function BlogHubPage() {
         </div>
 
         <BlogQuickSearchModal open={quickSearchOpen} onClose={() => setQuickSearchOpen(false)} />
+
+        {/* 按项目目标确定性拼装阅读路线（v3.0） */}
+        <BlogReadingPathComposer
+          posts={posts}
+          onOpenPost={(slug) => onOpenBlogPost(slug, false)}
+        />
 
         <div className="mt-6">
           <BlogSubscribeCard compact />

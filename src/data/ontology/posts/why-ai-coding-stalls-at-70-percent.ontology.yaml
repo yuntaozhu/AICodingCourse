@@ -1,0 +1,87 @@
+version: "2.0"
+slug: why-ai-coding-stalls-at-70-percent
+articleArchetype: postmortem
+thesis: AI Coding 做到 70% 突然越改越乱，核心原因不是模型变笨，而是缺少目录白名单、确定性验收门禁（DoD）与双层知识库沉淀。
+boundaries:
+  premises:
+    - 项目代码超过 3 个模块或需要连续多轮修改
+    - 团队希望在保留现有功能的前提下稳步叠加新需求
+  stopsWorkingWhen:
+    - 只写几十行一次性玩具脚本（无需复杂门禁，直接手改更快）
+    - 没有任何自动化类型检查或测试基线，且拒绝人工逐行 Review
+entities:
+  - id: symptom_70_stall
+    type: question
+    label: 做完 70% 后越改越乱
+    summary: 前半程飞快，到联调阶段 AI 开始顺手改坏已写好的模块，修一个 Bug 冒出两个新 Bug。
+    epistemicStatus: fact
+    layer: 0
+  - id: cause_no_scope
+    type: question
+    label: 未锁死文件修改范围
+    summary: 对话流里没写清 In/Out of Scope，AI 默认顺手重写上下文之外的共用文件。
+    epistemicStatus: fact
+    layer: 0
+  - id: guard_scope_whitelist
+    type: constraint
+    label: 先定目录白名单再动手
+    summary: 每次任务前显式写清允许改动的 2–3 个文件与禁止触碰区，超出范围立即拒绝。
+    epistemicStatus: verified_experience
+    canonicalConceptId: plan-mode-scope-convergence
+    layer: 0
+  - id: guard_dod_gate
+    type: constraint
+    label: 用测试与构建红灯卡死 DoD
+    summary: 聊天里的「差不多好了」不算完成，必须跑通 typecheck、单测与构建才算过关。
+    epistemicStatus: verified_experience
+    canonicalConceptId: spec-and-dod-gates
+    layer: 0
+  - id: mech_double_kb
+    type: mechanism
+    label: 双层知识库防重复踩坑
+    summary: 每次踩坑把避坑规则写回仓级 .mdc 或个人 Vault，让下一轮对话接在确定性规则之上。
+    epistemicStatus: verified_experience
+    layer: 1
+relations:
+  - from: cause_no_scope
+    to: symptom_70_stall
+    predicate: causes
+    label: 引发级联破坏
+  - from: guard_scope_whitelist
+    to: cause_no_scope
+    predicate: constrains
+    label: 锁死修改半径
+  - from: guard_dod_gate
+    to: symptom_70_stall
+    predicate: constrains
+    label: 拦截半成品退出
+  - from: mech_double_kb
+    to: guard_dod_gate
+    predicate: supports
+    label: 固化长期纪律
+scenarios:
+  - id: prod_gates
+    title: 三道门禁护航（推荐）
+    description: Plan 锁白名单 → 改完跑 typecheck 与单测 → 踩坑规则写进 .mdc，70% 后依然可控收敛。
+    highlightEntityIds: [guard_scope_whitelist, guard_dod_gate, mech_double_kb]
+    brokenEntityIds: []
+  - id: vibe_yolo
+    title: 全靠对话流硬改
+    description: 不写白名单、不跑测试全靠肉眼看，越到后期返工率越高。
+    highlightEntityIds: [cause_no_scope, symptom_70_stall]
+    brokenEntityIds: [symptom_70_stall]
+    guessPrompt: 如果不锁白名单也不设测试红灯，你觉得系统最先在哪里失控？
+    expectedBrokenId: symptom_70_stall
+    contrastExplanation: 当修改半径失控且没有自动红灯拦截时，AI 每次修复都会悄悄破坏邻近正常模块。
+    repairActions:
+      - 每次指令前加上「只允许修改 A/B 文件」
+      - 要求最后一步必须附上 typecheck 与测试通过日志
+scrollytelling:
+  - id: step_stall
+    stepTitle: 为什么总卡在 70%
+    assertion: 前 70% 是从零生成，没有历史包袱；后 30% 需要精准修改与回归验证，对话流天然不擅长约束边界。
+    focusEntityIds: [symptom_70_stall, cause_no_scope]
+  - id: step_guards
+    stepTitle: 用两道物理门禁锁死风险
+    assertion: 先锁目录白名单防止越界修改，再用 typecheck 和单测红灯定义什么叫真正完成。
+    focusEntityIds: [guard_scope_whitelist, guard_dod_gate]

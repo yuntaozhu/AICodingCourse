@@ -172,7 +172,10 @@ import {
 } from "./services/blogService.ts";
 import { evaluateEnterpriseSeoAeoGeo } from "../data/seoAeoGeoAuditor.ts";
 import {
+  exportOntologyMdcRulesMcp,
   getBlogMcpToolsManifest,
+  getConceptBoundariesMcp,
+  getFailureScenariosMcp,
   queryPublishedBlogKnowledge,
 } from "./services/blogMcpService.ts";
 import {
@@ -184,6 +187,12 @@ import {
   upsertBlogSubscriber,
   type BlogSubscriberFrequency,
 } from "./services/blogEngagementService.ts";
+import {
+  AskBlogOntologyInputSchema,
+  askBlogOntology,
+  askBlogOntologyStream,
+  consumeOntologyAskQuota,
+} from "./services/blogOntologyAiService.ts";
 import {
   buildBlogActorJson,
   buildBlogNoteJson,
@@ -3314,6 +3323,34 @@ app.get("/api/blog/mcp/tools", (req: Request, res: Response) => {
   res.json(getBlogMcpToolsManifest(resolveRequestBaseUrl(req)));
 });
 
+app.get("/api/blog/mcp/boundaries", (req: Request, res: Response) => {
+  const concept = typeof req.query.concept === "string" ? req.query.concept : "";
+  if (!concept.trim()) {
+    res.status(400).json({ error: "缺少 concept 查询参数。" });
+    return;
+  }
+  res.json(getConceptBoundariesMcp(concept));
+});
+
+app.get("/api/blog/mcp/failures", (req: Request, res: Response) => {
+  const topic = typeof req.query.topic === "string" ? req.query.topic : "";
+  res.json(getFailureScenariosMcp(topic));
+});
+
+app.get("/api/blog/mcp/rules", (req: Request, res: Response) => {
+  const slug = typeof req.query.slug === "string" ? req.query.slug : "";
+  if (!slug.trim()) {
+    res.status(400).json({ error: "缺少 slug 参数。" });
+    return;
+  }
+  const compiled = exportOntologyMdcRulesMcp(slug);
+  if (!compiled) {
+    res.status(404).json({ error: "未找到对应文章的本体规则。" });
+    return;
+  }
+  res.json(compiled);
+});
+
 async function handleBlogAsk(req: Request, res: Response) {
   if (!enforceAxEndpointPolicy(req, res, "nlweb_ask")) return;
   const rawQuery =
@@ -3461,6 +3498,163 @@ app.post("/api/blog/events", async (req: Request, res: Response) => {
     console.error("[/api/blog/events POST] error:", err);
     res.status(500).json({ error: "记录事件失败。" });
   }
+});
+
+const ontologyTelemetrySchema = z.object({
+  slug: z.string().trim().min(1).max(160),
+  eventType: z.enum(["guess_result", "boundary_ask", "scenario_run"]),
+  nodeId: z.string().trim().max(80).optional(),
+  guessedNodeId: z.string().trim().max(80).optional(),
+  actualNodeId: z.string().trim().max(80).optional(),
+  skipped: z.boolean().optional(),
+});
+
+const ontologyGuessCounters = new Map<string, Map<string, number>>();
+
+app.post("/api/blog/telemetry", async (req: Request, res: Response) => {
+  const parsed = ontologyTelemetrySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "遥测参数无效。" });
+    return;
+  }
+  if (
+    parsed.data.eventType === "guess_result" &&
+    parsed.data.guessedNodeId &&
+    !parsed.data.skipped
+  ) {
+    const slugMap =
+      ontologyGuessCounters.get(parsed.data.slug) ?? new Map<string, number>();
+    slugMap.set(
+      parsed.data.guessedNodeId,
+      (slugMap.get(parsed.data.guessedNodeId) ?? 0) + 1
+    );
+    ontologyGuessCounters.set(parsed.data.slug, slugMap);
+  }
+  try {
+    await recordBlogEvent({
+      slug: parsed.data.slug,
+      eventType: "share_copy",
+      utmSource: `ontology:${parsed.data.eventType}:${parsed.data.guessedNodeId || parsed.data.nodeId || ""}`,
+    });
+  } catch {
+    // 无数据库配置时静默降级，不影响前端交互
+  }
+  res.status(202).json({ ok: true });
+});
+
+app.get("/api/blog/telemetry/summary", (req: Request, res: Response) => {
+  const slug = typeof req.query.slug === "string" ? req.query.slug.trim() : "";
+  if (!slug) {
+    res.status(400).json({ error: "缺少 slug 参数。" });
+    return;
+  }
+  const slugMap = ontologyGuessCounters.get(slug);
+  if (!slugMap) {
+    res.json({ ok: true, slug, totalGuesses: 0, nodeCounts: {} });
+    return;
+  }
+  let totalGuesses = 0;
+  const nodeCounts: Record<string, number> = {};
+  for (const [nodeId, count] of slugMap.entries()) {
+    totalGuesses += count;
+    nodeCounts[nodeId] = count;
+  }
+  res.json({ ok: true, slug, totalGuesses, nodeCounts });
+});
+
+app.post("/api/blog/ask-ontology", optionalAuth, async (req: AuthedRequest, res: Response) => {
+  const parsed = AskBlogOntologyInputSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || "追问参数无效。" });
+    return;
+  }
+  const isPresetOnly = !parsed.data.userQuestion?.trim();
+  if (!isPresetOnly) {
+    const uid = req.authContext?.user?.id;
+    const limit = uid ? 40 : 5;
+    const bucketKey = getRequestRateLimitKey(req, uid ? `ont-user-${uid}` : "ont-anon");
+    const dbQuota = await consumeOntologyAskQuota(bucketKey, limit);
+    if (dbQuota) {
+      if (!dbQuota.allowed) {
+        res.status(429).json({
+          error: "今日自由追问次数已达上限，请明天再试，或点击上方「复制 AI 协读版」到外部 AI 继续探讨。",
+        });
+        return;
+      }
+    } else {
+      const rl = checkSimpleRateLimit(bucketKey, {
+        windowMs: 24 * 60 * 60 * 1000,
+        max: limit,
+      });
+      if (!rl.allowed) {
+        res.status(429).json({
+          error: "今日自由追问次数已达上限，请明天再试，或点击上方「复制 AI 协读版」到外部 AI 继续探讨。",
+        });
+        return;
+      }
+    }
+  }
+
+  const wantsStream =
+    req.body?.stream === true ||
+    req.headers.accept?.includes("text/event-stream");
+
+  if (wantsStream) {
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+    const sendEvent = (event: string, data: unknown) => {
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    };
+    try {
+      const result = await askBlogOntologyStream(parsed.data, (delta) => {
+        sendEvent("delta", { delta });
+      });
+      sendEvent("done", result);
+      res.end();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      sendEvent("error", {
+        error: msg.startsWith("ONTOLOGY_NOT_FOUND:")
+          ? "未找到对应文章的本体配置。"
+          : "AI 协读服务暂时不可用。",
+      });
+      res.end();
+    }
+    return;
+  }
+
+  try {
+    const result = await askBlogOntology(parsed.data);
+    res.json(result);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.startsWith("ONTOLOGY_NOT_FOUND:")) {
+      res.status(404).json({ error: "未找到对应文章的本体配置。" });
+      return;
+    }
+    console.error("[/api/blog/ask-ontology POST] error:", err);
+    res.status(500).json({ error: "AI 协读服务暂时不可用。" });
+  }
+});
+
+app.get("/api/instructor/blog-ontology-telemetry", requireAuth, (req: AuthedRequest, res: Response) => {
+  if (!canViewInstructorMaterials(req.authContext)) {
+    res.status(403).json({ error: "仅教师端可查看读者迷思热力表。" });
+    return;
+  }
+  const items = Array.from(ontologyGuessCounters.entries()).map(([slug, map]) => {
+    let totalGuesses = 0;
+    const nodes = Array.from(map.entries())
+      .map(([nodeId, count]) => {
+        totalGuesses += count;
+        return { nodeId, count };
+      })
+      .sort((a, b) => b.count - a.count);
+    return { slug, totalGuesses, topNodes: nodes.slice(0, 3) };
+  });
+  res.json({ ok: true, items });
 });
 
 app.get("/api/instructor/blog-events", requireAuth, async (req: AuthedRequest, res: Response) => {

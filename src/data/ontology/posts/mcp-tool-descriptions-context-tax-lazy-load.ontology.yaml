@@ -1,0 +1,74 @@
+version: "2.0"
+slug: mcp-tool-descriptions-context-tax-lazy-load
+articleArchetype: postmortem
+thesis: 在对话开始前就把几十个 MCP 工具的完整说明书塞进上下文，会直接吃掉大量 Token 并引发工具误选，必须采用按需懒加载。
+boundaries:
+  premises:
+    - Agent 接入超过 10 个外部 MCP 工具或复杂参数 Schema
+  stopsWorkingWhen:
+    - 仅挂载 2–3 个极简只读工具的小型脚本
+entities:
+  - id: q_context_tax
+    type: question
+    label: 工具描述税吃空窗口
+    summary: 还没开始干活，几十个工具的 JSON Schema 已经占掉几万 Token。
+    epistemicStatus: fact
+    canonicalConceptId: tool-bloat
+    layer: 0
+  - id: q_wrong_tool
+    type: question
+    label: 相似工具引发误选死循环
+    summary: 参数繁多且命名相近的工具同时暴露时，模型更容易选错工具或传错参数。
+    epistemicStatus: fact
+    layer: 0
+  - id: mech_lazy_load
+    type: mechanism
+    label: 工具目录与按需懒加载
+    summary: 首轮只暴露极简工具目录，确认任务意图后再按需加载对应工具的完整 Schema。
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: guard_lean_schema
+    type: constraint
+    label: 单工具参数少于 5 个
+    summary: 保持参数扁平化与固定枚举，降低模型传参出错概率。
+    epistemicStatus: verified_experience
+    layer: 1
+relations:
+  - from: q_context_tax
+    to: q_wrong_tool
+    predicate: causes
+    label: 稀释注意力导致误选
+  - from: mech_lazy_load
+    to: q_context_tax
+    predicate: constrains
+    label: 压低首轮 Token 开销
+  - from: guard_lean_schema
+    to: q_wrong_tool
+    predicate: constrains
+    label: 减少参数拼错
+scenarios:
+  - id: lazy_mcp
+    title: 目录路由 + 懒加载（推荐）
+    description: 首轮轻量索引，按需拉取工具详情，既省 Token 又提高选工具准确率。
+    highlightEntityIds: [mech_lazy_load, guard_lean_schema]
+    brokenEntityIds: []
+  - id: eager_all
+    title: 全量挂载 50 个 MCP 工具
+    description: 首轮上下文瞬间臃肿，响应变慢且模型频繁选错相似接口。
+    highlightEntityIds: [q_context_tax, q_wrong_tool]
+    brokenEntityIds: [q_wrong_tool]
+    guessPrompt: 一口气把 50 个 MCP 工具全量塞进系统提示词，最先恶化的体验是什么？
+    expectedBrokenId: q_wrong_tool
+    contrastExplanation: 过长的工具说明会挤占推理空间，导致模型频频选错工具或参数格式错误。
+    repairActions:
+      - 按业务域拆分工具组并按需懒加载
+      - 精简非必要嵌套参数，保留枚举值
+scrollytelling:
+  - id: step_tax
+    stepTitle: 看清隐形的描述税
+    assertion: 工具定义不是免费的，每个多余字段都在消耗推理注意力与响应预算。
+    focusEntityIds: [q_context_tax, q_wrong_tool]
+  - id: step_lazy
+    stepTitle: 懒加载与精简参数
+    assertion: 先给轻目录，用到再加载完整说明书，把上下文留给真正的任务推理。
+    focusEntityIds: [mech_lazy_load, guard_lean_schema]

@@ -1,0 +1,69 @@
+version: "2.0"
+slug: 16-ai-coding-tools-workflows-2027
+articleArchetype: comparison
+thesis: 选 AI Coding 工具不要只看榜单跑分，而要先看你当前项目的权限约束、私有化需求与工作流衔接成本。
+boundaries:
+  premises:
+    - 正在为个人或研发团队挑选日常主力 AI 编程工具
+    - 关注真实工程交付而非一次性生成 Demo
+  stopsWorkingWhen:
+    - 仅做几行代码片段问答（任何主流聊天网页都能胜任，无需纠结工具栈）
+entities:
+  - id: constraint_private_deploy
+    type: constraint
+    label: 需内网私有部署或源码不出域
+    summary: 金融、政企或涉密业务要求代码不能上传公网云端模型。
+    epistemicStatus: fact
+    layer: 0
+  - id: constraint_low_budget
+    type: constraint
+    label: 个人低预算优先性价比
+    summary: 希望以较低月费覆盖日常主力开发与补全。
+    epistemicStatus: fact
+    layer: 0
+  - id: opt_ide_native
+    type: mechanism
+    label: IDE 原生流（Cursor）
+    summary: 上下文感知最强、改多文件顺手，适合全职日常主力开发，但依赖云端订阅。
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: opt_cli_agent
+    type: mechanism
+    label: 终端命令行 Agent
+    summary: 适合自动化脚本、跑测试修 Bug 与接入 CI 流水线，不绑定特定编辑器。
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: opt_local_open
+    type: mechanism
+    label: 开源插件 + 私有模型
+    summary: 可对接企业内网模型网关，满足代码不出域合规要求，但需自行维护模型底座。
+    epistemicStatus: verified_experience
+    layer: 0
+relations:
+  - from: opt_ide_native
+    to: constraint_private_deploy
+    predicate: opposes
+    label: 云端托管默认不满足内网不出域
+  - from: opt_cli_agent
+    to: constraint_low_budget
+    predicate: trades_off
+    label: 高频多轮调用 Token 消耗较高
+  - from: opt_local_open
+    to: constraint_private_deploy
+    predicate: supports
+    label: 原生支持自建内网端点
+scenarios:
+  - id: balanced_stack
+    title: IDE 主力 + CLI 自动化（推荐）
+    description: 日常交互用 IDE 原生工具提效，批量重构与测试回归交给命令行 Agent 跑门禁。
+    highlightEntityIds: [opt_ide_native, opt_cli_agent]
+    brokenEntityIds: []
+scrollytelling:
+  - id: step_criteria
+    stepTitle: 先卡死硬约束再看功能
+    assertion: 先看代码能不能出域、预算上限多少，直接淘汰不符合硬约束的选项。
+    focusEntityIds: [constraint_private_deploy, constraint_low_budget]
+  - id: step_combo
+    stepTitle: 组合使用优于押注单一工具
+    assertion: 编辑器负责局部精修，CLI Agent 负责跑测试与多步修改，两者互补最稳。
+    focusEntityIds: [opt_ide_native, opt_cli_agent, opt_local_open]

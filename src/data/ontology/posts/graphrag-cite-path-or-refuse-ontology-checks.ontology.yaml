@@ -1,0 +1,62 @@
+version: "2.0"
+slug: graphrag-cite-path-or-refuse-ontology-checks
+articleArchetype: frontier_research
+thesis: GraphRAG 问答必须坚持「有完整证据路径才作答，无路径即拒答（Cite-or-Refuse）」，并且本体裁判要先校准误报率再作为门禁。
+boundaries:
+  premises:
+    - 使用知识图谱检索回答多跳推理或高严谨度业务问题
+  stopsWorkingWhen:
+    - 开放式创意头脑风暴（不需要严格证据路径约束）
+entities:
+  - id: q_fake_bridge
+    type: question
+    label: 孤立实体凑出虚假推理
+    summary: 只凭检索摘要或孤立节点名强行脑补关系，回答看似流畅实则无中生有。
+    epistemicStatus: fact
+    layer: 0
+  - id: guard_cite_or_refuse
+    type: constraint
+    label: 有路径才作答门禁
+    summary: 任何关系断言必须回溯到已打开的原文段落或完整跳数路径，否则代码强制拒答。
+    epistemicStatus: verified_experience
+    canonicalConceptId: cite-or-refuse-graphrag
+    layer: 0
+  - id: mech_judge_calibration
+    type: mechanism
+    label: 本体裁判误报率校准
+    summary: 上线本体规则裁判前先在标注集上测算误报率，防止把正确回答误杀成拒答。
+    epistemicStatus: verified_experience
+    layer: 1
+relations:
+  - from: q_fake_bridge
+    to: guard_cite_or_refuse
+    predicate: causes
+    label: 倒逼路径硬校验
+  - from: mech_judge_calibration
+    to: guard_cite_or_refuse
+    predicate: supports
+    label: 避免过严误杀
+ablationControls:
+  - id: disable_cite_gate
+    label: 有路径才作答门禁
+    deltaLabel: 幻觉率上升
+    effectSummary: 关闭路径硬门禁后，模型会对缺跳数证据的问题强行作答，流畅度高但事实不可靠。
+  - id: disable_calibration
+    label: 裁判误报率校准
+    deltaLabel: 正常回答被误杀
+    effectSummary: 未经误报校准直接上强规则裁判，会把部分多跳正确推导误判为越界拒答。
+scenarios:
+  - id: calibrated_graphrag
+    title: 路径门禁 + 误报校准（推荐）
+    description: 有原文路径才回答，无路径诚实拒答，且裁判误报可控。
+    highlightEntityIds: [guard_cite_or_refuse, mech_judge_calibration]
+    brokenEntityIds: []
+scrollytelling:
+  - id: step_path
+    stepTitle: 无路径即拒答
+    assertion: 搜索摘要和孤立实体名不能替代原文证据，正确拒答与准确作答同等重要。
+    focusEntityIds: [q_fake_bridge, guard_cite_or_refuse]
+  - id: step_cal
+    stepTitle: 先测误报再当门禁
+    assertion: 任何自动化本体裁判在成为硬门禁前，都要先做误报率与召回率校准。
+    focusEntityIds: [mech_judge_calibration]

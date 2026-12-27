@@ -1,68 +1,23 @@
-import { useCallback, useRef, useState } from "react";
-import { useInView } from "react-intersection-observer";
-import type { KnowledgeOntology, OntologyScrollyStep } from "@/data/ontology/schema";
+import { useCallback, useState } from "react";
+import type {
+  KnowledgeOntology,
+  OntologyEntity,
+  OntologyScrollyStep,
+} from "@/data/ontology/schema";
 import CausalDagCanvas from "./CausalDagCanvas";
 import { useOntologyStore } from "./ontologyStore";
 
-interface ScrollyCardProps {
-  step: OntologyScrollyStep;
-  index: number;
-  isActive: boolean;
-  onScrollEnter: (step: OntologyScrollyStep) => void;
-  onSelect: (step: OntologyScrollyStep) => void;
-}
-
-function ScrollyAssertionCard({
-  step,
-  index,
-  isActive,
-  onScrollEnter,
-  onSelect,
-}: ScrollyCardProps) {
-  const { ref } = useInView({
-    threshold: 0.6,
-    rootMargin: "-20% 0px -35% 0px",
-    onChange: (inView) => {
-      if (inView) {
-        onScrollEnter(step);
-      }
-    },
-  });
-
-  return (
-    <div
-      ref={ref}
-      onClick={() => onSelect(step)}
-      onMouseEnter={() => onSelect(step)}
-      className={`cursor-pointer rounded-2xl border p-4 transition-all ${
-        isActive
-          ? "border-sky-500 bg-sky-50/70 shadow-sm"
-          : "border-slate-200 bg-white hover:border-slate-300"
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="font-mono text-[11px] font-semibold text-sky-700">
-          STEP {String(index + 1).padStart(2, "0")}
-        </span>
-        <span className="text-[11px] text-slate-400">
-          聚焦 {step.focusEntityIds.length} 个节点
-        </span>
-      </div>
-      <h4 className="text-sm font-bold text-slate-900 mb-1.5">{step.stepTitle}</h4>
-      <p className="text-xs text-slate-600 leading-relaxed">{step.assertion}</p>
-    </div>
-  );
-}
-
 interface ScrollytellingStageProps {
   ontology: KnowledgeOntology;
+  onAskNode?: (entity: OntologyEntity) => void;
 }
 
 /**
- * 滚动叙事联动舞台：左侧 35% 短断言卡片，右侧 65% Sticky 画布。移动端自动退化为纵向卡片流。
+ * 脉络导览舞台：上方紧凑横向步骤条 + 焦点解读条，下方 100% 全宽结构图，彻底避免窄栏挤压裁切。
  */
 export default function ScrollytellingStage({
   ontology,
+  onAskNode,
 }: ScrollytellingStageProps) {
   const setFocusedEntityIds = useOntologyStore((s) => s.setFocusedEntityIds);
   const setActiveScenarioId = useOntologyStore((s) => s.setActiveScenarioId);
@@ -71,58 +26,74 @@ export default function ScrollytellingStage({
   const [activeStepId, setActiveStepId] = useState<string>(
     ontology.scrollytelling[0]?.id ?? ""
   );
-  const activeStepIdRef = useRef<string>(activeStepId);
-  const lastSwitchTimeRef = useRef<number>(0);
 
   const applyStep = useCallback(
     (step: OntologyScrollyStep) => {
-      if (activeStepIdRef.current === step.id) return;
-      activeStepIdRef.current = step.id;
       setActiveStepId(step.id);
       setFocusedEntityIds(step.focusEntityIds);
       if (step.scenarioId) {
         setActiveScenarioId(step.scenarioId);
       }
-      setZoomLayer(step.lens === "evidence" ? 2 : 1);
+      setZoomLayer(step.lens === "evidence" ? 1 : 0);
     },
     [setFocusedEntityIds, setActiveScenarioId, setZoomLayer]
   );
 
-  const handleScrollEnter = useCallback(
-    (step: OntologyScrollyStep) => {
-      const now = Date.now();
-      // 防止首屏多张卡片同时进入视口时发生高频互抢
-      if (now - lastSwitchTimeRef.current < 150) return;
-      lastSwitchTimeRef.current = now;
-      applyStep(step);
-    },
-    [applyStep]
-  );
-
   if (ontology.scrollytelling.length === 0) {
-    return <CausalDagCanvas ontology={ontology} />;
+    return <CausalDagCanvas ontology={ontology} onAskNode={onAskNode} />;
   }
 
+  const activeStep =
+    ontology.scrollytelling.find((s) => s.id === activeStepId) ??
+    ontology.scrollytelling[0];
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* 左侧 35% (5/12) 短断言卡片列 */}
-      <div className="lg:col-span-5 space-y-4">
-        {ontology.scrollytelling.map((step, idx) => (
-          <ScrollyAssertionCard
-            key={step.id}
-            step={step}
-            index={idx}
-            isActive={activeStepId === step.id}
-            onScrollEnter={handleScrollEnter}
-            onSelect={applyStep}
-          />
-        ))}
+    <div className="space-y-3">
+      {/* 顶部紧凑步骤导航条（不再挤占右侧画布宽度） */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        {ontology.scrollytelling.map((step, idx) => {
+          const isActive = activeStep?.id === step.id;
+          return (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => applyStep(step)}
+              className={`text-left rounded-xl border px-3 py-2.5 transition-all cursor-pointer ${
+                isActive
+                  ? "border-sky-600 bg-sky-50 shadow-sm"
+                  : "border-slate-200 bg-white hover:border-slate-300"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1 text-[10px] font-mono font-semibold text-sky-700 mb-0.5">
+                <span>STEP {String(idx + 1).padStart(2, "0")}</span>
+                <span className="text-slate-400">
+                  {step.focusEntityIds.length} 节点
+                </span>
+              </div>
+              <div className="text-xs font-bold text-slate-900 line-clamp-1">
+                {step.stepTitle}
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* 右侧 65% (7/12) Sticky 联动画布（固定高度避免滚动重排抖动） */}
-      <div className="lg:col-span-7 lg:sticky lg:top-20">
-        <CausalDagCanvas ontology={ontology} heightClass="h-[520px]" />
-      </div>
+      {/* 当前步骤一句话白话解读 */}
+      {activeStep && (
+        <div className="rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-2.5 text-xs text-slate-800 leading-relaxed">
+          <span className="font-bold text-sky-900 mr-1.5">
+            {activeStep.stepTitle}：
+          </span>
+          <span>{activeStep.assertion}</span>
+        </div>
+      )}
+
+      {/* 100% 全宽结构图画布 */}
+      <CausalDagCanvas
+        ontology={ontology}
+        heightClass="h-[560px]"
+        onAskNode={onAskNode}
+      />
     </div>
   );
 }

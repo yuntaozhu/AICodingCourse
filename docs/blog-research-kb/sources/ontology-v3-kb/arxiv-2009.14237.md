@@ -1,0 +1,8 @@
+# Augmenting Scientific Papers with Just-in-Time, Position-Sensitive Definitions of Terms and Symbols
+- **arXiv ID**: `2009.14237`
+- **URL**: https://arxiv.org/abs/2009.14237
+- **PDF**: https://arxiv.org/pdf/2009.14237
+- **Published**: 2020-09-29T18:11:19Z
+- **Authors**: Andrew Head, Kyle Lo, Dongyeop Kang, Raymond Fok, Sam Skjonsberg, Daniel S. Weld, Marti A. Hearst
+## Abstract
+Despite the central importance of research papers to scientific progress, they can be difficult to read. Comprehension is often stymied when the information needed to understand a passage resides somewhere else: in another section, or in another paper. In this work, we envision how interfaces can bring definitions of technical terms and symbols to readers when and where they need them most. We introduce ScholarPhi, an augmented reading interface with four novel features: (1) tooltips that surface position-sensitive definitions from elsewhere in a paper, (2) a filter over the paper that "declutters" it to reveal how the term or symbol is used across the paper, (3) automatic equation diagrams that expose multiple definitions in parallel, and (4) an automatically generated glossary of important terms and symbols. A usability study showed that the tool helps researchers of all experience levels read papers. Furthermore, researchers were eager to have ScholarPhi's definitions available to support their everyday reading.

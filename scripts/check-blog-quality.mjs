@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 import { BLOG_CONCEPTS } from "../src/data/blogConcepts.ts";
 import { BLOG_POSTS } from "../src/data/blogPosts.ts";
 import { auditBlogSeoAndGeo, autoEnrichPostSeoAndGeo } from "../src/data/blogSeoAndImport.ts";
-import { lintOntologyGraph } from "../src/data/ontology/compiler.ts";
+import {
+  detectCrossPostOntologyConflicts,
+  lintOntologyGraph,
+} from "../src/data/ontology/compiler.ts";
 import { listOntologySlugsInNode, loadOntologyBySlugInNode } from "../src/data/ontology/nodeLoader.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -74,11 +77,13 @@ function main() {
     }
   }
 
-  // 检查本体模型（Phase 1 采用温和警告 WARN，不阻断构建）
+  // 检查本体模型（含跨文章权威概念冲突检测）
+  const loadedOntologies = [];
   for (const ontSlug of listOntologySlugsInNode()) {
     try {
       const ont = loadOntologyBySlugInNode(ontSlug);
       if (ont) {
+        loadedOntologies.push(ont);
         const issues = lintOntologyGraph(ont);
         for (const issue of issues) {
           console.warn(`[WARN:ontology] ${ontSlug} (${issue.code}): ${issue.message}`);
@@ -87,6 +92,9 @@ function main() {
     } catch (err) {
       errors.push(`[ONTOLOGY_SCHEMA] ${ontSlug}: ${err instanceof Error ? err.message : String(err)}`);
     }
+  }
+  for (const conflict of detectCrossPostOntologyConflicts(loadedOntologies)) {
+    console.warn(`[WARN:ontology-conflict] ${conflict.message}`);
   }
 
   // 运行中文风格脚本检查 0 ERROR

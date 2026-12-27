@@ -1,6 +1,14 @@
-version: "1.0"
+version: "2.0"
 slug: "ai-agent-memory-production-architecture"
+articleArchetype: "engineering"
 thesis: "对话历史不是工作记忆，长期记忆不是向量库，召回内容只是数据不是指令；生产级记忆系统必须分层存储、异步整合、严格隔离并对照实测。"
+boundaries:
+  premises:
+    - "适用于需要跨会话记住用户偏好、项目决策与历史经验的长期运行 Agent"
+    - "存在多用户或多租户隔离诉求"
+  stopsWorkingWhen:
+    - "一次性工具脚本或无状态单轮问答无需任何跨会话记忆，强行引入向量记忆只会增加误召回噪音"
+    - "未做租户和权限隔离时，严禁把公共向量库直接接入多客户环境"
 entities:
   - id: q_mem_chaos
     type: question
@@ -34,8 +42,8 @@ entities:
     layer: 1
   - id: p_ttl_days
     type: parameter
-    label: "情景记忆保留期 TTL=30天"
-    summary: "超过保留期且低重要度的记录自动归档或清理，防止历史噪音堆积。"
+    label: "情景记忆保留期 TTL"
+    summary: "决定普通交互情景在默认检索中保留多久，防止过时草稿长期干扰当前判断。"
     epistemicStatus: verified_experience
     layer: 1
     parameterSpec:
@@ -44,10 +52,32 @@ entities:
       step: 7
       defaultValue: 30
       unit: "天"
+      tiers:
+        - label: "7 天（高频清理）"
+          value: 7
+          worksFor: "日常闲聊或短期临时排查记录，避免历史噪音堆积"
+          cost: "长期背景丢失较快，跨月项目需要依赖显式语义记忆保留"
+          risk: "上周刚做过的架构讨论可能被提前过期淘汰"
+          action: "适合搭配高权威语义事实库一起使用"
+        - label: "30 天（推荐默认值）"
+          value: 30
+          isRecommended: true
+          worksFor: "覆盖常规迭代周期，最近一个月的上下文与决策都能稳定召回"
+          cost: "索引规模可控，异步整理任务压力适中"
+          risk: "较低。超过 30 天的低频情景移入归档，不再默认挤占窗口"
+          action: "作为默认情景保留期，重要结论由整合器升级为长期语义事实"
+        - label: "180 天（只增不删倾向）"
+          value: 180
+          worksFor: "长周期合规审计存档，但不宜全部参与默认语义检索"
+          cost: "无效旧记录持续膨胀，检索延迟和无关召回上升"
+          risk: "高危：半年前已作废的旧技术选型与新决策混在一起被召回"
+          action: "长期记录应移入冷归档，不要直接留在默认 Top-K 检索池"
   - id: ev_mem_ablation
     type: evidence
-    label: "记忆系统对照实测指标"
+    label: "记忆方案对照任务准确率"
     summary: "开启写入门禁与过期淘汰后，多轮任务准确性提升而额外 Token 开销受控。"
+    takeaway: "加上分层门禁与异步整合后，多轮任务准确率从 64% 提升到 87%。"
+    metricsSource: "课程 M8 记忆系统对照实验（无记忆 vs 全量历史 vs 分层门禁）"
     epistemicStatus: verified_experience
     layer: 2
     metrics:
@@ -93,17 +123,23 @@ relations:
     label: "控制遗忘节奏"
 scenarios:
   - id: mem_governed
-    title: "受控记忆：分层 + 异步整合 + 隔离"
+    title: "生产规范：分层 + 异步整合 + 隔离"
     description: "主循环仅组装当前工作窗口，后台异步去重取代旧事实，检索强绑定租户作用域。"
     highlightEntityIds: ["c_layer_sep", "m_async_consolidate", "c_data_not_prompt", "c_tenant_iso"]
     brokenEntityIds: []
     parameterOverrides:
       p_ttl_days: 30
   - id: mem_append_only
-    title: "反事实：只增不删全塞向量库"
+    title: "踩坑反例：只增不删全塞向量库"
     description: "新旧矛盾偏好同时召回，历史草稿长期占用上下文预算，导致跨租户泄漏与准确率下滑。"
     highlightEntityIds: ["q_mem_chaos"]
     brokenEntityIds: ["m_async_consolidate", "c_tenant_iso"]
+    guessPrompt: "如果把所有对话只增不删全塞进一个公共向量库，最先引发严重线上问题的是哪一层？"
+    expectedBrokenId: "m_async_consolidate"
+    contrastExplanation: "很多人觉得记忆越多越聪明，但只增不删会导致新旧矛盾事实同时被召回，模型无从判断哪个结论已作废，准确率反而暴跌。"
+    repairActions:
+      - "把事实抽取、去重与旧版本替代放到每轮结束后的异步队列"
+      - "在数据库查询层强制绑定 tenant_id 与 user_id 过滤条件"
     parameterOverrides:
       p_ttl_days: 180
 scrollytelling:

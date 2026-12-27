@@ -1,0 +1,73 @@
+version: "2.0"
+slug: build-ai-agents-like-google-20-steps
+articleArchetype: playbook
+thesis: 构建生产级多 Agent 团队不能一上来就堆角色，必须按「单 Agent 工具闭环 → 安全隔离 → 评测基线 → 多 Agent 编排」的顺序逐级递进。
+boundaries:
+  premises:
+    - 准备把原型 Agent 推向真实业务或团队协作场景
+  stopsWorkingWhen:
+    - 只写一次性脚本，不需要多轮自主决策或外部工具调用
+entities:
+  - id: step_single_loop
+    type: mechanism
+    label: 1. 跑通单 Agent 循环
+    summary: 先用最简工具集跑通「思考 → 调工具 → 观察结果 → 终止」，不急着套复杂框架。
+    epistemicStatus: fact
+    layer: 0
+  - id: step_guard_sandbox
+    type: constraint
+    label: 2. 加沙盒与权限门禁
+    summary: 危险操作必须经过人工审批或隔离沙盒，绝不直接暴露生产密钥。
+    epistemicStatus: fact
+    layer: 0
+  - id: step_eval_set
+    type: constraint
+    label: 3. 建固定评测题集
+    summary: 没有固定题集对照，就无法判断换模型或改提示词到底变好了还是变坏了。
+    epistemicStatus: verified_experience
+    layer: 0
+  - id: step_multi_agent
+    type: mechanism
+    label: 4. 再扩展多角色编排
+    summary: 前三步稳固后，再按职责拆分为协调者、执行者与核查者。
+    epistemicStatus: verified_experience
+    layer: 1
+relations:
+  - from: step_single_loop
+    to: step_guard_sandbox
+    predicate: depends_on
+    label: 先能跑再锁安全
+  - from: step_guard_sandbox
+    to: step_eval_set
+    predicate: depends_on
+    label: 安全后建评测基线
+  - from: step_eval_set
+    to: step_multi_agent
+    predicate: supports
+    label: 达标后再扩多角色
+scenarios:
+  - id: ordered_20
+    title: 按四阶顺序推进（推荐）
+    description: 单体可控、沙盒兜底、评测量化、最后才做多 Agent 协同。
+    highlightEntityIds: [step_single_loop, step_guard_sandbox, step_eval_set, step_multi_agent]
+    brokenEntityIds: []
+  - id: jump_multi
+    title: 跳过评测直接上多 Agent
+    description: 多个 Agent 互相传递未经核验的猜测，错误被级联放大且无法定位责任节点。
+    highlightEntityIds: [step_eval_set, step_multi_agent]
+    brokenEntityIds: [step_multi_agent]
+    guessPrompt: 如果跳过评测基线直接上多 Agent 团队，最先暴露什么问题？
+    expectedBrokenId: step_multi_agent
+    contrastExplanation: 缺少评测基线与边界校验时，多 Agent 只会把单 Agent 的错误放大数倍。
+    repairActions:
+      - 退回单 Agent 跑通 15 道核心验证题
+      - 为每个交接边界加上结构化 Schema 校验
+scrollytelling:
+  - id: step_foundation
+    stepTitle: 先立单兵与保命门禁
+    assertion: 单 Agent 都没跑稳时，增加角色数量只会放大混乱。
+    focusEntityIds: [step_single_loop, step_guard_sandbox]
+  - id: step_scale
+    stepTitle: 有评测才敢扩团队
+    assertion: 先建好固定题集和沙盒，再拆出多角色分工，每步收益都可量化。
+    focusEntityIds: [step_eval_set, step_multi_agent]

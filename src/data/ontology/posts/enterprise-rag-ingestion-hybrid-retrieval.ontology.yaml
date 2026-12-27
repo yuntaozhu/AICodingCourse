@@ -1,6 +1,14 @@
-version: "1.0"
+version: "2.0"
 slug: "enterprise-rag-ingestion-hybrid-retrieval"
+articleArchetype: "engineering"
 thesis: "企业级 RAG 的难点不在调通大模型，而在离线摄取的 SHA-256 增量同步与五类存储解耦，以及在线检索的 ACL 权限前置过滤与双路召回重排。"
+boundaries:
+  premises:
+    - "适用于文档持续增删改、且存在多部门权限隔离的企业知识库"
+    - "文档规模在千篇以上且包含大量工单号、API 名称等精确符号"
+  stopsWorkingWhen:
+    - "只有几十份静态公开文档且可全部塞进单次长上下文窗口时，直接全文缓存比维护五类存储更划算"
+    - "源系统本身没有清晰的文档级权限标签时，ACL 前置过滤无法凭空生效"
 entities:
   - id: q_rag_fail
     type: question
@@ -34,8 +42,8 @@ entities:
     layer: 1
   - id: p_rrf_k
     type: parameter
-    label: "RRF 平滑系数 k=60"
-    summary: "控制头部排名与长尾召回的权重衰减斜率。"
+    label: "RRF 平滑系数 k"
+    summary: "调节头部高分排名与长尾召回片段在融合排序时的权重倾斜。"
     epistemicStatus: verified_experience
     layer: 1
     parameterSpec:
@@ -43,10 +51,32 @@ entities:
       max: 100
       step: 10
       defaultValue: 60
+      tiers:
+        - label: "k = 10（偏重头部排名）"
+          value: 10
+          worksFor: "单路置信度极高、只想强保第一名结果的精确查询"
+          cost: "无额外计算开销，但容易压制另一路的长尾有效片段"
+          risk: "一旦某一路排名第一是噪音，后续重排很难把它拉回来"
+          action: "一般仅用于关键词命中极其确定的工单精确检索"
+        - label: "k = 60（行业默认推荐）"
+          value: 60
+          isRecommended: true
+          worksFor: "平滑融合 BM25 与语义向量排名，兼顾精确符号与同义问法"
+          cost: "零额外延迟，配合后续 Cross-Encoder 精排效果最稳"
+          risk: "较低。在绝大多数企业知识库场景下无需反复魔改"
+          action: "直接作为默认配置上线，先保证双路召回和权限预过滤正确"
+        - label: "k = 100（过度平滑）"
+          value: 100
+          worksFor: "希望让排名靠后的候选片段也有相近权重进入精排"
+          cost: "若 Top-K 窗口不够大，容易让低相关片段挤占高相关证据"
+          risk: "头部强匹配结果的优势被明显稀释"
+          action: "仅在加大精排候选集（如 Top-50）时配合测试"
   - id: ev_rag_recall
     type: evidence
-    label: "检索策略命中率对比"
+    label: "双路检索命中率对比"
     summary: "双路召回加精排在专业术语与长尾问题上明显高于纯向量检索。"
+    takeaway: "加上 BM25 双路融合与重排后，Top-5 命中率从 62% 提升至 91%。"
+    metricsSource: "课程 M12 混合检索对照实验数据集（纯语义 vs RRF + 重排）"
     epistemicStatus: verified_experience
     layer: 2
     metrics:
@@ -94,10 +124,16 @@ scenarios:
     parameterOverrides:
       p_rrf_k: 60
   - id: rag_naive_vector
-    title: "反事实：仅用纯向量库 + 后过滤"
+    title: "踩坑反例：仅用纯向量库 + 后过滤"
     description: "缺少 BM25 导致工单号与 API 名称漏召回，事后过滤权限导致可用上下文数量骤减甚至为空。"
     highlightEntityIds: ["q_rag_fail"]
     brokenEntityIds: ["c_acl_prefilter", "m_hybrid_rrf"]
+    guessPrompt: "如果先查全库 Top-10 再在应用层按权限踢掉无权文档，最先出问题的是哪一环？"
+    expectedBrokenId: "c_acl_prefilter"
+    contrastExplanation: "很多团队觉得事后过滤代码最简单，但一旦高分片段全是无权访问的文档，过滤后窗口可能只剩 0 条有效证据，直接导致回答空洞或编造。"
+    repairActions:
+      - "把 tenant_id 与 doc_acl 过滤条件直接下推到向量与 BM25 查询分支"
+      - "为每篇文档维护 SHA-256 哈希，删除文档时同步清理全部索引"
     parameterOverrides:
       p_rrf_k: 10
 scrollytelling:
