@@ -1,0 +1,54 @@
+version: "2.0"
+slug: "m11"
+scope: "module"
+pillarTag: "boundary"
+relatedModuleIds: ["m11", "m12", "m13-gov"]
+relatedCourseSlugs: ["ai-decision-making", "ai-research-decision"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "engineering"
+thesis: "并非所有步骤都该交给大模型自由发挥：能用确定性脚本算清楚的用代码，需要理解语义的才给 Agent，并在高风险动作前设置人工审批闸门。"
+boundaries:
+  premises:
+    - "准备从“人用 AI 写代码”跨入“设计自主运行的 Agent 产品或企业工作流”"
+  stopsWorkingWhen:
+    - "纯固定步骤的定时脚本（如每晚 12 点备份数据库），直接写传统代码更稳定且零成本"
+entities:
+  - id: "everything_agent"
+    type: "question"
+    label: "万物皆 Agent 滥用"
+    summary: "连加减乘除和固定状态流转都塞进大模型自由规划，慢且贵又易错。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "workflow_vs_agent"
+    type: "mechanism"
+    label: "确定性流程 vs 自主决策边界"
+    summary: "固定分支用代码写死，只在语义归纳与动态探索环节引入 Agent。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "hitl_gate"
+    type: "constraint"
+    label: "人工拍板闸门（HITL）"
+    summary: "发邮件、改库、付款等不可逆动作前强制暂停，给出清晰摘要由人确认。"
+    epistemicStatus: "fact"
+    layer: 2
+relations:
+  - from: "workflow_vs_agent"
+    to: "everything_agent"
+    predicate: "opposes"
+    label: "避免过度自主"
+  - from: "hitl_gate"
+    to: "workflow_vs_agent"
+    predicate: "constrains"
+    label: "守住不可逆底线"
+scenarios:
+  - id: "m11-auto-send-without-hitl"
+    title: "让客服 Agent 直接自动退款并群发补偿邮件，风险在哪？"
+    description: "识别缺乏 HITL 审批闸门时 Agent 误判引发的放大事故。"
+    highlightEntityIds: ["workflow_vs_agent", "hitl_gate"]
+    brokenEntityIds: ["hitl_gate"]
+    guessPrompt: "猜一猜：如果跳过人工确认，让 Agent 遇到用户投诉就直接自动执行大额退款，最容易出什么问题？"
+    expectedBrokenId: "hitl_gate"
+    contrastExplanation: "恶意提示词诱导或情绪化表达很容易让模型误判资格，10 分钟内就会把不可逆资金和错误邮件全部发出去。"
+    repairActions:
+      - "把金额校验与资格判定写进确定性规则"
+      - "超过阈值或涉及对外发送动作一律进入 HITL 待审批队列"

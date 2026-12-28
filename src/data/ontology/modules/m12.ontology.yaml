@@ -1,0 +1,56 @@
+version: "2.0"
+slug: "m12"
+scope: "module"
+pillarTag: "base"
+relatedModuleIds: ["m2", "m11", "m12", "m13-eng"]
+relatedCourseSlugs: ["runtime-kb-acl", "second-brain-os", "ai-research-decision"]
+relatedBlogSlugs: ["enterprise-knowledge-operating-system-governed-model", "graphrag-cite-path-or-refuse-ontology-checks"]
+articleArchetype: "engineering"
+thesis: "生产级知识库不能只靠向量相似度硬搜：检索前必须先做权限预过滤，过期文档必须硬淘汰，没有权威出处路径时必须学会拒答。"
+boundaries:
+  premises:
+    - "构建企业多租户知识库、合规问答或长期演进的个人外脑检索系统"
+  stopsWorkingWhen:
+    - "单人公开静态文档问答（无权限隔离、无版本过期冲突）无需重度权限预过滤"
+entities:
+  - id: "acl_leak"
+    type: "question"
+    label: "先搜再删导致越权泄密"
+    summary: "先做全库向量检索再靠提示词过滤权限，内部机密仍可能混进上下文。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "acl_prefilter"
+    type: "constraint"
+    label: "检索前权限预过滤"
+    summary: "在向量/全文查询条件里强制锁定租户、角色与生效状态。"
+    epistemicStatus: "fact"
+    layer: 1
+    canonicalConceptId: "acl-pre-filter"
+  - id: "cite_or_refuse"
+    type: "mechanism"
+    label: "有据作答 / 无据拒答"
+    summary: "回答必须绑定原文路径与版本号，找不到依据直接触发拒答。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    canonicalConceptId: "cite-or-refuse"
+relations:
+  - from: "acl_prefilter"
+    to: "acl_leak"
+    predicate: "opposes"
+    label: "物理隔离未授权文档"
+  - from: "cite_or_refuse"
+    to: "acl_prefilter"
+    predicate: "depends_on"
+    label: "基于合法切片溯源"
+scenarios:
+  - id: "m12-post-filter-leak"
+    title: "明明在提示词里写了“不要泄露高管薪酬”，为什么还是答出来了？"
+    description: "验证检索前 ACL 预过滤与过期文档淘汰的硬性必要性。"
+    highlightEntityIds: ["acl_leak", "acl_prefilter", "cite_or_refuse"]
+    brokenEntityIds: ["acl_leak"]
+    guessPrompt: "猜一猜：如果先从全库搜出最相似的 5 段话，再靠提示词让大模型“自己注意保密”，会发生什么？"
+    expectedBrokenId: "acl_leak"
+    contrastExplanation: "机密段落已经进入了模型上下文窗口，通过简单绕过问法就能诱导模型把数字原样复述出来。"
+    repairActions:
+      - "在数据库查询层强制执行租户与角色预过滤，过滤掉 status !== active 的旧版文档"
+      - "缺失可回查出处路径时强制拒答"

@@ -1,0 +1,90 @@
+version: "2.0"
+slug: "visual-video-aesthetics"
+scope: "course"
+pillarTag: "law"
+relatedModuleIds: ["m3", "m5", "m10"]
+relatedCourseSlugs: ["vibe-coding-delivery", "enterprise-seo-aeo-geo"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "engineering"
+thesis: "用结构化分镜脚本、离散设计参数与音画时长自动校验取代“抽卡出片”，让一个人也能稳定产出电影级科普视频与高质感界面。"
+boundaries:
+  premises:
+    - "需要可重复修改、音画精准对齐与品牌风格一致的视频或界面工程"
+  stopsWorkingWhen:
+    - "只需要一张一次性概念草图时，直接文生图即可"
+entities:
+  - id: "gacha_drift"
+    type: "question"
+    label: "抽卡漂移与音画错位"
+    summary: "文生视频改一个字整段重抽，剪辑后字幕和配音慢了 1.5 秒。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "code_timeline"
+    type: "mechanism"
+    label: "代码驱动分镜与离散参数"
+    summary: "用 JSON 分镜控制镜头时长、色板与字阶，改文案一键重渲染。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "av_sync_gate"
+    type: "constraint"
+    label: "音画时长校验门禁"
+    summary: "合成前自动比对配音长度与画面帧数，超出阈值立即阻断。"
+    epistemicStatus: "fact"
+    layer: 2
+  - id: "av_drift_tolerance_ms"
+    type: "parameter"
+    label: "音画允许漂移阈值"
+    summary: "控制单段配音与对应画面帧数之间的最大时间差。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 50
+      max: 500
+      step: 50
+      defaultValue: 150
+      unit: "ms"
+      tiers:
+        - label: "口播级严锁（50–100 ms）"
+          value: 100
+          worksFor: "真人对口型、快节奏卡点短片"
+          cost: "需按音频长度逐段重算帧数"
+          risk: "观众几乎察觉不到任何不同步"
+          action: "每次改文案自动重跑时间轴编译"
+        - label: "课程解说标准（150–200 ms，推荐）"
+          value: 150
+          worksFor: "产品演示、教程分镜与图文混剪"
+          cost: "保留自然呼吸停顿"
+          risk: "字幕与画面切换顺畅自然"
+          action: "超出阈值自动触发警告并重排过渡帧"
+          isRecommended: true
+        - label: "宽松容忍（350–500 ms）"
+          value: 400
+          worksFor: "仅适合纯背景音乐氛围片"
+          cost: "几乎不阻断"
+          risk: "长视频后半段会累计超过 1 秒错位"
+          action: "禁止用于带解说词的教学成片"
+relations:
+  - from: "code_timeline"
+    to: "gacha_drift"
+    predicate: "opposes"
+    label: "确定性可控渲染"
+  - from: "av_sync_gate"
+    to: "code_timeline"
+    predicate: "constrains"
+    label: "防 1.5 秒漂移"
+  - from: "av_drift_tolerance_ms"
+    to: "av_sync_gate"
+    predicate: "supports"
+    label: "量化时间轴门禁线"
+scenarios:
+  - id: "course-video-1500ms-drift"
+    title: "改了一句配音台词，整条视频后面全部音画不同步？"
+    description: "用代码时间轴与时长校验门禁根治手动剪辑的连锁错位。"
+    highlightEntityIds: ["gacha_drift", "av_sync_gate"]
+    brokenEntityIds: ["av_sync_gate"]
+    guessPrompt: "猜一猜：如果改长了一句配音但画面时长还是写死的，最终成片会出现什么问题？"
+    expectedBrokenId: "av_sync_gate"
+    contrastExplanation: "配音会溢出到下一段画面里，或者和后续字幕彻底错开。"
+    repairActions:
+      - "以真实音频时长动态驱动分镜帧数"
+      - "合成后运行 ffprobe 自动校验音视频流时长差"

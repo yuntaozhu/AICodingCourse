@@ -133,9 +133,18 @@ export const OntologyScrollyStepSchema = z.object({
   lens: z.enum(["dag", "evidence", "diff"]).default("dag"),
 });
 
+export const OntologyScopeSchema = z.enum(["blog", "module", "course"]);
+
+export const OntologyPillarTagSchema = z.enum(["law", "boundary", "base", "synthesis"]);
+
 export const KnowledgeOntologySchema = z.object({
   version: z.string().default("2.0"),
   slug: z.string().min(1),
+  scope: OntologyScopeSchema.default("blog"),
+  pillarTag: OntologyPillarTagSchema.optional(),
+  relatedModuleIds: z.array(z.string()).optional(),
+  relatedCourseSlugs: z.array(z.string()).optional(),
+  relatedBlogSlugs: z.array(z.string()).optional(),
   articleArchetype: ArticleArchetypeSchema.default("engineering"),
   thesis: z.string().min(1),
   boundaries: OntologyBoundariesSchema.optional(),
@@ -147,6 +156,9 @@ export const KnowledgeOntologySchema = z.object({
   tensionPairs: z.array(OntologyTensionPairSchema).optional(),
   ablationControls: z.array(OntologyAblationControlSchema).optional(),
 });
+
+export type OntologyScope = z.infer<typeof OntologyScopeSchema>;
+export type OntologyPillarTag = z.infer<typeof OntologyPillarTagSchema>;
 
 export type ArticleArchetype = z.infer<typeof ArticleArchetypeSchema>;
 export type OntologyEntityType = z.infer<typeof OntologyEntityTypeSchema>;

@@ -1,0 +1,54 @@
+version: "2.0"
+slug: "m9"
+scope: "module"
+pillarTag: "boundary"
+relatedModuleIds: ["m1", "m3", "m9"]
+relatedCourseSlugs: ["vibe-coding-delivery", "second-brain-os"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "playbook"
+thesis: "非技术造物者不需要背诵底层语法，但必须有一张“全栈白盒地图”：分清页面、接口、数据库与登录各自管什么，出事才知道找谁。"
+boundaries:
+  premises:
+    - "零基础或产品/设计背景学习者准备独立搭建带数据的全栈应用"
+  stopsWorkingWhen:
+    - "纯本地静态文档或无后端服务的单页工具"
+entities:
+  - id: "blackbox_panic"
+    type: "question"
+    label: "黑盒报错恐慌"
+    summary: "看不懂报错属于前端、接口还是数据库，只能盲目把整个页面重写。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "whitebox_map"
+    type: "mechanism"
+    label: "全栈职责白盒地图"
+    summary: "明确界面层、接口层、数据库层与鉴权服务的清晰分工。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "targeted_debug"
+    type: "constraint"
+    label: "分层定向排障"
+    summary: "先看浏览器控制台或服务端日志状态码，再精准指向对应层修复。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+relations:
+  - from: "whitebox_map"
+    to: "blackbox_panic"
+    predicate: "opposes"
+    label: "破除黑盒盲写"
+  - from: "targeted_debug"
+    to: "whitebox_map"
+    predicate: "depends_on"
+    label: "按层定位问题"
+scenarios:
+  - id: "m9-401-vs-ui-bug"
+    title: "点击提交没反应，为什么重画 5 遍按钮样式还是没用？"
+    description: "用白盒地图一秒区分前端样式问题与后端 401/500 接口报错。"
+    highlightEntityIds: ["blackbox_panic", "whitebox_map", "targeted_debug"]
+    brokenEntityIds: ["blackbox_panic"]
+    guessPrompt: "猜一猜：点保存按钮没反应时，最常见却最容易被非技术同学忽视的真正原因是什么？"
+    expectedBrokenId: "blackbox_panic"
+    contrastExplanation: "很多时候按钮本身没错，而是后端返回了 401 未登录或 400 参数校验失败，前端没把错误提示展示出来。"
+    repairActions:
+      - "先看网络请求状态码（400/401/500），再定位具体是界面还是接口"
+      - "要求所有表单同时实现 Loading、Empty 与 Error 三态提示"

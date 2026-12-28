@@ -1,0 +1,92 @@
+version: "2.0"
+slug: "second-brain-os"
+scope: "course"
+pillarTag: "base"
+relatedModuleIds: ["m1", "m2", "m4", "m12"]
+relatedCourseSlugs: ["runtime-kb-acl", "ai-research-decision"]
+relatedBlogSlugs: ["second-brain-markdown-git-china-course", "enterprise-knowledge-operating-system-governed-model"]
+articleArchetype: "playbook"
+thesis: "把个人经验写进纯文本 Markdown 与 Git 仓库，用分层索引与去噪规则喂给 AI，才能让外脑在模型换代时持续复利。"
+boundaries:
+  premises:
+    - "希望把工作经验、论文笔记与写作偏好长期保存在本地电脑"
+  stopsWorkingWhen:
+    - "只做一次性的临时问答且不需要跨天积累"
+entities:
+  - id: "chat_reset"
+    type: "question"
+    label: "聊天窗口关掉归零"
+    summary: "提示词散落在网页历史里，换模型或换任务全部重新解释。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "markdown_vault"
+    type: "mechanism"
+    label: "纯文本主权知识库"
+    summary: "用本地 Markdown 文件夹 + Git 版本留痕构建可迁移记忆。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+    canonicalConceptId: "context-engineering"
+  - id: "write_gate"
+    type: "constraint"
+    label: "入库证伪门禁"
+    summary: "未经核验与无出处的 AI 总结禁止直接写入长期核心库。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    canonicalConceptId: "cite-or-refuse"
+  - id: "saliency_threshold"
+    type: "parameter"
+    label: "入库显著性门槛"
+    summary: "只有经过实操验证且高于门槛分的笔记才准进入长期核心库。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 3
+      max: 10
+      step: 1
+      defaultValue: 7
+      unit: "分"
+      tiers:
+        - label: "宽松收录（3–5 分）"
+          value: 4
+          worksFor: "原始灵感收集箱（raw/），不用于直接喂给生产 Agent"
+          cost: "存储膨胀快"
+          risk: "大量低信噪比草稿会稀释检索精度"
+          action: "只放 raw/ 暂存区，每周清理归档"
+        - label: "严格蒸馏（7–8 分，推荐）"
+          value: 7
+          worksFor: "个人长期外脑核心库（wiki/）"
+          cost: "需附带出处与失效边界"
+          risk: "检索信噪比高，跨模型迁移稳定"
+          action: "通过 kb-lint 体检后准予写入"
+          isRecommended: true
+        - label: "极窄金标准（9–10 分）"
+          value: 9
+          worksFor: "生产级红线与核心决策原则"
+          cost: "人工复核成本较高"
+          risk: "容易漏掉早期但有价值的探索结论"
+          action: "仅用于不可违背的系统宪法"
+relations:
+  - from: "markdown_vault"
+    to: "chat_reset"
+    predicate: "opposes"
+    label: "跨模型继承记忆"
+  - from: "write_gate"
+    to: "markdown_vault"
+    predicate: "constrains"
+    label: "防脏数据污染"
+  - from: "saliency_threshold"
+    to: "write_gate"
+    predicate: "supports"
+    label: "量化入库筛选标准"
+scenarios:
+  - id: "course-sb-sass-lock"
+    title: "把笔记全存进封闭云端笔记软件，搬家时发生了什么？"
+    description: "对比封闭数据库与本地 Markdown 仓库的迁移成本。"
+    highlightEntityIds: ["chat_reset", "markdown_vault"]
+    brokenEntityIds: ["chat_reset"]
+    guessPrompt: "猜一猜：把外脑建在封闭云端软件里，导出给本地 AI 读取时最常遇到什么问题？"
+    expectedBrokenId: "chat_reset"
+    contrastExplanation: "专有格式与丢失的双向链接会导致结构断裂，AI 难以按索引快速定位核心规则。"
+    repairActions:
+      - "用纯 Markdown + 相对路径双链作为单一数据源"
+      - "用 Git 记录每次知识库结构演进"

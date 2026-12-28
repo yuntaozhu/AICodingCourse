@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
 import type { MobiusActiveSide } from "./ThreeMobiusCanvas";
 
@@ -191,9 +191,26 @@ export default function SecondBrainHoneycomb({
   highlightedHubs,
 }: SecondBrainHoneycombProps) {
   const [activeId, setActiveId] = useState<SecondBrainCategoryId>("core");
+  const [lockedId, setLockedId] = useState<SecondBrainCategoryId | null>(null);
+  const [desktopWebglEnabled, setDesktopWebglEnabled] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    return !reduced && window.innerWidth >= 768;
+  });
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const update = () => {
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      setDesktopWebglEnabled(!reduced && window.innerWidth >= 768);
+    };
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  const displayedId = lockedId ?? activeId;
   const activeCategory =
-    SECOND_BRAIN_CATEGORIES.find((c) => c.id === activeId) ||
+    SECOND_BRAIN_CATEGORIES.find((c) => c.id === displayedId) ||
     SECOND_BRAIN_CATEGORIES[0];
   const activePalette = HEX_PALETTE[activeCategory.accent];
   const activeCourses = CATALOG_COURSES.filter(
@@ -286,14 +303,26 @@ export default function SecondBrainHoneycomb({
               />
             </svg>
 
-            {/* Layer 2 (z-10): Real-time Figure-8 3D Three.js Particle Möbius Strip */}
+            {/* Layer 2 (z-10): Real-time Figure-8 3D Three.js Particle Möbius Strip (desktop only; SVG fallback on mobile/reduced-motion) */}
             <div className="pointer-events-none absolute inset-0 z-10">
-              <Suspense fallback={null}>
-                <ThreeMobiusCanvas
-                  accentHex={activePalette.lineStroke}
-                  activeSide={activeSide}
-                />
-              </Suspense>
+              {desktopWebglEnabled ? (
+                <Suspense fallback={null}>
+                  <ThreeMobiusCanvas
+                    accentHex={activePalette.lineStroke}
+                    activeSide={activeSide}
+                  />
+                </Suspense>
+              ) : (
+                <svg viewBox="0 0 600 466" className="h-full w-full opacity-55" aria-hidden="true">
+                  <path
+                    d="M 300 233 C 210 110, 95 145, 95 233 C 95 321, 210 356, 300 233 C 390 110, 505 145, 505 233 C 505 321, 390 356, 300 233 Z"
+                    fill="none"
+                    stroke={activePalette.lineStroke}
+                    strokeWidth="2.5"
+                    strokeDasharray="6 6"
+                  />
+                </svg>
+              )}
             </div>
 
             {/* Center Hub Hexagon: Coding Everything */}
@@ -354,8 +383,11 @@ export default function SecondBrainHoneycomb({
                   category={cat}
                   courseCount={count}
                   isActive={isHighlighted}
-                  onHover={() => setActiveId(cat.id)}
+                  onHover={() => {
+                    if (!lockedId) setActiveId(cat.id);
+                  }}
                   onSelect={() => {
+                    setLockedId(cat.id);
                     setActiveId(cat.id);
                     onSelectCategoryScroll(cat.id);
                   }}
@@ -376,50 +408,28 @@ export default function SecondBrainHoneycomb({
                   {activeCategory.code} · {activeCategory.name}（
                   {activeCategory.englishName}）
                 </span>
-                <span className="font-mono text-xs tabular-nums text-white/50">
-                  {activeCourses.length} 门专题课
-                </span>
-              </div>
-
-              {(activeCategory.upstream || activeCategory.downstream || activeCategory.loopRole) ? (
-                <div className="mt-3 space-y-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11px] leading-relaxed text-white/70">
-                  {activeCategory.upstream ? (
-                    <div>
-                      <strong className="text-white">上游输入：</strong>
-                      {activeCategory.upstream}
-                    </div>
+                <div className="flex items-center gap-2">
+                  {lockedId ? (
+                    <button
+                      type="button"
+                      onClick={() => setLockedId(null)}
+                      className="text-[11px] text-sky-300 hover:underline cursor-pointer"
+                    >
+                      恢复悬停切换
+                    </button>
                   ) : null}
-                  {activeCategory.downstream ? (
-                    <div>
-                      <strong className="text-white">下游输出：</strong>
-                      {activeCategory.downstream}
-                    </div>
-                  ) : null}
-                  {activeCategory.loopRole ? (
-                    <div className="text-[#bef264]">
-                      <strong>微循环职责：</strong>
-                      {activeCategory.loopRole}
-                    </div>
-                  ) : null}
+                  <span className="font-mono text-xs tabular-nums text-white/50">
+                    {activeCourses.length} 门专题课
+                  </span>
                 </div>
-              ) : null}
+              </div>
 
               <h2 className="mt-4 text-xl font-bold text-white">
                 {activeCategory.organRole}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/70">
+              <p className="mt-2 text-sm leading-relaxed text-white/75">
                 {activeCategory.coreQuestion}
               </p>
-
-              {activeCategory.theoryAnchor ? (
-                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-xs leading-relaxed text-white/75">
-                  <span className="inline-flex items-center gap-1 font-semibold text-sky-300">
-                    <Sparkles className="h-3 w-3" />
-                    <span>方法锚点：</span>
-                  </span>
-                  {activeCategory.theoryAnchor}
-                </div>
-              ) : null}
 
               <div className="mt-5 border-t border-white/10 pt-4">
                 <div className="text-xs font-semibold text-white/50">
@@ -447,6 +457,40 @@ export default function SecondBrainHoneycomb({
                   ))}
                 </ul>
               </div>
+
+              {(activeCategory.upstream || activeCategory.downstream || activeCategory.loopRole || activeCategory.theoryAnchor) ? (
+                <details className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-[11px] leading-relaxed text-white/70">
+                  <summary className="cursor-pointer font-semibold text-white/80 hover:text-white">
+                    展开查看中枢输入输出与协同机理
+                  </summary>
+                  <div className="mt-2.5 space-y-1.5 border-t border-white/10 pt-2">
+                    {activeCategory.upstream ? (
+                      <div>
+                        <strong className="text-white">上游输入：</strong>
+                        {activeCategory.upstream}
+                      </div>
+                    ) : null}
+                    {activeCategory.downstream ? (
+                      <div>
+                        <strong className="text-white">下游输出：</strong>
+                        {activeCategory.downstream}
+                      </div>
+                    ) : null}
+                    {activeCategory.loopRole ? (
+                      <div className="text-[#bef264]">
+                        <strong>协同职责：</strong>
+                        {activeCategory.loopRole}
+                      </div>
+                    ) : null}
+                    {activeCategory.theoryAnchor ? (
+                      <div className="text-sky-200">
+                        <strong>方法依据：</strong>
+                        {activeCategory.theoryAnchor}
+                      </div>
+                    ) : null}
+                  </div>
+                </details>
+              ) : null}
             </div>
 
             <button

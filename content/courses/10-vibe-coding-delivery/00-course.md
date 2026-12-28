@@ -1,6 +1,6 @@
 ---
 slug: "vibe-coding-delivery"
-order: 10
+order: 9
 categoryId: "hands"
 title: "Vibe Coding 实战交付：从文科零代码审稿台到多人团队并发协作"
 tagline: "文科生用定稿隔离管住改稿越权，研发团队用分支沙盒与交接契约安全并行。"

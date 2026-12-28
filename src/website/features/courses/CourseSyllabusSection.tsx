@@ -123,7 +123,7 @@ export default function CourseSyllabusSection({
                       {mod.acceptance}
                     </span>
                   </div>
-                  {mod.detailMarkdown ? (
+                  {mod.detailMarkdown && !mod.detailMarkdown.includes("**必抓故障**") ? (
                     <div className="border-t border-slate-200/80 pt-2 text-xs leading-relaxed text-slate-600 [&_code]:rounded [&_code]:bg-slate-200/70 [&_code]:px-1 [&_h3]:mb-1 [&_h3]:font-semibold [&_h3]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-4">
                       <ReactMarkdown urlTransform={safeMarkdownUrlTransform}>
                         {mod.detailMarkdown}

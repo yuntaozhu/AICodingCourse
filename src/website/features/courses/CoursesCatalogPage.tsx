@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo } from "react";
-import { ArrowRight, BookOpen, CreditCard, Gift, Sparkles, Terminal, Video } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight, BookOpen, CreditCard, Gift, Network, Sparkles, Terminal, Video } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
 import { captureReferralAttributionFromUrl } from "@/lib/referralAttribution";
@@ -17,6 +17,7 @@ import CoursesCatalogExtras from "@/website/features/courses/CoursesCatalogExtra
 import CoursesFilterBar from "@/website/features/courses/CoursesFilterBar";
 import HomePricingSection from "@/website/features/home/HomePricingSection";
 import SecondBrainHoneycomb from "@/website/shared/visuals/SecondBrainHoneycomb";
+import GlobalCourseOntologyView from "@/components/ontology/GlobalCourseOntologyView";
 import { useCatalogFilter } from "@/website/shared/hooks/useCatalogFilter";
 import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
 
@@ -37,6 +38,7 @@ export default function CoursesCatalogPage() {
   const {
     navigatePage: onNavigatePage,
     openCourseDetail: onOpenCourseDetail,
+    openBlogPost: onOpenBlogPost,
     enterWorkspace,
     openBilling: onOpenBilling,
     openInquiry: onOpenInquiry,
@@ -46,6 +48,9 @@ export default function CoursesCatalogPage() {
   const { session } = useAuth();
   const hasPaidAccess = Boolean(session?.hasPaidAccess);
   const metrics = getPublicCourseMetrics();
+  const [heroViewMode, setHeroViewMode] = useState<"honeycomb" | "ontology">(
+    "honeycomb",
+  );
 
   useEffect(() => {
     captureReferralAttributionFromUrl();
@@ -151,21 +156,21 @@ export default function CoursesCatalogPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAF9F6] text-slate-900 overflow-x-clip">
       {/* Hero + Honeycomb Second Brain Topology (Phase 1 同源黑曜石视觉) */}
       <section className="border-b border-white/10 bg-[#050507] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 font-mono text-xs font-medium text-[#bef264]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#ff6b00]" />
-                <span>CODING EVERYTHING × 6 FUNCTIONAL ZONES × 12 COURSES</span>
+                <span>CODING EVERYTHING · 1 套通用底座 × 6 大中枢 12 门专题课</span>
               </div>
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                用 Coding Everything，搭建你的第二外脑与课程体系
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                用 Coding Everything，重塑你的第二外脑
               </h1>
-              <p className="mt-3 text-base leading-relaxed text-white/70">
-                采用「腾讯会议直播带练 + 站内活体沙盒 + 老师审校 + Karpathy 三层外脑」交付模式，所有核心实战均由你在本地 AI 工具中亲手完成。
+              <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-white/75">
+                先在《AI Coding 通用底座课》学会给算力立规矩、控边界、做验真，再进入六大能力中枢，在自己电脑上造出真正好用的私人与企业软件。
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
@@ -213,12 +218,53 @@ export default function CoursesCatalogPage() {
             </div>
           </div>
 
-          {/* Interactive CSS + SVG Honeycomb Brain */}
-          <SecondBrainHoneycomb
-            onSelectCategoryScroll={scrollToOrgan}
-            onOpenCourseDetail={onOpenCourseDetail}
-            onEnterBaseWorkspace={() => onEnterWorkspace("m1")}
-          />
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setHeroViewMode("honeycomb")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  heroViewMode === "honeycomb"
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                蜂窝大脑视图
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroViewMode("ontology")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  heroViewMode === "ontology"
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Network className="h-3.5 w-3.5" />
+                全局本体图谱
+              </button>
+            </div>
+            <span className="text-xs text-slate-500">
+              {heroViewMode === "honeycomb"
+                ? "按六大功能中枢查看课程联动"
+                : "按跨模块知识实体与因果关系检索全站课程"}
+            </span>
+          </div>
+
+          {heroViewMode === "honeycomb" ? (
+            <SecondBrainHoneycomb
+              onSelectCategoryScroll={scrollToOrgan}
+              onOpenCourseDetail={onOpenCourseDetail}
+              onEnterBaseWorkspace={() => onEnterWorkspace("m1")}
+            />
+          ) : (
+            <GlobalCourseOntologyView
+              onOpenModule={(moduleId) => onEnterWorkspace(moduleId)}
+              onOpenCourse={(courseSlug) => onOpenCourseDetail(courseSlug)}
+              onOpenBlog={(blogSlug) => onOpenBlogPost(blogSlug)}
+            />
+          )}
         </div>
       </section>
 
@@ -295,65 +341,8 @@ export default function CoursesCatalogPage() {
           })
         )}
 
-        {/* 课程交付独特性与会员权益说明 */}
-        <section className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-5">
-            <div className="space-y-1.5 max-w-3xl">
-              <div className="text-xs font-mono font-semibold text-sky-700">
-                DELIVERY &amp; MEMBERSHIP · 直播交付与无套路权益
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-                腾讯会议直播带练 × 一次性年付（无自动续费）
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                每期核心模块通过腾讯会议直播完成「先猜后验」实战带练，配合站内交互沙盒、作业审校与 Karpathy 三层个人外脑导出。
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenBilling}
-              className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-800 cursor-pointer shrink-0"
-            >
-              <span>查看解锁方案与权益</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="grid sm:grid-cols-3 gap-4 text-xs">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
-              <div className="flex items-center gap-2 font-semibold text-slate-900">
-                <Video className="w-4 h-4 text-sky-700" />
-                <span>腾讯会议直播带练</span>
-              </div>
-              <p className="text-slate-600 leading-relaxed">
-                不只发录播视频，定期在腾讯会议直接剖析报错现场、演示 Spec 边界与验收门禁。
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
-              <div className="flex items-center gap-2 font-semibold text-slate-900">
-                <CreditCard className="w-4 h-4 text-emerald-700" />
-                <span>支付宝 / 微信一次性年付</span>
-              </div>
-              <p className="text-slate-600 leading-relaxed">
-                明确标注一次性买断周期，绝不绑定静默自动续费，支持前 100 名创始会员编号 VIP 卡记录。
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
-              <div className="flex items-center gap-2 font-semibold text-slate-900">
-                <Gift className="w-4 h-4 text-violet-700" />
-                <span>好友赠课与渠道归因</span>
-              </div>
-              <p className="text-slate-600 leading-relaxed">
-                支持通过专属兑换码为团队同事或朋友赠课；所有合作渠道参数自动随报名记录透传核对。
-              </p>
-            </div>
-          </div>
-        </section>
-
         {/* 承接从首页迁出的定价梯度与三类人群起步路径 */}
-        <section id="courses-pricing" className="mt-10 scroll-mt-20 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <section id="courses-pricing" className="mt-12 scroll-mt-20 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <HomePricingSection
             moduleCount={metrics.moduleCount}
             hasPaidAccess={hasPaidAccess}

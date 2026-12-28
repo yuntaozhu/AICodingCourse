@@ -1,0 +1,638 @@
+{
+  "version": "2.0",
+  "generatedAt": "2026-12-28T05:20:38.289Z",
+  "nodes": [
+    {
+      "scope": "modules",
+      "slug": "m1",
+      "pillarTag": "law",
+      "thesis": "网页聊天框只能做一次性问答或单页预览；把想法变成驻留本机、连着真实数据库、改十次也不崩的真软件，必须靠 Antigravity 本地读写与自动测试自愈。",
+      "canonicalConceptIds": [
+        "local-first-workspace",
+        "harness-engineering"
+      ],
+      "relatedModuleIds": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "relatedCourseSlugs": [
+        "second-brain-os",
+        "ai-decision-making"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "只需要一次性头脑风暴或 100 行以内单页 HTML 临时展示时，直接用网页聊天框更快"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m10",
+      "pillarTag": "synthesis",
+      "thesis": "告别千篇一律的“AI 蓝紫渐变模板味”，靠的不是玄学形容词，而是用参考站拆解、离散设计参数与三态完整性来约束视觉输出。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m3",
+        "m9",
+        "m10"
+      ],
+      "relatedCourseSlugs": [
+        "visual-video-aesthetics",
+        "vibe-coding-delivery"
+      ],
+      "relatedBlogSlugs": [
+        "second-brain-markdown-git-china-course"
+      ],
+      "stopsWorkingWhen": [
+        "仅用于个人终端跑批处理的无界面脚本"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m11",
+      "pillarTag": "boundary",
+      "thesis": "并非所有步骤都该交给大模型自由发挥：能用确定性脚本算清楚的用代码，需要理解语义的才给 Agent，并在高风险动作前设置人工审批闸门。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m11",
+        "m12",
+        "m13-gov"
+      ],
+      "relatedCourseSlugs": [
+        "ai-decision-making",
+        "ai-research-decision"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "纯固定步骤的定时脚本（如每晚 12 点备份数据库），直接写传统代码更稳定且零成本"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m12",
+      "pillarTag": "base",
+      "thesis": "生产级知识库不能只靠向量相似度硬搜：检索前必须先做权限预过滤，过期文档必须硬淘汰，没有权威出处路径时必须学会拒答。",
+      "canonicalConceptIds": [
+        "acl-pre-filter",
+        "cite-or-refuse"
+      ],
+      "relatedModuleIds": [
+        "m2",
+        "m11",
+        "m12",
+        "m13-eng"
+      ],
+      "relatedCourseSlugs": [
+        "runtime-kb-acl",
+        "second-brain-os",
+        "ai-research-decision"
+      ],
+      "relatedBlogSlugs": [
+        "enterprise-knowledge-operating-system-governed-model",
+        "graphrag-cite-path-or-refuse-ontology-checks"
+      ],
+      "stopsWorkingWhen": [
+        "单人公开静态文档问答（无权限隔离、无版本过期冲突）无需重度权限预过滤"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m13-eng",
+      "pillarTag": "synthesis",
+      "thesis": "生产级毕业作品必须同时交出「可运行的软件工程 + 权限与出处隔离的记忆库 + 可重复命令行双层评测（Eval）」，缺一不可。",
+      "canonicalConceptIds": [
+        "harness-engineering"
+      ],
+      "relatedModuleIds": [
+        "m5",
+        "m8",
+        "m12",
+        "m13-eng"
+      ],
+      "relatedCourseSlugs": [
+        "runtime-kb-acl",
+        "enterprise-seo-aeo-geo",
+        "alphaos-quant-architect"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build",
+        "enterprise-knowledge-operating-system-governed-model"
+      ],
+      "stopsWorkingWhen": [
+        "仅做内部概念演示而无需承载真实用户与数据的原型阶段"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m13-gov",
+      "pillarTag": "boundary",
+      "thesis": "非技术负责人与产品经理不手写生产后端，也能用“数据规格 + 提示词契约 + 人工审批清单”完成高质量 AI 产品交接与治理验收。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m1",
+        "m3",
+        "m11",
+        "m13-gov"
+      ],
+      "relatedCourseSlugs": [
+        "vibe-coding-delivery",
+        "ai-decision-making"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "不可把站内预制轨迹模拟演练当成对真实生产系统的全量压力测试"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m2",
+      "pillarTag": "base",
+      "thesis": "文件涨到 50 份后 AI 变笨，不是模型退化，而是构建产物、日志与旧备份塞满了工作记忆；先用 .cursorignore 降噪，再用索引目录按需挂载。",
+      "canonicalConceptIds": [
+        "context-engineering"
+      ],
+      "relatedModuleIds": [
+        "m1",
+        "m2",
+        "m4",
+        "m12"
+      ],
+      "relatedCourseSlugs": [
+        "second-brain-os",
+        "runtime-kb-acl"
+      ],
+      "relatedBlogSlugs": [
+        "second-brain-markdown-git-china-course",
+        "enterprise-knowledge-operating-system-governed-model"
+      ],
+      "stopsWorkingWhen": [
+        "只有 1–2 个小文件时，无需编写复杂分层索引，直接读取即可"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m3",
+      "pillarTag": "boundary",
+      "thesis": "把原型变成能稳定交付的真软件，关键在于守住「界面展示—规则校验—数据存档」三层边界，绝不能把权限校验与敏感判断只写在浏览器前端。",
+      "canonicalConceptIds": [
+        "server-auth-boundary"
+      ],
+      "relatedModuleIds": [
+        "m1",
+        "m3",
+        "m9"
+      ],
+      "relatedCourseSlugs": [
+        "vibe-coding-delivery",
+        "enterprise-seo-aeo-geo"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "纯静态宣传页或无任何持久化与权限区分的本地单机小工具"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m4",
+      "pillarTag": "law",
+      "thesis": "把项目规范写成按路径触发的分层规则，并用最小权限的 MCP 连接外部工具，才能在换模型、换人协作时依然不破红线。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m2",
+        "m4",
+        "m5"
+      ],
+      "relatedCourseSlugs": [
+        "second-brain-os",
+        "runtime-kb-acl"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "把几十条细节规范全部设成全局强制注入，反而会让模型精力分散并互相冲突"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m5",
+      "pillarTag": "law",
+      "thesis": "不能靠 AI 嘴上保证“已经修好了”，必须用确定性测试门禁逼它读报错自己修；同时必须锁定测试文件不被偷改，防止 AI 为了过关而删断言。",
+      "canonicalConceptIds": [
+        "harness-engineering"
+      ],
+      "relatedModuleIds": [
+        "m1",
+        "m4",
+        "m5",
+        "m8"
+      ],
+      "relatedCourseSlugs": [
+        "youth-stem-maker",
+        "himcm-modeling",
+        "ai-decision-making"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build",
+        "tiny-4b-big-harness-deep-research"
+      ],
+      "stopsWorkingWhen": [
+        "纯主观审美判断（如配色是否高级），需要结合人类肉眼或参考对比验收"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m6",
+      "pillarTag": "law",
+      "thesis": "把重复巡检、代码初审与批处理交给后台异步任务，人类只在合并与发布前做关键审查，才能真正腾出精力。",
+      "canonicalConceptIds": [
+        "harness-engineering"
+      ],
+      "relatedModuleIds": [
+        "m5",
+        "m6",
+        "m8"
+      ],
+      "relatedCourseSlugs": [
+        "vibe-coding-delivery",
+        "enterprise-seo-aeo-geo"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "涉及资金转账、生产删库等不可逆操作时，严禁无人工确认全自动合并"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m7",
+      "pillarTag": "synthesis",
+      "thesis": "一人公司用 AI 写软件最常踩的坑是“前 70% 飞快、后 30% 越改越崩”；把踩坑经验写回本地规则与模板，才能形成跨项目复利。",
+      "canonicalConceptIds": [
+        "context-engineering"
+      ],
+      "relatedModuleIds": [
+        "m5",
+        "m7",
+        "m8"
+      ],
+      "relatedCourseSlugs": [
+        "vibe-coding-delivery",
+        "alphaos-quant-architect"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "只做一次性的临时演示脚本时，无需建立跨项目模板库与成本账本"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m8",
+      "pillarTag": "law",
+      "thesis": "长程复杂软件不能靠单条超长对话硬撑，必须靠“工作区隔离 + 跨会话交接清单 + 多智能体并行验证”五类机制接力跑完。",
+      "canonicalConceptIds": [
+        "harness-engineering"
+      ],
+      "relatedModuleIds": [
+        "m4",
+        "m5",
+        "m8",
+        "m13-eng"
+      ],
+      "relatedCourseSlugs": [
+        "vibe-coding-delivery",
+        "alphaos-quant-architect"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build",
+        "tiny-4b-big-harness-deep-research"
+      ],
+      "stopsWorkingWhen": [
+        "单次 10 分钟以内能完成的简单脚本修改，拆成多智能体反而增加协调开销"
+      ]
+    },
+    {
+      "scope": "modules",
+      "slug": "m9",
+      "pillarTag": "boundary",
+      "thesis": "非技术造物者不需要背诵底层语法，但必须有一张“全栈白盒地图”：分清页面、接口、数据库与登录各自管什么，出事才知道找谁。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m1",
+        "m3",
+        "m9"
+      ],
+      "relatedCourseSlugs": [
+        "vibe-coding-delivery",
+        "second-brain-os"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "纯本地静态文档或无后端服务的单页工具"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "ai-decision-making",
+      "pillarTag": "boundary",
+      "thesis": "不要问单个模型“这个方案行不行”，而是用红蓝对抗沙盒逼出前提假设与失效条件，并在不可逆拍板前强制留出 30 秒人类确认闸门。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m1",
+        "m11",
+        "m13-gov"
+      ],
+      "relatedCourseSlugs": [
+        "ai-research-decision",
+        "alphaos-quant-architect"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "低风险日常琐事无需动用重型多角色对抗推演"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "ai-fitness-coach",
+      "pillarTag": "boundary",
+      "thesis": "把姿态识别、HRV 恢复曲线与三大供能系统（有氧/乳酸/ATP-CP）接进本地 AI 教练，在疲劳阈值到来前主动降载保护。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m1",
+        "m2",
+        "m5"
+      ],
+      "relatedCourseSlugs": [
+        "ai-sports-coach",
+        "second-brain-os"
+      ],
+      "relatedBlogSlugs": [
+        "second-brain-markdown-git-china-course"
+      ],
+      "stopsWorkingWhen": [
+        "出现急性疼痛或临床症状时必须停止训练并就医，不可依赖脚本建议"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "ai-research-decision",
+      "pillarTag": "base",
+      "thesis": "无论是人文社科治学还是企业经营研判，核心都在于“原典出处必达 + 因果四问去伪 + 事前验尸压测”，拒绝漂亮但空洞的假综述。",
+      "canonicalConceptIds": [
+        "cite-or-refuse"
+      ],
+      "relatedModuleIds": [
+        "m2",
+        "m11",
+        "m12"
+      ],
+      "relatedCourseSlugs": [
+        "second-brain-os",
+        "ai-decision-making"
+      ],
+      "relatedBlogSlugs": [
+        "tiny-4b-big-harness-deep-research",
+        "graphrag-cite-path-or-refuse-ontology-checks"
+      ],
+      "stopsWorkingWhen": [
+        "纯创意灵感发散阶段无需强加文献出处约束"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "ai-sports-coach",
+      "pillarTag": "boundary",
+      "thesis": "把热爱的体育运动变成学 AI 的最佳入口：严格隔离确定性物理计算与教练语言建议，绝不让 AI 编造球速、坐标或伤病诊断。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m1",
+        "m5",
+        "m12"
+      ],
+      "relatedCourseSlugs": [
+        "ai-fitness-coach",
+        "youth-stem-maker"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "不可替代专业教练现场指导或运动医学伤病诊断"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "alphaos-quant-architect",
+      "pillarTag": "law",
+      "thesis": "量化场景里 AI 写代码最致命的不是语法错，而是未来函数、T+1 算错与过拟合；必须用静态安全审计 + 样本外压力测试 + 本地模拟盘四重门禁护航。",
+      "canonicalConceptIds": [
+        "harness-engineering"
+      ],
+      "relatedModuleIds": [
+        "m4",
+        "m5",
+        "m8",
+        "m13-eng"
+      ],
+      "relatedCourseSlugs": [
+        "ai-decision-making",
+        "runtime-kb-acl"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build",
+        "tiny-4b-big-harness-deep-research"
+      ],
+      "stopsWorkingWhen": [
+        "严禁跳过静态审计、样本外检验与模拟盘观察直接接入实盘资金"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "enterprise-seo-aeo-geo",
+      "pillarTag": "synthesis",
+      "thesis": "GEO 的本质不是写堆砌关键词的水文，而是把企业权威事实做成机器可读的结构化证据与本体节点，同时严守口径一致性与不夸大红线。",
+      "canonicalConceptIds": [
+        "cite-or-refuse"
+      ],
+      "relatedModuleIds": [
+        "m3",
+        "m6",
+        "m12",
+        "m13-eng"
+      ],
+      "relatedCourseSlugs": [
+        "runtime-kb-acl",
+        "vibe-coding-delivery"
+      ],
+      "relatedBlogSlugs": [
+        "enterprise-knowledge-operating-system-governed-model",
+        "graphrag-cite-path-or-refuse-ontology-checks"
+      ],
+      "stopsWorkingWhen": [
+        "严禁向客户承诺“必然进入推荐榜单”或捏造未经授权的品牌背书"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "himcm-modeling",
+      "pillarTag": "law",
+      "thesis": "借助标准建模脚手架、10 年真题知识库与敏感性自动化测试，普通高中生也能用 AI 平权参与国际数模竞赛并守住科学严谨性。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m1",
+        "m2",
+        "m5",
+        "m8"
+      ],
+      "relatedCourseSlugs": [
+        "youth-stem-maker",
+        "ai-decision-making"
+      ],
+      "relatedBlogSlugs": [
+        "tiny-4b-big-harness-deep-research"
+      ],
+      "stopsWorkingWhen": [
+        "比赛期间严禁把 AI 编造的假数据或未运行验证的图表放进论文"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "runtime-kb-acl",
+      "pillarTag": "base",
+      "thesis": "企业知识库必须靠检索前 ACL 权限预过滤、过期文档硬淘汰与无出处拒答三条铁律，才能真正投入生产。",
+      "canonicalConceptIds": [
+        "acl-pre-filter",
+        "cite-or-refuse"
+      ],
+      "relatedModuleIds": [
+        "m2",
+        "m4",
+        "m12",
+        "m13-eng"
+      ],
+      "relatedCourseSlugs": [
+        "second-brain-os",
+        "enterprise-seo-aeo-geo"
+      ],
+      "relatedBlogSlugs": [
+        "enterprise-knowledge-operating-system-governed-model",
+        "graphrag-cite-path-or-refuse-ontology-checks"
+      ],
+      "stopsWorkingWhen": [
+        "单人公开静态文档库无需复杂权限隔离"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "second-brain-os",
+      "pillarTag": "base",
+      "thesis": "把个人经验写进纯文本 Markdown 与 Git 仓库，用分层索引与去噪规则喂给 AI，才能让外脑在模型换代时持续复利。",
+      "canonicalConceptIds": [
+        "context-engineering",
+        "cite-or-refuse"
+      ],
+      "relatedModuleIds": [
+        "m1",
+        "m2",
+        "m4",
+        "m12"
+      ],
+      "relatedCourseSlugs": [
+        "runtime-kb-acl",
+        "ai-research-decision"
+      ],
+      "relatedBlogSlugs": [
+        "second-brain-markdown-git-china-course",
+        "enterprise-knowledge-operating-system-governed-model"
+      ],
+      "stopsWorkingWhen": [
+        "只做一次性的临时问答且不需要跨天积累"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "vibe-coding-delivery",
+      "pillarTag": "law",
+      "thesis": "从文科零代码工作台到一人公司全栈应用，关键是用“定稿保护隔离区 + 四象限护栏 + 并行工作区”管住 AI 不乱改已定稿资产。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m1",
+        "m3",
+        "m8",
+        "m9",
+        "m13-gov",
+        "m13-eng"
+      ],
+      "relatedCourseSlugs": [
+        "second-brain-os",
+        "enterprise-seo-aeo-geo"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "多人同时修改同一个核心文件却不做分支或目录隔离时必然发生冲突"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "visual-video-aesthetics",
+      "pillarTag": "law",
+      "thesis": "用结构化分镜脚本、离散设计参数与音画时长自动校验取代“抽卡出片”，让一个人也能稳定产出电影级科普视频与高质感界面。",
+      "canonicalConceptIds": [],
+      "relatedModuleIds": [
+        "m3",
+        "m5",
+        "m10"
+      ],
+      "relatedCourseSlugs": [
+        "vibe-coding-delivery",
+        "enterprise-seo-aeo-geo"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "只需要一张一次性概念草图时，直接文生图即可"
+      ]
+    },
+    {
+      "scope": "courses",
+      "slug": "youth-stem-maker",
+      "pillarTag": "law",
+      "thesis": "不靠大模型心算蒙答案，而是用 AI 写确定性仿真代码把数理公式做成可拖滑块的交互实验，再把错题存进本地外脑。",
+      "canonicalConceptIds": [
+        "harness-engineering"
+      ],
+      "relatedModuleIds": [
+        "m1",
+        "m5"
+      ],
+      "relatedCourseSlugs": [
+        "himcm-modeling",
+        "ai-sports-coach"
+      ],
+      "relatedBlogSlugs": [
+        "15-ai-agents-software-engineers-should-build"
+      ],
+      "stopsWorkingWhen": [
+        "纯死记硬背的文字默写题无需仿真建模"
+      ]
+    }
+  ]
+}

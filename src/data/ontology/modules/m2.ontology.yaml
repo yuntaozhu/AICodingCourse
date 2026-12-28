@@ -1,0 +1,87 @@
+version: "2.0"
+slug: "m2"
+scope: "module"
+pillarTag: "base"
+relatedModuleIds: ["m1", "m2", "m4", "m12"]
+relatedCourseSlugs: ["second-brain-os", "runtime-kb-acl"]
+relatedBlogSlugs: ["second-brain-markdown-git-china-course", "enterprise-knowledge-operating-system-governed-model"]
+articleArchetype: "engineering"
+thesis: "文件涨到 50 份后 AI 变笨，不是模型退化，而是构建产物、日志与旧备份塞满了工作记忆；先用 .cursorignore 降噪，再用索引目录按需挂载。"
+boundaries:
+  premises:
+    - "项目文件超过 20 份，或同时包含源码、日志、构建产物与参考资料"
+  stopsWorkingWhen:
+    - "只有 1–2 个小文件时，无需编写复杂分层索引，直接读取即可"
+entities:
+  - id: "context_noise"
+    type: "question"
+    label: "噪音文件淹没上下文"
+    summary: "dist/、node_modules/ 与历史日志占满窗口，挤掉核心业务规则。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "ignore_rules"
+    type: "constraint"
+    label: "忽略清单过滤"
+    summary: "通过 .cursorignore 等过滤规则屏蔽构建产物与无关大文件。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "index_map"
+    type: "mechanism"
+    label: "分层目录索引（INDEX.md）"
+    summary: "用轻量目录索引引导 AI 先定位再按需打开，不盲目全库塞入。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+    canonicalConceptId: "context-engineering"
+  - id: "file_budget"
+    type: "parameter"
+    label: "单次挂载文件数"
+    summary: "控制单次任务上下文挂载文件数量，平衡召回完整度与注意力衰减。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 3
+      max: 60
+      step: 3
+      defaultValue: 9
+      unit: "份"
+      tiers:
+        - label: "精简切片（3–12 份）"
+          value: 9
+          worksFor: "单功能新增或局部排错"
+          cost: "低 Token 消耗"
+          risk: "极低注意力衰减"
+          action: "仅挂载入口文件 + 类型定义 + 测试文件"
+          isRecommended: true
+        - label: "全量宽窗（24–45 份）"
+          value: 30
+          worksFor: "跨模块架构梳理或只读影响面排查"
+          cost: "中等消耗"
+          risk: "需先配好忽略清单去噪"
+          action: "先只读输出影响清单，再拆步修改"
+        - label: "无过滤全塞（50+ 份）"
+          value: 54
+          worksFor: "不推荐直接用于编码修改"
+          cost: "高消耗且极易遗漏尾部约束"
+          risk: "极易出现改坏旧接口与幻觉引用"
+          action: "立刻拆分为多步小切片并加索引"
+relations:
+  - from: "ignore_rules"
+    to: "context_noise"
+    predicate: "opposes"
+    label: "清除构建噪音"
+  - from: "index_map"
+    to: "file_budget"
+    predicate: "constrains"
+    label: "按需精准加载"
+scenarios:
+  - id: "m2-50-files-amnesia"
+    title: "把 50 份含日志与旧备份的文件全塞给 AI，哪里会先崩？"
+    description: "模拟大仓库不降噪直接修改时的上下文衰减现场。"
+    highlightEntityIds: ["context_noise", "ignore_rules", "index_map"]
+    brokenEntityIds: ["context_noise"]
+    guessPrompt: "猜一猜：把 50 份含构建日志和旧版备份的文件全喂给 AI 时，最先发生什么故障？"
+    expectedBrokenId: "context_noise"
+    contrastExplanation: "AI 会被旧版备份和无关日志吸引注意力，反而忽略你在第 1 行写的核心业务规则，改出过时接口。"
+    repairActions:
+      - "配置忽略规则屏蔽 dist/、*.log 与历史备份目录"
+      - "先让 AI 读 INDEX.md 锁定 5–8 个核心文件后再动手"

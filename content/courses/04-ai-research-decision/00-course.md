@@ -1,8 +1,8 @@
 ---
 slug: "ai-research-decision"
-order: 4
+order: 5
 categoryId: "senses"
-title: "深度研究系统实战：本机搭建带自动核查的 AI 研究流水线"
+title: "深度研究与人文社科 AI 治学：原典溯源与本机核查流水线"
 tagline: "避开黑盒重框架陷阱，用轻量脚本搭出带引用核查与因果审计的本机研究流。"
 intro: "管理人员直接问聊天框要战略建议，往往拿到一堆正确但无用的共识废话。本课教企业管理者与决策者在本机用 AI Coding 写研究脚本核查真实数据，再用 Vibe Coding 搭出可推演敏感性的决策看板。"
 audience: ["pro-team","expert-creator"]

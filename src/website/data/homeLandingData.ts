@@ -53,7 +53,7 @@ export const PERSONA_JOURNEYS = [
     pain: "问 AI 看着全懂，一上考场或换新题就卡壳。",
     method: "先纸笔猜临界值，再用轻量脚本亲手抓出 AI 错解。",
     proof: "合上电脑 60 秒讲透原理并手算，冷却后独立做对新题。",
-    ctaLabel: "查看青少年路线 (/teens)",
+    ctaLabel: "查看青少年路线",
     targetPage: "teens" as const,
   },
   {
@@ -64,7 +64,7 @@ export const PERSONA_JOURNEYS = [
     pain: "懂业务质感，却总被 AI 偷改定稿或编造出处。",
     method: "全程零代码，定稿物理只读 + 抽屉外脑 + 发送前确认。",
     proof: "脱离 AI 说清红线，揪出隐藏越权并配好审批断点。",
-    ctaLabel: "查看零代码专场 (/teams)",
+    ctaLabel: "查看零代码专场",
     targetPage: "teams" as const,
   },
   {
@@ -75,7 +75,7 @@ export const PERSONA_JOURNEYS = [
     pain: "节点图画成蜘蛛网，模型一换代旧提示词反拖后腿。",
     method: "轻量代码直调模型，搭三层隔离并用 30 条测功机做减法。",
     proof: "手推重试与熔断阈值，切换模型或新数据零退化通过。",
-    ctaLabel: "查看研发与创作者专场 (/teams)",
+    ctaLabel: "查看研发与创作者专场",
     targetPage: "teams" as const,
   },
 ] as const;

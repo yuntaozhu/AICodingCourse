@@ -47,19 +47,19 @@ interface LabAnchorDef {
 
 export const SLIDE_MODULES: readonly SlideModuleDef[] = [
   { id: "m1", label: "M1 全景体验", title: "Module 1: 30 分钟全景体验——一个人，就是一支软件团队", load: () => import("@/components/slides/Module1").then((m) => m.Module1Slides) },
-  { id: "m2", label: "M2 上下文治理", title: "Module 2: 上下文工程与知识库治理——用 4 格蓝图管住大资料库", load: () => import("@/components/slides/Module2").then((m) => m.Module2Slides) },
-  { id: "m3", label: "M3 真实交付", title: "Module 3: 从蓝图到真实交付——轻量三层结构与第一个可验真作品", load: () => import("@/components/slides/Module3").then((m) => m.Module3Slides) },
-  { id: "m4", label: "M4 Rules·MCP", title: "Module 4: .cursor/rules、AGENTS.md 与 MCP 架构", load: () => import("@/components/slides/Module4").then((m) => m.Module4Slides) },
-  { id: "m5", label: "M5 DoD自愈", title: "Module 5: DoD 完成定义与终端自愈流程", load: () => import("@/components/slides/Module5").then((m) => m.Module5Slides) },
-  { id: "m6", label: "M6 异步Bugbot", title: "Module 6: Background Agents、CLI 与 Bugbot", load: () => import("@/components/slides/Module6").then((m) => m.Module6Slides) },
-  { id: "m7", label: "M7 ROI演进", title: "Module 7: 独立开发者 ROI 与架构大脑", load: () => import("@/components/slides/Module7").then((m) => m.Module7Slides) },
-  { id: "m8", label: "M8 长程Harness", title: "Module 8: 长程软件任务的 Harness 与多 Coding Agent 协同", load: () => import("@/components/slides/Module8").then((m) => m.Module8Slides) },
-  { id: "m9", label: "M9 全栈图谱", title: "Module 9: Vibe Coder's Handbook 全栈工具图谱与白盒实战", load: () => import("@/components/slides/Module9").then((m) => m.Module9Slides) },
-  { id: "m10", label: "M10 审美与效能", title: "Module 10: AI Coding 审美积累与 VibeCoding 效能实践", load: () => import("@/components/slides/Module10").then((m) => m.VibeCodingAestheticsSlides) },
-  { id: "m11", label: "M11 Agent蓝图", title: "Module 11: Agent 产品蓝图、Workflow 决策与治理架构", load: () => import("@/components/slides/Module11").then((m) => m.Module11Slides) },
-  { id: "m12", label: "M12 运行时KB", title: "Module 12: 运行时 Agent 工作流与领域知识库工程实现", load: () => import("@/components/slides/Module12").then((m) => m.Module12Slides) },
-  { id: "m13-gov", label: "M13-Gov 治理", title: "Module 13-Gov: Agent 系统产品与治理 Capstone（无代码版）", load: () => import("@/components/slides/Module13Gov").then((m) => m.Module13GovSlides) },
-  { id: "m13-eng", label: "M13-Eng 工程", title: "Module 13-Eng: 生产级 Agent、Harness 与运行时 KB 工程 Capstone", load: () => import("@/components/slides/Module13Eng").then((m) => m.Module13EngSlides) },
+  { id: "m2", label: "M2 外脑防失忆", title: "Module 2: 给 AI 建外脑——文件涨到 50 份也不失忆", load: () => import("@/components/slides/Module2").then((m) => m.Module2Slides) },
+  { id: "m3", label: "M3 三层交付", title: "Module 3: 从原型到真软件——三层结构与安全交付", load: () => import("@/components/slides/Module3").then((m) => m.Module3Slides) },
+  { id: "m4", label: "M4 规则与直连", title: "Module 4: 为算力立法——项目规则文件与外部工具直连（Rules & MCP）", load: () => import("@/components/slides/Module4").then((m) => m.Module4Slides) },
+  { id: "m5", label: "M5 验收自愈", title: "Module 5: 告别人工挑错——自动化验收与报错自愈", load: () => import("@/components/slides/Module5").then((m) => m.Module5Slides) },
+  { id: "m6", label: "M6 后台值班", title: "Module 6: 让 AI 替你值班——后台异步任务与自动审查", load: () => import("@/components/slides/Module6").then((m) => m.Module6Slides) },
+  { id: "m7", label: "M7 70%突围", title: "Module 7: 一人公司的算力账本——跨过 70% 困境与 ROI 复利", load: () => import("@/components/slides/Module7").then((m) => m.Module7Slides) },
+  { id: "m8", label: "M8 多Agent协同", title: "Module 8: 指挥一支 AI 团队——长程任务与多智能体协同", load: () => import("@/components/slides/Module8").then((m) => m.Module8Slides) },
+  { id: "m9", label: "M9 全栈白盒", title: "Module 9: 全栈工具图谱——非技术也能看懂的白盒地图", load: () => import("@/components/slides/Module9").then((m) => m.Module9Slides) },
+  { id: "m10", label: "M10 计算美学", title: "Module 10: 告别 AI 模板味——计算美学与高质感界面", load: () => import("@/components/slides/Module10").then((m) => m.VibeCodingAestheticsSlides) },
+  { id: "m11", label: "M11 Agent设计", title: "Module 11: 设计你的专属 Agent——流程判定与人工拍板点", load: () => import("@/components/slides/Module11").then((m) => m.Module11Slides) },
+  { id: "m12", label: "M12 真记忆库", title: "Module 12: 给 Agent 装上真记忆——权限隔离、防幻觉与出处溯源", load: () => import("@/components/slides/Module12").then((m) => m.Module12Slides) },
+  { id: "m13-gov", label: "M13-Gov 治理毕业", title: "Module 13-Gov: 无代码治理毕业设计——AI 产品蓝图与风控验收", load: () => import("@/components/slides/Module13Gov").then((m) => m.Module13GovSlides) },
+  { id: "m13-eng", label: "M13-Eng 工程毕业", title: "Module 13-Eng: 全栈工程毕业设计——生产级软件与智能体上线交付", load: () => import("@/components/slides/Module13Eng").then((m) => m.Module13EngSlides) },
 ];
 
 const EXTRA_SLIDES_LOADER = (): Promise<SlideComponent[]> =>

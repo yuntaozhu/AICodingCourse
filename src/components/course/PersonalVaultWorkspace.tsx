@@ -33,6 +33,7 @@ import VaultClipUrlModal from "@/components/course/VaultClipUrlModal";
 import VaultIndexQueryModal from "@/components/course/VaultIndexQueryModal";
 import VaultKbLintPanel from "@/components/course/VaultKbLintPanel";
 import VaultKnowledgeGraph from "@/components/course/VaultKnowledgeGraph";
+import VaultCourseOntologyPanel from "@/components/ontology/VaultCourseOntologyPanel";
 import { lintPersonalVault } from "@/data/kbLint";
 import { buildZipBytes } from "@/data/zipBuilder";
 import { useAuth } from "@/context/authContextCore";
@@ -178,11 +179,11 @@ export default function PersonalVaultWorkspace({
   const [clipModalOpen, setClipModalOpen] = useState(false);
   const [queryModalOpen, setQueryModalOpen] = useState(false);
   const [organizerOpen, setOrganizerOpen] = useState(false);
-  const [vaultViewMode, setVaultViewMode] = useState<"editor" | "canvas" | "graph" | "lint">(() => {
+  const [vaultViewMode, setVaultViewMode] = useState<"editor" | "canvas" | "graph" | "lint" | "ontology">(() => {
     if (initialItemId) return "editor";
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem(VAULT_VIEW_MODE_STORAGE_KEY);
-      if (saved === "canvas" || saved === "editor" || saved === "graph" || saved === "lint") {
+      if (saved === "canvas" || saved === "editor" || saved === "graph" || saved === "lint" || saved === "ontology") {
         return saved;
       }
     }
@@ -260,7 +261,7 @@ export default function PersonalVaultWorkspace({
     }
   }, [initialItemId]);
 
-  const switchViewMode = (mode: "editor" | "canvas" | "graph" | "lint") => {
+  const switchViewMode = (mode: "editor" | "canvas" | "graph" | "lint" | "ontology") => {
     if (dirty && selectedItem) {
       void handleSaveSelected({ silent: true });
     }
@@ -914,6 +915,17 @@ export default function PersonalVaultWorkspace({
                 </span>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => switchViewMode("ontology")}
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer transition-colors ${
+                vaultViewMode === "ontology"
+                  ? "bg-white text-indigo-700 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              课程本体图谱
+            </button>
           </div>
 
           <button
@@ -1292,6 +1304,11 @@ export default function PersonalVaultWorkspace({
             void handleCreateBlankNote(title);
             switchViewMode("editor");
           }}
+        />
+      ) : vaultViewMode === "ontology" ? (
+        <VaultCourseOntologyPanel
+          vaultItems={items}
+          onOpenModule={onOpenModule}
         />
       ) : vaultViewMode === "lint" ? (
         <VaultKbLintPanel

@@ -1,0 +1,55 @@
+version: "2.0"
+slug: "m7"
+scope: "module"
+pillarTag: "synthesis"
+relatedModuleIds: ["m5", "m7", "m8"]
+relatedCourseSlugs: ["vibe-coding-delivery", "alphaos-quant-architect"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "enterprise_strategy"
+thesis: "一人公司用 AI 写软件最常踩的坑是“前 70% 飞快、后 30% 越改越崩”；把踩坑经验写回本地规则与模板，才能形成跨项目复利。"
+boundaries:
+  premises:
+    - "独立开发者或小团队需要长期维护或连续孵化多个软件项目"
+  stopsWorkingWhen:
+    - "只做一次性的临时演示脚本时，无需建立跨项目模板库与成本账本"
+entities:
+  - id: "seventy_percent_wall"
+    type: "question"
+    label: "70% 困境"
+    summary: "前 70% 功能一天搭完，后 30% 修一个 bug 冒出三个新 bug。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "mttv_metric"
+    type: "mechanism"
+    label: "单次改错耗时度量"
+    summary: "追踪每次改动到验真通过的时间与 Token 成本，识别返工黑洞。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "rule_compounding"
+    type: "constraint"
+    label: "规则资产复利"
+    summary: "每次踩坑都沉淀为可复用模板与检查清单，下个项目直接继承。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    canonicalConceptId: "context-engineering"
+relations:
+  - from: "mttv_metric"
+    to: "seventy_percent_wall"
+    predicate: "opposes"
+    label: "定位返工瓶颈"
+  - from: "rule_compounding"
+    to: "seventy_percent_wall"
+    predicate: "opposes"
+    label: "跨项目复用提速"
+scenarios:
+  - id: "m7-vibe-debt"
+    title: "为什么第 1 天飞快，第 5 天改一个按钮却崩了三个页面？"
+    description: "剖析无边界 Vibe Coding 积累技术债后的崩溃曲线。"
+    highlightEntityIds: ["seventy_percent_wall", "rule_compounding"]
+    brokenEntityIds: ["seventy_percent_wall"]
+    guessPrompt: "猜一猜：如果不留测试、不拆模块一路狂写，到项目第 70% 进度时最先卡死在哪里？"
+    expectedBrokenId: "seventy_percent_wall"
+    contrastExplanation: "耦合代码互相牵扯，AI 改 A 坏 B；缺乏基线测试时只能靠人工反复试错，耗时呈指数上升。"
+    repairActions:
+      - "在 50% 进度前冻结核心接口并补齐回归测试"
+      - "把通用鉴权、表单校验与错误处理抽成可复用启动模板"

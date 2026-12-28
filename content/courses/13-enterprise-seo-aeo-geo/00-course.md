@@ -1,7 +1,7 @@
 ---
 slug: "enterprise-seo-aeo-geo"
-order: 13
-categoryId: "senses"
+order: 10
+categoryId: "hands"
 title: "企业级 SEO / AEO / GEO 全景实战"
 tagline: "带一家公司从 0 到 1 完成传统搜索、答案引擎与生成式引擎全栈交付。"
 intro: "面向企业增长、品牌内容与技术团队，系统掌握 Google/Bing（SEO）、精选摘要问答（AEO）与 ChatGPT/Perplexity/豆包/DeepSeek（GEO）的底层引用机制；手把手带一家公司完成 100 分基线审计、SSR 与 JSON-LD 改造、/llms.txt 机器发现、1+N 跨平台同源事实锁死与 12 维上线验收。"

@@ -1,0 +1,55 @@
+version: "2.0"
+slug: "m8"
+scope: "module"
+pillarTag: "law"
+relatedModuleIds: ["m4", "m5", "m8", "m13-eng"]
+relatedCourseSlugs: ["vibe-coding-delivery", "alphaos-quant-architect"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build", "tiny-4b-big-harness-deep-research"]
+articleArchetype: "engineering"
+thesis: "长程复杂软件不能靠单条超长对话硬撑，必须靠“工作区隔离 + 跨会话交接清单 + 多智能体并行验证”五类机制接力跑完。"
+boundaries:
+  premises:
+    - "任务跨越多轮会话、多个目录，或需要调研/编码/验收并行推进"
+  stopsWorkingWhen:
+    - "单次 10 分钟以内能完成的简单脚本修改，拆成多智能体反而增加协调开销"
+entities:
+  - id: "single_thread_rot"
+    type: "question"
+    label: "长对话失忆与污染"
+    summary: "调研、报错、编码全挤在一条会话里，越到后面越容易忘掉最初目标。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "handoff_state"
+    type: "mechanism"
+    label: "跨会话状态交接"
+    summary: "用进度账本与下一步清单交接，新开会话 10 秒恢复上下文。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+    canonicalConceptId: "harness-engineering"
+  - id: "worktree_isolation"
+    type: "constraint"
+    label: "并行工作区隔离"
+    summary: "多个子智能体在独立目录副本里修改，互不覆盖彼此代码。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+relations:
+  - from: "handoff_state"
+    to: "single_thread_rot"
+    predicate: "opposes"
+    label: "刷新干净上下文"
+  - from: "worktree_isolation"
+    to: "handoff_state"
+    predicate: "supports"
+    label: "安全并发合并"
+scenarios:
+  - id: "m8-parallel-overwrite"
+    title: "让两个 AI 同时改同一个项目文件夹，结果会怎样？"
+    description: "验证多智能体协同中工作区隔离的必要性。"
+    highlightEntityIds: ["single_thread_rot", "worktree_isolation"]
+    brokenEntityIds: ["worktree_isolation"]
+    guessPrompt: "猜一猜：如果不做目录隔离，同时启动两个 AI 在同一文件夹改需求会发生什么？"
+    expectedBrokenId: "worktree_isolation"
+    contrastExplanation: "两个智能体会互相覆盖彼此刚写好的文件，并因为看到对方半成品代码而误判编译报错。"
+    repairActions:
+      - "为每位并行工作者分配独立分支或共享工作副本"
+      - "每个阶段结束输出交接清单并通过测试后再合并回主线"

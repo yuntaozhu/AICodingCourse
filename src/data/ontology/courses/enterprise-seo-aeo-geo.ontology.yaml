@@ -1,0 +1,91 @@
+version: "2.0"
+slug: "enterprise-seo-aeo-geo"
+scope: "course"
+pillarTag: "synthesis"
+relatedModuleIds: ["m3", "m6", "m12", "m13-eng"]
+relatedCourseSlugs: ["runtime-kb-acl", "vibe-coding-delivery"]
+relatedBlogSlugs: ["enterprise-knowledge-operating-system-governed-model", "graphrag-cite-path-or-refuse-ontology-checks"]
+articleArchetype: "enterprise_strategy"
+thesis: "GEO 的本质不是写堆砌关键词的水文，而是把企业权威事实做成机器可读的结构化证据与本体节点，同时严守口径一致性与不夸大红线。"
+boundaries:
+  premises:
+    - "企业品牌、B2B SaaS 或内容平台希望在搜索引擎与 AI 问答中被准确引用"
+  stopsWorkingWhen:
+    - "严禁向客户承诺“必然进入推荐榜单”或捏造未经授权的品牌背书"
+entities:
+  - id: "brand_hallucination"
+    type: "question"
+    label: "品牌事实口径冲突与幻觉"
+    summary: "官网、白皮书与历史公告价格参数不一致，导致 AI 引用错误结论。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "schema_twin"
+    type: "mechanism"
+    label: "结构化双生视图（Schema & Markdown Twin）"
+    summary: "为公开页面配套 JSON-LD 与纯净 Markdown 证据视图供机器精准抓取。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "geo_audit_gate"
+    type: "constraint"
+    label: "引用出处与合规红线门禁"
+    summary: "所有品牌陈述必须绑定公开权威 URL 与版本号，禁止夸大效果承诺。"
+    epistemicStatus: "fact"
+    layer: 2
+    canonicalConceptId: "cite-or-refuse"
+  - id: "eval_question_count"
+    type: "parameter"
+    label: "固定评测问题集规模"
+    summary: "每次发版前用来抽样核验 AI 回答一致性的基准问题数。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 10
+      max: 100
+      step: 10
+      defaultValue: 30
+      unit: "题"
+      tiers:
+        - label: "快速冒烟（10–20 题）"
+          value: 20
+          worksFor: "日常微调文案后的快速自检"
+          cost: "耗时约 1 分钟"
+          risk: "可能漏掉长尾产品型号对比"
+          action: "每次更新官网价格或 FAQ 后必跑"
+        - label: "全量基准（30–50 题，推荐）"
+          value: 30
+          worksFor: "月度发布或核心产品线重构验收"
+          cost: "耗时可控，覆盖核心对比场景"
+          risk: "能稳定抓出 90% 以上口径漂移"
+          action: "低于 95% 一致率禁止上线"
+          isRecommended: true
+        - label: "压测全景（80+ 题）"
+          value: 80
+          worksFor: "大促前或品牌跨区域多语言发布"
+          cost: "API 评测开销较高"
+          risk: "覆盖竞品对比与边界拒答"
+          action: "结合人工抽检复核放行"
+relations:
+  - from: "schema_twin"
+    to: "brand_hallucination"
+    predicate: "opposes"
+    label: "提供权威机器可读源"
+  - from: "geo_audit_gate"
+    to: "schema_twin"
+    predicate: "constrains"
+    label: "守住合规与口径一致"
+  - from: "eval_question_count"
+    to: "geo_audit_gate"
+    predicate: "supports"
+    label: "量化验证口径一致率"
+scenarios:
+  - id: "course-geo-price-conflict"
+    title: "官网改了新定价，AI 搜索引擎还在引用两年前的旧价格？"
+    description: "用统一权威事实源与过期淘汰检测解决品牌信息漂移。"
+    highlightEntityIds: ["brand_hallucination", "geo_audit_gate"]
+    brokenEntityIds: ["brand_hallucination"]
+    guessPrompt: "猜一猜：如果旧版公告还留在公开页面且没有版本标记，AI 搜索引擎会怎么处理？"
+    expectedBrokenId: "brand_hallucination"
+    contrastExplanation: "爬虫和检索器会同时抓取新旧页面，在没有明确权威时间锚点时经常把旧价格当成最新报价。"
+    repairActions:
+      - "建立单一权威事实清单并自动比对全站页面冲突"
+      - "为旧公告标注失效状态并在 Schema 中指明最新规范页"

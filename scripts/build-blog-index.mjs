@@ -12,10 +12,13 @@ import {
   compileOntologyToAiMarkdown,
   compileOntologyToMarpSlides,
   compileOntologyToMdcRule,
+  compileOntologyToObsidianMarkdown,
 } from "../src/data/ontology/compiler.ts";
 import {
   listOntologySlugsInNode,
+  listScopedOntologySlugsInNode,
   loadOntologyBySlugInNode,
+  loadScopedOntologyInNode,
 } from "../src/data/ontology/nodeLoader.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -159,6 +162,58 @@ export const BLOG_CONCEPTS_COUNT = ${BLOG_CONCEPTS.length};
     path.join(ROOT, "src", "data", "ontology", "ontologySlugs.generated.ts"),
     slugsOut,
     "utf8"
+  );
+
+  // 同步编译模块与课程本体 (.mdc, .ai.md, .obsidian.md) 及只读 JSON/MCP 图谱索引
+  const graphNodes = [];
+  for (const scope of ["modules", "courses"]) {
+    const scopeDir = path.join(compiledDir, scope);
+    fs.mkdirSync(scopeDir, { recursive: true });
+    const slugs = listScopedOntologySlugsInNode(scope);
+    for (const slug of slugs) {
+      const ont = loadScopedOntologyInNode(scope, slug);
+      if (!ont) continue;
+      fs.writeFileSync(
+        path.join(scopeDir, `${slug}.mdc`),
+        compileOntologyToMdcRule(ont, slug),
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(scopeDir, `${slug}.ai.md`),
+        compileOntologyToAiMarkdown(ont, slug),
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(scopeDir, `${slug}.obsidian.md`),
+        compileOntologyToObsidianMarkdown(ont, slug),
+        "utf8"
+      );
+      graphNodes.push({
+        scope,
+        slug: ont.slug,
+        pillarTag: ont.pillarTag ?? null,
+        thesis: ont.thesis,
+        canonicalConceptIds: Array.from(
+          new Set(
+            ont.entities
+              .map((e) => e.canonicalConceptId)
+              .filter(Boolean)
+          )
+        ),
+        relatedModuleIds: ont.relatedModuleIds ?? [],
+        relatedCourseSlugs: ont.relatedCourseSlugs ?? [],
+        relatedBlogSlugs: ont.relatedBlogSlugs ?? [],
+        stopsWorkingWhen: ont.boundaries?.stopsWorkingWhen ?? [],
+      });
+    }
+  }
+  fs.writeFileSync(
+    path.join(compiledDir, "course-graph.json"),
+    JSON.stringify({ version: "2.0", generatedAt: new Date().toISOString(), nodes: graphNodes }, null, 2),
+    "utf8"
+  );
+  console.log(
+    `[build-blog-index] Compiled ${graphNodes.length} module/course ontologies & course-graph.json`
   );
 }
 

@@ -1,6 +1,6 @@
 ---
 slug: "ai-sports-coach"
-order: 5
+order: 7
 categoryId: "body"
 title: "青少年体育专项 AI 教练：借运动热爱学 AI"
 tagline: "借青少年体育热爱学 AI：在自己电脑上搭建专项运动视觉与认知教练。"

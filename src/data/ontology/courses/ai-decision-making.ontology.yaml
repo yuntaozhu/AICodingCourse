@@ -1,0 +1,90 @@
+version: "2.0"
+slug: "ai-decision-making"
+scope: "course"
+pillarTag: "boundary"
+relatedModuleIds: ["m1", "m11", "m13-gov"]
+relatedCourseSlugs: ["ai-research-decision", "alphaos-quant-architect"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "enterprise_strategy"
+thesis: "不要问单个模型“这个方案行不行”，而是用红蓝对抗沙盒逼出前提假设与失效条件，并在不可逆拍板前强制留出 30 秒人类确认闸门。"
+boundaries:
+  premises:
+    - "面对投资立项、预算审批、战略转向或合规评审等高风险决策"
+  stopsWorkingWhen:
+    - "低风险日常琐事无需动用重型多角色对抗推演"
+entities:
+  - id: "sycophancy_bias"
+    type: "question"
+    label: "单模型顺从偏见"
+    summary: "聊天框倾向于迎合提问者预设，用漂亮话术掩盖致命风险。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "red_blue_arena"
+    type: "mechanism"
+    label: "红蓝对抗事前验尸"
+    summary: "隔离正反方角色，基于真实约束条件找出最可能的 3 个失败根因。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "signoff_gate"
+    type: "constraint"
+    label: "不可逆拍板闸门"
+    summary: "涉及资金、合同与对外发布前强制暂停，由人类签字确认。"
+    epistemicStatus: "fact"
+    layer: 2
+  - id: "counter_argument_count"
+    type: "parameter"
+    label: "红蓝对抗强制反例数"
+    summary: "要求反方 Agent 在拍板前必须找出至少几条可核验硬伤。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 1
+      max: 6
+      step: 1
+      defaultValue: 3
+      unit: "条"
+      tiers:
+        - label: "轻量提醒（1 条）"
+          value: 1
+          worksFor: "低成本试错或可逆日常决策"
+          cost: "耗时最短"
+          risk: "容易只挑一个表面小毛病敷衍过关"
+          action: "仅用于小额、可随时撤回的尝试"
+        - label: "标准验尸（3 条，推荐）"
+          value: 3
+          worksFor: "新业务立项、产品定价与重要合作评估"
+          cost: "强迫正反方补充最坏假设"
+          risk: "能暴露现金流、合规与交付瓶颈"
+          action: "逐条写出应对预案后再进拍板闸门"
+          isRecommended: true
+        - label: "极端压力测试（5–6 条）"
+          value: 5
+          worksFor: "重资产投入、核心架构换代与不可逆合同"
+          cost: "推演与查证耗时较长"
+          risk: "充分暴露黑天鹅与隐含依赖"
+          action: "须由关键决策人逐条签字确认"
+relations:
+  - from: "red_blue_arena"
+    to: "sycophancy_bias"
+    predicate: "opposes"
+    label: "强制正反对抗去偏"
+  - from: "signoff_gate"
+    to: "red_blue_arena"
+    predicate: "constrains"
+    label: "拍板责任留给人类"
+  - from: "counter_argument_count"
+    to: "red_blue_arena"
+    predicate: "supports"
+    label: "量化去偏质询深度"
+scenarios:
+  - id: "course-decision-echo-chamber"
+    title: "把自己的商业计划书丢给 AI 评估，它夸了 800 字“极具前景”？"
+    description: "演示单模型迎合偏见与红蓝对抗推演的本质区别。"
+    highlightEntityIds: ["sycophancy_bias", "red_blue_arena"]
+    brokenEntityIds: ["sycophancy_bias"]
+    guessPrompt: "猜一猜：直接问大模型“帮我评估这个新项目可不可行”，为什么拿到的大多是客套夸奖？"
+    expectedBrokenId: "sycophancy_bias"
+    contrastExplanation: "提问里隐含了“我希望它可行”的倾向，单模型会自动顺着你的预期补全乐观假设，回避最痛的成本与获客难题。"
+    repairActions:
+      - "强制开启反方角色只负责找硬伤与算最坏现金流"
+      - "输出可验证的前提假设清单后再做人工拍板"

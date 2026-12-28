@@ -181,8 +181,8 @@ export const SECOND_BRAIN_CATEGORIES: SecondBrainCategory[] = [
     "name": "五官",
     "englishName": "The Senses",
     "accent": "amber",
-    "organRole": "深度研究 —— 输入与洞察",
-    "coreQuestion": "怎样告别抽卡出片和模板味，用软件工程与离散参数掌控视听作品？",
+    "organRole": "深度研究与视听表达 —— 输入、核查与计算美学",
+    "coreQuestion": "怎样告别无出处幻觉与抽卡出片，用代码管住深度研究与视听作品？",
     "upstream": "外部论文库（arXiv / 知网 / 研报）、实时网页多源数据与人类提出的待查问题。",
     "downstream": "向 Core 输出带原典页码、已过因果四问与红绿灯分级的结构化研报。",
     "loopRole": "过滤防火墙输入端（Senses ↔ Core）：先由人审红灯断点，再将证实洞察写回第二外脑。"
@@ -194,7 +194,7 @@ export const SECOND_BRAIN_CATEGORIES: SecondBrainCategory[] = [
     "englishName": "The Body",
     "accent": "emerald",
     "organRole": "体能觉醒 —— AI 运动/健身教练与生理感知",
-    "coreQuestion": "怎样把运动训练或学习错题的真实数据接进本地 AI，防止假指标误导？",
+    "coreQuestion": "怎样把运动姿态、生理负荷与体能数据接进本地 AI，防止假指标误导训练？",
     "upstream": "穿戴设备（HRV / 睡眠 / 心率）、运动视频流（BlazePose / WASB / Sports2D）与 30 秒 Stroop 测评。",
     "downstream": "向 Logic 与 Will 输出当日可用认知带宽与疲劳阈值，向 Core 写回训练与状态记录。",
     "loopRole": "熔断反射弧触发器（Body ↔ Logic / Will）：监测到疲劳或注意涣散时主动降载保护。"
@@ -282,12 +282,12 @@ export const MVP_USER_LOOPS: MvpUserLoopDefinition[] = [
       "hands"
     ],
     "courseSlugs": [
-      "humanities-ai-research",
+      "ai-research-decision",
       "second-brain-os",
       "visual-video-aesthetics",
       "vibe-coding-delivery"
     ],
-    "summary": "让人文治学有据可查，建立个人第二外脑，高可控产出视听作品与审稿工作台。"
+    "summary": "让人文治学与深度研究有据可查，建立个人第二外脑，高可控产出视听作品与审稿工作台。"
   },
   {
     "id": "pro-team",
@@ -301,11 +301,11 @@ export const MVP_USER_LOOPS: MvpUserLoopDefinition[] = [
     "courseSlugs": [
       "runtime-kb-acl",
       "ai-research-decision",
-      "vibe-coding-delivery",
+      "enterprise-seo-aeo-geo",
       "ai-decision-making",
       "alphaos-quant-architect"
     ],
-    "summary": "贯通企业级活性知识库、深度研究核查流水线、并发交付与高风险决策/量化风控。"
+    "summary": "贯通企业级活性知识库、深度研究核查流水线、GEO 增长与高风险决策/量化风控。"
   }
 ];
 
@@ -476,7 +476,7 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     ],
     "nextCourseSlugs": [
       "runtime-kb-acl",
-      "humanities-ai-research"
+      "ai-research-decision"
     ],
     "externalRefs": [
       "《Second Brain 全书》",
@@ -643,157 +643,309 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     ]
   },
   {
-    "slug": "humanities-ai-research",
+    "slug": "youth-stem-maker",
     "order": 3,
-    "categoryId": "senses",
-    "title": "人文社科 AI 治学课：原典谱系对谈、口径溯源与有据综述",
-    "tagline": "带着问题意识与文献谱系用 AI 读原典，做到无出处不轻信、分口径能追溯。",
-    "intro": "把书丢进普通 AI，它只会按字面复述情节，写综述还会编造页码。本课面向人文社科与长篇写作者，教你用问题意识与文献谱系把原典整理成有依据、分口径的治学外脑。",
+    "categoryId": "logic",
+    "title": "少年全学科 AI 造物：用模拟仿真吃透数理概念，把错题做成交互作品",
+    "tagline": "先自己猜边界，再用轻量代码抓出 AI 的物理数学错解，亲手做出仿真作品。",
+    "intro": "不让 AI 代写作业，而是让初高中生先写下自己的直觉判断，再用豆包或 Cursor 写轻量代码验证数理规律、抓出 AI 错解，最后做出物理仿真沙盘与跨学科作品。",
     "audience": [
-      "expert-creator"
+      "youth-stem"
     ],
-    "audienceLabel": "人文社科研究者、长篇作者、教师与知识工作者",
-    "cadence": "5 个模块工作坊 · 零代码本地实操",
+    "audienceLabel": "初高中学生（G8–G11）及关注原理理解的家长",
+    "cadence": "12 周（或 5 次工作坊） · 豆包 / Cursor 双轨",
     "maturity": "partial",
     "maturityLabel": "部分上线",
-    "level": "L1 零代码",
-    "prerequisites": "无需任何编程基础，自带 1–2 本想精读的原典或论文资料即可。",
-    "notFor": "希望 AI 一键替自己生成整篇论文而不做核对的用户。",
+    "level": "L2 轻量脚本",
+    "prerequisites": "具备初中以上基础数理常识即可，无需提前学过 Python。",
+    "notFor": "只想让 AI 帮自己直接做作业、不愿动手验算和改错的同学。",
     "outcomes": [
-      "三层防污染研究抽屉（原则 / 权威依据 / 当前课题）",
-      "一章原典的文献谱系笔记（概念、论点、反驳与出处）",
-      "新旧观点口径对照与作废标记表",
-      "一篇每条引用均可查证的小型研究综述"
+      "多模态错图找茬能力：一眼抓出受力分析与图像中的物理漏洞",
+      "汽车刹车截断脚本与打点计时器脏数据清洗程序",
+      "可运行的 HTML5 动量碰撞沙盘、登月着陆器与三体弹弓模拟",
+      "冷却一周后脱离 AI 独立讲清一条物理/数学原理"
     ],
     "dualTrack": {
-      "nocode": "本地 Markdown / Obsidian 抽屉结构 + 零代码学术核对清单",
-      "coding": "可选用本地轻量脚本批量检查综述中的引用格式"
+      "nocode": "豆包（应用生成）+ MathGPT + Coze 零代码工作流",
+      "coding": "Cursor + Python (NumPy/Matplotlib) + HTML5 Canvas"
     },
-    "deliverableSummary": "一篇带精确卷次页码角标且零编造的人文研究综述",
+    "deliverableSummary": "1 套个人数理仿真网页作品 + 脱离 AI 独立验算记录",
     "samplePreview": {
-      "label": "模块 5 · 无出处强制拒答规则示例",
-      "snippet": "规则：回答中涉及原典观点时，必须附带 [书名/卷次/页码]。\n若本地权威依据抽屉中检索不到精确出处：\n-> 必须输出“现有依据中未找到出处”，禁止靠记忆补全页码。"
+      "label": "模块 2 · 汽车刹车防倒车截断示例",
+      "snippet": "# 常见错误：直接代入 t=6s，算出速度 -10 m/s（车倒着开）\n# 确定性截断：\nt_stop = v0 / a\nv = np.maximum(v0 - a * t, 0.0)"
     },
     "modules": [
       {
         "code": "模块 1",
-        "title": "为什么普通检索读不懂原典",
-        "summary": "用《战争与和平》思想实验看清向量检索的局限：缺乏时代语境与问题意识。",
-        "failureToCatch": "AI 给出语法通顺、但完全脱离历史语境的平滑解读。",
-        "deliverable": "一份“普通检索 vs 带问题意识阅读”对照记录",
-        "acceptance": "指出至少 2 处 AI 解读缺失的语境或问题前提。",
-        "platformModuleIds": [],
+        "title": "多模态错图找茬（W1–W2）",
+        "summary": "用豆包画受力图、MathGPT 做代数验证，抓出好看但物理错误的图。",
+        "failureToCatch": "斜面支持力垂直于地面而不是垂直于斜面。",
+        "deliverable": "错图标注单（错误点与正确画法）",
+        "acceptance": "先写下自己判断再解锁 AI 结果，记录完整。",
+        "platformModuleIds": [
+          "m1"
+        ],
         "platformLabIds": [
           "plan-prompt"
         ],
         "caseIds": [
-          "philosophy-platform"
+          "keymaster"
         ],
-        "plannedComponents": [
-          "同题双答对照卡"
-        ],
-        "detailMarkdown": "### 模块 1 · 为什么普通检索读不懂原典\n\n用《战争与和平》思想实验看清向量检索的局限：缺乏时代语境与问题意识。\n\n- **必抓故障**：AI 给出语法通顺、但完全脱离历史语境的平滑解读。\n- **核心产出**：一份“普通检索 vs 带问题意识阅读”对照记录\n- **验收标准**：指出至少 2 处 AI 解读缺失的语境或问题前提。"
+        "detailMarkdown": "### 模块 1 · 多模态错图找茬（W1–W2）\n\n用豆包画受力图、MathGPT 做代数验证，抓出好看但物理错误的图。\n\n- **必抓故障**：斜面支持力垂直于地面而不是垂直于斜面。\n- **核心产出**：错图标注单（错误点与正确画法）\n- **验收标准**：先写下自己判断再解锁 AI 结果，记录完整。"
       },
       {
         "code": "模块 2",
-        "title": "三层抽屉与日常闲聊隔离",
-        "summary": "把“核心原则 / 权威依据 / 当前课题”从日常闲聊中剥离，分抽屉存放。",
-        "failureToCatch": "闲聊中的随口猜测被 AI 当成权威依据引用。",
-        "deliverable": "个人研究抽屉目录结构",
-        "acceptance": "抽查 5 条引用，全部来自“权威依据”抽屉。",
+        "title": "思维链分段与刹车截断（W3–W4）",
+        "summary": "把多过程应用题分段，写脚本用 np.maximum(v,0) 拦住刹车倒车错解。",
+        "failureToCatch": "位移公式套用到停车之后，算出负速度。",
+        "deliverable": "带停止时刻判断的运动学脚本",
+        "acceptance": "手算停车时刻并与脚本结果一致。",
         "platformModuleIds": [],
-        "platformLabIds": [
-          "context-slice"
-        ],
+        "platformLabIds": [],
         "caseIds": [
-          "philosophy-platform"
+          "keymaster"
         ],
-        "detailMarkdown": "### 模块 2 · 三层抽屉与日常闲聊隔离\n\n把“核心原则 / 权威依据 / 当前课题”从日常闲聊中剥离，分抽屉存放。\n\n- **必抓故障**：闲聊中的随口猜测被 AI 当成权威依据引用。\n- **核心产出**：个人研究抽屉目录结构\n- **验收标准**：抽查 5 条引用，全部来自“权威依据”抽屉。"
+        "plannedComponents": [
+          "刹车负数沙盘"
+        ],
+        "detailMarkdown": "### 模块 2 · 思维链分段与刹车截断（W3–W4）\n\n把多过程应用题分段，写脚本用 np.maximum(v,0) 拦住刹车倒车错解。\n\n- **必抓故障**：位移公式套用到停车之后，算出负速度。\n- **核心产出**：带停止时刻判断的运动学脚本\n- **验收标准**：手算停车时刻并与脚本结果一致。"
       },
       {
         "code": "模块 3",
-        "title": "文献谱系对话法",
-        "summary": "按“概念界定 → 核心论点 → 反驳视角 → 权威出处”与 AI 逐章对谈。",
-        "failureToCatch": "AI 只给单一学派观点，把学术争议写成定论。",
-        "deliverable": "一章原典的谱系笔记",
-        "acceptance": "每个核心论点至少附一条反驳视角及出处。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [
-          "philosophy-platform"
+        "title": "Agent 内核与解题工作流（W5–W6）",
+        "summary": "用 SOUL/USER/SKILL/HEARTBEAT 文件治好 AI 失忆，搭三节点解题流。",
+        "failureToCatch": "每次新开对话 AI 就忘了已学过的薄弱点。",
+        "deliverable": "个人学习助手四个配置文件",
+        "acceptance": "连续两天对话能引用前一天的错题记录。",
+        "platformModuleIds": [
+          "m4"
         ],
-        "detailMarkdown": "### 模块 3 · 文献谱系对话法\n\n按“概念界定 → 核心论点 → 反驳视角 → 权威出处”与 AI 逐章对谈。\n\n- **必抓故障**：AI 只给单一学派观点，把学术争议写成定论。\n- **核心产出**：一章原典的谱系笔记\n- **验收标准**：每个核心论点至少附一条反驳视角及出处。"
+        "platformLabIds": [
+          "cursor-rules"
+        ],
+        "caseIds": [
+          "keymaster"
+        ],
+        "detailMarkdown": "### 模块 3 · Agent 内核与解题工作流（W5–W6）\n\n用 SOUL/USER/SKILL/HEARTBEAT 文件治好 AI 失忆，搭三节点解题流。\n\n- **必抓故障**：每次新开对话 AI 就忘了已学过的薄弱点。\n- **核心产出**：个人学习助手四个配置文件\n- **验收标准**：连续两天对话能引用前一天的错题记录。"
       },
       {
         "code": "模块 4",
-        "title": "口径演进与旧版作废标记",
-        "summary": "为不同时期或学派的注释标注生效、作废或存疑状态。",
-        "failureToCatch": "AI 把作者早期草稿观点和晚年定论混为一谈。",
-        "deliverable": "带状态标签的注释库",
-        "acceptance": "提问同一概念时，AI 回答明确区分版本。",
-        "platformModuleIds": [
-          "m12"
-        ],
+        "title": "实验脏数据清洗与拟合（W7）",
+        "summary": "用二阶差分找出打点计时器人为错读点并画误差棒。",
+        "failureToCatch": "直接拟合含错读点的数据，R² 只有 0.85。",
+        "deliverable": "清洗前后对比图（R² 修复至约 0.999）",
+        "acceptance": "能口头或书面说明每个剔除点的物理理由。",
+        "platformModuleIds": [],
         "platformLabIds": [],
         "caseIds": [
-          "philosophy-platform"
+          "himcm"
         ],
-        "detailMarkdown": "### 模块 4 · 口径演进与旧版作废标记\n\n为不同时期或学派的注释标注生效、作废或存疑状态。\n\n- **必抓故障**：AI 把作者早期草稿观点和晚年定论混为一谈。\n- **核心产出**：带状态标签的注释库\n- **验收标准**：提问同一概念时，AI 回答明确区分版本。"
+        "plannedComponents": [
+          "打点数据清洗沙盘"
+        ],
+        "detailMarkdown": "### 模块 4 · 实验脏数据清洗与拟合（W7）\n\n用二阶差分找出打点计时器人为错读点并画误差棒。\n\n- **必抓故障**：直接拟合含错读点的数据，R² 只有 0.85。\n- **核心产出**：清洗前后对比图（R² 修复至约 0.999）\n- **验收标准**：能口头或书面说明每个剔除点的物理理由。"
       },
       {
         "code": "模块 5",
-        "title": "无出处强制拒答与小型综述",
-        "summary": "立下找不到页码即拒答的硬规则，完成一篇带溯源角标的小型综述。",
-        "failureToCatch": "AI 凭空编造一个看似可信的页码。",
-        "deliverable": "1500 字以内、每条引用可核查的综述",
-        "acceptance": "人工核查全部引用，编造出处数为 0。",
-        "platformModuleIds": [
-          "m13-gov"
-        ],
-        "platformLabIds": [
-          "gov-trajectory-eval"
-        ],
-        "caseIds": [
-          "philosophy-platform"
-        ],
-        "detailMarkdown": "### 模块 5 · 无出处强制拒答与小型综述\n\n立下找不到页码即拒答的硬规则，完成一篇带溯源角标的小型综述。\n\n- **必抓故障**：AI 凭空编造一个看似可信的页码。\n- **核心产出**：1500 字以内、每条引用可核查的综述\n- **验收标准**：人工核查全部引用，编造出处数为 0。"
+        "title": "动量碰撞与登月着陆器沙盘（W8–W9）",
+        "summary": "用豆包生成 HTML5 碰撞沙盘与 30 米极限点火登月小游戏。",
+        "failureToCatch": "碰撞后总动量不守恒，或刚体重叠卡死。",
+        "deliverable": "两个浏览器可玩的物理仿真网页",
+        "acceptance": "内置守恒检查，数值误差小于 1%。",
+        "platformModuleIds": [],
+        "platformLabIds": [],
+        "caseIds": [],
+        "detailMarkdown": "### 模块 5 · 动量碰撞与登月着陆器沙盘（W8–W9）\n\n用豆包生成 HTML5 碰撞沙盘与 30 米极限点火登月小游戏。\n\n- **必抓故障**：碰撞后总动量不守恒，或刚体重叠卡死。\n- **核心产出**：两个浏览器可玩的物理仿真网页\n- **验收标准**：内置守恒检查，数值误差小于 1%。"
+      },
+      {
+        "code": "模块 6",
+        "title": "卡牌 RPG、三体弹弓与作品展（W10–W12）",
+        "summary": "用 JSON 把题库与逻辑解耦做《赛博卡牌 RPG》，模拟三体蝴蝶效应并展示。",
+        "failureToCatch": "换学科就要重写游戏代码，数据未与逻辑分离。",
+        "deliverable": "可一键换题库的游戏与作品讲稿",
+        "acceptance": "冷却一周撤掉 AI，能独立讲清一条物理原理。",
+        "platformModuleIds": [],
+        "platformLabIds": [],
+        "caseIds": [],
+        "detailMarkdown": "### 模块 6 · 卡牌 RPG、三体弹弓与作品展（W10–W12）\n\n用 JSON 把题库与逻辑解耦做《赛博卡牌 RPG》，模拟三体蝴蝶效应并展示。\n\n- **必抓故障**：换学科就要重写游戏代码，数据未与逻辑分离。\n- **核心产出**：可一键换题库的游戏与作品讲稿\n- **验收标准**：冷却一周撤掉 AI，能独立讲清一条物理原理。"
       }
     ],
     "faqs": [
       {
-        "q": "这门课需要学编程吗？",
-        "a": "不需要。全部工作都在本地文档和对话规则里完成，专门面向人文社科与文字工作者。"
+        "q": "孩子没有学过 Python，能做这些仿真网页吗？",
+        "a": "可以。基础轨全程在豆包应用生成和 Coze 里用自然语言完成，进阶同学可用 Cursor 深入本地代码。"
       },
       {
-        "q": "和普通的“用 AI 读 PDF”有什么区别？",
-        "a": "普通工具只做整书摘要和切片问答；本课训练你建立分抽屉的文献谱系、口径版本和强制拒答规则。"
+        "q": "用 AI 做数理不会让孩子偷懒不动脑吗？",
+        "a": "课程严格执行“先手算猜测，再开沙盘验证”和“冷却后脱 AI 独立过关”，不给空白抄答案的机会。"
       },
       {
-        "q": "如何防止 AI 编造参考文献？",
-        "a": "通过权威依据抽屉隔离、精确页码角标要求和冷却后人工抽检三道关。"
+        "q": "需要高配置电脑吗？",
+        "a": "不需要，普通家用笔记本电脑和浏览器即可。"
       },
       {
-        "q": "适合用来写长篇小说设定吗？",
-        "a": "很适合，也可以进一步衔接《文科与内容领域的 Vibe Coding》中的定稿隔离工作台。"
+        "q": "学完后可以衔接什么竞赛课？",
+        "a": "有兴趣深入科研建模的同学可继续学习《HiMCM 国际数模与科研建模工作流实战》。"
       }
     ],
     "nextCourseSlugs": [
-      "second-brain-os",
-      "vibe-coding-delivery"
+      "himcm-modeling",
+      "ai-sports-coach"
     ],
     "externalRefs": [
-      "docs/references/senses-deep-research/README.md",
-      "arXiv:2501.17247 Provocations",
-      "PaperQA + grapeot 证据分级",
-      "CASE 06 哲学研究平台",
-      "Personal Vault"
+      "CODING_EVERYTHING_COURSE_DESIGN.md",
+      "《拾心智元 W1–W11 全教案》"
+    ]
+  },
+  {
+    "slug": "himcm-modeling",
+    "order": 4,
+    "categoryId": "logic",
+    "title": "用 AI 备战 HiMCM 国际数模：近 8 年真题实战营",
+    "tagline": "AI 完成国际竞赛知识平权：普通学生也能用 AI 组队演练近十年 HiMCM 真题。",
+    "intro": "由长期带队参加 HiMCM 的一线老师领衔，打破“必须同时具备顶尖数学、编程与英文能力才能参赛”的门槛。以近十年 HiMCM 真题（2020–2025 完整题包 + 2016–2019 扩展演练）为沙盘，用 LLM Wiki、18 套建模方法与 evidence_check.py 防造假门禁带队实战。",
+    "audience": [
+      "youth-stem"
+    ],
+    "audienceLabel": "中学生数模 / 科创竞赛团队与指导教师",
+    "cadence": "竞赛专题营 · 本地团队仓库协作",
+    "maturity": "partial",
+    "maturityLabel": "部分上线",
+    "level": "L2 轻量脚本",
+    "prerequisites": "具备高中数学基础与初步函数/图表阅读能力。",
+    "notFor": "打算让大模型直接替团队编造论文和数据的参赛者。",
+    "outcomes": [
+      "一套基于 _template 改建的团队标准数模工程仓",
+      "不少于 10 张跨学期累积的数学模型卡片（llm-wiki.md）",
+      "锁定计算内核的团队 AGENTS.md 与 .cursorrules",
+      "带敏感性曲线与 AI 使用透明披露的英文论文框架"
+    ],
+    "dualTrack": {
+      "coding": "Cursor + Python 求解器 + LaTeX + Git 团队协作"
+    },
+    "deliverableSummary": "团队数模仓库 + 敏感性压力测试报告 + 合规英文论文",
+    "samplePreview": {
+      "label": "模块 3 · 竞赛仓库防编造规则片段",
+      "snippet": "# AGENTS.md 竞赛数值铁律\n1. 论文正文与表格中的所有数值，必须来自 scripts/ 下脚本的标准输出。\n2. 严禁大模型估算、平滑或补齐缺失实验数据。"
+    },
+    "modules": [
+      {
+        "code": "模块 1",
+        "title": "近 8 年真题仓库与 AI 组队开局",
+        "summary": "结合近 8 年 HiMCM 真题工程目录与 _template 脚手架，打破‘必须顶尖数学+编程+英语才能参赛’的门槛。",
+        "failureToCatch": "每次比赛从空白文件夹开局，代码与图表版本混乱。",
+        "deliverable": "团队标准竞赛仓库",
+        "acceptance": "新题目 30 分钟内建好目录并跑通示例脚本。",
+        "platformModuleIds": [],
+        "platformLabIds": [],
+        "caseIds": [
+          "himcm"
+        ],
+        "detailMarkdown": "### 模块 1 · 近 8 年真题仓库与 AI 组队开局\n\n结合近 8 年 HiMCM 真题工程目录与 `_template` 脚手架，打破“必须顶尖数学+编程+英语才能参赛”的门槛。\n\n- **必抓故障**：每次比赛从空白文件夹开局，代码与图表版本混乱。\n- **核心产出**：团队标准竞赛仓库\n- **验收标准**：新题目 30 分钟内建好目录并跑通示例脚本。"
+      },
+      {
+        "code": "模块 2",
+        "title": "跨学期 llm-wiki.md 积累",
+        "summary": "按优化、微分方程（如 Fisher-KPP、随机微分方程）、仿真分类积累模型卡片。",
+        "failureToCatch": "赛时临时让 AI 选模型，选了自己无法解释的方法。",
+        "deliverable": "不少于 10 张模型卡片（含适用条件与坑点）",
+        "acceptance": "每张卡片附一道往年真题的应用实例。",
+        "platformModuleIds": [
+          "m2"
+        ],
+        "platformLabIds": [
+          "book-kb"
+        ],
+        "caseIds": [
+          "himcm"
+        ],
+        "detailMarkdown": "### 模块 2 · 跨学期 llm-wiki.md 积累\n\n按优化、微分方程（如 Fisher-KPP、随机微分方程）、仿真分类积累模型卡片。\n\n- **必抓故障**：赛时临时让 AI 选模型，选了自己无法解释的方法。\n- **核心产出**：不少于 10 张模型卡片（含适用条件与坑点）\n- **验收标准**：每张卡片附一道往年真题的应用实例。"
+      },
+      {
+        "code": "模块 3",
+        "title": "AGENTS.md 与 .cursorrules 锁核",
+        "summary": "强制数据读写与求解走 Python 脚本，严禁模型直接编造数值。",
+        "failureToCatch": "论文中出现脚本里根本算不出来的数值。",
+        "deliverable": "团队规则文件与脚本约定",
+        "acceptance": "论文中每个数字都能定位到生成它的脚本。",
+        "platformModuleIds": [
+          "m4"
+        ],
+        "platformLabIds": [
+          "cursor-rules"
+        ],
+        "caseIds": [
+          "himcm"
+        ],
+        "detailMarkdown": "### 模块 3 · AGENTS.md 与 .cursorrules 锁核\n\n强制数据读写与求解走 Python 脚本，严禁模型直接编造数值。\n\n- **必抓故障**：论文中出现脚本里根本算不出来的数值。\n- **核心产出**：团队规则文件与脚本约定\n- **验收标准**：论文中每个数字都能定位到生成它的脚本。"
+      },
+      {
+        "code": "模块 4",
+        "title": "控制变量敏感性压力测试",
+        "summary": "设计 4–5 组敏感性实验，抓出边界突变与指标提前饱和。",
+        "failureToCatch": "湿度达阈值时结果直角跳变，团队未察觉就下结论。",
+        "deliverable": "敏感性分析图组与解释段落",
+        "acceptance": "每处突变均有物理或数学层面的合理解释。",
+        "platformModuleIds": [],
+        "platformLabIds": [],
+        "caseIds": [
+          "himcm"
+        ],
+        "plannedComponents": [
+          "敏感性曲线查看器"
+        ],
+        "detailMarkdown": "### 模块 4 · 控制变量敏感性压力测试\n\n设计 4–5 组敏感性实验，抓出边界突变与指标提前饱和。\n\n- **必抓故障**：湿度达阈值时结果直角跳变，团队未察觉就下结论。\n- **核心产出**：敏感性分析图组与解释段落\n- **验收标准**：每处突变均有物理或数学层面的合理解释。"
+      },
+      {
+        "code": "模块 5",
+        "title": "25 页英文论文与 AI 使用披露",
+        "summary": "输出可复现矢量图与 LaTeX 论文，按 COMAP 要求披露 AI 使用边界。",
+        "failureToCatch": "AI 润色时悄然改了数字或结论，团队未核对。",
+        "deliverable": "英文论文与 AI 使用报告附录",
+        "acceptance": "AI 使用披露与仓库实际提交记录一致。",
+        "platformModuleIds": [
+          "m13-gov"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "himcm"
+        ],
+        "detailMarkdown": "### 模块 5 · 25 页英文论文与 AI 使用披露\n\n输出可复现矢量图与 LaTeX 论文，按 COMAP 要求披露 AI 使用边界。\n\n- **必抓故障**：AI 润色时悄然改了数字或结论，团队未核对。\n- **核心产出**：英文论文与 AI 使用报告附录\n- **验收标准**：AI 使用披露与仓库实际提交记录一致。"
+      }
+    ],
+    "faqs": [
+      {
+        "q": "比赛允许使用 AI 工具吗？",
+        "a": "COMAP 要求参赛团队如实披露 AI 使用方式。本课专门训练合规的“AI 辅助工程与透明披露”流程。"
+      },
+      {
+        "q": "本课有真实历史真题代码可参考吗？",
+        "a": "有，直接对应开源仓库 yuntaozhu/himcm 中 2020–2025 年的真实结构。"
+      },
+      {
+        "q": "个人能学还是必须组队？",
+        "a": "个人和 2–4 人团队都可以学，团队学习效果更好，能同步演练分工与代码合并。"
+      },
+      {
+        "q": "会不会承诺拿奖或保名次？",
+        "a": "不会。我们只教稳固的建模工程与验证习惯，不作任何获奖或升学保证。"
+      }
+    ],
+    "nextCourseSlugs": [
+      "youth-stem-maker",
+      "ai-decision-making"
+    ],
+    "externalRefs": [
+      "docs/references/logic-himcm/README.md",
+      "github.com/yuntaozhu/himcm",
+      "CASE 02 HiMCM #19243"
     ]
   },
   {
     "slug": "ai-research-decision",
-    "order": 4,
+    "order": 5,
     "categoryId": "senses",
-    "title": "深度研究系统实战：本机搭建带自动核查的 AI 研究流水线",
+    "title": "深度研究与人文社科 AI 治学：原典溯源与本机核查流水线",
     "tagline": "避开黑盒重框架陷阱，用轻量脚本搭出带引用核查与因果审计的本机研究流。",
     "intro": "管理人员直接问聊天框要战略建议，往往拿到一堆正确但无用的共识废话。本课教企业管理者与决策者在本机用 AI Coding 写研究脚本核查真实数据，再用 Vibe Coding 搭出可推演敏感性的决策看板。",
     "audience": [
@@ -932,8 +1084,150 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     ]
   },
   {
+    "slug": "visual-video-aesthetics",
+    "order": 6,
+    "categoryId": "senses",
+    "title": "计算美学与 AI 视频工程：告别抽卡与模板味，掌控视听与界面规范",
+    "tagline": "把“高级感”和视听分镜写成可复用源码参数，精准掌控视频产线与前端设计。",
+    "intro": "融合可复用 AI 视频工程流水线与计算美学设计令牌：告别抽卡出片和紫蓝渐变模板味，用工程脚本与离散参数稳定交付高质感视听与网页作品。",
+    "audience": [
+      "expert-creator",
+      "pro-team"
+    ],
+    "audienceLabel": "数字内容创作者、设计师、前端开发者与品牌团队",
+    "cadence": "3 天工作坊 / 7 周实战营 · 本地产线运行",
+    "maturity": "live",
+    "maturityLabel": "已上线",
+    "level": "L2 轻量脚本",
+    "prerequisites": "能看懂基本 Markdown 与终端命令，有 Node.js 基础更佳。",
+    "notFor": "只想在网页里点一键生成、不关心字糊或系列化复用的用户。",
+    "outcomes": [
+      "多机位同步剪辑与 1.5 秒音画漂移门禁脚本",
+      "23 个高审美参考站量化剖析与设计令牌文件",
+      "通过桌面/移动端与 Empty/Loading/Error 三态验收的界面"
+    ],
+    "dualTrack": {
+      "coding": "Cursor / Claude Code + Remotion + FFmpeg + pipeline_gate + LTX/Manim"
+    },
+    "deliverableSummary": "1 条可复用的本地视频工程产线 + 1 套设计令牌与高质感页面",
+    "samplePreview": {
+      "label": "模块 2 · 视频工程职责分工规则",
+      "snippet": "可读字 / UI / 图表  --> Remotion / 代码确定性层\n3–8 秒无字动态镜头 --> 生成模型（带 --cache 与 retake）\n禁止：在视频大模型提示词里要求烧字或排版"
+    },
+    "modules": [
+      {
+        "code": "模块 1",
+        "title": "两条路线分界与项目立项（M0–M1）",
+        "summary": "对照抽卡重渲与局部 diff，建项目目录、project.json 与品牌令牌。",
+        "failureToCatch": "只交 MP4 文件，没有源码与工程目录。",
+        "deliverable": "个人 brand 包与第一支可渲染静默片",
+        "acceptance": "本地 Studio 可预览并顺利导出成片。",
+        "platformModuleIds": [],
+        "platformLabIds": [],
+        "caseIds": [
+          "coding-video"
+        ],
+        "detailMarkdown": "### 模块 1 · 两条路线分界与项目立项（M0–M1）\n\n对照抽卡重渲与局部 diff，建项目目录、project.json 与品牌令牌。\n\n- **必抓故障**：只交 MP4 文件，没有源码与工程目录。\n- **核心产出**：个人 brand 包与第一支可渲染静默片\n- **验收标准**：本地 Studio 可预览并顺利导出成片。"
+      },
+      {
+        "code": "模块 2",
+        "title": "契约先于像素与 AI Coding 纪律（MA–MB）",
+        "summary": "用 scene_plan.json 管镜头契约，可读字归代码，一回合只改一处。",
+        "failureToCatch": "Agent 一轮重写整个 src/，或向视频模型提示词里塞标题字。",
+        "deliverable": "scene_plan.json、Agent 任务卡与一次小 diff",
+        "acceptance": "无契约和词预算时，禁止触发生成算力。",
+        "platformModuleIds": [
+          "m4"
+        ],
+        "platformLabIds": [
+          "cursor-rules"
+        ],
+        "caseIds": [
+          "coding-video"
+        ],
+        "detailMarkdown": "### 模块 2 · 契约先于像素与 AI Coding 纪律（MA–MB）\n\n用 scene_plan.json 管镜头契约，可读字归代码，一回合只改一处。\n\n- **必抓故障**：Agent 一轮重写整个 src/，或向视频模型提示词里塞标题字。\n- **核心产出**：scene_plan.json、Agent 任务卡与一次小 diff\n- **验收标准**：无契约和词预算时，禁止触发生成算力。"
+      },
+      {
+        "code": "模块 3",
+        "title": "词预算、旁白与 Remotion 时间轴（M2–M3）",
+        "summary": "按 2.5 词/秒控节奏，先过 copy_lint 再配音，用音轨驱动画面时长。",
+        "failureToCatch": "屏上字停留时间太短读不完，或每场乱换色。",
+        "deliverable": "60 秒脚本、同步音轨与 3–5 个场景工程",
+        "acceptance": "copy_lint 零报错，音画同步偏差小于 1.5 秒。",
+        "platformModuleIds": [],
+        "platformLabIds": [],
+        "caseIds": [
+          "coding-video"
+        ],
+        "plannedComponents": [
+          "词预算计算器"
+        ],
+        "detailMarkdown": "### 模块 3 · 词预算、旁白与 Remotion 时间轴（M2–M3）\n\n按 2.5 词/秒控节奏，先过 copy_lint 再配音，用音轨驱动画面时长。\n\n- **必抓故障**：屏上字停留时间太短读不完，或每场乱换色。\n- **核心产出**：60 秒脚本、同步音轨与 3–5 个场景工程\n- **验收标准**：copy_lint 零报错，音画同步偏差小于 1.5 秒。"
+      },
+      {
+        "code": "模块 4",
+        "title": "识别 AI 模板味与视觉病灶",
+        "summary": "列出紫蓝渐变、滥用发光边框、无信息徽章与低对比灰字，建立负面清单。",
+        "failureToCatch": "正文灰字在浅底上对比度低于 WCAG 4.5:1 标准。",
+        "deliverable": "不少于 8 条的个人视觉负面清单",
+        "acceptance": "用清单审一个 AI 生成页面，找出至少 5 处问题。",
+        "platformModuleIds": [
+          "m10"
+        ],
+        "platformLabIds": [
+          "ui-inspiration"
+        ],
+        "caseIds": [],
+        "detailMarkdown": "### 模块 1 · 识别 AI 模板味与视觉病灶\n\n列出紫蓝渐变、滥用发光边框、无信息徽章与低对比灰字，建立负面清单。\n\n- **必抓故障**：正文灰字在浅底上对比度低于 WCAG 4.5:1 标准。\n- **核心产出**：不少于 8 条的个人视觉负面清单\n- **验收标准**：用清单审一个 AI 生成页面，找出至少 5 处问题。"
+      },
+      {
+        "code": "模块 5",
+        "title": "23 个参考站结构化剖析",
+        "summary": "按整站、局部组件、源码实现三类建立视觉分析表，量化比例与留白。",
+        "failureToCatch": "只知道截图收藏，说不出好在哪里。",
+        "deliverable": "含量化数值的视觉分析表",
+        "acceptance": "每个参考站至少记录 3 个可量化参数。",
+        "platformModuleIds": [
+          "m10"
+        ],
+        "platformLabIds": [
+          "ui-inspiration"
+        ],
+        "caseIds": [],
+        "detailMarkdown": "### 模块 2 · 23 个参考站结构化剖析\n\n按整站、局部组件、源码实现三类建立视觉分析表，量化比例与留白。\n\n- **必抓故障**：只知道截图收藏，说不出好在哪里。\n- **核心产出**：含量化数值的视觉分析表\n- **验收标准**：每个参考站至少记录 3 个可量化参数。"
+      }
+    ],
+    "faqs": [
+      {
+        "q": "这门课会教怎么写很长的 Runway / Kling 提示词吗？",
+        "a": "不会。我们把提示词变成契约编译产物，重点放在确定性排版、预算控制、门禁和系列化复用。"
+      },
+      {
+        "q": "没有 GPU 或付费视频 API 额度能学吗？",
+        "a": "可以，课程基础路径用本地 Node.js 与 Remotion 静默渲染即可完整走通。"
+      },
+      {
+        "q": "和一般剪辑软件课的区别是什么？",
+        "a": "剪辑软件靠手工在时间轴上拖拽，第二集还要重复劳动；本课把视频变成代码和模板。"
+      },
+      {
+        "q": "适合做团队内容工厂吗？",
+        "a": "很适合，编剧改文案、动效改组件、制作跑门禁，按契约并行协作。"
+      }
+    ],
+    "nextCourseSlugs": [
+      "vibe-coding-delivery",
+      "second-brain-os"
+    ],
+    "externalRefs": [
+      "CASE 08 Coding_video",
+      "23 个高审美参考站分析",
+      "U01/U02/U06/U07"
+    ]
+  },
+  {
     "slug": "ai-sports-coach",
-    "order": 5,
+    "order": 7,
     "categoryId": "body",
     "title": "青少年体育专项 AI 教练：借运动热爱学 AI",
     "tagline": "借青少年体育热爱学 AI：在自己电脑上搭建专项运动视觉与认知教练。",
@@ -1095,7 +1389,7 @@ export const CATALOG_COURSES: CatalogCourse[] = [
   },
   {
     "slug": "ai-fitness-coach",
-    "order": 6,
+    "order": 8,
     "categoryId": "body",
     "title": "个人 AI 健身教练：自建训练、动作与恢复私教",
     "tagline": "把手机视频姿态评估、可穿戴 HRV 与 ACWR 负荷比接进本地外脑，打造专属 AI 私教。",
@@ -1225,449 +1519,8 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     ]
   },
   {
-    "slug": "youth-stem-maker",
-    "order": 7,
-    "categoryId": "logic",
-    "title": "少年全学科 AI 造物：用模拟仿真吃透数理概念，把错题做成交互作品",
-    "tagline": "先自己猜边界，再用轻量代码抓出 AI 的物理数学错解，亲手做出仿真作品。",
-    "intro": "不让 AI 代写作业，而是让初高中生先写下自己的直觉判断，再用豆包或 Cursor 写轻量代码验证数理规律、抓出 AI 错解，最后做出物理仿真沙盘与跨学科作品。",
-    "audience": [
-      "youth-stem"
-    ],
-    "audienceLabel": "初高中学生（G8–G11）及关注原理理解的家长",
-    "cadence": "12 周（或 5 次工作坊） · 豆包 / Cursor 双轨",
-    "maturity": "partial",
-    "maturityLabel": "部分上线",
-    "level": "L2 轻量脚本",
-    "prerequisites": "具备初中以上基础数理常识即可，无需提前学过 Python。",
-    "notFor": "只想让 AI 帮自己直接做作业、不愿动手验算和改错的同学。",
-    "outcomes": [
-      "多模态错图找茬能力：一眼抓出受力分析与图像中的物理漏洞",
-      "汽车刹车截断脚本与打点计时器脏数据清洗程序",
-      "可运行的 HTML5 动量碰撞沙盘、登月着陆器与三体弹弓模拟",
-      "冷却一周后脱离 AI 独立讲清一条物理/数学原理"
-    ],
-    "dualTrack": {
-      "nocode": "豆包（应用生成）+ MathGPT + Coze 零代码工作流",
-      "coding": "Cursor + Python (NumPy/Matplotlib) + HTML5 Canvas"
-    },
-    "deliverableSummary": "1 套个人数理仿真网页作品 + 脱离 AI 独立验算记录",
-    "samplePreview": {
-      "label": "模块 2 · 汽车刹车防倒车截断示例",
-      "snippet": "# 常见错误：直接代入 t=6s，算出速度 -10 m/s（车倒着开）\n# 确定性截断：\nt_stop = v0 / a\nv = np.maximum(v0 - a * t, 0.0)"
-    },
-    "modules": [
-      {
-        "code": "模块 1",
-        "title": "多模态错图找茬（W1–W2）",
-        "summary": "用豆包画受力图、MathGPT 做代数验证，抓出好看但物理错误的图。",
-        "failureToCatch": "斜面支持力垂直于地面而不是垂直于斜面。",
-        "deliverable": "错图标注单（错误点与正确画法）",
-        "acceptance": "先写下自己判断再解锁 AI 结果，记录完整。",
-        "platformModuleIds": [
-          "m1"
-        ],
-        "platformLabIds": [
-          "plan-prompt"
-        ],
-        "caseIds": [
-          "keymaster"
-        ],
-        "detailMarkdown": "### 模块 1 · 多模态错图找茬（W1–W2）\n\n用豆包画受力图、MathGPT 做代数验证，抓出好看但物理错误的图。\n\n- **必抓故障**：斜面支持力垂直于地面而不是垂直于斜面。\n- **核心产出**：错图标注单（错误点与正确画法）\n- **验收标准**：先写下自己判断再解锁 AI 结果，记录完整。"
-      },
-      {
-        "code": "模块 2",
-        "title": "思维链分段与刹车截断（W3–W4）",
-        "summary": "把多过程应用题分段，写脚本用 np.maximum(v,0) 拦住刹车倒车错解。",
-        "failureToCatch": "位移公式套用到停车之后，算出负速度。",
-        "deliverable": "带停止时刻判断的运动学脚本",
-        "acceptance": "手算停车时刻并与脚本结果一致。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [
-          "keymaster"
-        ],
-        "plannedComponents": [
-          "刹车负数沙盘"
-        ],
-        "detailMarkdown": "### 模块 2 · 思维链分段与刹车截断（W3–W4）\n\n把多过程应用题分段，写脚本用 np.maximum(v,0) 拦住刹车倒车错解。\n\n- **必抓故障**：位移公式套用到停车之后，算出负速度。\n- **核心产出**：带停止时刻判断的运动学脚本\n- **验收标准**：手算停车时刻并与脚本结果一致。"
-      },
-      {
-        "code": "模块 3",
-        "title": "Agent 内核与解题工作流（W5–W6）",
-        "summary": "用 SOUL/USER/SKILL/HEARTBEAT 文件治好 AI 失忆，搭三节点解题流。",
-        "failureToCatch": "每次新开对话 AI 就忘了已学过的薄弱点。",
-        "deliverable": "个人学习助手四个配置文件",
-        "acceptance": "连续两天对话能引用前一天的错题记录。",
-        "platformModuleIds": [
-          "m4"
-        ],
-        "platformLabIds": [
-          "cursor-rules"
-        ],
-        "caseIds": [
-          "keymaster"
-        ],
-        "detailMarkdown": "### 模块 3 · Agent 内核与解题工作流（W5–W6）\n\n用 SOUL/USER/SKILL/HEARTBEAT 文件治好 AI 失忆，搭三节点解题流。\n\n- **必抓故障**：每次新开对话 AI 就忘了已学过的薄弱点。\n- **核心产出**：个人学习助手四个配置文件\n- **验收标准**：连续两天对话能引用前一天的错题记录。"
-      },
-      {
-        "code": "模块 4",
-        "title": "实验脏数据清洗与拟合（W7）",
-        "summary": "用二阶差分找出打点计时器人为错读点并画误差棒。",
-        "failureToCatch": "直接拟合含错读点的数据，R² 只有 0.85。",
-        "deliverable": "清洗前后对比图（R² 修复至约 0.999）",
-        "acceptance": "能口头或书面说明每个剔除点的物理理由。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [
-          "himcm"
-        ],
-        "plannedComponents": [
-          "打点数据清洗沙盘"
-        ],
-        "detailMarkdown": "### 模块 4 · 实验脏数据清洗与拟合（W7）\n\n用二阶差分找出打点计时器人为错读点并画误差棒。\n\n- **必抓故障**：直接拟合含错读点的数据，R² 只有 0.85。\n- **核心产出**：清洗前后对比图（R² 修复至约 0.999）\n- **验收标准**：能口头或书面说明每个剔除点的物理理由。"
-      },
-      {
-        "code": "模块 5",
-        "title": "动量碰撞与登月着陆器沙盘（W8–W9）",
-        "summary": "用豆包生成 HTML5 碰撞沙盘与 30 米极限点火登月小游戏。",
-        "failureToCatch": "碰撞后总动量不守恒，或刚体重叠卡死。",
-        "deliverable": "两个浏览器可玩的物理仿真网页",
-        "acceptance": "内置守恒检查，数值误差小于 1%。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [],
-        "detailMarkdown": "### 模块 5 · 动量碰撞与登月着陆器沙盘（W8–W9）\n\n用豆包生成 HTML5 碰撞沙盘与 30 米极限点火登月小游戏。\n\n- **必抓故障**：碰撞后总动量不守恒，或刚体重叠卡死。\n- **核心产出**：两个浏览器可玩的物理仿真网页\n- **验收标准**：内置守恒检查，数值误差小于 1%。"
-      },
-      {
-        "code": "模块 6",
-        "title": "卡牌 RPG、三体弹弓与作品展（W10–W12）",
-        "summary": "用 JSON 把题库与逻辑解耦做《赛博卡牌 RPG》，模拟三体蝴蝶效应并展示。",
-        "failureToCatch": "换学科就要重写游戏代码，数据未与逻辑分离。",
-        "deliverable": "可一键换题库的游戏与作品讲稿",
-        "acceptance": "冷却一周撤掉 AI，能独立讲清一条物理原理。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [],
-        "detailMarkdown": "### 模块 6 · 卡牌 RPG、三体弹弓与作品展（W10–W12）\n\n用 JSON 把题库与逻辑解耦做《赛博卡牌 RPG》，模拟三体蝴蝶效应并展示。\n\n- **必抓故障**：换学科就要重写游戏代码，数据未与逻辑分离。\n- **核心产出**：可一键换题库的游戏与作品讲稿\n- **验收标准**：冷却一周撤掉 AI，能独立讲清一条物理原理。"
-      }
-    ],
-    "faqs": [
-      {
-        "q": "孩子没有学过 Python，能做这些仿真网页吗？",
-        "a": "可以。基础轨全程在豆包应用生成和 Coze 里用自然语言完成，进阶同学可用 Cursor 深入本地代码。"
-      },
-      {
-        "q": "用 AI 做数理不会让孩子偷懒不动脑吗？",
-        "a": "课程严格执行“先手算猜测，再开沙盘验证”和“冷却后脱 AI 独立过关”，不给空白抄答案的机会。"
-      },
-      {
-        "q": "需要高配置电脑吗？",
-        "a": "不需要，普通家用笔记本电脑和浏览器即可。"
-      },
-      {
-        "q": "学完后可以衔接什么竞赛课？",
-        "a": "有兴趣深入科研建模的同学可继续学习《HiMCM 国际数模与科研建模工作流实战》。"
-      }
-    ],
-    "nextCourseSlugs": [
-      "himcm-modeling",
-      "ai-sports-coach"
-    ],
-    "externalRefs": [
-      "CODING_EVERYTHING_COURSE_DESIGN.md",
-      "《拾心智元 W1–W11 全教案》"
-    ]
-  },
-  {
-    "slug": "himcm-modeling",
-    "order": 8,
-    "categoryId": "logic",
-    "title": "用 AI 备战 HiMCM 国际数模：近 8 年真题实战营",
-    "tagline": "AI 完成国际竞赛知识平权：普通学生也能用 AI 组队演练近十年 HiMCM 真题。",
-    "intro": "由长期带队参加 HiMCM 的一线老师领衔，打破“必须同时具备顶尖数学、编程与英文能力才能参赛”的门槛。以近十年 HiMCM 真题（2020–2025 完整题包 + 2016–2019 扩展演练）为沙盘，用 LLM Wiki、18 套建模方法与 evidence_check.py 防造假门禁带队实战。",
-    "audience": [
-      "youth-stem"
-    ],
-    "audienceLabel": "中学生数模 / 科创竞赛团队与指导教师",
-    "cadence": "竞赛专题营 · 本地团队仓库协作",
-    "maturity": "partial",
-    "maturityLabel": "部分上线",
-    "level": "L2 轻量脚本",
-    "prerequisites": "具备高中数学基础与初步函数/图表阅读能力。",
-    "notFor": "打算让大模型直接替团队编造论文和数据的参赛者。",
-    "outcomes": [
-      "一套基于 _template 改建的团队标准数模工程仓",
-      "不少于 10 张跨学期累积的数学模型卡片（llm-wiki.md）",
-      "锁定计算内核的团队 AGENTS.md 与 .cursorrules",
-      "带敏感性曲线与 AI 使用透明披露的英文论文框架"
-    ],
-    "dualTrack": {
-      "coding": "Cursor + Python 求解器 + LaTeX + Git 团队协作"
-    },
-    "deliverableSummary": "团队数模仓库 + 敏感性压力测试报告 + 合规英文论文",
-    "samplePreview": {
-      "label": "模块 3 · 竞赛仓库防编造规则片段",
-      "snippet": "# AGENTS.md 竞赛数值铁律\n1. 论文正文与表格中的所有数值，必须来自 scripts/ 下脚本的标准输出。\n2. 严禁大模型估算、平滑或补齐缺失实验数据。"
-    },
-    "modules": [
-      {
-        "code": "模块 1",
-        "title": "近 8 年真题仓库与 AI 组队开局",
-        "summary": "结合近 8 年 HiMCM 真题工程目录与 _template 脚手架，打破‘必须顶尖数学+编程+英语才能参赛’的门槛。",
-        "failureToCatch": "每次比赛从空白文件夹开局，代码与图表版本混乱。",
-        "deliverable": "团队标准竞赛仓库",
-        "acceptance": "新题目 30 分钟内建好目录并跑通示例脚本。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [
-          "himcm"
-        ],
-        "detailMarkdown": "### 模块 1 · 近 8 年真题仓库与 AI 组队开局\n\n结合近 8 年 HiMCM 真题工程目录与 `_template` 脚手架，打破“必须顶尖数学+编程+英语才能参赛”的门槛。\n\n- **必抓故障**：每次比赛从空白文件夹开局，代码与图表版本混乱。\n- **核心产出**：团队标准竞赛仓库\n- **验收标准**：新题目 30 分钟内建好目录并跑通示例脚本。"
-      },
-      {
-        "code": "模块 2",
-        "title": "跨学期 llm-wiki.md 积累",
-        "summary": "按优化、微分方程（如 Fisher-KPP、随机微分方程）、仿真分类积累模型卡片。",
-        "failureToCatch": "赛时临时让 AI 选模型，选了自己无法解释的方法。",
-        "deliverable": "不少于 10 张模型卡片（含适用条件与坑点）",
-        "acceptance": "每张卡片附一道往年真题的应用实例。",
-        "platformModuleIds": [
-          "m2"
-        ],
-        "platformLabIds": [
-          "book-kb"
-        ],
-        "caseIds": [
-          "himcm"
-        ],
-        "detailMarkdown": "### 模块 2 · 跨学期 llm-wiki.md 积累\n\n按优化、微分方程（如 Fisher-KPP、随机微分方程）、仿真分类积累模型卡片。\n\n- **必抓故障**：赛时临时让 AI 选模型，选了自己无法解释的方法。\n- **核心产出**：不少于 10 张模型卡片（含适用条件与坑点）\n- **验收标准**：每张卡片附一道往年真题的应用实例。"
-      },
-      {
-        "code": "模块 3",
-        "title": "AGENTS.md 与 .cursorrules 锁核",
-        "summary": "强制数据读写与求解走 Python 脚本，严禁模型直接编造数值。",
-        "failureToCatch": "论文中出现脚本里根本算不出来的数值。",
-        "deliverable": "团队规则文件与脚本约定",
-        "acceptance": "论文中每个数字都能定位到生成它的脚本。",
-        "platformModuleIds": [
-          "m4"
-        ],
-        "platformLabIds": [
-          "cursor-rules"
-        ],
-        "caseIds": [
-          "himcm"
-        ],
-        "detailMarkdown": "### 模块 3 · AGENTS.md 与 .cursorrules 锁核\n\n强制数据读写与求解走 Python 脚本，严禁模型直接编造数值。\n\n- **必抓故障**：论文中出现脚本里根本算不出来的数值。\n- **核心产出**：团队规则文件与脚本约定\n- **验收标准**：论文中每个数字都能定位到生成它的脚本。"
-      },
-      {
-        "code": "模块 4",
-        "title": "控制变量敏感性压力测试",
-        "summary": "设计 4–5 组敏感性实验，抓出边界突变与指标提前饱和。",
-        "failureToCatch": "湿度达阈值时结果直角跳变，团队未察觉就下结论。",
-        "deliverable": "敏感性分析图组与解释段落",
-        "acceptance": "每处突变均有物理或数学层面的合理解释。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [
-          "himcm"
-        ],
-        "plannedComponents": [
-          "敏感性曲线查看器"
-        ],
-        "detailMarkdown": "### 模块 4 · 控制变量敏感性压力测试\n\n设计 4–5 组敏感性实验，抓出边界突变与指标提前饱和。\n\n- **必抓故障**：湿度达阈值时结果直角跳变，团队未察觉就下结论。\n- **核心产出**：敏感性分析图组与解释段落\n- **验收标准**：每处突变均有物理或数学层面的合理解释。"
-      },
-      {
-        "code": "模块 5",
-        "title": "25 页英文论文与 AI 使用披露",
-        "summary": "输出可复现矢量图与 LaTeX 论文，按 COMAP 要求披露 AI 使用边界。",
-        "failureToCatch": "AI 润色时悄然改了数字或结论，团队未核对。",
-        "deliverable": "英文论文与 AI 使用报告附录",
-        "acceptance": "AI 使用披露与仓库实际提交记录一致。",
-        "platformModuleIds": [
-          "m13-gov"
-        ],
-        "platformLabIds": [],
-        "caseIds": [
-          "himcm"
-        ],
-        "detailMarkdown": "### 模块 5 · 25 页英文论文与 AI 使用披露\n\n输出可复现矢量图与 LaTeX 论文，按 COMAP 要求披露 AI 使用边界。\n\n- **必抓故障**：AI 润色时悄然改了数字或结论，团队未核对。\n- **核心产出**：英文论文与 AI 使用报告附录\n- **验收标准**：AI 使用披露与仓库实际提交记录一致。"
-      }
-    ],
-    "faqs": [
-      {
-        "q": "比赛允许使用 AI 工具吗？",
-        "a": "COMAP 要求参赛团队如实披露 AI 使用方式。本课专门训练合规的“AI 辅助工程与透明披露”流程。"
-      },
-      {
-        "q": "本课有真实历史真题代码可参考吗？",
-        "a": "有，直接对应开源仓库 yuntaozhu/himcm 中 2020–2025 年的真实结构。"
-      },
-      {
-        "q": "个人能学还是必须组队？",
-        "a": "个人和 2–4 人团队都可以学，团队学习效果更好，能同步演练分工与代码合并。"
-      },
-      {
-        "q": "会不会承诺拿奖或保名次？",
-        "a": "不会。我们只教稳固的建模工程与验证习惯，不作任何获奖或升学保证。"
-      }
-    ],
-    "nextCourseSlugs": [
-      "youth-stem-maker",
-      "ai-decision-making"
-    ],
-    "externalRefs": [
-      "docs/references/logic-himcm/README.md",
-      "github.com/yuntaozhu/himcm",
-      "CASE 02 HiMCM #19243"
-    ]
-  },
-  {
-    "slug": "visual-video-aesthetics",
-    "order": 9,
-    "categoryId": "hands",
-    "title": "计算美学与 AI 视频工程：告别抽卡与模板味，掌控视听与界面规范",
-    "tagline": "把“高级感”和视听分镜写成可复用源码参数，精准掌控视频产线与前端设计。",
-    "intro": "融合可复用 AI 视频工程流水线与计算美学设计令牌：告别抽卡出片和紫蓝渐变模板味，用工程脚本与离散参数稳定交付高质感视听与网页作品。",
-    "audience": [
-      "expert-creator",
-      "pro-team"
-    ],
-    "audienceLabel": "数字内容创作者、设计师、前端开发者与品牌团队",
-    "cadence": "3 天工作坊 / 7 周实战营 · 本地产线运行",
-    "maturity": "live",
-    "maturityLabel": "已上线",
-    "level": "L2 轻量脚本",
-    "prerequisites": "能看懂基本 Markdown 与终端命令，有 Node.js 基础更佳。",
-    "notFor": "只想在网页里点一键生成、不关心字糊或系列化复用的用户。",
-    "outcomes": [
-      "多机位同步剪辑与 1.5 秒音画漂移门禁脚本",
-      "23 个高审美参考站量化剖析与设计令牌文件",
-      "通过桌面/移动端与 Empty/Loading/Error 三态验收的界面"
-    ],
-    "dualTrack": {
-      "coding": "Cursor / Claude Code + Remotion + FFmpeg + pipeline_gate + LTX/Manim"
-    },
-    "deliverableSummary": "1 条可复用的本地视频工程产线 + 1 套设计令牌与高质感页面",
-    "samplePreview": {
-      "label": "模块 2 · 视频工程职责分工规则",
-      "snippet": "可读字 / UI / 图表  --> Remotion / 代码确定性层\n3–8 秒无字动态镜头 --> 生成模型（带 --cache 与 retake）\n禁止：在视频大模型提示词里要求烧字或排版"
-    },
-    "modules": [
-      {
-        "code": "模块 1",
-        "title": "两条路线分界与项目立项（M0–M1）",
-        "summary": "对照抽卡重渲与局部 diff，建项目目录、project.json 与品牌令牌。",
-        "failureToCatch": "只交 MP4 文件，没有源码与工程目录。",
-        "deliverable": "个人 brand 包与第一支可渲染静默片",
-        "acceptance": "本地 Studio 可预览并顺利导出成片。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [
-          "coding-video"
-        ],
-        "detailMarkdown": "### 模块 1 · 两条路线分界与项目立项（M0–M1）\n\n对照抽卡重渲与局部 diff，建项目目录、project.json 与品牌令牌。\n\n- **必抓故障**：只交 MP4 文件，没有源码与工程目录。\n- **核心产出**：个人 brand 包与第一支可渲染静默片\n- **验收标准**：本地 Studio 可预览并顺利导出成片。"
-      },
-      {
-        "code": "模块 2",
-        "title": "契约先于像素与 AI Coding 纪律（MA–MB）",
-        "summary": "用 scene_plan.json 管镜头契约，可读字归代码，一回合只改一处。",
-        "failureToCatch": "Agent 一轮重写整个 src/，或向视频模型提示词里塞标题字。",
-        "deliverable": "scene_plan.json、Agent 任务卡与一次小 diff",
-        "acceptance": "无契约和词预算时，禁止触发生成算力。",
-        "platformModuleIds": [
-          "m4"
-        ],
-        "platformLabIds": [
-          "cursor-rules"
-        ],
-        "caseIds": [
-          "coding-video"
-        ],
-        "detailMarkdown": "### 模块 2 · 契约先于像素与 AI Coding 纪律（MA–MB）\n\n用 scene_plan.json 管镜头契约，可读字归代码，一回合只改一处。\n\n- **必抓故障**：Agent 一轮重写整个 src/，或向视频模型提示词里塞标题字。\n- **核心产出**：scene_plan.json、Agent 任务卡与一次小 diff\n- **验收标准**：无契约和词预算时，禁止触发生成算力。"
-      },
-      {
-        "code": "模块 3",
-        "title": "词预算、旁白与 Remotion 时间轴（M2–M3）",
-        "summary": "按 2.5 词/秒控节奏，先过 copy_lint 再配音，用音轨驱动画面时长。",
-        "failureToCatch": "屏上字停留时间太短读不完，或每场乱换色。",
-        "deliverable": "60 秒脚本、同步音轨与 3–5 个场景工程",
-        "acceptance": "copy_lint 零报错，音画同步偏差小于 1.5 秒。",
-        "platformModuleIds": [],
-        "platformLabIds": [],
-        "caseIds": [
-          "coding-video"
-        ],
-        "plannedComponents": [
-          "词预算计算器"
-        ],
-        "detailMarkdown": "### 模块 3 · 词预算、旁白与 Remotion 时间轴（M2–M3）\n\n按 2.5 词/秒控节奏，先过 copy_lint 再配音，用音轨驱动画面时长。\n\n- **必抓故障**：屏上字停留时间太短读不完，或每场乱换色。\n- **核心产出**：60 秒脚本、同步音轨与 3–5 个场景工程\n- **验收标准**：copy_lint 零报错，音画同步偏差小于 1.5 秒。"
-      },
-      {
-        "code": "模块 4",
-        "title": "识别 AI 模板味与视觉病灶",
-        "summary": "列出紫蓝渐变、滥用发光边框、无信息徽章与低对比灰字，建立负面清单。",
-        "failureToCatch": "正文灰字在浅底上对比度低于 WCAG 4.5:1 标准。",
-        "deliverable": "不少于 8 条的个人视觉负面清单",
-        "acceptance": "用清单审一个 AI 生成页面，找出至少 5 处问题。",
-        "platformModuleIds": [
-          "m10"
-        ],
-        "platformLabIds": [
-          "ui-inspiration"
-        ],
-        "caseIds": [],
-        "detailMarkdown": "### 模块 1 · 识别 AI 模板味与视觉病灶\n\n列出紫蓝渐变、滥用发光边框、无信息徽章与低对比灰字，建立负面清单。\n\n- **必抓故障**：正文灰字在浅底上对比度低于 WCAG 4.5:1 标准。\n- **核心产出**：不少于 8 条的个人视觉负面清单\n- **验收标准**：用清单审一个 AI 生成页面，找出至少 5 处问题。"
-      },
-      {
-        "code": "模块 5",
-        "title": "23 个参考站结构化剖析",
-        "summary": "按整站、局部组件、源码实现三类建立视觉分析表，量化比例与留白。",
-        "failureToCatch": "只知道截图收藏，说不出好在哪里。",
-        "deliverable": "含量化数值的视觉分析表",
-        "acceptance": "每个参考站至少记录 3 个可量化参数。",
-        "platformModuleIds": [
-          "m10"
-        ],
-        "platformLabIds": [
-          "ui-inspiration"
-        ],
-        "caseIds": [],
-        "detailMarkdown": "### 模块 2 · 23 个参考站结构化剖析\n\n按整站、局部组件、源码实现三类建立视觉分析表，量化比例与留白。\n\n- **必抓故障**：只知道截图收藏，说不出好在哪里。\n- **核心产出**：含量化数值的视觉分析表\n- **验收标准**：每个参考站至少记录 3 个可量化参数。"
-      }
-    ],
-    "faqs": [
-      {
-        "q": "这门课会教怎么写很长的 Runway / Kling 提示词吗？",
-        "a": "不会。我们把提示词变成契约编译产物，重点放在确定性排版、预算控制、门禁和系列化复用。"
-      },
-      {
-        "q": "没有 GPU 或付费视频 API 额度能学吗？",
-        "a": "可以，课程基础路径用本地 Node.js 与 Remotion 静默渲染即可完整走通。"
-      },
-      {
-        "q": "和一般剪辑软件课的区别是什么？",
-        "a": "剪辑软件靠手工在时间轴上拖拽，第二集还要重复劳动；本课把视频变成代码和模板。"
-      },
-      {
-        "q": "适合做团队内容工厂吗？",
-        "a": "很适合，编剧改文案、动效改组件、制作跑门禁，按契约并行协作。"
-      }
-    ],
-    "nextCourseSlugs": [
-      "vibe-coding-delivery",
-      "second-brain-os"
-    ],
-    "externalRefs": [
-      "CASE 08 Coding_video",
-      "23 个高审美参考站分析",
-      "U01/U02/U06/U07"
-    ]
-  },
-  {
     "slug": "vibe-coding-delivery",
-    "order": 10,
+    "order": 9,
     "categoryId": "hands",
     "title": "Vibe Coding 实战交付：从文科零代码审稿台到多人团队并发协作",
     "tagline": "文科生用定稿隔离管住改稿越权，研发团队用分支沙盒与交接契约安全并行。",
@@ -1810,6 +1663,160 @@ export const CATALOG_COURSES: CatalogCourse[] = [
     ]
   },
   {
+    "slug": "enterprise-seo-aeo-geo",
+    "order": 10,
+    "categoryId": "hands",
+    "title": "企业级 SEO / AEO / GEO 全景实战",
+    "tagline": "带一家公司从 0 到 1 完成传统搜索、答案引擎与生成式引擎全栈交付。",
+    "intro": "面向企业增长、品牌内容与技术团队，系统掌握 Google/Bing（SEO）、精选摘要问答（AEO）与 ChatGPT/Perplexity/豆包/DeepSeek（GEO）的底层引用机制；手把手带一家公司完成 100 分基线审计、SSR 与 JSON-LD 改造、/llms.txt 机器发现、1+N 跨平台同源事实锁死与 12 维上线验收。",
+    "audience": [
+      "expert-creator",
+      "pro-team"
+    ],
+    "audienceLabel": "企业主、市场与内容负责人、独立产品人与技术团队",
+    "cadence": "6 个模块实战营 / 企业陪跑交付 · 含 100 分体检沙盘",
+    "maturity": "live",
+    "maturityLabel": "已上线",
+    "level": "L2 企业实战 / 全栈交付",
+    "prerequisites": "无需前端或爬虫底层经验，有企业官网或业务介绍页即可带入实操。",
+    "notFor": "希望通过关键词堆砌或虚假刷量承诺“保证进入 AI 推荐榜单”的用户。",
+    "outcomes": [
+      "可落地的企业官网 SEO/AEO/GEO 100 分基线审计报告",
+      "符合 SSR 首字节直出、JSON-LD 与 /llms.txt 规范的机器可读层",
+      "1+N 跨平台同源事实表与 12 维上线前验收清单"
+    ],
+    "dualTrack": {
+      "nocode": "100 分 GEO 体检器 + 关键词密度热力图 + 12 维企业交付检查清单"
+    },
+    "deliverableSummary": "一套完整的公司级 SEO / AEO / GEO 审计与改造交付方案",
+    "samplePreview": {
+      "label": "模块 4 · 普林斯顿 GEO 9 算子基线",
+      "snippet": "TL;DR 黄金直答 (40–140字) + 量化统计密度 (+37% 引用率) + 权威来源引用 (+30% 引用率)\n关键词密度红线：1.8%–3.5% 绿区，>5.5% 触发反堆砌拦截"
+    },
+    "modules": [
+      {
+        "code": "模块 1",
+        "title": "范式迁移、意图与 8 大引擎信源画像",
+        "summary": "理清 SEO/AEO/GEO 差异，围绕 14 类购买意图设计 25 题 Prompt Bank，并拆解海内外 8 大 AI 引擎的信源偏好。",
+        "failureToCatch": "只盯网页关键词排名，未测试真实采购意图下的短名单引用率。",
+        "deliverable": "企业三引擎可见性基线表与 25 题 Prompt Bank",
+        "acceptance": "明确公司核心业务对应的 3 个主力 AI 引擎并完成基线评测记录。",
+        "platformModuleIds": [
+          "m1"
+        ],
+        "platformLabIds": [
+          "plan-prompt"
+        ],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 1 · 范式迁移、意图与 8 大引擎信源画像\n\n理清 SEO/AEO/GEO 差异，围绕 14 类购买意图设计 25 题 Prompt Bank，并拆解海内外 8 大 AI 引擎的信源偏好。\n\n- **必抓故障**：只盯网页关键词排名，未测试真实采购意图下的短名单引用率。\n- **核心产出**：企业三引擎可见性基线表与 25 题 Prompt Bank\n- **验收标准**：明确公司核心业务对应的 3 个主力 AI 引擎并完成基线评测记录。"
+      },
+      {
+        "code": "模块 2",
+        "title": "Princeton 9 算子与关键词密度热力图",
+        "summary": "应用 TL;DR 黄金直答、量化统计密度与权威引用等 GEO 算子，同时用热力图严控关键词堆砌。",
+        "failureToCatch": "堆砌关键词导致可读性崩溃，或段落缺少主语导致切块检索丢失实体。",
+        "deliverable": "经 100 分 GEO 体检器打分达标的核心落地页改写稿",
+        "acceptance": "首屏直答字数在 40–160 字内，全页关键词密度位于 1.8%–3.5% 绿区。",
+        "platformModuleIds": [
+          "m2"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 2 · Princeton 9 算子与关键词密度热力图\n\n应用 TL;DR 黄金直答、量化统计密度与权威引用等 GEO 算子，同时用热力图严控关键词堆砌。\n\n- **必抓故障**：堆砌关键词导致可读性崩溃，或段落缺少主语导致切块检索丢失实体。\n- **核心产出**：经 100 分 GEO 体检器打分达标的核心落地页改写稿\n- **验收标准**：首屏直答字数在 40–160 字内，全页关键词密度位于 1.8%–3.5% 绿区。"
+      },
+      {
+        "code": "模块 3",
+        "title": "SSR 直出、JSON-LD 与 /llms.txt",
+        "summary": "打通服务端直出 HTML、Schema.org 结构化数据、AI 爬虫放行策略与 /llms.txt 机器发现层。",
+        "failureToCatch": "官网采用纯 CSR 渲染，curl 首字节返回空壳导致大模型爬虫无法读取正文。",
+        "deliverable": "robots.txt、/llms.txt 与 JSON-LD 工程配置包",
+        "acceptance": "curl 首字节源码包含 H1、对比表与 JSON-LD，且明确放行主流 AI 爬虫。",
+        "platformModuleIds": [
+          "m3"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 3 · SSR 直出、JSON-LD 与 /llms.txt\n\n打通服务端直出 HTML、Schema.org 结构化数据、AI 爬虫放行策略与 /llms.txt 机器发现层。\n\n- **必抓故障**：官网采用纯 CSR 渲染，curl 首字节返回空壳导致大模型爬虫无法读取正文。\n- **核心产出**：robots.txt、/llms.txt 与 JSON-LD 工程配置包\n- **验收标准**：curl 首字节源码包含 H1、对比表与 JSON-LD，且明确放行主流 AI 爬虫。"
+      },
+      {
+        "code": "模块 4",
+        "title": "企业合规与行业实体映射",
+        "summary": "为 B2B SaaS、本地商业或强监管行业建立工商资质、ICP 备案与权威证明映射，打破大品牌偏置。",
+        "failureToCatch": "页面缺少可核验的实体资质与边界声明，被 AI 引擎降权或误判为不可信来源。",
+        "deliverable": "企业实体与权威资质映射表",
+        "acceptance": "页面 Schema 与正文中的企业名称、资质编号、服务范围保持完全一致。",
+        "platformModuleIds": [
+          "m4"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 4 · 企业合规与行业实体映射\n\n为 B2B SaaS、本地商业或强监管行业建立工商资质、ICP 备案与权威证明映射，打破大品牌偏置。\n\n- **必抓故障**：页面缺少可核验的实体资质与边界声明，被 AI 引擎降权或误判为不可信来源。\n- **核心产出**：企业实体与权威资质映射表\n- **验收标准**：页面 Schema 与正文中的企业名称、资质编号、服务范围保持完全一致。"
+      },
+      {
+        "code": "模块 5",
+        "title": "跨语种与 1+N 同源事实锁死",
+        "summary": "建立官网、公众号、知乎、行业媒体等多渠道的同源事实表，确保公司名称、地址、电话与参数零冲突。",
+        "failureToCatch": "不同渠道的价格、型号或联系方式互相矛盾，导致 AI 生成错误结论。",
+        "deliverable": "1+N 跨平台同源事实锁死 SOP",
+        "acceptance": "主站与外部渠道的核心参数及 NAP 信息一致率达到 100%。",
+        "platformModuleIds": [
+          "m5"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 5 · 跨语种与 1+N 同源事实锁死\n\n建立官网、公众号、知乎、行业媒体等多渠道的同源事实表，确保公司名称、地址、电话与参数零冲突。\n\n- **必抓故障**：不同渠道的价格、型号或联系方式互相矛盾，导致 AI 生成错误结论。\n- **核心产出**：1+N 跨平台同源事实锁死 SOP\n- **验收标准**：主站与外部渠道的核心参数及 NAP 信息一致率达到 100%。"
+      },
+      {
+        "code": "模块 6",
+        "title": "GEO OS、引用波动率与 12 维交付验收",
+        "summary": "搭建 AEO 表现看板（SoM、覆盖率与引用波动率），完成上线前 12 维检查清单并输出企业交付报告。",
+        "failureToCatch": "上线后缺少持续抽样监测，模型版本升级后品牌引用悄悄掉出前三位。",
+        "deliverable": "企业级《SEO/AEO/GEO 审计与改造交付报告》",
+        "acceptance": "通过 12 维生产就绪检查，且 25 题 Prompt Bank 引用波动率 σ ≤ 0.85。",
+        "platformModuleIds": [
+          "m6"
+        ],
+        "platformLabIds": [],
+        "caseIds": [
+          "geo"
+        ],
+        "detailMarkdown": "### 模块 6 · GEO OS、引用波动率与 12 维交付验收\n\n搭建 AEO 表现看板（SoM、覆盖率与引用波动率），完成上线前 12 维检查清单并输出企业交付报告。\n\n- **必抓故障**：上线后缺少持续抽样监测，模型版本升级后品牌引用悄悄掉出前三位。\n- **核心产出**：企业级《SEO/AEO/GEO 审计与改造交付报告》\n- **验收标准**：通过 12 维生产就绪检查，且 25 题 Prompt Bank 引用波动率 σ ≤ 0.85。"
+      }
+    ],
+    "faqs": [
+      {
+        "q": "这门课只讲医疗或特定行业吗？",
+        "a": "不是。课程采用通用企业级方法论，覆盖 B2B SaaS、本地商业、制造业与消费品等各类公司，行业资质映射可按企业所属领域灵活套用。"
+      },
+      {
+        "q": "不懂代码能带公司做 GEO 吗？",
+        "a": "可以。工作台内置 100 分三维体检器、热力图与 12 维核验清单，同时提供给研发团队直接落地的 SSR、Schema 与 /llms.txt 标准配置。"
+      },
+      {
+        "q": "学完能向公司或客户交付什么？",
+        "a": "可交付完整的《企业 SEO/AEO/GEO 审计与改造报告》、25 题 Prompt Bank 测试集以及上线前 `curl` 验真记录。"
+      }
+    ],
+    "nextCourseSlugs": [
+      "runtime-kb-acl",
+      "vibe-coding-delivery"
+    ],
+    "externalRefs": [
+      "仓内《AI Coding 工程全栈课》M1–M13-Eng",
+      "GEO Evidence Lab"
+    ]
+  },
+  {
     "slug": "ai-decision-making",
     "order": 11,
     "categoryId": "will",
@@ -1821,7 +1828,7 @@ export const CATALOG_COURSES: CatalogCourse[] = [
       "expert-creator"
     ],
     "audienceLabel": "企业管理者、业务负责人与高阶团队",
-    "cadence": "4 个模块实战（决策沙盒 + 人工闸门）",
+    "cadence": "5 个模块实战（决策沙盒 + 人工闸门）",
     "maturity": "live",
     "maturityLabel": "已上线工作台",
     "level": "L2 轻量脚本 / L3 工程",
@@ -2109,160 +2116,6 @@ export const CATALOG_COURSES: CatalogCourse[] = [
       "《AlphaOS × QuantGen 全栈量化架构师方案》",
       "《QuantGen 白皮书》"
     ]
-  },
-  {
-    "slug": "enterprise-seo-aeo-geo",
-    "order": 13,
-    "categoryId": "senses",
-    "title": "企业级 SEO / AEO / GEO 全景实战",
-    "tagline": "带一家公司从 0 到 1 完成传统搜索、答案引擎与生成式引擎全栈交付。",
-    "intro": "面向企业增长、品牌内容与技术团队，系统掌握 Google/Bing（SEO）、精选摘要问答（AEO）与 ChatGPT/Perplexity/豆包/DeepSeek（GEO）的底层引用机制；手把手带一家公司完成 100 分基线审计、SSR 与 JSON-LD 改造、/llms.txt 机器发现、1+N 跨平台同源事实锁死与 12 维上线验收。",
-    "audience": [
-      "expert-creator",
-      "pro-team"
-    ],
-    "audienceLabel": "企业主、市场与内容负责人、独立产品人与技术团队",
-    "cadence": "6 个模块实战营 / 企业陪跑交付 · 含 100 分体检沙盘",
-    "maturity": "live",
-    "maturityLabel": "已上线",
-    "level": "L2 企业实战 / 全栈交付",
-    "prerequisites": "无需前端或爬虫底层经验，有企业官网或业务介绍页即可带入实操。",
-    "notFor": "希望通过关键词堆砌或虚假刷量承诺“保证进入 AI 推荐榜单”的用户。",
-    "outcomes": [
-      "可落地的企业官网 SEO/AEO/GEO 100 分基线审计报告",
-      "符合 SSR 首字节直出、JSON-LD 与 /llms.txt 规范的机器可读层",
-      "1+N 跨平台同源事实表与 12 维上线前验收清单"
-    ],
-    "dualTrack": {
-      "nocode": "100 分 GEO 体检器 + 关键词密度热力图 + 12 维企业交付检查清单"
-    },
-    "deliverableSummary": "一套完整的公司级 SEO / AEO / GEO 审计与改造交付方案",
-    "samplePreview": {
-      "label": "模块 4 · 普林斯顿 GEO 9 算子基线",
-      "snippet": "TL;DR 黄金直答 (40–140字) + 量化统计密度 (+37% 引用率) + 权威来源引用 (+30% 引用率)\n关键词密度红线：1.8%–3.5% 绿区，>5.5% 触发反堆砌拦截"
-    },
-    "modules": [
-      {
-        "code": "模块 1",
-        "title": "范式迁移、意图与 8 大引擎信源画像",
-        "summary": "理清 SEO/AEO/GEO 差异，围绕 14 类购买意图设计 25 题 Prompt Bank，并拆解海内外 8 大 AI 引擎的信源偏好。",
-        "failureToCatch": "只盯网页关键词排名，未测试真实采购意图下的短名单引用率。",
-        "deliverable": "企业三引擎可见性基线表与 25 题 Prompt Bank",
-        "acceptance": "明确公司核心业务对应的 3 个主力 AI 引擎并完成基线评测记录。",
-        "platformModuleIds": [
-          "m1"
-        ],
-        "platformLabIds": [
-          "plan-prompt"
-        ],
-        "caseIds": [
-          "geo"
-        ],
-        "detailMarkdown": "### 模块 1 · 范式迁移、意图与 8 大引擎信源画像\n\n理清 SEO/AEO/GEO 差异，围绕 14 类购买意图设计 25 题 Prompt Bank，并拆解海内外 8 大 AI 引擎的信源偏好。\n\n- **必抓故障**：只盯网页关键词排名，未测试真实采购意图下的短名单引用率。\n- **核心产出**：企业三引擎可见性基线表与 25 题 Prompt Bank\n- **验收标准**：明确公司核心业务对应的 3 个主力 AI 引擎并完成基线评测记录。"
-      },
-      {
-        "code": "模块 2",
-        "title": "Princeton 9 算子与关键词密度热力图",
-        "summary": "应用 TL;DR 黄金直答、量化统计密度与权威引用等 GEO 算子，同时用热力图严控关键词堆砌。",
-        "failureToCatch": "堆砌关键词导致可读性崩溃，或段落缺少主语导致切块检索丢失实体。",
-        "deliverable": "经 100 分 GEO 体检器打分达标的核心落地页改写稿",
-        "acceptance": "首屏直答字数在 40–160 字内，全页关键词密度位于 1.8%–3.5% 绿区。",
-        "platformModuleIds": [
-          "m2"
-        ],
-        "platformLabIds": [],
-        "caseIds": [
-          "geo"
-        ],
-        "detailMarkdown": "### 模块 2 · Princeton 9 算子与关键词密度热力图\n\n应用 TL;DR 黄金直答、量化统计密度与权威引用等 GEO 算子，同时用热力图严控关键词堆砌。\n\n- **必抓故障**：堆砌关键词导致可读性崩溃，或段落缺少主语导致切块检索丢失实体。\n- **核心产出**：经 100 分 GEO 体检器打分达标的核心落地页改写稿\n- **验收标准**：首屏直答字数在 40–160 字内，全页关键词密度位于 1.8%–3.5% 绿区。"
-      },
-      {
-        "code": "模块 3",
-        "title": "SSR 直出、JSON-LD 与 /llms.txt",
-        "summary": "打通服务端直出 HTML、Schema.org 结构化数据、AI 爬虫放行策略与 /llms.txt 机器发现层。",
-        "failureToCatch": "官网采用纯 CSR 渲染，curl 首字节返回空壳导致大模型爬虫无法读取正文。",
-        "deliverable": "robots.txt、/llms.txt 与 JSON-LD 工程配置包",
-        "acceptance": "curl 首字节源码包含 H1、对比表与 JSON-LD，且明确放行主流 AI 爬虫。",
-        "platformModuleIds": [
-          "m3"
-        ],
-        "platformLabIds": [],
-        "caseIds": [
-          "geo"
-        ],
-        "detailMarkdown": "### 模块 3 · SSR 直出、JSON-LD 与 /llms.txt\n\n打通服务端直出 HTML、Schema.org 结构化数据、AI 爬虫放行策略与 /llms.txt 机器发现层。\n\n- **必抓故障**：官网采用纯 CSR 渲染，curl 首字节返回空壳导致大模型爬虫无法读取正文。\n- **核心产出**：robots.txt、/llms.txt 与 JSON-LD 工程配置包\n- **验收标准**：curl 首字节源码包含 H1、对比表与 JSON-LD，且明确放行主流 AI 爬虫。"
-      },
-      {
-        "code": "模块 4",
-        "title": "企业合规与行业实体映射",
-        "summary": "为 B2B SaaS、本地商业或强监管行业建立工商资质、ICP 备案与权威证明映射，打破大品牌偏置。",
-        "failureToCatch": "页面缺少可核验的实体资质与边界声明，被 AI 引擎降权或误判为不可信来源。",
-        "deliverable": "企业实体与权威资质映射表",
-        "acceptance": "页面 Schema 与正文中的企业名称、资质编号、服务范围保持完全一致。",
-        "platformModuleIds": [
-          "m4"
-        ],
-        "platformLabIds": [],
-        "caseIds": [
-          "geo"
-        ],
-        "detailMarkdown": "### 模块 4 · 企业合规与行业实体映射\n\n为 B2B SaaS、本地商业或强监管行业建立工商资质、ICP 备案与权威证明映射，打破大品牌偏置。\n\n- **必抓故障**：页面缺少可核验的实体资质与边界声明，被 AI 引擎降权或误判为不可信来源。\n- **核心产出**：企业实体与权威资质映射表\n- **验收标准**：页面 Schema 与正文中的企业名称、资质编号、服务范围保持完全一致。"
-      },
-      {
-        "code": "模块 5",
-        "title": "跨语种与 1+N 同源事实锁死",
-        "summary": "建立官网、公众号、知乎、行业媒体等多渠道的同源事实表，确保公司名称、地址、电话与参数零冲突。",
-        "failureToCatch": "不同渠道的价格、型号或联系方式互相矛盾，导致 AI 生成错误结论。",
-        "deliverable": "1+N 跨平台同源事实锁死 SOP",
-        "acceptance": "主站与外部渠道的核心参数及 NAP 信息一致率达到 100%。",
-        "platformModuleIds": [
-          "m5"
-        ],
-        "platformLabIds": [],
-        "caseIds": [
-          "geo"
-        ],
-        "detailMarkdown": "### 模块 5 · 跨语种与 1+N 同源事实锁死\n\n建立官网、公众号、知乎、行业媒体等多渠道的同源事实表，确保公司名称、地址、电话与参数零冲突。\n\n- **必抓故障**：不同渠道的价格、型号或联系方式互相矛盾，导致 AI 生成错误结论。\n- **核心产出**：1+N 跨平台同源事实锁死 SOP\n- **验收标准**：主站与外部渠道的核心参数及 NAP 信息一致率达到 100%。"
-      },
-      {
-        "code": "模块 6",
-        "title": "GEO OS、引用波动率与 12 维交付验收",
-        "summary": "搭建 AEO 表现看板（SoM、覆盖率与引用波动率），完成上线前 12 维检查清单并输出企业交付报告。",
-        "failureToCatch": "上线后缺少持续抽样监测，模型版本升级后品牌引用悄悄掉出前三位。",
-        "deliverable": "企业级《SEO/AEO/GEO 审计与改造交付报告》",
-        "acceptance": "通过 12 维生产就绪检查，且 25 题 Prompt Bank 引用波动率 σ ≤ 0.85。",
-        "platformModuleIds": [
-          "m6"
-        ],
-        "platformLabIds": [],
-        "caseIds": [
-          "geo"
-        ],
-        "detailMarkdown": "### 模块 6 · GEO OS、引用波动率与 12 维交付验收\n\n搭建 AEO 表现看板（SoM、覆盖率与引用波动率），完成上线前 12 维检查清单并输出企业交付报告。\n\n- **必抓故障**：上线后缺少持续抽样监测，模型版本升级后品牌引用悄悄掉出前三位。\n- **核心产出**：企业级《SEO/AEO/GEO 审计与改造交付报告》\n- **验收标准**：通过 12 维生产就绪检查，且 25 题 Prompt Bank 引用波动率 σ ≤ 0.85。"
-      }
-    ],
-    "faqs": [
-      {
-        "q": "这门课只讲医疗或特定行业吗？",
-        "a": "不是。课程采用通用企业级方法论，覆盖 B2B SaaS、本地商业、制造业与消费品等各类公司，行业资质映射可按企业所属领域灵活套用。"
-      },
-      {
-        "q": "不懂代码能带公司做 GEO 吗？",
-        "a": "可以。工作台内置 100 分三维体检器、热力图与 12 维核验清单，同时提供给研发团队直接落地的 SSR、Schema 与 /llms.txt 标准配置。"
-      },
-      {
-        "q": "学完能向公司或客户交付什么？",
-        "a": "可交付完整的《企业 SEO/AEO/GEO 审计与改造报告》、25 题 Prompt Bank 测试集以及上线前 `curl` 验真记录。"
-      }
-    ],
-    "nextCourseSlugs": [
-      "runtime-kb-acl",
-      "vibe-coding-delivery"
-    ],
-    "externalRefs": [
-      "仓内《AI Coding 工程全栈课》M1–M13-Eng",
-      "GEO Evidence Lab"
-    ]
   }
 ];
 
@@ -2272,24 +2125,24 @@ export const COMMERCIAL_BUNDLES: CommercialBundle[] = [
     "badge": "零门槛体验 · ¥0",
     "title": "免费试学模块与交互实验场",
     "priceLabel": "¥0 / 无需登录",
-    "description": "直接体验 13 门专题课大纲、真实故障样例，以及 M1 人机双向校准实验场。",
+    "description": "直接体验 12 门专题课大纲、真实故障样例，以及 M1 个人软件梦工厂体验台。",
     "includes": [
-      "13 门专题课完整介绍与分模块大纲免费浏览",
-      "《AI Coding》底座模块 M1 交互实验场直接操作",
+      "12 门专题课完整介绍与分模块大纲免费浏览",
+      "《AI Coding》底座模块 M1 体验台直接操作",
       "站内前沿 AI 研究与外脑知识更新预览"
     ],
-    "ctaLabel": "打开 M1 交互实验场",
+    "ctaLabel": "打开 M1 体验台",
     "actionType": "app"
   },
   {
     "id": "all-access-pass",
     "badge": "主力自驱 · 全库畅学",
-    "title": "全库畅学卡（含底座 + 课 1–13）",
+    "title": "全库畅学卡（含底座 + 课 1–11）",
     "priceLabel": "¥149 起 / 周期通行证",
-    "description": "一张通行证解锁《AI Coding》14 模块全栈底座与全部专题课实操指南、22 个沙盘及前沿研究规则包。",
+    "description": "一张通行证解锁《AI Coding》14 模块通用底座与第 1–11 门专题课实操指南、22 个沙盘及前沿研究规则包。",
     "includes": [
-      "解锁《AI Coding》14 个工程模块（171 页 PPT + 22 沙盘）",
-      "解锁全部专题课本地实操指南与规则脚手架",
+      "解锁《AI Coding》14 个工程模块（22 个沙盘）",
+      "解锁第 1–11 门专题课本地实操指南与规则脚手架",
       "持续同步最新 AI 研究与规则模板到本地第二外脑"
     ],
     "ctaLabel": "开通全库畅学卡",
@@ -2300,7 +2153,7 @@ export const COMMERCIAL_BUNDLES: CommercialBundle[] = [
     "badge": "结果验收 · 实战营 / 定制",
     "title": "三大高客单实战营 & 企业定制",
     "priceLabel": "¥2,499 起 / 独立报名",
-    "description": "HiMCM 国际数模带队营、青少年体育 AI 教练营、企业决策与课 12 AI 原生量化系统实战营，含人工审校与冷却复测。",
+    "description": "HiMCM 国际数模带队营、青少年体育 AI 教练营与课 12 AI 原生量化系统实战营，含人工审校与冷却复测。",
     "includes": [
       "课 12 AI 原生量化系统实战营单独报名（站外交付）",
       "老师人工审校 + 冷却期后脱 AI 硬门验收",
@@ -2368,7 +2221,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     {
       "courseSlug": "enterprise-seo-aeo-geo",
       "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
-      "categoryId": "senses",
+      "categoryId": "hands",
       "moduleCode": "模块 2",
       "moduleTitle": "Princeton 9 算子与关键词密度热力图"
     }
@@ -2412,7 +2265,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     {
       "courseSlug": "visual-video-aesthetics",
       "courseTitle": "计算美学与 AI 视频工程：告别抽卡与模板味，掌控视听与界面规范",
-      "categoryId": "hands",
+      "categoryId": "senses",
       "moduleCode": "模块 2",
       "moduleTitle": "契约先于像素与 AI Coding 纪律（MA–MB）"
     },
@@ -2426,7 +2279,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     {
       "courseSlug": "enterprise-seo-aeo-geo",
       "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
-      "categoryId": "senses",
+      "categoryId": "hands",
       "moduleCode": "模块 4",
       "moduleTitle": "企业合规与行业实体映射"
     }
@@ -2441,7 +2294,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     },
     {
       "courseSlug": "ai-research-decision",
-      "courseTitle": "深度研究系统实战：本机搭建带自动核查的 AI 研究流水线",
+      "courseTitle": "深度研究与人文社科 AI 治学：原典溯源与本机核查流水线",
       "categoryId": "senses",
       "moduleCode": "模块 1",
       "moduleTitle": "从“问建议”转向“写研究脚本”"
@@ -2470,7 +2323,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     {
       "courseSlug": "enterprise-seo-aeo-geo",
       "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
-      "categoryId": "senses",
+      "categoryId": "hands",
       "moduleCode": "模块 1",
       "moduleTitle": "范式迁移、意图与 8 大引擎信源画像"
     }
@@ -2512,13 +2365,6 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "moduleTitle": "专家经验回流与 Tombstone 淘汰"
     },
     {
-      "courseSlug": "humanities-ai-research",
-      "courseTitle": "人文社科 AI 治学课：原典谱系对谈、口径溯源与有据综述",
-      "categoryId": "senses",
-      "moduleCode": "模块 4",
-      "moduleTitle": "口径演进与旧版作废标记"
-    },
-    {
       "courseSlug": "ai-fitness-coach",
       "courseTitle": "个人 AI 健身教练：自建训练、动作与恢复私教",
       "categoryId": "body",
@@ -2549,47 +2395,10 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "moduleTitle": "决策回放、模型换代拆弹与外脑写回"
     }
   ],
-  "m13-gov": [
-    {
-      "courseSlug": "humanities-ai-research",
-      "courseTitle": "人文社科 AI 治学课：原典谱系对谈、口径溯源与有据综述",
-      "categoryId": "senses",
-      "moduleCode": "模块 5",
-      "moduleTitle": "无出处强制拒答与小型综述"
-    },
-    {
-      "courseSlug": "himcm-modeling",
-      "courseTitle": "用 AI 备战 HiMCM 国际数模：近 8 年真题实战营",
-      "categoryId": "logic",
-      "moduleCode": "模块 5",
-      "moduleTitle": "25 页英文论文与 AI 使用披露"
-    },
-    {
-      "courseSlug": "vibe-coding-delivery",
-      "courseTitle": "Vibe Coding 实战交付：从文科零代码审稿台到多人团队并发协作",
-      "categoryId": "hands",
-      "moduleCode": "模块 2",
-      "moduleTitle": "定稿与建议物理隔离"
-    },
-    {
-      "courseSlug": "vibe-coding-delivery",
-      "courseTitle": "Vibe Coding 实战交付：从文科零代码审稿台到多人团队并发协作",
-      "categoryId": "hands",
-      "moduleCode": "模块 3",
-      "moduleTitle": "合规字段锁与发送前确认"
-    },
-    {
-      "courseSlug": "ai-decision-making",
-      "courseTitle": "AI 辅助决策与因果博弈：企业级推演沙盒与拍板协议",
-      "categoryId": "will",
-      "moduleCode": "模块 3",
-      "moduleTitle": "红蓝对抗推演与事前验尸（Pre-Mortem）"
-    }
-  ],
   "m7": [
     {
       "courseSlug": "ai-research-decision",
-      "courseTitle": "深度研究系统实战：本机搭建带自动核查的 AI 研究流水线",
+      "courseTitle": "深度研究与人文社科 AI 治学：原典溯源与本机核查流水线",
       "categoryId": "senses",
       "moduleCode": "模块 4",
       "moduleTitle": "AI 投入决策与效能度量"
@@ -2643,7 +2452,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     {
       "courseSlug": "enterprise-seo-aeo-geo",
       "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
-      "categoryId": "senses",
+      "categoryId": "hands",
       "moduleCode": "模块 5",
       "moduleTitle": "跨语种与 1+N 同源事实锁死"
     }
@@ -2701,18 +2510,48 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
       "moduleTitle": "敏感性压测与不可逆拍板闸门"
     }
   ],
+  "m13-gov": [
+    {
+      "courseSlug": "himcm-modeling",
+      "courseTitle": "用 AI 备战 HiMCM 国际数模：近 8 年真题实战营",
+      "categoryId": "logic",
+      "moduleCode": "模块 5",
+      "moduleTitle": "25 页英文论文与 AI 使用披露"
+    },
+    {
+      "courseSlug": "vibe-coding-delivery",
+      "courseTitle": "Vibe Coding 实战交付：从文科零代码审稿台到多人团队并发协作",
+      "categoryId": "hands",
+      "moduleCode": "模块 2",
+      "moduleTitle": "定稿与建议物理隔离"
+    },
+    {
+      "courseSlug": "vibe-coding-delivery",
+      "courseTitle": "Vibe Coding 实战交付：从文科零代码审稿台到多人团队并发协作",
+      "categoryId": "hands",
+      "moduleCode": "模块 3",
+      "moduleTitle": "合规字段锁与发送前确认"
+    },
+    {
+      "courseSlug": "ai-decision-making",
+      "courseTitle": "AI 辅助决策与因果博弈：企业级推演沙盒与拍板协议",
+      "categoryId": "will",
+      "moduleCode": "模块 3",
+      "moduleTitle": "红蓝对抗推演与事前验尸（Pre-Mortem）"
+    }
+  ],
   "m10": [
     {
       "courseSlug": "visual-video-aesthetics",
       "courseTitle": "计算美学与 AI 视频工程：告别抽卡与模板味，掌控视听与界面规范",
-      "categoryId": "hands",
+      "categoryId": "senses",
       "moduleCode": "模块 4",
       "moduleTitle": "识别 AI 模板味与视觉病灶"
     },
     {
       "courseSlug": "visual-video-aesthetics",
       "courseTitle": "计算美学与 AI 视频工程：告别抽卡与模板味，掌控视听与界面规范",
-      "categoryId": "hands",
+      "categoryId": "senses",
       "moduleCode": "模块 5",
       "moduleTitle": "23 个参考站结构化剖析"
     }
@@ -2721,7 +2560,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     {
       "courseSlug": "enterprise-seo-aeo-geo",
       "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
-      "categoryId": "senses",
+      "categoryId": "hands",
       "moduleCode": "模块 3",
       "moduleTitle": "SSR 直出、JSON-LD 与 /llms.txt"
     }
@@ -2730,7 +2569,7 @@ export const AI_CODING_REVERSE_REFS: Record<string, AiCodingReverseRef[]> = {
     {
       "courseSlug": "enterprise-seo-aeo-geo",
       "courseTitle": "企业级 SEO / AEO / GEO 全景实战",
-      "categoryId": "senses",
+      "categoryId": "hands",
       "moduleCode": "模块 6",
       "moduleTitle": "GEO OS、引用波动率与 12 维交付验收"
     }

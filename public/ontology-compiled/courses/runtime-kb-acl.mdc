@@ -1,0 +1,14 @@
+---
+description: runtime-kb-acl 工程门禁约束（由 Ontology 自动编译）
+alwaysApply: false
+---
+
+# runtime-kb-acl
+
+> 核心结论：企业知识库必须靠检索前 ACL 权限预过滤、过期文档硬淘汰与无出处拒答三条铁律，才能真正投入生产。
+
+## 必守工程门禁
+- **查询前 ACL 预过滤**：在数据库层先锁定 tenantId、角色权限与 active 状态。
+
+## 禁止强行套用的失效边界
+- 单人公开静态文档库无需复杂权限隔离

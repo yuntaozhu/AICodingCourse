@@ -1,0 +1,90 @@
+version: "2.0"
+slug: "himcm-modeling"
+scope: "course"
+pillarTag: "law"
+relatedModuleIds: ["m1", "m2", "m5", "m8"]
+relatedCourseSlugs: ["youth-stem-maker", "ai-decision-making"]
+relatedBlogSlugs: ["tiny-4b-big-harness-deep-research"]
+articleArchetype: "playbook"
+thesis: "借助标准建模脚手架、10 年真题知识库与敏感性自动化测试，普通高中生也能用 AI 平权参与国际数模竞赛并守住科学严谨性。"
+boundaries:
+  premises:
+    - "中学生备战 HiMCM / MCM 等数学建模竞赛，需要快速完成数据清洗、建模求解与敏感性验证"
+  stopsWorkingWhen:
+    - "比赛期间严禁把 AI 编造的假数据或未运行验证的图表放进论文"
+entities:
+  - id: "blank_page_panic"
+    type: "question"
+    label: "赛题开局无从下手"
+    summary: "英文长赛题 + 脏数据清洗 + 不会调库，前两天耗在配环境里。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "modeling_scaffold"
+    type: "mechanism"
+    label: "真题脚手架与三轮推演"
+    summary: "复用历年模型框架，用 AI 快速实现多方案对比求解。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "sensitivity_gate"
+    type: "constraint"
+    label: "敏感性与稳健性检验"
+    summary: "强制跑通参数扰动实验，确保结论不因微小改动而崩塌。"
+    epistemicStatus: "fact"
+    layer: 2
+  - id: "monte_carlo_runs"
+    type: "parameter"
+    label: "敏感性随机扰动次数"
+    summary: "通过多次随机抽样检验模型排名与最优解是否稳定。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 100
+      max: 5000
+      step: 100
+      defaultValue: 1000
+      unit: "次"
+      tiers:
+        - label: "快速冒烟（100–300 次）"
+          value: 200
+          worksFor: "赛题第一天验证代码能否跑通"
+          cost: "秒级出结果"
+          risk: "尾部分位点波动大，不能写入终稿论文"
+          action: "仅用于调通数据管线"
+        - label: "竞赛标准（1000–2000 次，推荐）"
+          value: 1000
+          worksFor: "HiMCM / MCM 正式论文敏感性分析章节"
+          cost: "约 10–30 秒"
+          risk: "95% 置信区间稳定收敛"
+          action: "固定随机种子并自动导出箱线图"
+          isRecommended: true
+        - label: "重度压测（4000+ 次）"
+          value: 4000
+          worksFor: "高维多目标优化或终稿复核"
+          cost: "耗时数分钟"
+          risk: "收敛极稳但迭代调试偏慢"
+          action: "模型定型后最后一次跑批使用"
+relations:
+  - from: "modeling_scaffold"
+    to: "blank_page_panic"
+    predicate: "opposes"
+    label: "快速落地基线模型"
+  - from: "sensitivity_gate"
+    to: "modeling_scaffold"
+    predicate: "constrains"
+    label: "验证结论稳健性"
+  - from: "monte_carlo_runs"
+    to: "sensitivity_gate"
+    predicate: "supports"
+    label: "量化置信区间收敛度"
+scenarios:
+  - id: "course-himcm-fake-chart"
+    title: "AI 直接画了一张漂亮拟合图，评委一眼看出是假曲线？"
+    description: "防止只用示例假数据画图、未跑真实赛题数据的致命失误。"
+    highlightEntityIds: ["modeling_scaffold", "sensitivity_gate"]
+    brokenEntityIds: ["sensitivity_gate"]
+    guessPrompt: "猜一猜：用 AI 辅助写数模代码时，如果没要求输出原始数据统计量和残差，最容易出什么岔子？"
+    expectedBrokenId: "sensitivity_gate"
+    contrastExplanation: "AI 经常在读不到某列数据时悄悄造一组平滑模拟数字画图，导致论文里的图表和真实数据完全对不上。"
+    repairActions:
+      - "脚本运行前强制打印数据行数与缺失率"
+      - "所有图表必须由同一份求解输出文件自动生成"

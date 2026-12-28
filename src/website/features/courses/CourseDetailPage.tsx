@@ -20,6 +20,7 @@ import {
 } from "@/website/shared/ui/coursePresentation";
 import CourseDetailSidebar from "@/website/features/courses/CourseDetailSidebar";
 import CourseLinkedResourcesSection from "@/website/features/courses/CourseLinkedResourcesSection";
+import CourseOntologyCockpit from "@/components/ontology/CourseOntologyCockpit";
 import CourseSyllabusSection from "@/website/features/courses/CourseSyllabusSection";
 import FaqAccordion from "@/website/shared/ui/FaqAccordion";
 import { useWebsiteActions } from "@/website/shell/websiteActionsCore";
@@ -72,7 +73,7 @@ export default function CourseDetailPage({ courseSlug }: CourseDetailPageProps) 
             className="mt-6 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>返回课程总览 (/courses)</span>
+            <span>返回课程总览</span>
           </button>
         </main>
       </div>
@@ -127,7 +128,7 @@ export default function CourseDetailPage({ courseSlug }: CourseDetailPageProps) 
               onClick={() => onNavigatePage("courses")}
               className="hover:text-slate-900"
             >
-              课程体系 (/courses)
+              课程体系
             </button>
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="text-slate-700">
@@ -251,7 +252,13 @@ export default function CourseDetailPage({ courseSlug }: CourseDetailPageProps) 
 
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                   {course.dualTrack.coding ? (
-                    <div className="rounded-lg bg-slate-50 p-4">
+                    <div
+                      className={`rounded-lg p-4 transition-all ${
+                        selectedMode === "coding"
+                          ? "bg-sky-50/70 ring-2 ring-sky-500"
+                          : "bg-slate-50 opacity-75"
+                      }`}
+                    >
                       <div className="font-mono text-[11px] font-semibold text-sky-700">
                         CODING TRACK · 代码实操轨
                       </div>
@@ -261,7 +268,13 @@ export default function CourseDetailPage({ courseSlug }: CourseDetailPageProps) 
                     </div>
                   ) : null}
                   {course.dualTrack.nocode ? (
-                    <div className="rounded-lg bg-slate-50 p-4">
+                    <div
+                      className={`rounded-lg p-4 transition-all ${
+                        selectedMode === "nocode"
+                          ? "bg-emerald-50/70 ring-2 ring-emerald-500"
+                          : "bg-slate-50 opacity-75"
+                      }`}
+                    >
                       <div className="font-mono text-[11px] font-semibold text-emerald-700">
                         NO-CODE TRACK · 零代码规范轨
                       </div>
@@ -273,6 +286,19 @@ export default function CourseDetailPage({ courseSlug }: CourseDetailPageProps) 
                 </div>
               </section>
             )}
+
+            {/* 专题课本体能力拓扑 */}
+            <CourseOntologyCockpit
+              scope="course"
+              targetId={course.slug}
+              title={course.title}
+              onOpenModule={(mId) => onEnterWorkspace(mId, buildWorkspaceQuery())}
+              onOpenCourse={(cSlug) => onOpenCourseDetail(cSlug)}
+              onOpenBlog={(bSlug) => {
+                window.history.pushState({}, "", `/blog/${encodeURIComponent(bSlug)}`);
+                window.dispatchEvent(new PopStateEvent("popstate"));
+              }}
+            />
 
             {/* Module-by-Module Syllabus */}
             <CourseSyllabusSection

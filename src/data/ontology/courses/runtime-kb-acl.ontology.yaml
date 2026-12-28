@@ -1,0 +1,92 @@
+version: "2.0"
+slug: "runtime-kb-acl"
+scope: "course"
+pillarTag: "base"
+relatedModuleIds: ["m2", "m4", "m12", "m13-eng"]
+relatedCourseSlugs: ["second-brain-os", "enterprise-seo-aeo-geo"]
+relatedBlogSlugs: ["enterprise-knowledge-operating-system-governed-model", "graphrag-cite-path-or-refuse-ontology-checks"]
+articleArchetype: "engineering"
+thesis: "企业知识库必须靠检索前 ACL 权限预过滤、过期文档硬淘汰与无出处拒答三条铁律，才能真正投入生产。"
+boundaries:
+  premises:
+    - "多部门、多角色共享企业制度、项目文档与客服知识"
+  stopsWorkingWhen:
+    - "单人公开静态文档库无需复杂权限隔离"
+entities:
+  - id: "post_filter_leak"
+    type: "question"
+    label: "越权检索与过期制度混入"
+    summary: "先向量召回再让提示词过滤，极易泄露保密数据或引用废止文件。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "acl_prefilter"
+    type: "constraint"
+    label: "查询前 ACL 预过滤"
+    summary: "在数据库层先锁定 tenantId、角色权限与 active 状态。"
+    epistemicStatus: "fact"
+    layer: 1
+    canonicalConceptId: "acl-pre-filter"
+  - id: "tombstone_rule"
+    type: "mechanism"
+    label: "版本淘汰与出处溯源"
+    summary: "旧版制度打上淘汰标记，每条结论必带原文锚点。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    canonicalConceptId: "cite-or-refuse"
+  - id: "refusal_confidence"
+    type: "parameter"
+    label: "有据作答置信门槛"
+    summary: "低于门槛或缺少有效权限出处时直接触发拒答。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 0.5
+      max: 0.95
+      step: 0.05
+      defaultValue: 0.75
+      unit: ""
+      tiers:
+        - label: "宽松召回（0.50–0.65）"
+          value: 0.6
+          worksFor: "内部灵感检索，允许人工二次核验"
+          cost: "误答率偏高"
+          risk: "容易把弱相关片段拼成似是而非的答案"
+          action: "禁止直接面向外部客户自动回复"
+        - label: "稳健生产（0.75–0.85，推荐）"
+          value: 0.75
+          worksFor: "企业制度问答与客户支持"
+          cost: "少量边缘问题转人工"
+          risk: "平衡召回率与零幻觉要求"
+          action: "未过线问题统一进入人工复核队列"
+          isRecommended: true
+        - label: "高合规零容忍（0.90+）"
+          value: 0.9
+          worksFor: "法务、财务与医疗合规问答"
+          cost: "拒答率明显上升"
+          risk: "几乎杜绝无依据猜测"
+          action: "只允许命中高权威 active 条款时作答"
+relations:
+  - from: "acl_prefilter"
+    to: "post_filter_leak"
+    predicate: "opposes"
+    label: "物理隔离权限"
+  - from: "tombstone_rule"
+    to: "post_filter_leak"
+    predicate: "opposes"
+    label: "拦截过期制度"
+  - from: "refusal_confidence"
+    to: "tombstone_rule"
+    predicate: "constrains"
+    label: "低于阈值强制拒答"
+scenarios:
+  - id: "course-kb-deprecated-policy"
+    title: "去年已作废的报销旧规，为什么还是被客服 AI 答出来了？"
+    description: "识别知识库缺少 Tombstone 淘汰标记的常见事故。"
+    highlightEntityIds: ["post_filter_leak", "tombstone_rule"]
+    brokenEntityIds: ["tombstone_rule"]
+    guessPrompt: "猜一猜：往知识库上传新版制度后，如果不给旧版打淘汰标记，会发生什么？"
+    expectedBrokenId: "tombstone_rule"
+    contrastExplanation: "旧文档与新文档语义相似度极高，向量检索会把两者同时召回，导致 AI 混合新旧口径给出错误答复。"
+    repairActions:
+      - "在检索条件强制过滤 status === active"
+      - "上线回归测试验证作废文档召回率为 0"

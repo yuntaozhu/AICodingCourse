@@ -1,0 +1,90 @@
+version: "2.0"
+slug: "vibe-coding-delivery"
+scope: "course"
+pillarTag: "law"
+relatedModuleIds: ["m1", "m3", "m8", "m9", "m13-gov", "m13-eng"]
+relatedCourseSlugs: ["second-brain-os", "enterprise-seo-aeo-geo"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "playbook"
+thesis: "从文科零代码工作台到一人公司全栈应用，关键是用“定稿保护隔离区 + 四象限护栏 + 并行工作区”管住 AI 不乱改已定稿资产。"
+boundaries:
+  premises:
+    - "非技术创作者、一人公司或敏捷团队希望用自然语言高确定性交付产品"
+  stopsWorkingWhen:
+    - "多人同时修改同一个核心文件却不做分支或目录隔离时必然发生冲突"
+entities:
+  - id: "canon_overwrite"
+    type: "question"
+    label: "定稿被 AI 静默改坏"
+    summary: "让 AI 顺手润色或修一个小 bug，结果把已签核的正文或核心接口改乱。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "canon_isolation"
+    type: "constraint"
+    label: "定稿区只读锁定"
+    summary: "把已定稿目录设为只读保护区，只允许生成评审意见与待确认补丁。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "vertical_slice"
+    type: "mechanism"
+    label: "端到端最小切片交付"
+    summary: "先跑通界面—校验—存档最小闭环，再逐步叠加二期功能。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+  - id: "slice_max_files"
+    type: "parameter"
+    label: "单轮切片改动文件上限"
+    summary: "限制 AI 单次任务允许改动的文件数量，防止大面积误伤旧功能。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 2
+      max: 24
+      step: 2
+      defaultValue: 6
+      unit: "个"
+      tiers:
+        - label: "精细微创（2–6 个，推荐）"
+          value: 6
+          worksFor: "日常新功能、修 bug 与定稿区局部修改"
+          cost: "需按模块拆步推进"
+          risk: "Diff 一目了然，随时可单步回滚"
+          action: "每完成一个切片立刻跑通类型与单测"
+          isRecommended: true
+        - label: "跨层联动（8–12 个）"
+          value: 10
+          worksFor: "新增整套前后端页面与测试"
+          cost: "人工审查 Diff 时间增加"
+          risk: "需提前列出受影响文件白名单"
+          action: "严禁顺手重构无关文件"
+        - label: "全仓大改（18+ 个）"
+          value: 20
+          worksFor: "极易失控，不建议单轮交给 AI"
+          cost: "返工与排查成本极高"
+          risk: "极易破坏已验证通过的旧功能"
+          action: "必须拆成多个独立小切片分批验收"
+relations:
+  - from: "canon_isolation"
+    to: "canon_overwrite"
+    predicate: "opposes"
+    label: "拦截越权改稿"
+  - from: "vertical_slice"
+    to: "canon_isolation"
+    predicate: "depends_on"
+    label: "受控增量演进"
+  - from: "slice_max_files"
+    to: "vertical_slice"
+    predicate: "constrains"
+    label: "控制单轮改动爆炸半径"
+scenarios:
+  - id: "course-vibe-canon-drift"
+    title: "只让 AI 查错别字，结果整篇定稿的语气和核心论点全被改写？"
+    description: "针对文科与内容创作者最高发的“AI 顺手改写定稿”事故。"
+    highlightEntityIds: ["canon_overwrite", "canon_isolation"]
+    brokenEntityIds: ["canon_overwrite"]
+    guessPrompt: "猜一猜：把整份已定稿文档直接交给 AI 做检查而不做路径隔离，最容易发生什么？"
+    expectedBrokenId: "canon_overwrite"
+    contrastExplanation: "大模型会忍不住按照自己的默认风格重写整段文字，抹掉作者原本的个人风格与关键前提。"
+    repairActions:
+      - "在规则里写死 canon/ 目录禁止直接覆盖"
+      - "要求 AI 仅输出带行号定位的修改建议清单，由人类确认后合入"

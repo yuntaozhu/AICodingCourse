@@ -100,6 +100,7 @@ import AiCoachSanityLab from "@/components/sandboxes/AiCoachSanityLab";
 import BlueprintLearningStage from "./BlueprintLearningStage";
 import DesignPatternPilotStudio from "./DesignPatternPilotStudio";
 import M1DreamFactoryLab from "./M1DreamFactoryLab";
+import CourseOntologyCockpit from "../ontology/CourseOntologyCockpit";
 import LectureMdReaderStage from "./LectureMdReaderStage";
 import {
   consumeRevealReturnContext,
@@ -1391,6 +1392,24 @@ export default function ModuleLearningPage({
             ).then((res) => {
               onOpenPersonalVault?.(res.item.id);
             });
+          }}
+        />
+      )}
+
+      {/* 课程本体驾驶舱（M1–M5 及已配置本体的模块自动渲染因果图、先猜后验、参数沙盒与导出栏） */}
+      {serverModuleAllowed && (
+        <CourseOntologyCockpit
+          scope="module"
+          targetId={moduleRecord.id}
+          title={moduleRecord.title}
+          onOpenModule={(mId) => onOpenModule(mId)}
+          onOpenCourse={(cSlug) => {
+            window.history.pushState({}, "", `/courses/${encodeURIComponent(cSlug)}`);
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          }}
+          onOpenBlog={(bSlug) => {
+            window.history.pushState({}, "", `/blog/${encodeURIComponent(bSlug)}`);
+            window.dispatchEvent(new PopStateEvent("popstate"));
           }}
         />
       )}

@@ -1,0 +1,54 @@
+version: "2.0"
+slug: "m10"
+scope: "module"
+pillarTag: "synthesis"
+relatedModuleIds: ["m3", "m9", "m10"]
+relatedCourseSlugs: ["visual-video-aesthetics", "vibe-coding-delivery"]
+relatedBlogSlugs: ["second-brain-markdown-git-china-course"]
+articleArchetype: "engineering"
+thesis: "告别千篇一律的“AI 蓝紫渐变模板味”，靠的不是玄学形容词，而是用参考站拆解、离散设计参数与三态完整性来约束视觉输出。"
+boundaries:
+  premises:
+    - "面向真实用户或客户交付的网页产品、数据看板或品牌站点"
+  stopsWorkingWhen:
+    - "仅用于个人终端跑批处理的无界面脚本"
+entities:
+  - id: "ai_slop_ui"
+    type: "question"
+    label: "AI 模板味（Slop UI）"
+    summary: "圆角卡片嵌套、同质化渐变与堆砌图标，缺乏真实产品呼吸感。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "discrete_tokens"
+    type: "mechanism"
+    label: "离散视觉参数与参考源码"
+    summary: "用明确字阶、留白比例、色板与高审美参考代码替代空泛“好看点”。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "three_state_gate"
+    type: "constraint"
+    label: "三态与响应式验收"
+    summary: "强制验收加载中、空数据、错误提示及手机/桌面两端无溢出。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+relations:
+  - from: "discrete_tokens"
+    to: "ai_slop_ui"
+    predicate: "opposes"
+    label: "用参数掌控质感"
+  - from: "three_state_gate"
+    to: "discrete_tokens"
+    predicate: "constrains"
+    label: "守住可用性底线"
+scenarios:
+  - id: "m10-vague-make-it-pretty"
+    title: "对 AI 说“帮我把页面改得高级一点”，为什么越改越花哨？"
+    description: "对比主观形容词提示与离散设计 Token 约束的视觉差异。"
+    highlightEntityIds: ["ai_slop_ui", "discrete_tokens"]
+    brokenEntityIds: ["ai_slop_ui"]
+    guessPrompt: "猜一猜：只对 AI 说“高级、现代、有科技感”，最容易生成什么样的问题页面？"
+    expectedBrokenId: "ai_slop_ui"
+    contrastExplanation: "模型会堆砌半透明毛玻璃、霓虹渐变、无意义小徽章和过密卡片，反而破坏信息层级与可读性。"
+    repairActions:
+      - "给出明确的字体层级、留白节奏与 2–3 个主辅色值"
+      - "先看真实浏览器桌面与移动端截图，再微调细节"

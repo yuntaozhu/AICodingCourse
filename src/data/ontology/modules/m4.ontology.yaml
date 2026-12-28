@@ -1,0 +1,86 @@
+version: "2.0"
+slug: "m4"
+scope: "module"
+pillarTag: "law"
+relatedModuleIds: ["m2", "m4", "m5"]
+relatedCourseSlugs: ["second-brain-os", "runtime-kb-acl"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "engineering"
+thesis: "把项目规范写成按路径触发的分层规则，并用最小权限的 MCP 连接外部工具，才能在换模型、换人协作时依然不破红线。"
+boundaries:
+  premises:
+    - "项目进入多模块协作，或需要 AI 连接数据库、浏览器、笔记库等外部工具"
+  stopsWorkingWhen:
+    - "把几十条细节规范全部设成全局强制注入，反而会让模型精力分散并互相冲突"
+entities:
+  - id: "global_rules"
+    type: "mechanism"
+    label: "全局项目宪章（AGENTS.md）"
+    summary: "只放跨全库通用的少量红线（如编码风格、禁碰密钥、验证命令）。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "scoped_rules"
+    type: "mechanism"
+    label: "按目录触发的局部规则"
+    summary: "前端规范只在改界面时加载，数据库规范只在改后端时加载。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "always_apply_bloat"
+    type: "question"
+    label: "全局规则膨胀"
+    summary: "把所有细节都强行全局注入，导致规则互相打架并挤爆上下文。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "global_rule_count"
+    type: "parameter"
+    label: "全局强制规则条数"
+    summary: "评估全局常驻规则数量对模型遵循率与冲突率的影响。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 2
+      max: 30
+      step: 2
+      defaultValue: 6
+      unit: "条"
+      tiers:
+        - label: "精简红线（4–8 条）"
+          value: 6
+          worksFor: "绝大多数个人与团队项目"
+          cost: "极低常驻开销"
+          risk: "冲突率极低，AI 严格遵守"
+          action: "其余细节全部改为按路径局部触发"
+          isRecommended: true
+        - label: "重度全局（14–20 条）"
+          value: 16
+          worksFor: "强合规大型单仓"
+          cost: "中等常驻开销"
+          risk: "容易出现前后端规则互相矛盾"
+          action: "定期排查并拆分为局部规则"
+        - label: "全量常驻（24+ 条）"
+          value: 26
+          worksFor: "反模式，不推荐"
+          cost: "严重挤占对话工作记忆"
+          risk: "模型频繁遗漏关键指令"
+          action: "立即瘦身全局规则至 8 条以内"
+relations:
+  - from: "scoped_rules"
+    to: "always_apply_bloat"
+    predicate: "opposes"
+    label: "按需注入降噪"
+  - from: "global_rules"
+    to: "global_rule_count"
+    predicate: "constrains"
+    label: "只留不可妥协红线"
+scenarios:
+  - id: "m4-rule-bloat"
+    title: "为什么规矩写得越长，AI 反而越容易不听话？"
+    description: "对比 6 条精简全局红线 + 局部规则 vs 30 条全量全局规则的遵循率。"
+    highlightEntityIds: ["always_apply_bloat", "scoped_rules", "global_rules"]
+    brokenEntityIds: ["always_apply_bloat"]
+    guessPrompt: "猜一猜：把前端样式规范、数据库规范、部署规范全设成“每次对话必加载”后，会发生什么？"
+    expectedBrokenId: "always_apply_bloat"
+    contrastExplanation: "无关规则在每次对话里都会抢占注意力，互相矛盾的条款会让模型随机忽略其中几条。"
+    repairActions:
+      - "全局只留 5–8 条跨项目底线"
+      - "按文件夹路径拆出局部规则，用哪块加载哪块"

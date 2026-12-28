@@ -1,0 +1,91 @@
+version: "2.0"
+slug: "youth-stem-maker"
+scope: "course"
+pillarTag: "law"
+relatedModuleIds: ["m1", "m5"]
+relatedCourseSlugs: ["himcm-modeling", "ai-sports-coach"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "playbook"
+thesis: "不靠大模型心算蒙答案，而是用 AI 写确定性仿真代码把数理公式做成可拖滑块的交互实验，再把错题存进本地外脑。"
+boundaries:
+  premises:
+    - "中学生希望把物理、数学、化学抽象概念变成直观可玩的仿真软件"
+  stopsWorkingWhen:
+    - "纯死记硬背的文字默写题无需仿真建模"
+entities:
+  - id: "llm_mental_math"
+    type: "question"
+    label: "大模型心算算错公式"
+    summary: "聊天框直接心算数值经常漏符号或算错物理边界。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "sim_script"
+    type: "mechanism"
+    label: "确定性仿真与滑块实验"
+    summary: "用脚本跑出精确轨迹与参数敏感性曲线，肉眼看懂规律。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "physics_guard"
+    type: "constraint"
+    label: "物理合理性测试锁"
+    summary: "自动拦截负数速度、概率大于 1 等违背常识的结果。"
+    epistemicStatus: "fact"
+    layer: 2
+    canonicalConceptId: "harness-engineering"
+  - id: "sim_step_ms"
+    type: "parameter"
+    label: "物理仿真时间步长"
+    summary: "步长过大会导致数值积分穿墙或能量不守恒，步长过小会拖慢页面交互。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 10
+      max: 200
+      step: 10
+      defaultValue: 50
+      unit: "ms"
+      tiers:
+        - label: "高精度微步（10–20 ms）"
+          value: 20
+          worksFor: "碰撞检测、高速抛体与精细轨道仿真"
+          cost: "计算帧数较高"
+          risk: "数值漂移极小，曲线平滑"
+          action: "配合 Web Worker 或缓存数组渲染"
+        - label: "教学平衡步长（40–60 ms，推荐）"
+          value: 50
+          worksFor: "课堂滑块实时互动与常规力学实验"
+          cost: "CPU 占用低"
+          risk: "兼顾 60fps 交互流畅与物理精度"
+          action: "同时开启速度与位置边界断言"
+          isRecommended: true
+        - label: "粗糙大步（120–200 ms）"
+          value: 150
+          worksFor: "仅适合宏观慢变化趋势演示"
+          cost: "计算极快"
+          risk: "容易出现物体穿墙或刹车负数越界"
+          action: "严禁用于碰撞与急停精确计算"
+relations:
+  - from: "sim_script"
+    to: "llm_mental_math"
+    predicate: "opposes"
+    label: "代码计算替代心算"
+  - from: "physics_guard"
+    to: "sim_script"
+    predicate: "constrains"
+    label: "拦截越界假结果"
+  - from: "sim_step_ms"
+    to: "sim_script"
+    predicate: "constrains"
+    label: "平衡仿真精度与帧率"
+scenarios:
+  - id: "course-stem-negative-speed"
+    title: "刹车仿真算出了“速度为 -18 m/s 倒车”？"
+    description: "用确定性边界测试抓出 AI 生成公式里的隐藏物理错误。"
+    highlightEntityIds: ["llm_mental_math", "physics_guard"]
+    brokenEntityIds: ["physics_guard"]
+    guessPrompt: "猜一猜：让 AI 写一段汽车刹车减速仿真代码时，不加边界截断最容易出现什么荒唐结果？"
+    expectedBrokenId: "physics_guard"
+    contrastExplanation: "当减速时间超过刹停时间，公式会继续把速度减成负数，图表上汽车会开始高速倒车。"
+    repairActions:
+      - "在计算模块加上速度下限截断 max(0, v)"
+      - "写出自动单元测试验证任何输入下速度均 >= 0"

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import HeroGyroscopeBackdrop, {
   type HeroControlMode,
 } from "@/website/shared/visuals/HeroGyroscopeBackdrop";
@@ -47,7 +47,7 @@ const HORIZON_FRAGMENT_SHADER = `
   }
 `;
 
-function createGlowSpriteTexture(): THREE.CanvasTexture {
+function createGlowSpriteTexture(THREE: typeof import("three")): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 64;
@@ -77,8 +77,9 @@ export default function HeroControlPlane3D() {
   const [mode, setMode] = useState<ControlMode>("control");
   const [webglReady, setWebglReady] = useState(() =>
     typeof window !== "undefined"
-      ? !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      : true
+      ? !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
+        window.innerWidth >= 768
+      : false
   );
   const [canvasActive, setCanvasActive] = useState(false);
 
@@ -101,7 +102,12 @@ export default function HeroControlPlane3D() {
     const container = containerRef.current;
     if (!container || typeof window === "undefined" || !webglReady) return;
 
-    let renderer: THREE.WebGLRenderer | null = null;
+    let cancelled = false;
+    let disposeScene: (() => void) | undefined;
+
+    void import("three").then((THREE) => {
+      if (cancelled) return;
+      let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -193,7 +199,7 @@ export default function HeroControlPlane3D() {
     });
 
     // 4. 沿尺度环与光纤巡航的 210 颗高能算力光子（失控时脱离轨道剧烈散射）
-    const glowTex = createGlowSpriteTexture();
+    const glowTex = createGlowSpriteTexture(THREE);
     const ORBIT_PULSES = 120;
     const WIRE_PULSES = 90;
     const TOTAL_PULSES = ORBIT_PULSES + WIRE_PULSES;
@@ -373,7 +379,7 @@ export default function HeroControlPlane3D() {
     animate();
     queueMicrotask(() => setCanvasActive(true));
 
-    return () => {
+    disposeScene = () => {
       queueMicrotask(() => setCanvasActive(false));
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
@@ -393,6 +399,12 @@ export default function HeroControlPlane3D() {
         wo.mat.dispose();
       }
       renderer?.dispose();
+    };
+    });
+
+    return () => {
+      cancelled = true;
+      disposeScene?.();
     };
   }, [webglReady]);
 

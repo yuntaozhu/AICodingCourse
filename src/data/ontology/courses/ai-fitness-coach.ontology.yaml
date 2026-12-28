@@ -1,0 +1,90 @@
+version: "2.0"
+slug: "ai-fitness-coach"
+scope: "course"
+pillarTag: "boundary"
+relatedModuleIds: ["m1", "m2", "m5"]
+relatedCourseSlugs: ["ai-sports-coach", "second-brain-os"]
+relatedBlogSlugs: ["second-brain-markdown-git-china-course"]
+articleArchetype: "playbook"
+thesis: "把姿态识别、HRV 恢复曲线与三大供能系统（有氧/乳酸/ATP-CP）接进本地 AI 教练，在疲劳阈值到来前主动降载保护。"
+boundaries:
+  premises:
+    - "希望在本机用训练视频与穿戴设备指标管理长期体能与专注力"
+  stopsWorkingWhen:
+    - "出现急性疼痛或临床症状时必须停止训练并就医，不可依赖脚本建议"
+entities:
+  - id: "overtraining_blindness"
+    type: "question"
+    label: "凭感觉硬扛导致过度训练"
+    summary: "忽略 HRV 下降与动作速度衰减，越练越累反而损伤专注力。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "metabolic_monitor"
+    type: "mechanism"
+    label: "供能阈值与动作方差监测"
+    summary: "结合 Zone 2 心率、速度衰减与关键点方差评估当前恢复状态。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "deload_switch"
+    type: "constraint"
+    label: "疲劳熔断降载开关"
+    summary: "连续 3 天恢复指数跌破基线时强制切换为低强度恢复日。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+  - id: "acwr_ratio_pct"
+    type: "parameter"
+    label: "急慢性训练负荷比（ACWR）"
+    summary: "本周急性负荷与过去 4 周慢性基线之比，用于预警伤病风险。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 60
+      max: 160
+      step: 10
+      defaultValue: 110
+      unit: "%"
+      tiers:
+        - label: "减载恢复区（60%–80%）"
+          value: 70
+          worksFor: "高压差旅、连续熬夜后或大负荷周期后的主动恢复"
+          cost: "本周绝对刺激量较低"
+          risk: "有助 HRV 回升与神经系统修复"
+          action: "安排 Zone 2 有氧、呼吸训练与灵活动作流"
+        - label: "甜点增长区（90%–130%，推荐）"
+          value: 110
+          worksFor: "青少年体能进阶与高管精力稳步提升"
+          cost: "体能稳步上台阶"
+          risk: "文献实证伤病率最低的安全进阶窗口"
+          action: "保持每周渐进增幅不超过 10%–15%"
+          isRecommended: true
+        - label: "红灯过载区（150%+）"
+          value: 150
+          worksFor: "赛前极短期冲刺（须密切监控 HRV）"
+          cost: "肌肉与软组织疲劳累积快"
+          risk: "伤病与脑雾概率陡增"
+          action: "立即触发熔断降载开关，暂停大重量"
+relations:
+  - from: "metabolic_monitor"
+    to: "overtraining_blindness"
+    predicate: "opposes"
+    label: "量化识别疲劳前兆"
+  - from: "deload_switch"
+    to: "metabolic_monitor"
+    predicate: "depends_on"
+    label: "触发恢复日保护"
+  - from: "acwr_ratio_pct"
+    to: "deload_switch"
+    predicate: "supports"
+    label: "设定负荷红线阈值"
+scenarios:
+  - id: "course-fitness-fatigue-override"
+    title: "连续熬夜后 HRV 暴跌，今天还该按计划冲大重量吗？"
+    description: "演示生理指标熔断开关如何联动日常训练与认知负荷。"
+    highlightEntityIds: ["overtraining_blindness", "deload_switch"]
+    brokenEntityIds: ["overtraining_blindness"]
+    guessPrompt: "猜一猜：如果 AI 教练只看固定周计划而不读当天 HRV 与动作速度衰减，会发生什么？"
+    expectedBrokenId: "overtraining_blindness"
+    contrastExplanation: "教练会机械催促加重量，导致动作变形、受伤风险陡增且大脑进入脑雾状态。"
+    repairActions:
+      - "将 HRV 基线偏离与动作稳定性方差写入课前检查"
+      - "触发阈值时自动改派 Zone 2 恢复或呼吸放松任务"

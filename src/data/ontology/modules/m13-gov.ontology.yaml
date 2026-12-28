@@ -1,0 +1,54 @@
+version: "2.0"
+slug: "m13-gov"
+scope: "module"
+pillarTag: "boundary"
+relatedModuleIds: ["m1", "m3", "m11", "m13-gov"]
+relatedCourseSlugs: ["vibe-coding-delivery", "ai-decision-making"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "playbook"
+thesis: "非技术负责人与产品经理不手写生产后端，也能用“数据规格 + 提示词契约 + 人工审批清单”完成高质量 AI 产品交接与治理验收。"
+boundaries:
+  premises:
+    - "非技术背景学员、PM 或业务负责人需要主导 AI 产品设计与团队交接"
+  stopsWorkingWhen:
+    - "不可把站内预制轨迹模拟演练当成对真实生产系统的全量压力测试"
+entities:
+  - id: "ambiguous_handoff"
+    type: "question"
+    label: "口头交接需求"
+    summary: "只给几句模糊想法让研发自由发挥，上线后发现风控与权限全漏。"
+    epistemicStatus: "verified_experience"
+    layer: 0
+  - id: "gov_blueprint"
+    type: "mechanism"
+    label: "可交接治理蓝图"
+    summary: "包含数据边界、人工审批点、拒答规则与异常降级预案。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "honest_boundary"
+    type: "constraint"
+    label: "模拟与实测诚实边界"
+    summary: "明确区分治理沙盘模拟评审与真实生产系统实测验收。"
+    epistemicStatus: "fact"
+    layer: 2
+relations:
+  - from: "gov_blueprint"
+    to: "ambiguous_handoff"
+    predicate: "opposes"
+    label: "用规格替代口头猜测"
+  - from: "honest_boundary"
+    to: "gov_blueprint"
+    predicate: "constrains"
+    label: "诚实标注验证范围"
+scenarios:
+  - id: "m13-gov-overclaim"
+    title: "沙盘演练全绿，能直接对外宣称“已通过生产实测”吗？"
+    description: "明确无代码治理毕业设计的能力边界与交付诚实原则。"
+    highlightEntityIds: ["gov_blueprint", "honest_boundary"]
+    brokenEntityIds: ["honest_boundary"]
+    guessPrompt: "猜一猜：非技术同学用预制轨迹跑通治理评审后，最容易踩的表达红线是什么？"
+    expectedBrokenId: "honest_boundary"
+    contrastExplanation: "治理沙盘验证的是规则完备性与审批流逻辑，真正的鉴权、并发与生产环境稳定性仍需交接工程轨实测。"
+    repairActions:
+      - "在交付清单明确标注“治理原型已完成，生产鉴权交接工程实施”"
+      - "附上完整的拒答与人工拍板检查表"

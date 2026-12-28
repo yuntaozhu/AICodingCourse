@@ -1,0 +1,55 @@
+version: "2.0"
+slug: "m6"
+scope: "module"
+pillarTag: "law"
+relatedModuleIds: ["m5", "m6", "m8"]
+relatedCourseSlugs: ["vibe-coding-delivery", "enterprise-seo-aeo-geo"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "engineering"
+thesis: "把重复巡检、代码初审与批处理交给后台异步任务，人类只在合并与发布前做关键审查，才能真正腾出精力。"
+boundaries:
+  premises:
+    - "任务已有明确的输入规范与自动化验收脚本"
+  stopsWorkingWhen:
+    - "涉及资金转账、生产删库等不可逆操作时，严禁无人工确认全自动合并"
+entities:
+  - id: "sync_waiting"
+    type: "question"
+    label: "人肉盯屏干等"
+    summary: "每跑一个长任务就干等几分钟，上下文来回切换极低效。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "async_worker"
+    type: "mechanism"
+    label: "后台异步执行器"
+    summary: "在隔离工作区跑完改动、测试与截图核验后主动回报结果。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+    canonicalConceptId: "harness-engineering"
+  - id: "precision_review"
+    type: "constraint"
+    label: "高信噪比变更审查"
+    summary: "只推送高置信度问题与 Diff 摘要，拒绝噪音刷屏。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+relations:
+  - from: "async_worker"
+    to: "sync_waiting"
+    predicate: "opposes"
+    label: "释放人工等待时间"
+  - from: "precision_review"
+    to: "async_worker"
+    predicate: "constrains"
+    label: "合并前人工把关"
+scenarios:
+  - id: "m6-noisy-review-bot"
+    title: "为什么自动审查助手天天报几十条警告，团队却全忽略了？"
+    description: "识别低质量自动审查导致的“告警疲劳”。"
+    highlightEntityIds: ["async_worker", "precision_review"]
+    brokenEntityIds: ["precision_review"]
+    guessPrompt: "猜一猜：如果每次提交都让 AI 挑出 30 条代码风格琐事，一周后团队会发生什么？"
+    expectedBrokenId: "precision_review"
+    contrastExplanation: "当误报和琐碎建议超过 30% 时，开发者会彻底关闭或无视审查结果，导致真正的安全漏洞一起被放过。"
+    repairActions:
+      - "用确定性格式化工具处理风格，AI 审查只聚焦越权、空值与逻辑冲突"
+      - "合并前要求附带测试通过证据与精确变更行号"

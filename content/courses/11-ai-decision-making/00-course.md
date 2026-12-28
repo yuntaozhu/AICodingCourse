@@ -7,7 +7,7 @@ tagline: "融合因果图去伪、红蓝对抗事前验尸与不可逆拍板闸�
 intro: "结合因果与博弈建模（先猜后算、因果图去伪相关、多主体仿真）与企业级决策沙盒（红蓝对抗、敏感性压测、30 秒人类拍板清单），让高风险决策有据可查、随时可回放。"
 audience: ["pro-team","expert-creator"]
 audienceLabel: "企业管理者、业务负责人与高阶团队"
-cadence: "4 个模块实战（决策沙盒 + 人工闸门）"
+cadence: "5 个模块实战（决策沙盒 + 人工闸门）"
 maturity: "live"
 maturityLabel: "已上线工作台"
 prerequisites: "有真实业务决策、产品立项或风险评审场景。"

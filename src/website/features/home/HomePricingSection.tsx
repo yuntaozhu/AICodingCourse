@@ -132,12 +132,13 @@ export default function HomePricingSection({
                 已有想做的视频、研究或业务课题？在下一屏提交，老师帮你审校路线并提供异步点评。
               </p>
             </div>
-            <a
-              href="#custom-project"
-              className="w-full py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold text-center transition-colors"
+            <button
+              type="button"
+              onClick={() => onNavigatePage("cases")}
+              className="w-full py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold text-center transition-colors cursor-pointer"
             >
-              去下一屏提交我的项目 ↓
-            </a>
+              前往案例库提交我的项目 →
+            </button>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
@@ -160,12 +161,13 @@ export default function HomePricingSection({
               >
                 {hasPaidAccess ? "查看权益 / 续期" : "查看权益与班期"}
               </button>
-              <a
-                href="#inquiry"
-                className="flex-1 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold text-center transition-colors"
+              <button
+                type="button"
+                onClick={() => onNavigatePage("cases")}
+                className="flex-1 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold text-center transition-colors cursor-pointer"
               >
-                团队与校园咨询 ↓
-              </a>
+                团队与校园咨询 →
+              </button>
             </div>
           </div>
         </div>

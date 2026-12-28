@@ -1,6 +1,6 @@
 ---
 slug: "ai-fitness-coach"
-order: 6
+order: 8
 categoryId: "body"
 title: "个人 AI 健身教练：自建训练、动作与恢复私教"
 tagline: "把手机视频姿态评估、可穿戴 HRV 与 ACWR 负荷比接进本地外脑，打造专属 AI 私教。"

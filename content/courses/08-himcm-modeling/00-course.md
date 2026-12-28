@@ -1,6 +1,6 @@
 ---
 slug: "himcm-modeling"
-order: 8
+order: 4
 categoryId: "logic"
 title: "用 AI 备战 HiMCM 国际数模：近 8 年真题实战营"
 tagline: "AI 完成国际竞赛知识平权：普通学生也能用 AI 组队演练近十年 HiMCM 真题。"

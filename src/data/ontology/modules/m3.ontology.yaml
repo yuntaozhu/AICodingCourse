@@ -1,0 +1,65 @@
+version: "2.0"
+slug: "m3"
+scope: "module"
+pillarTag: "boundary"
+relatedModuleIds: ["m1", "m3", "m9"]
+relatedCourseSlugs: ["vibe-coding-delivery", "enterprise-seo-aeo-geo"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "engineering"
+thesis: "把原型变成能稳定交付的真软件，关键在于守住「界面展示—规则校验—数据存档」三层边界，绝不能把权限校验与敏感判断只写在浏览器前端。"
+boundaries:
+  premises:
+    - "软件包含用户登录、付费状态、写数据库或管理后台操作"
+  stopsWorkingWhen:
+    - "纯静态宣传页或无任何持久化与权限区分的本地单机小工具"
+entities:
+  - id: "ui_layer"
+    type: "mechanism"
+    label: "界面展示层"
+    summary: "只负责交互渲染与输入提示，不承担最终安全裁决。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "rule_layer"
+    type: "constraint"
+    label: "服务端规则与鉴权层"
+    summary: "在后端统一校验身份、权限、金额边界与签名，不可绕过。"
+    epistemicStatus: "fact"
+    layer: 1
+    canonicalConceptId: "server-auth-boundary"
+  - id: "data_layer"
+    type: "mechanism"
+    label: "数据存档层"
+    summary: "负责持久化写入与事务一致性，拒绝明文密钥与拼接 SQL。"
+    epistemicStatus: "fact"
+    layer: 1
+  - id: "frontend_only_auth"
+    type: "question"
+    label: "仅前端隐藏按钮"
+    summary: "只在界面上隐藏管理员按钮，接口本身未校验登录态。"
+    epistemicStatus: "fact"
+    layer: 0
+relations:
+  - from: "ui_layer"
+    to: "rule_layer"
+    predicate: "depends_on"
+    label: "依赖规则层校验"
+  - from: "rule_layer"
+    to: "frontend_only_auth"
+    predicate: "opposes"
+    label: "堵死越权直调"
+  - from: "rule_layer"
+    to: "data_layer"
+    predicate: "constrains"
+    label: "校验通过方可读写入库"
+scenarios:
+  - id: "m3-hidden-admin-button"
+    title: "只在页面隐藏“导出全表”按钮，真的安全吗？"
+    description: "验证非技术与初级全栈最容易踩的“前端伪鉴权”漏洞。"
+    highlightEntityIds: ["ui_layer", "rule_layer", "frontend_only_auth"]
+    brokenEntityIds: ["frontend_only_auth"]
+    guessPrompt: "猜一猜：如果 AI 只在前端页面隐藏了管理员按钮，但后端接口没加身份校验，会发生什么？"
+    expectedBrokenId: "frontend_only_auth"
+    contrastExplanation: "任何人只要用浏览器开发者工具或 curl 直接请求该接口地址，就能跳过页面按钮把全表数据导出。"
+    repairActions:
+      - "在后端接口入口强制校验用户会话与角色权限，未授权返回 401/403"
+      - "补充一条“未登录调用接口必须被拦截”的自动化测试"

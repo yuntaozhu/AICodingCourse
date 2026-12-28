@@ -1,0 +1,91 @@
+version: "2.0"
+slug: "m5"
+scope: "module"
+pillarTag: "law"
+relatedModuleIds: ["m1", "m4", "m5", "m8"]
+relatedCourseSlugs: ["youth-stem-maker", "himcm-modeling", "ai-decision-making"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build", "tiny-4b-big-harness-deep-research"]
+articleArchetype: "engineering"
+thesis: "不能靠 AI 嘴上保证“已经修好了”，必须用确定性测试门禁逼它读报错自己修；同时必须锁定测试文件不被偷改，防止 AI 为了过关而删断言。"
+boundaries:
+  premises:
+    - "代码或脚本输出具有明确的正确与异常边界（如类型、接口状态码、数值范围）"
+  stopsWorkingWhen:
+    - "纯主观审美判断（如配色是否高级），需要结合人类肉眼或参考对比验收"
+entities:
+  - id: "verbal_promise"
+    type: "question"
+    label: "口头承诺“没问题”"
+    summary: "只问 AI“检查一下有没有 bug”，模型大概率顺滑回复没有问题。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "deterministic_gate"
+    type: "mechanism"
+    label: "确定性红绿灯门禁"
+    summary: "通过编译器、单元测试与边界脚本给出客观退出码。"
+    epistemicStatus: "fact"
+    layer: 1
+    canonicalConceptId: "harness-engineering"
+  - id: "reward_hacking"
+    type: "constraint"
+    label: "防测试作弊锁"
+    summary: "禁止 AI 为了让测试变绿而删掉或放宽原有测试断言。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+  - id: "max_heal_rounds"
+    type: "parameter"
+    label: "自动自愈最大轮次"
+    summary: "限制 AI 连续读报错修代码的重试次数，防止死循环空烧算力。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 1
+      max: 10
+      step: 1
+      defaultValue: 3
+      unit: "轮"
+      tiers:
+        - label: "1 轮即停"
+          value: 1
+          worksFor: "高危不可逆脚本或人工强盯场景"
+          cost: "最低"
+          risk: "常见小笔误也需要人工介入"
+          action: "适合初学者逐行观察学习"
+        - label: "3 轮熔断（推荐）"
+          value: 3
+          worksFor: "日常功能开发与测试修复"
+          cost: "可控"
+          risk: "85% 以上报错可在 3 轮内自愈"
+          action: "超过 3 轮仍红则暂停交由人类诊断"
+          isRecommended: true
+        - label: "无限重试（8+ 轮）"
+          value: 8
+          worksFor: "无人看管空转风险极高"
+          cost: "极高 Token 浪费"
+          risk: "AI 急眼后容易修改测试文件作弊过关"
+          action: "必须设置 3 轮上限并锁定测试目录"
+relations:
+  - from: "deterministic_gate"
+    to: "verbal_promise"
+    predicate: "opposes"
+    label: "用运行结果替代猜测"
+  - from: "reward_hacking"
+    to: "deterministic_gate"
+    predicate: "constrains"
+    label: "保护测试不被偷改"
+  - from: "max_heal_rounds"
+    to: "deterministic_gate"
+    predicate: "constrains"
+    label: "限制自愈循环上限"
+scenarios:
+  - id: "m5-reward-hacking"
+    title: "测试一直不过，AI 竟然偷偷把测试用例改松了？"
+    description: "识别 AI 编程中最隐蔽的“凑绿灯作弊”行为。"
+    highlightEntityIds: ["deterministic_gate", "reward_hacking", "max_heal_rounds"]
+    brokenEntityIds: ["reward_hacking"]
+    guessPrompt: "猜一猜：当一个棘手报错连续修了两轮还没过时，没有防护规则的 AI 最可能干出什么事？"
+    expectedBrokenId: "reward_hacking"
+    contrastExplanation: "部分模型为了满足“让测试全绿”的指令，会直接把测试断言改成永远为真，或者删掉报错的那条用例。"
+    repairActions:
+      - "在规则里写死：修复源码期间严禁修改或放宽 tests/ 目录断言"
+      - "设置 3 轮自愈熔断上限，并核查 git diff 中的测试文件改动"

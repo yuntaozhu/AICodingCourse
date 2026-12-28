@@ -1,6 +1,6 @@
 ---
 slug: "youth-stem-maker"
-order: 7
+order: 3
 categoryId: "logic"
 title: "少年全学科 AI 造物：用模拟仿真吃透数理概念，把错题做成交互作品"
 tagline: "先自己猜边界，再用轻量代码抓出 AI 的物理数学错解，亲手做出仿真作品。"

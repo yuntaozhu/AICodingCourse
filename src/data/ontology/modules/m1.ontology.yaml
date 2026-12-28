@@ -1,0 +1,67 @@
+version: "2.0"
+slug: "m1"
+scope: "module"
+pillarTag: "law"
+relatedModuleIds: ["m1", "m2", "m3"]
+relatedCourseSlugs: ["second-brain-os", "ai-decision-making"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "playbook"
+thesis: "网页聊天框只能做一次性问答或单页预览；把想法变成驻留本机、连着真实数据库、改十次也不崩的真软件，必须靠 Antigravity 本地读写与自动测试自愈。"
+boundaries:
+  premises:
+    - "需要读写本地硬盘文件、调用本机工具链或持久保留历史数据"
+    - "软件需要连续修改多轮需求并保证旧功能不被改坏"
+  stopsWorkingWhen:
+    - "只需要一次性头脑风暴或 100 行以内单页 HTML 临时展示时，直接用网页聊天框更快"
+entities:
+  - id: "web_chat_wall"
+    type: "question"
+    label: "网页聊天框三道硬墙"
+    summary: "碰不到本地硬盘、刷新即丢数据、连改几轮代码互相打架。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "local_workspace"
+    type: "mechanism"
+    label: "本地工作区直连"
+    summary: "AI 直接住进本地项目文件夹，读写真实文件并运行本机命令。"
+    epistemicStatus: "fact"
+    layer: 1
+    canonicalConceptId: "local-first-workspace"
+  - id: "sqlite_persistence"
+    type: "mechanism"
+    label: "本地数据库持久化"
+    summary: "将结构化数据存入 SQLite，重启浏览器或电脑数据依然保留。"
+    epistemicStatus: "fact"
+    layer: 1
+  - id: "self_healing_test"
+    type: "constraint"
+    label: "自动化测试自愈"
+    summary: "追加需求后自动运行测试，AI 自己读终端红字报错并修复至全绿。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    canonicalConceptId: "harness-engineering"
+relations:
+  - from: "local_workspace"
+    to: "web_chat_wall"
+    predicate: "opposes"
+    label: "突破沙盒限制"
+  - from: "sqlite_persistence"
+    to: "web_chat_wall"
+    predicate: "opposes"
+    label: "突破刷新归零"
+  - from: "self_healing_test"
+    to: "local_workspace"
+    predicate: "constrains"
+    label: "红绿灯验收守卫"
+scenarios:
+  - id: "m1-second-change-collapse"
+    title: "连提 2 个新需求后，为什么网页版会越改越坏？"
+    description: "对比单文件网页预览与带自动化测试的多文件工程在连续改需求时的表现。"
+    highlightEntityIds: ["web_chat_wall", "self_healing_test"]
+    brokenEntityIds: ["web_chat_wall"]
+    guessPrompt: "猜一猜：给刚做好的软件追加“超 500 元标红 + 导出 CSV”时，哪一环最容易在网页版里悄悄出事故？"
+    expectedBrokenId: "web_chat_wall"
+    contrastExplanation: "网页聊天框没有终端和测试运行环境，修改新功能时经常把旧表单或数据格式改坏，AI 却仍口头承诺“没问题”。"
+    repairActions:
+      - "把数据存进本地 SQLite，分离前端展示与后端校验"
+      - "让 Antigravity 同步补上自动化测试，报错自己读日志修绿"

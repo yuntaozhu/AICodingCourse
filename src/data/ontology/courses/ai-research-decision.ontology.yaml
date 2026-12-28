@@ -1,0 +1,91 @@
+version: "2.0"
+slug: "ai-research-decision"
+scope: "course"
+pillarTag: "base"
+relatedModuleIds: ["m2", "m11", "m12"]
+relatedCourseSlugs: ["second-brain-os", "ai-decision-making"]
+relatedBlogSlugs: ["tiny-4b-big-harness-deep-research", "graphrag-cite-path-or-refuse-ontology-checks"]
+articleArchetype: "frontier_research"
+thesis: "无论是人文社科治学还是企业经营研判，核心都在于“原典出处必达 + 因果四问去伪 + 事前验尸压测”，拒绝漂亮但空洞的假综述。"
+boundaries:
+  premises:
+    - "需要从大量论文、档案、经营报表中提炼有据可查的判断"
+  stopsWorkingWhen:
+    - "纯创意灵感发散阶段无需强加文献出处约束"
+entities:
+  - id: "fake_citation"
+    type: "question"
+    label: "编造出处与伪因果"
+    summary: "AI 写得头头是道，但页码是编的，或把巧合当成因果规律。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "evidence_ledger"
+    type: "mechanism"
+    label: "证据账本与原典谱系"
+    summary: "每条论断绑定可回查的原文页码与版本，分离事实与推论。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+    canonicalConceptId: "cite-or-refuse"
+  - id: "causality_gate"
+    type: "constraint"
+    label: "红灯区审校与事前验尸"
+    summary: "只人工深审关键转折与高风险结论，用反例质询逼出真因。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+  - id: "min_independent_sources"
+    type: "parameter"
+    label: "关键结论交叉印证源数"
+    summary: "规定每个核心判断至少需要几份独立一手出处支撑。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 1
+      max: 6
+      step: 1
+      defaultValue: 3
+      unit: "份"
+      tiers:
+        - label: "单一来源（1 份）"
+          value: 1
+          worksFor: "快速头脑风暴或内部备忘录"
+          cost: "检索耗时最短"
+          risk: "极易被单一作者偏见或转载谬误误导"
+          action: "严禁直接写入对外研报或论文结论"
+        - label: "三角交叉印证（3 份，推荐）"
+          value: 3
+          worksFor: "商业尽调、行业研究与社科综述"
+          cost: "需过滤同源转载"
+          risk: "能剔除大多数孤证与伪因果"
+          action: "至少包含 1 份原始一手数据或原典"
+          isRecommended: true
+        - label: "高敏严审（5–6 份）"
+          value: 5
+          worksFor: "法律合规、重大投资与医疗证据综述"
+          cost: "人工核验开销高"
+          risk: "几乎杜绝孤证翻车"
+          action: "逐条登记反例与冲突口径"
+relations:
+  - from: "evidence_ledger"
+    to: "fake_citation"
+    predicate: "opposes"
+    label: "原文溯源拦截编造"
+  - from: "causality_gate"
+    to: "evidence_ledger"
+    predicate: "constrains"
+    label: "区分相关与因果"
+  - from: "min_independent_sources"
+    to: "causality_gate"
+    predicate: "supports"
+    label: "设定交叉核验门槛"
+scenarios:
+  - id: "course-research-ghost-page"
+    title: "AI 综述引用了某经典著作第 142 页，翻开书却根本没有这句话？"
+    description: "用证据账本与原文核验脚本杜绝学术与商业报告里的幽灵引文。"
+    highlightEntityIds: ["fake_citation", "evidence_ledger"]
+    brokenEntityIds: ["fake_citation"]
+    guessPrompt: "猜一猜：直接让网页大模型写带页码引用的长篇综述，最容易在哪里翻车？"
+    expectedBrokenId: "fake_citation"
+    contrastExplanation: "模型会根据语言概率拼出看似真实的书名与页码，实际上并未定位到真实段落。"
+    repairActions:
+      - "先由本地脚本检索出带精确行号/页码的原文片段，再让 AI 基于片段归纳"
+      - "缺失原文锚点时自动标记为待核查红灯"

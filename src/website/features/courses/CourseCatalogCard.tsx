@@ -1,6 +1,6 @@
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { CatalogCourse, CategoryAccentColor } from "@/data/coursesCatalogData";
-import { COURSE_ACCENT_STYLES } from "@/website/shared/ui/coursePresentation";
+import { COURSE_ACCENT_STYLES, COURSE_MATURITY_META } from "@/website/shared/ui/coursePresentation";
 
 interface CourseCatalogCardProps {
   course: CatalogCourse;
@@ -16,6 +16,7 @@ export default function CourseCatalogCard({
   onEnterWorkspace,
 }: CourseCatalogCardProps) {
   const style = COURSE_ACCENT_STYLES[accent];
+  const maturityMeta = COURSE_MATURITY_META[course.maturity];
   const courseNumber = String(course.order).padStart(2, "0");
   const primaryModuleId = course.modules.find(
     (m) => m.platformModuleIds.length > 0,
@@ -37,6 +38,11 @@ export default function CourseCatalogCard({
             COURSE {courseNumber}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${maturityMeta.badgeClass}`}
+            >
+              {course.maturityLabel}
+            </span>
             {course.level ? (
               <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
                 {course.level}

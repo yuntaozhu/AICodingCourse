@@ -120,13 +120,11 @@ export default function CoursesCatalogExtras({
                   <div className="font-mono text-[11px] font-medium text-sky-700">
                     {bundle.badge}
                   </div>
-                  <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900">
-                      {bundle.title}
-                    </span>
-                    <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-sky-700">
-                      {bundle.priceLabel}
-                    </span>
+                  <h3 className="mt-1.5 text-sm font-semibold text-slate-900 leading-snug">
+                    {bundle.title}
+                  </h3>
+                  <div className="mt-1 font-mono text-base font-bold tabular-nums text-sky-700">
+                    {bundle.priceLabel}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">
                     {bundle.description}

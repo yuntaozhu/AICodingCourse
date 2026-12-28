@@ -1,7 +1,7 @@
 ---
 slug: "visual-video-aesthetics"
-order: 9
-categoryId: "hands"
+order: 6
+categoryId: "senses"
 title: "计算美学与 AI 视频工程：告别抽卡与模板味，掌控视听与界面规范"
 tagline: "把“高级感”和视听分镜写成可复用源码参数，精准掌控视频产线与前端设计。"
 intro: "融合可复用 AI 视频工程流水线与计算美学设计令牌：告别抽卡出片和紫蓝渐变模板味，用工程脚本与离散参数稳定交付高质感视听与网页作品。"

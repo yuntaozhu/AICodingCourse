@@ -1,0 +1,90 @@
+version: "2.0"
+slug: "ai-sports-coach"
+scope: "course"
+pillarTag: "boundary"
+relatedModuleIds: ["m1", "m5", "m12"]
+relatedCourseSlugs: ["ai-fitness-coach", "youth-stem-maker"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build"]
+articleArchetype: "engineering"
+thesis: "把热爱的体育运动变成学 AI 的最佳入口：严格隔离确定性物理计算与教练语言建议，绝不让 AI 编造球速、坐标或伤病诊断。"
+boundaries:
+  premises:
+    - "青少年体育特长生与家长希望通过壁球、网球或篮球视频搭建私人动作分析教练"
+  stopsWorkingWhen:
+    - "不可替代专业教练现场指导或运动医学伤病诊断"
+entities:
+  - id: "blob_or_swap"
+    type: "question"
+    label: "数据静默损坏与人物跳变"
+    summary: "轨迹数组被存成 <BLOB> 字符串，或双人交错时 ID 突然互换。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "metric_calc"
+    type: "mechanism"
+    label: "透视标定与确定性力学算子"
+    summary: "用单应性变换把像素转成真实米制速度与 T 点控制率。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+  - id: "sanity_check"
+    type: "constraint"
+    label: "物理越界与非空校验"
+    summary: "拦截速度为负、瞬移跳变与 <BLOB> 静默损坏数据。"
+    epistemicStatus: "fact"
+    layer: 2
+  - id: "capture_fps"
+    type: "parameter"
+    label: "视觉分析采样帧率"
+    summary: "高速球类挥拍瞬间的采样帧率决定轨迹连续性与算力消耗。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 15
+      max: 120
+      step: 15
+      defaultValue: 60
+      unit: "fps"
+      tiers:
+        - label: "低帧率（15–30 fps）"
+          value: 30
+          worksFor: "慢速深蹲/站位热力图统计"
+          cost: "推理耗时最低"
+          risk: "壁球/网球高速挥拍瞬间会出现严重拖影丢球"
+          action: "禁止用于球速与击球瞬时姿态分析"
+        - label: "高速标准（60 fps，推荐）"
+          value: 60
+          worksFor: "壁球 T 点回位、挥拍速度与球体落点追踪"
+          cost: "本地 GPU/CPU 负载可控"
+          risk: "能稳定捕捉击球前后 5 帧姿态"
+          action: "配合 TrackNet/WASB 连续 3 帧关联追踪"
+          isRecommended: true
+        - label: "高帧率慢放（120 fps）"
+          value: 120
+          worksFor: "职业级发球手腕鞭打分解"
+          cost: "存储与推理耗时翻倍"
+          risk: "过长视频容易引发本地内存峰值"
+          action: "仅对 5 秒关键片段切片运行"
+relations:
+  - from: "metric_calc"
+    to: "blob_or_swap"
+    predicate: "opposes"
+    label: "精确米制还原"
+  - from: "sanity_check"
+    to: "metric_calc"
+    predicate: "constrains"
+    label: "拦截假指标传给 AI"
+  - from: "capture_fps"
+    to: "metric_calc"
+    predicate: "supports"
+    label: "决定速度与轨迹精度"
+scenarios:
+  - id: "course-sports-blob-bug"
+    title: "数据库里轨迹存成了“<BLOB>”字符串，教练 AI 还在认真点评？"
+    description: "还原真实壁球视觉教练项目中最隐蔽的数据静默损坏故障。"
+    highlightEntityIds: ["blob_or_swap", "sanity_check"]
+    brokenEntityIds: ["blob_or_swap"]
+    guessPrompt: "猜一猜：如果视觉脚本把坐标存成损坏的二进制文本，但没加数据体检门禁，AI 教练会怎么回答？"
+    expectedBrokenId: "blob_or_swap"
+    contrastExplanation: "大模型读不到真实速度后，会顺滑地编造“第三回合挥拍速度提升明显”的安慰性废话。"
+    repairActions:
+      - "入库前用 Data Sanity Check 校验坐标序列长度与米制范围"
+      - "数据体检不通过时严禁调用大模型生成点评"

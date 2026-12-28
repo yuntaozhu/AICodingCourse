@@ -1,0 +1,91 @@
+version: "2.0"
+slug: "alphaos-quant-architect"
+scope: "course"
+pillarTag: "law"
+relatedModuleIds: ["m4", "m5", "m8", "m13-eng"]
+relatedCourseSlugs: ["ai-decision-making", "runtime-kb-acl"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build", "tiny-4b-big-harness-deep-research"]
+articleArchetype: "engineering"
+thesis: "量化场景里 AI 写代码最致命的不是语法错，而是未来函数、T+1 算错与过拟合；必须用静态安全审计 + 样本外压力测试 + 本地模拟盘四重门禁护航。"
+boundaries:
+  premises:
+    - "具备基础投资逻辑，希望在本机搭建可二开的量化研究与策略审计底座"
+  stopsWorkingWhen:
+    - "严禁跳过静态审计、样本外检验与模拟盘观察直接接入实盘资金"
+entities:
+  - id: "lookahead_trap"
+    type: "question"
+    label: "未来函数与回测暴赚幻觉"
+    summary: "策略偷偷使用了未收盘数据，回测曲线笔直向上，一上实盘立刻亏损。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "static_quant_audit"
+    type: "constraint"
+    label: "静态安全审计与规则锁"
+    summary: "规则文件与审计脚本强制拦截未来函数、缺腿下单与无止损逻辑。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+    canonicalConceptId: "harness-engineering"
+  - id: "oos_stress_test"
+    type: "mechanism"
+    label: "样本外与蒙特卡洛压力测试"
+    summary: "70/30 样本外切分与多路径回撤压测，剔除过拟合伪策略。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+  - id: "max_drawdown_pct"
+    type: "parameter"
+    label: "单日最大回撤熔断线"
+    summary: "实盘或模拟盘触发单日回撤阈值后强制降仓或停机。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 1
+      max: 10
+      step: 1
+      defaultValue: 3
+      unit: "%"
+      tiers:
+        - label: "保守风控（1%–2%）"
+          value: 2
+          worksFor: "低波动套利或新手模拟盘观察期"
+          cost: "正常波动可能提前触发停机"
+          risk: "单日极端损失锁定在极低水平"
+          action: "触发后冻结开新仓，等待复盘"
+        - label: "标准风控（3%–4%，推荐）"
+          value: 3
+          worksFor: "多策略实盘运行与日常资金曲线管理"
+          cost: "兼顾容错与尾部保护"
+          risk: "防止单日黑天鹅失控"
+          action: "触发后自动降半仓并发送告警"
+          isRecommended: true
+        - label: "激进敞口（6%+）"
+          value: 6
+          worksFor: "高波动测试环境（仅限小资金验证）"
+          cost: "大幅回撤恢复周期极长"
+          risk: "极易击穿心理与资金安全垫"
+          action: "实盘严禁不设硬止损裸奔"
+relations:
+  - from: "static_quant_audit"
+    to: "lookahead_trap"
+    predicate: "opposes"
+    label: "代码级拦截未来函数"
+  - from: "oos_stress_test"
+    to: "static_quant_audit"
+    predicate: "depends_on"
+    label: "合规源码方进压测"
+  - from: "max_drawdown_pct"
+    to: "oos_stress_test"
+    predicate: "constrains"
+    label: "锁定压测尾部风控线"
+scenarios:
+  - id: "course-quant-shift-zero"
+    title: "回测年化 180% 的策略，为什么实盘第一周就亏光？"
+    description: "抓出大模型写量化策略时最高发的 Shift=0 未来函数偷看错误。"
+    highlightEntityIds: ["lookahead_trap", "static_quant_audit"]
+    brokenEntityIds: ["lookahead_trap"]
+    guessPrompt: "猜一猜：AI 生成的策略代码在历史回测里胜率高达 90%，最常隐藏的致命代码 bug 是什么？"
+    expectedBrokenId: "lookahead_trap"
+    contrastExplanation: "模型经常误用当根未收盘 K 线的最高/最低价或未来周期数据做开仓信号，导致回测时提前知道了未来结果。"
+    repairActions:
+      - "在项目规则中写死禁止高阶周期 Shift=0"
+      - "强制执行 12 项静态审计 + 70/30 样本外检验 + 至少 2 周模拟盘观察"

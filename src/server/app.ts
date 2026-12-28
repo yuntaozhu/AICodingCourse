@@ -3094,6 +3094,10 @@ app.get("/api/classroom/session", optionalAuth, async (req: AuthedRequest, res: 
     });
     res.json({ ok: true, session });
   } catch (err) {
+    if (!process.env.DATABASE_URL) {
+      res.json({ ok: true, session: null, degraded: true });
+      return;
+    }
     console.error("[/api/classroom/session GET] error:", err);
     res.status(500).json({ error: "查询当前课堂同步状态失败。" });
   }

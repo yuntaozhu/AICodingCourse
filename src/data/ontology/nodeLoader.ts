@@ -6,21 +6,38 @@ import { KnowledgeOntologySchema, type KnowledgeOntology } from "./schema";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const POSTS_DIR = path.join(__dirname, "posts");
 
-export function listOntologySlugsInNode(): string[] {
-  if (!fs.existsSync(POSTS_DIR)) return [];
+export type OntologyDirScope = "posts" | "modules" | "courses";
+
+function getScopeDir(scope: OntologyDirScope): string {
+  return path.join(__dirname, scope);
+}
+
+export function listScopedOntologySlugsInNode(scope: OntologyDirScope): string[] {
+  const dir = getScopeDir(scope);
+  if (!fs.existsSync(dir)) return [];
   return fs
-    .readdirSync(POSTS_DIR)
+    .readdirSync(dir)
     .filter((f) => f.endsWith(".ontology.yaml"))
     .map((f) => f.replace(/\.ontology\.yaml$/, ""));
 }
 
-export function loadOntologyBySlugInNode(slug: string): KnowledgeOntology | null {
+export function loadScopedOntologyInNode(
+  scope: OntologyDirScope,
+  slug: string
+): KnowledgeOntology | null {
   const safeSlug = slug.replace(/[^a-zA-Z0-9_-]/g, "");
-  const filePath = path.join(POSTS_DIR, `${safeSlug}.ontology.yaml`);
+  const filePath = path.join(getScopeDir(scope), `${safeSlug}.ontology.yaml`);
   if (!fs.existsSync(filePath)) return null;
   const rawText = fs.readFileSync(filePath, "utf8");
   const parsed = parseYaml(rawText);
   return KnowledgeOntologySchema.parse(parsed);
+}
+
+export function listOntologySlugsInNode(): string[] {
+  return listScopedOntologySlugsInNode("posts");
+}
+
+export function loadOntologyBySlugInNode(slug: string): KnowledgeOntology | null {
+  return loadScopedOntologyInNode("posts", slug);
 }

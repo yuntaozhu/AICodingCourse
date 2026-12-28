@@ -430,3 +430,62 @@ export function compileOntologyToMdcRule(
     "",
   ].join("\n");
 }
+
+/**
+ * 将课程/模块本体导出为 Obsidian 双向链接笔记（.obsidian.md），便于写入个人第二外脑。
+ */
+export function compileOntologyToObsidianMarkdown(
+  ontology: KnowledgeOntology,
+  title?: string
+): string {
+  const heading = title || ontology.slug;
+  const conceptLinks = Array.from(
+    new Set(
+      ontology.entities
+        .map((e) => e.canonicalConceptId)
+        .filter((x): x is string => Boolean(x))
+    )
+  ).map((id) => `[[concept-${id}]]`);
+
+  const modLinks = (ontology.relatedModuleIds ?? []).map((id) => `[[module-${id}]]`);
+  const courseLinks = (ontology.relatedCourseSlugs ?? []).map((s) => `[[course-${s}]]`);
+  const blogLinks = (ontology.relatedBlogSlugs ?? []).map((s) => `[[blog-${s}]]`);
+
+  const entityMap = new Map(ontology.entities.map((e) => [e.id, e]));
+  const relationLines = ontology.relations.map((r) => {
+    const fromLabel = entityMap.get(r.from)?.label ?? r.from;
+    const toLabel = entityMap.get(r.to)?.label ?? r.to;
+    const pred = PREDICATE_LABEL[r.predicate] ?? r.predicate;
+    return `- ${fromLabel} —${pred}（${r.label}）→ ${toLabel}`;
+  });
+
+  return [
+    "---",
+    `slug: "${ontology.slug}"`,
+    `scope: "${ontology.scope ?? "post"}"`,
+    ...(ontology.pillarTag ? [`pillar: "${ontology.pillarTag}"`] : []),
+    `tags: [ontology, coding-everything${ontology.pillarTag ? `, ${ontology.pillarTag}` : ""}]`,
+    "---",
+    "",
+    `# ${heading}`,
+    "",
+    `> ${ontology.thesis}`,
+    "",
+    "## 核心因果链",
+    ...(relationLines.length > 0 ? relationLines : ["- 暂无显式因果边。"]),
+    "",
+    ...(ontology.boundaries?.stopsWorkingWhen?.length
+      ? [
+          "## 适用边界与失效条件",
+          ...ontology.boundaries.stopsWorkingWhen.map((s) => `- ⚠️ ${s}`),
+          "",
+        ]
+      : []),
+    "## 知识外脑双向链接",
+    `- 核心概念：${conceptLinks.length > 0 ? conceptLinks.join(" ") : "无"}`,
+    `- 关联底座模块：${modLinks.length > 0 ? modLinks.join(" ") : "无"}`,
+    `- 关联专题课程：${courseLinks.length > 0 ? courseLinks.join(" ") : "无"}`,
+    `- 关联 Blog 实证：${blogLinks.length > 0 ? blogLinks.join(" ") : "无"}`,
+    "",
+  ].join("\n");
+}

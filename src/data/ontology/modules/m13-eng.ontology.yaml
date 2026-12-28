@@ -1,0 +1,55 @@
+version: "2.0"
+slug: "m13-eng"
+scope: "module"
+pillarTag: "synthesis"
+relatedModuleIds: ["m5", "m8", "m12", "m13-eng"]
+relatedCourseSlugs: ["runtime-kb-acl", "enterprise-seo-aeo-geo", "alphaos-quant-architect"]
+relatedBlogSlugs: ["15-ai-agents-software-engineers-should-build", "enterprise-knowledge-operating-system-governed-model"]
+articleArchetype: "engineering"
+thesis: "生产级毕业作品必须同时交出「可运行的软件工程 + 权限与出处隔离的记忆库 + 可重复命令行双层评测（Eval）」，缺一不可。"
+boundaries:
+  premises:
+    - "面向独立开发者与工程团队的端到端生产交付验收"
+  stopsWorkingWhen:
+    - "仅做内部概念演示而无需承载真实用户与数据的原型阶段"
+entities:
+  - id: "demo_illusion"
+    type: "question"
+    label: "Demo 幻觉"
+    summary: "录屏里挑一条理想路径跑通，一换真实输入立刻崩。"
+    epistemicStatus: "fact"
+    layer: 0
+  - id: "dual_eval"
+    type: "constraint"
+    label: "确定性 + 语义双层评测"
+    summary: "先过编译/权限/格式确定性门禁，再过事实出处与质量评测。"
+    epistemicStatus: "verified_experience"
+    layer: 1
+    canonicalConceptId: "harness-engineering"
+  - id: "prod_delivery"
+    type: "mechanism"
+    label: "全栈生产级代表作"
+    summary: "从 M1 种子项目一路演进为带测试、知识库与线上部署的代表作。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+relations:
+  - from: "dual_eval"
+    to: "demo_illusion"
+    predicate: "opposes"
+    label: "用可重复命令行验真"
+  - from: "prod_delivery"
+    to: "dual_eval"
+    predicate: "depends_on"
+    label: "门禁全绿方准毕业"
+scenarios:
+  - id: "m13-eng-happy-path-only"
+    title: "为什么只展示“正常路径成功截图”不能算毕业通过？"
+    description: "区分一次性 Demo 与生产级工程代表作的验收分水岭。"
+    highlightEntityIds: ["demo_illusion", "dual_eval", "prod_delivery"]
+    brokenEntityIds: ["demo_illusion"]
+    guessPrompt: "猜一猜：只测过 3 条正常输入就上线的 AI 系统，第一天遇到真实用户时最容易在哪崩？"
+    expectedBrokenId: "demo_illusion"
+    contrastExplanation: "空输入、越权访问、过期资料误召回和外部接口超时都会在第一天同时爆发，只有双层自动化 Eval 才能提前兜住。"
+    repairActions:
+      - "补齐越权隔离、过期文档淘汰与无依据拒答自动化测试"
+      - "执行完整构建与测试脚本，保留可复现命令日志作为毕业凭据"
