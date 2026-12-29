@@ -69,7 +69,8 @@ export default function OntologyProjection({
       ...defaultParams,
       ...(firstScenario?.parameterOverrides ?? {}),
     });
-    setDisabledAblations({});
+    const id = window.requestAnimationFrame(() => setDisabledAblations({}));
+    return () => window.cancelAnimationFrame(id);
   }, [ontology.slug, ontology.scenarios, defaultParams, reset]);
 
   const openAskPanel = (ctx: OntologyAskContext) => {

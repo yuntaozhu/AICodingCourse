@@ -7,11 +7,16 @@ import CitationReverseSlide from "./CitationReverseSlide";
 import Module12LoopSlide from "./Module12LoopSlide";
 import AgentLoopSlide from "./AgentLoopSlide";
 import DualEvalPipelineSlide from "./DualEvalPipelineSlide";
+import PreVsPostSeqSlide from "./PreVsPostSeqSlide";
+import AclSwitchSlide from "./AclSwitchSlide";
+import CitationTraceSlide from "./CitationTraceSlide";
+import ThresholdSimSlide from "./ThresholdSimSlide";
+import OntologySlide from "./OntologySlide";
+import CaseSlide from "./CaseSlide";
 import { Module12Quiz } from "@/components/ModuleQuizSlides";
 
 /**
- * 顺序对齐 lectureTypes 五锚点 + Lab19 + Loop + Quiz：
- * 0 hook · 1 principle · 2 contract · 3 lab18 · 4 reverse · 5 loop · 6 lab19 · 7 dual-eval · 8 quiz
+ * 顺序对齐 lectureTypes 五锚点 + Lab19 + Loop + Ontology + Case + Quiz
  */
 export const Module12Slides = [
   PostFilterLeakSlide,
@@ -22,6 +27,12 @@ export const Module12Slides = [
   Module12LoopSlide,
   AgentLoopSlide,
   DualEvalPipelineSlide,
+  PreVsPostSeqSlide,
+  AclSwitchSlide,
+  CitationTraceSlide,
+  ThresholdSimSlide,
+  OntologySlide,
+  CaseSlide,
   Module12Quiz,
 ];
 

@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideRoughSketch from "@/components/slides/common/SlideRoughSketch";
 
 export default function P12b() {
   return (
@@ -25,13 +26,19 @@ export default function P12b() {
             </div>
           </div>
           <div className="flex items-center justify-center">
-            <div className="relative w-64 h-64">
-              <div className="absolute inset-0 bg-gemini-purple/20 blur-3xl rounded-full animate-pulse"></div>
-              <div className="relative z-10 flex flex-col items-center justify-center h-full border-2 border-dashed border-gemini-cyan/50 rounded-full p-8 text-center">
-                <div className="text-2xl mb-4">📚</div>
-                <div className="text-lg font-bold">From "Search"<br/>to "Reasoning"</div>
-              </div>
-            </div>
+            <SlideRoughSketch
+              title="RAG 切片检索 vs 全量上下文全局推理"
+              width={460}
+              height={220}
+              boxes={[
+                { x: 14, y: 20, w: 185, h: 72, label: "旧方式：RAG 切片", sub: "跨文件调用链被切断", stroke: "#fb7185", fill: "rgba(251,113,133,0.12)" },
+                { x: 256, y: 20, w: 190, h: 72, label: "新方式：全量索引", sub: "一次看清整棵依赖树", stroke: "#22d3ee", fill: "rgba(34,211,238,0.12)" },
+                { x: 14, y: 124, w: 432, h: 68, label: "从「搜关键词」升级为「全局因果推理」", sub: "改 A 文件前先预判 Z 文件影响", stroke: "#34d399", fill: "rgba(52,211,153,0.1)" },
+              ]}
+              arrows={[
+                { x1: 199, y1: 56, x2: 256, y2: 56, stroke: "#38bdf8" },
+              ]}
+            />
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideLayerStack } from "@/components/slides/common/SlideVisuals";
 
 export default function V2() {
   return (
@@ -105,6 +106,15 @@ export default function V2() {
               </div>
             </div>
           </div>
+          <SlideLayerStack
+            className="mt-4"
+            title="三层源码目录一眼分工"
+            layers={[
+              { tag: "app/", title: "页面与路由层", description: "app/about/page.tsx 直接对应 /about 页面", accent: "cyan" },
+              { tag: "app/api/", title: "服务端安全接口", description: "校验身份、读写数据库、绝不暴露密钥", accent: "purple" },
+              { tag: "db/ + .env", title: "数据与密钥保险箱", description: ".env 绝不提交 Git，node_modules 随时可重建", accent: "emerald" },
+            ]}
+          />
         </div>
       </Slide>
     </section>

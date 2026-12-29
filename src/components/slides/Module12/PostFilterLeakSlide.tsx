@@ -1,4 +1,5 @@
 import NarrativeAnchorSlide from "@/components/slides/common/NarrativeAnchorSlide";
+import SlideSequenceSteps from "@/components/slides/common/SlideSequenceSteps";
 
 /** lecture slideId: m12-post-filter-leak */
 export default function PostFilterLeakSlide() {
@@ -14,6 +15,18 @@ export default function PostFilterLeakSlide() {
         rightTitle: "主权：Pre-filter",
         rightBody: "检索执行前由 DB/RLS 硬过滤 tenant_id + status=active；人拍板「哪些角色可读」，AI 不得改策略。",
       }}
+      visual={
+        <SlideSequenceSteps
+          title="Post-filter 跨租户泄露时序"
+          actors={["攻击者", "向量库", "LLM窗口", "数据库RLS"]}
+          messages={[
+            { from: 0, to: 1, label: "发送探测问题" },
+            { from: 1, to: 2, label: "Top-5 捞回邻居原文", tone: "danger", note: "未做租户预过滤，邻居机密直接进入上下文" },
+            { from: 0, to: 2, label: "间接注入诱导复述", tone: "danger", note: "口头禁令挡不住窗口内原文泄露" },
+            { from: 3, to: 1, label: "改为 Pre-filter 硬拦截", tone: "good", note: "检索前先卡 tenant_id，越权文档 0 行出库" },
+          ]}
+        />
+      }
       callout="人必须拍板：租户隔离策略与 BYPASSRLS 禁用。验真：用跨租户探针查询，期望 0 行邻居文档。"
       calloutTone="danger"
       gates={["intent", "verify"]}

@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideEvidenceChart from "@/components/slides/common/SlideEvidenceChart";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 
 function jumpToLab07() {
@@ -125,6 +126,16 @@ export default function V1() {
               </div>
             </div>
           </div>
+          <SlideEvidenceChart
+            className="mt-4"
+            title="2026 专业 AI Coding 项目技术栈采用率（%）"
+            unit="%"
+            height={115}
+            data={[
+              { label: "TypeScript 静态类型网", value: 85, group: "positive" },
+              { label: "Tailwind CSS 内联样式", value: 55, group: "neutral" },
+            ]}
+          />
         </div>
       </Slide>
     </section>

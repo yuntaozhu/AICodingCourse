@@ -30,6 +30,8 @@ export interface NarrativeAnchorSlideProps {
   sourceKbModuleCode?: string;
   /** 可选嵌入式可视化组件（流程图、分层架构、柱状图等） */
   visual?: ReactNode;
+  /** 有文本内容时，visual 默认放右侧分栏（split）；需要全宽展示时设 bottom。 */
+  visualLayout?: "split" | "bottom";
 }
 
 /**
@@ -51,6 +53,7 @@ export default function NarrativeAnchorSlide({
   notesExtra,
   sourceKbModuleCode,
   visual,
+  visualLayout = "split",
 }: NarrativeAnchorSlideProps) {
   const calloutClass =
     calloutTone === "warn"
@@ -76,6 +79,37 @@ export default function NarrativeAnchorSlide({
         ? ` 源知识库 ${kbPath}。`
         : "";
 
+  const hasTextBody = Boolean(compare || (bullets && bullets.length > 0));
+  const useSplit = Boolean(visual && hasTextBody && visualLayout === "split");
+
+  const textBody = (
+    <div className="space-y-2.5 min-w-0">
+      {compare ? (
+        <div className={useSplit ? "grid grid-cols-1 gap-2.5" : slideLayout.compare}>
+          <div className={slideLayout.card}>
+            <h3 className={`${slideType.cardTitle} text-rose-300`}>{compare.leftTitle}</h3>
+            <p className={`${slideType.body} mb-0`}>{compare.leftBody}</p>
+          </div>
+          <div className={slideLayout.card}>
+            <h3 className={`${slideType.cardTitle} text-emerald-300`}>{compare.rightTitle}</h3>
+            <p className={`${slideType.body} mb-0`}>{compare.rightBody}</p>
+          </div>
+        </div>
+      ) : null}
+
+      {bullets && bullets.length > 0 ? (
+        <ul className={`${slideLayout.stack} gap-2`}>
+          {bullets.map((b) => (
+            <li key={b} className={`${slideType.body} text-slate-200 flex gap-2`}>
+              <span className="text-gemini-cyan shrink-0">·</span>
+              <span>{b}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+
   return (
     <Slide
       backgroundColor={backgroundColor}
@@ -84,33 +118,19 @@ export default function NarrativeAnchorSlide({
       <SlideShell className="max-w-6xl mx-auto justify-start gap-2">
         <div className={`${slideType.eyebrow} font-mono text-gemini-cyan`}>{eyebrow}</div>
         <h2 className={`${slideType.title} text-white`}>{title}</h2>
-        {lead ? <p className={`${slideType.body} text-slate-200 mb-3`}>{lead}</p> : null}
+        {lead ? <p className={`${slideType.body} text-slate-200 mb-2`}>{lead}</p> : null}
 
-        {compare ? (
-          <div className={`${slideLayout.compare} mb-3`}>
-            <div className={slideLayout.card}>
-              <h3 className={`${slideType.cardTitle} text-rose-300`}>{compare.leftTitle}</h3>
-              <p className={`${slideType.body} mb-0`}>{compare.leftBody}</p>
-            </div>
-            <div className={slideLayout.card}>
-              <h3 className={`${slideType.cardTitle} text-emerald-300`}>{compare.rightTitle}</h3>
-              <p className={`${slideType.body} mb-0`}>{compare.rightBody}</p>
-            </div>
+        {useSplit ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mb-2">
+            <div className="lg:col-span-5 min-w-0">{textBody}</div>
+            <div className="lg:col-span-7 min-w-0">{visual}</div>
           </div>
-        ) : null}
-
-        {bullets && bullets.length > 0 ? (
-          <ul className={`${slideLayout.stack} gap-2 mb-3`}>
-            {bullets.map((b) => (
-              <li key={b} className={`${slideType.body} text-slate-200 flex gap-2`}>
-                <span className="text-gemini-cyan shrink-0">·</span>
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {visual ? <div className="mb-2">{visual}</div> : null}
+        ) : (
+          <>
+            {hasTextBody ? <div className="mb-2">{textBody}</div> : null}
+            {visual ? <div className="mb-2">{visual}</div> : null}
+          </>
+        )}
 
         {callout ? (
           <div className={`${calloutClass} mb-2`}>

@@ -261,7 +261,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能在交互体验台跑通“提要求 → 连改需求触发报错 → AI 自修测试全绿”的验收官工作流",
     ],
     estimatedMinutes: 30,
-    slideCount: 11,
+    slideCount: 30,
     labIds: ["plan-prompt"],
     quizIds: ["m1-q1", "m1-q2", "m1-q3", "m1-q4"],
     deliverables: [
@@ -295,7 +295,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能在大型仓库修改前先绘制调用链与影响面清单",
     ],
     estimatedMinutes: 35,
-    slideCount: 16,
+    slideCount: 22,
     labIds: ["context-slice"],
     quizIds: ["m2-q1", "m2-q2", "m2-q3"],
     deliverables: [
@@ -331,7 +331,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能利用服务端日志与构建报错现场进行定向定位与版本回滚",
     ],
     estimatedMinutes: 45,
-    slideCount: 15,
+    slideCount: 21,
     labIds: ["vibe-stack-map", "arch-decision-sim"],
     quizIds: ["m3-q1", "m3-q2", "m3-q3", "m3-q4"],
     deliverables: [
@@ -363,7 +363,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能区分 MCP Host / Client / Server 的 JSON-RPC 通信职责并配置写操作人工审批门禁",
     ],
     estimatedMinutes: 45,
-    slideCount: 16,
+    slideCount: 22,
     labIds: ["cursor-rules", "prompt-crafting", "mcp-toolbox", "mcp-registry"],
     quizIds: ["m4-q1", "m4-q2", "m4-q3"],
     deliverables: [
@@ -398,7 +398,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能清理重构遗留的死代码与未引用导入，避免技术债堆积",
     ],
     estimatedMinutes: 40,
-    slideCount: 21,
+    slideCount: 16,
     labIds: ["smart-code-review", "code-health-sim"],
     quizIds: ["m5-q1", "m5-q2", "m5-q3"],
     deliverables: [
@@ -431,7 +431,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能建立本地拦截 + CI 扫描 + 密钥轮换的三层敏感信息防护网",
     ],
     estimatedMinutes: 45,
-    slideCount: 21,
+    slideCount: 16,
     labIds: ["bugbot-review", "devops-ai-first", "smart-code-review", "code-health-sim"],
     quizIds: ["m6-q1", "m6-q2", "m6-q3"],
     deliverables: [
@@ -463,7 +463,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能建立跨项目的个人 Rules / Prompt / 验证脚本复用资产库",
     ],
     estimatedMinutes: 30,
-    slideCount: 17,
+    slideCount: 16,
     labIds: ["efficiency-assessment", "velocity-heatmap"],
     quizIds: ["m7-q1", "m7-q2", "m7-q3"],
     deliverables: [
@@ -495,7 +495,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能通过 Git Worktree 与目录写入所有权隔离多个并发 Coding Agent（并可将原型迁移作为可选参考场景）",
     ],
     estimatedMinutes: 40,
-    slideCount: 8,
+    slideCount: 14,
     labIds: ["agent-harness"],
     quizIds: ["m8-q1", "m8-q2", "m8-q3"],
     deliverables: [
@@ -528,7 +528,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能解码构建失败、CORS、401/403 鉴权与环境变量缺失等高频白盒报错",
     ],
     estimatedMinutes: 40,
-    slideCount: 11,
+    slideCount: 17,
     labIds: ["vibe-stack-map", "arch-decision-sim"],
     quizIds: ["m9-q1", "m9-q2", "m9-q3"],
     deliverables: [
@@ -560,7 +560,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能对照可访问性与排版对比度基线验收 AI 生成界面",
     ],
     estimatedMinutes: 30,
-    slideCount: 9,
+    slideCount: 15,
     labIds: ["ui-inspiration"],
     quizIds: ["m10-q1", "m10-q2", "m10-q3", "m10-q4"],
     deliverables: [
@@ -592,7 +592,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能设计带工具白名单预算、幻觉拒答阈值与 HITL 人工接管矩阵的 Prompt PRD 与 ROI 商业边界",
     ],
     estimatedMinutes: 45,
-    slideCount: 7,
+    slideCount: 13,
     labIds: ["agent-blueprint-signoff"],
     quizIds: ["m11-q1", "m11-q2", "m11-q3", "m11-q4"],
     deliverables: [
@@ -627,7 +627,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能实现带引用锚点验证的 Agent 工具循环（步数/费用预算熔断 + 结构化 Wiki 与混合检索）",
     ],
     estimatedMinutes: 55,
-    slideCount: 9,
+    slideCount: 15,
     labIds: ["runtime-kb-rag", "agent-workflow-sim"],
     quizIds: ["m12-q1", "m12-q2", "m12-q3", "m12-q4"],
     deliverables: [
@@ -665,7 +665,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能严格界定模拟治理评审与工程实测的责任边界，向研发团队输出可执行修复工单",
     ],
     estimatedMinutes: 45,
-    slideCount: 7,
+    slideCount: 13,
     labIds: ["gov-trajectory-eval"],
     quizIds: ["m13-gov-q1", "m13-gov-q2", "m13-gov-q3", "m13-gov-q4"],
     deliverables: [
@@ -699,7 +699,7 @@ export const COURSE_MODULES: CourseModule[] = [
       "能用 Coding Harness 五要素护栏与回归测试证据证明生产上线就绪度",
     ],
     estimatedMinutes: 60,
-    slideCount: 9,
+    slideCount: 15,
     labIds: ["eng-capstone-checklist"],
     quizIds: ["m13-eng-q1", "m13-eng-q2", "m13-eng-q3", "m13-eng-q4"],
     deliverables: [

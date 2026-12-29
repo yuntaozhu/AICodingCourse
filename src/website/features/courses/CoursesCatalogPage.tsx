@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, BookOpen, CreditCard, Gift, Network, Sparkles, Terminal, Video } from "lucide-react";
+import { ArrowRight, BookOpen, Network, Sparkles, Terminal } from "lucide-react";
 import { useAuth } from "@/context/authContextCore";
 import { getPublicCourseMetrics } from "@/data/courseMetrics";
 import { captureReferralAttributionFromUrl } from "@/lib/referralAttribution";

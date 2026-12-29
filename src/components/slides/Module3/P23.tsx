@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideEvidenceChart from "@/components/slides/common/SlideEvidenceChart";
 
 export default function P23() {
   return (
@@ -21,18 +22,15 @@ export default function P23() {
               </div>
             </div>
             <div className="flex items-center justify-center relative">
-              <div className="w-full h-64 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
-                 <div className="relative w-full h-full flex items-center justify-center text-center p-6">
-                   <div className="space-y-3">
-                     <div className="slide-section animate-pulse">🔪</div>
-                     <div className="text-lg font-mono text-gemini-cyan">Performance Surgery</div>
-                     <div className="text-[10px] opacity-40">"Refining critical paths for maximum throughput..."</div>
-                   </div>
-                 </div>
-              </div>
-              <div className="absolute bottom-4 right-4 animate-bounce text-gemini-cyan">
-                <span className="text-[10px] font-mono">HOT PATH OPTIMIZATION ↓</span>
-              </div>
+              <SlideEvidenceChart
+                title="热点路径算法替换前后耗时（ms）"
+                unit="ms"
+                height={190}
+                data={[
+                  { label: "旧 O(n²) 嵌套循环", value: 420, group: "negative" },
+                  { label: "优化为 O(n log n)", value: 18, group: "positive" },
+                ]}
+              />
             </div>
           </div>
         </div>

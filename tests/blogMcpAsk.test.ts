@@ -50,12 +50,19 @@ test("NLWeb /api/blog/ask returns grounded=false on unmatched queries", () => {
   assert.deepEqual(res.results, []);
 });
 
-test("MCP tools manifest exposes 3 read-only endpoints", () => {
+test("MCP tools manifest exposes 6 read-only endpoints", () => {
   const manifest = getBlogMcpToolsManifest("https://example.com");
   assert.equal(manifest.protocol, "nlweb-mcp-readonly/v1");
-  assert.equal(manifest.tools.length, 3);
+  assert.equal(manifest.tools.length, 6);
   assert.deepEqual(
     manifest.tools.map((t) => t.name),
-    ["ask_blog_knowledge", "get_blog_markdown", "list_blog_packs"]
+    [
+      "ask_blog_knowledge",
+      "get_blog_markdown",
+      "list_blog_packs",
+      "get_concept_boundaries",
+      "get_failure_scenarios",
+      "export_project_rules",
+    ]
   );
 });

@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideRoughSketch from "@/components/slides/common/SlideRoughSketch";
 
 export default function P22() {
   return (
@@ -29,20 +30,22 @@ export default function P22() {
                 </li>
               </ul>
             </div>
-            <div className="bg-gemini-cyan/5 p-6 rounded-3xl border border-gemini-cyan/20 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gemini-cyan to-transparent opacity-50"></div>
-              <pre className="text-xs font-mono text-gemini-cyan/80">
-                <code className="language-markdown">{`# Reverse Engineering
-# Target: Legacy_Module.bin
-# Task: Extract Logic
-# AI Analysis:
-#   - Found: AES-256 Key Schedule
-#   - Found: Custom Packet Header
-#   - Status: 85% Logic Restored`}</code>
-              </pre>
-              <div className="absolute bottom-4 right-4 animate-bounce text-gemini-cyan">
-                <span className="text-[10px] font-mono">DE-OBFUSCATION ↓</span>
-              </div>
+            <div className="flex items-center">
+              <SlideRoughSketch
+                title="AI 辅助逆向透视流程（Legacy_Module.bin）"
+                width={480}
+                height={210}
+                boxes={[
+                  { x: 14, y: 24, w: 132, h: 66, label: "二进制/混淆", sub: "反汇编输入", stroke: "#fb7185", fill: "rgba(251,113,133,0.12)" },
+                  { x: 174, y: 24, w: 132, h: 66, label: "协议识别", sub: "AES / 封包头", stroke: "#22d3ee", fill: "rgba(34,211,238,0.12)" },
+                  { x: 334, y: 24, w: 132, h: 66, label: "伪代码还原", sub: "85% 逻辑可读", stroke: "#34d399", fill: "rgba(52,211,153,0.12)" },
+                  { x: 14, y: 120, w: 452, h: 62, label: "把黑盒老模块翻译成可编写测试的清晰接口", sub: "先读懂边界，再动手改造", stroke: "#a855f7", fill: "rgba(168,85,247,0.1)" },
+                ]}
+                arrows={[
+                  { x1: 146, y1: 57, x2: 174, y2: 57, stroke: "#22d3ee" },
+                  { x1: 306, y1: 57, x2: 334, y2: 57, stroke: "#34d399" },
+                ]}
+              />
             </div>
           </div>
         </div>

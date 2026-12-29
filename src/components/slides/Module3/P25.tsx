@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function P25() {
   return (
@@ -52,7 +53,15 @@ export default function P25() {
               </div>
             </div>
           </div>
-          <p className="mt-5 text-xs font-mono text-slate-400">
+          <SlideFlowDiagram
+            className="mt-4"
+            steps={[
+              { step: "路径 1", title: "截图直出 MVP", detail: "1 分钟产出响应式骨架", accent: "cyan" },
+              { step: "路径 2", title: "素材拆组件", detail: "导出结构后拆为可复用组件", accent: "purple" },
+              { step: "路径 3", title: "Figma + Playwright", detail: "读取精确 Token 并自动截图验收", accent: "emerald" },
+            ]}
+          />
+          <p className="mt-3 text-xs font-mono text-slate-400">
             ↓ 向下查看多产品 UI 一致性规则与 Playwright 视觉自检提示词
           </p>
         </div>

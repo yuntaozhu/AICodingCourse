@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 export default function P14() {
@@ -107,26 +108,13 @@ Do NOT: rewrite whole auth module in one PR`}</pre>
         <div className="flex flex-col justify-center h-full max-w-6xl mx-auto gap-4">
           <div className="slide-meta font-mono text-gemini-purple">AUTOMATED REMEDIATION</div>
           <h3 className="slide-title text-white mb-0">修复不是「再生成一遍」，而是带闸门的小步改造</h3>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-              <div className="slide-meta font-mono text-gemini-cyan">Step A · 锁范围</div>
-              <p className="slide-meta text-slate-200 leading-snug mb-0">
-                Plan 写明只改接口层与 1–2 个调用点；禁止顺手改鉴权策略。
-              </p>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-              <div className="slide-meta font-mono text-gemini-purple">Step B · 抽抽象</div>
-              <p className="slide-meta text-slate-200 leading-snug mb-0">
-                Agent 起草 Repository/Port；人审 Diff 确认无行为漂移。
-              </p>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
-              <div className="slide-meta font-mono text-emerald-300">Step C · 验真</div>
-              <p className="slide-meta text-slate-200 leading-snug mb-0">
-                <code className="text-slate-300">tsc</code> + 相关单测 +（可选）耦合探针必须绿才合入。
-              </p>
-            </div>
-          </div>
+          <SlideFlowDiagram
+            steps={[
+              { step: "Step A", title: "锁范围", detail: "Plan 写明只改接口层与 1–2 个调用点，禁改鉴权", accent: "cyan" },
+              { step: "Step B", title: "抽抽象", detail: "Agent 起草 Repository/Port，人审 Diff 无漂移", accent: "purple" },
+              { step: "Step C", title: "硬验真", detail: "tsc + 相关单测 + 耦合探针全部变绿再合入", accent: "emerald" },
+            ]}
+          />
           <div className="p-3 rounded-xl bg-[#0b0f19] border border-white/15 slide-meta text-slate-300 leading-snug">
             冷却口述：为什么「全量重写 Auth」通常比「抽接口」更贵、更难回滚？
           </div>

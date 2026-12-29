@@ -14,13 +14,26 @@ interface EvidenceChartProps {
 export default function EvidenceChart({ ontology }: EvidenceChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { setSelectedEntityId, setFocusedEntityIds } = useOntologyStore();
-  const [revealed, setRevealed] = useState(false);
-  const [guessedValue, setGuessedValue] = useState<number | null>(null);
+  const [guessState, setGuessState] = useState<{
+    slug: string;
+    revealed: boolean;
+    guessedValue: number | null;
+  }>({ slug: ontology.slug, revealed: false, guessedValue: null });
 
-  useEffect(() => {
-    setRevealed(false);
-    setGuessedValue(null);
-  }, [ontology.slug]);
+  const revealed = guessState.slug === ontology.slug && guessState.revealed;
+  const guessedValue = guessState.slug === ontology.slug ? guessState.guessedValue : null;
+  const setRevealed = (v: boolean) =>
+    setGuessState((prev) => ({
+      slug: ontology.slug,
+      revealed: v,
+      guessedValue: prev.slug === ontology.slug ? prev.guessedValue : null,
+    }));
+  const setGuessedValue = (v: number | null) =>
+    setGuessState((prev) => ({
+      slug: ontology.slug,
+      revealed: prev.slug === ontology.slug ? prev.revealed : false,
+      guessedValue: v,
+    }));
 
   const evidenceWithMetrics = useMemo(
     () =>

@@ -1,5 +1,6 @@
 import Slide from "@/components/Slide";
 import CursorRulesSandbox from "@/components/sandboxes/CursorRulesSandbox";
+import { SlideLayerStack } from "@/components/slides/common/SlideVisuals";
 
 export default function P31c() {
   return (
@@ -31,24 +32,14 @@ alwaysApply: false
             </div>
 
             <div className="space-y-3.5">
-              <div className="p-4 bg-white/5 rounded-xl border border-white/10">
-                <div className="text-xs font-mono text-gemini-cyan mb-1">策略 1 · alwaysApply: true</div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  仅用于全局技术栈与绝对红线（如 TypeScript 严格模式、目录约定），保持简短精炼（&lt; 40 行）。
-                </p>
-              </div>
-              <div className="p-4 bg-white/5 rounded-xl border border-white/10">
-                <div className="text-xs font-mono text-gemini-purple mb-1">策略 2 · globs 路径精确匹配</div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  只有当你正在修改 <code className="text-white">server/**/*.ts</code> 时才注入后端安全规则，写前端时零干扰、零 Token 浪费。
-                </p>
-              </div>
-              <div className="p-4 bg-white/5 rounded-xl border border-white/10">
-                <div className="text-xs font-mono text-emerald-400 mb-1">策略 3 · AGENTS.md 跨工具基线</div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  根目录 <code className="text-white">AGENTS.md</code> 记录构建测试命令与仓库地图，Cursor 与 CLI Agent 均可直接读取。
-                </p>
-              </div>
+              <SlideLayerStack
+                title="三类规则注入策略分层"
+                layers={[
+                  { tag: "alwaysApply", title: "全局技术栈与绝对红线", description: "保持简短精炼（< 40 行），全对话常驻", accent: "cyan" },
+                  { tag: "globs", title: "按路径精确匹配注入", description: "仅改 server/** 时加载后端规则，零 Token 浪费", accent: "purple" },
+                  { tag: "AGENTS.md", title: "跨工具基线与构建命令", description: "Cursor 与 CLI Agent 共读同一个仓库地图", accent: "emerald" },
+                ]}
+              />
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { Children, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Reveal from "reveal.js";
 import "reveal.js/reveal.css";
 import "reveal.js/theme/black.css";
-import { BookOpen, Check, ChevronDown, FlaskConical, Layers, LayoutGrid, PanelLeft } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Clock, FlaskConical, Layers, LayoutGrid, PanelLeft, Printer } from "lucide-react";
 import CourseNavSidebar from "@/components/CourseNavSidebar";
 import KnowledgeBaseSidebar from "@/components/KnowledgeBaseSidebar";
 import RevealBlueprintSidebar from "@/components/RevealBlueprintSidebar";
@@ -62,6 +62,9 @@ function loadViewedModules(): string[] {
     return [];
   }
 }
+
+// M1 30 分钟体验版精选页索引（P1, P2, P3, P4a, P4f, P5a, P5f, P6a, P6f, P8, P10）
+const M1_TRIAL_SLIDE_OFFSETS = [0, 1, 2, 3, 8, 9, 14, 15, 20, 23, 25];
 
 /** Only horizontal slides within |h - center| <= VIRTUAL_MOUNT_RADIUS are really mounted. */
 const VIRTUAL_MOUNT_RADIUS = 1;
@@ -178,6 +181,15 @@ export default function Presentation({
 
   const [currentH, setCurrentH] = useState(0);
   const [totalH, setTotalH] = useState(0);
+  const [m1TrialMode, setM1TrialMode] = useState(false);
+  const [slideElapsedSec, setSlideElapsedSec] = useState(0);
+  const isPrintPdf = typeof window !== "undefined" && window.location.search.includes("print-pdf");
+
+  useEffect(() => {
+    setSlideElapsedSec(0);
+    const id = window.setInterval(() => setSlideElapsedSec((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [currentH]);
   const [navVisible, setNavVisible] = useState(true);
   const [labMenuOpen, setLabMenuOpen] = useState(false);
   const [kbSidebarOpen, setKbSidebarOpen] = useState(false);
@@ -499,7 +511,7 @@ export default function Presentation({
           mountCenter,
           VIRTUAL_MOUNT_RADIUS
         );
-        if (inNeighborhood || depth > 1) {
+        if (inNeighborhood || depth > 1 || isPrintPdf) {
           return child;
         }
         return (
@@ -650,6 +662,68 @@ export default function Presentation({
                     title="快捷键 O 打开/关闭全览"
                   >
                     全览
+                  </button>
+                  <span
+                    className={`px-2 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 inline-flex items-center gap-1 ${
+                      slideElapsedSec >= 180
+                        ? "text-rose-600 font-semibold"
+                        : slideElapsedSec >= 120
+                        ? "text-amber-600 font-semibold"
+                        : "text-slate-500"
+                    }`}
+                    title="当前页已停留时长（建议每页 1.5–2 分钟）"
+                  >
+                    <Clock className="w-3 h-3" />
+                    {`${String(Math.floor(slideElapsedSec / 60)).padStart(2, "0")}:${String(slideElapsedSec % 60).padStart(2, "0")}`}
+                  </span>
+                  {activeModuleIndex === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !m1TrialMode;
+                        setM1TrialMode(next);
+                        if (next && !M1_TRIAL_SLIDE_OFFSETS.includes(currentH)) {
+                          handleJumpTo(M1_TRIAL_SLIDE_OFFSETS[0]);
+                        }
+                      }}
+                      className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        m1TrialMode
+                          ? "bg-amber-100 text-amber-800 border border-amber-300"
+                          : "bg-slate-100 text-slate-600 hover:text-slate-900"
+                      }`}
+                      title="在 30 分钟体验版（11 页核心）与 90 分钟完整案例版（30 页）之间切换"
+                    >
+                      {m1TrialMode ? "M1 体验版(11页)" : "M1 完整版(30页)"}
+                    </button>
+                  )}
+                  {activeModuleIndex === 0 && m1TrialMode && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextOffset = M1_TRIAL_SLIDE_OFFSETS.find((o) => o > currentH) ?? M1_TRIAL_SLIDE_OFFSETS[0];
+                        handleJumpTo(nextOffset);
+                      }}
+                      className="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      下页核心 →
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isPrintPdf) {
+                        window.print();
+                        return;
+                      }
+                      const url = new URL(window.location.href);
+                      url.searchParams.set("print-pdf", "");
+                      window.open(url.toString(), "_blank", "noopener,noreferrer");
+                    }}
+                    className="px-2 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
+                    title="以 Reveal 打印模式打开全部幻灯片并导出 PDF"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>PDF</span>
                   </button>
                   <span className="px-2 text-xs font-mono text-slate-500 tabular-nums whitespace-nowrap shrink-0">
                     {totalH > 0 ? `${currentH + 1}/${totalH}` : "加载中"}

@@ -1,69 +1,54 @@
 import Slide from "@/components/Slide";
+import SlideCaseWalkthrough from "@/components/slides/common/SlideCaseWalkthrough";
+import SlideOntologyBreadcrumb from "@/components/slides/common/SlideOntologyBreadcrumb";
+import SlideRoughSketch from "@/components/slides/common/SlideRoughSketch";
+import SlideShell from "@/components/slides/common/SlideShell";
+import { slideType } from "@/components/slides/slideTypography";
+
+const M5_PACK = `# M5 实操启动包：跨境汇率与阶梯抽成结算引擎
+1. 目录：src/settlement.ts, tests/settlement.test.ts, .cursor/rules/20-test-lock.mdc
+2. 核心铁律：全程整数分计算、余分归首单、tests/ 在修复期间只读锁定、最多 3 轮自愈熔断。
+3. 验收命令：git diff --exit-code tests/ && npm test`;
 
 export default function P80() {
   return (
-    <section>
-      <Slide backgroundColor="#020205" notes="有了评估闭环，我们就可以放心地让 AI 进入我们的 CI/CD 流水线。下一模块，我们将探讨如何构建一个‘零人工干预’的 Issue-to-PR 流水线。准备好迎接 CI/CD 的革命了吗？">
-        {/* Main Slide */}
-        <div className="flex flex-col justify-center items-center h-full text-center">
-        <div className="text-gemini-purple text-sm font-mono mb-4 tracking-widest uppercase opacity-70">Next Module</div>
-        <h2 className="slide-title mb-8 font-bold">CI/CD 革命：<br /><span className="text-gemini-cyan italic">Issue-to-PR 的零干预流水线</span></h2>
-        <div className="h-1 w-32 bg-gemini-purple mb-12"></div>
-        <div className="px-10 py-6 bg-white/5 rounded-2xl border border-gemini-cyan/30">
-          <p className="text-xl opacity-80">下一站：Module 6 · 异步流水线与自动化评审</p>
-        </div>
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
-          <div className="text-gemini-cyan text-2xl">↓</div>
-        </div>
-        </div>
-      </Slide>
-
-      {/* Vertical Slide 1: Module 6 Preview */}
-      <Slide backgroundColor="#020205">
-        <div className="flex flex-col justify-center h-full">
-        <h3 className="slide-title mb-12 font-bold text-gemini-cyan">模块 6 预告：全自动研发流水线</h3>
-        <div className="grid grid-cols-3 gap-8">
-          <div className="p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <div className="text-2xl mb-6">📝</div>
-            <h4 className="text-xl font-bold mb-4 text-gemini-purple">Issue 理解</h4>
-            <p className="text-sm opacity-60">AI 自动分析 GitHub Issue，提取业务逻辑与技术约束。</p>
-          </div>
-          <div className="p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <div className="text-2xl mb-6">💻</div>
-            <h4 className="text-xl font-bold mb-4 text-gemini-cyan">代码生成</h4>
-            <p className="text-sm opacity-60">基于现有代码库，AI 自动生成符合规范的补丁或新功能。</p>
-          </div>
-          <div className="p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <div className="text-2xl mb-6">🚀</div>
-            <h4 className="text-xl font-bold mb-4 text-green-400">自动 PR</h4>
-            <p className="text-sm opacity-60">通过评估闭环验证后，AI 自动提交 PR 并附带详细的变更说明。</p>
-          </div>
-        </div>
-        </div>
-      </Slide>
-
-      {/* Vertical Slide 2: Preparation for Module 6 */}
-      <Slide backgroundColor="#020205">
-        <div className="flex flex-col justify-center h-full">
-        <h3 className="slide-title mb-12 font-bold text-white">为下一阶段做好准备</h3>
-        <div className="bg-white/5 p-10 rounded-3xl border border-white/10">
-          <div className="flex flex-col gap-8">
-            <div className="flex items-center gap-6">
-              <div className="w-12 h-12 bg-gemini-cyan/20 rounded-full flex items-center justify-center text-gemini-cyan font-bold">1</div>
-              <p className="text-lg opacity-80">确保你的 CI 流水线已经具备基础的自动化测试能力。</p>
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="w-12 h-12 bg-gemini-purple/20 rounded-full flex items-center justify-center text-gemini-purple font-bold">2</div>
-              <p className="text-lg opacity-80">思考：如果 AI 给你提了一个 PR，你最担心的三个问题是什么？</p>
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center text-green-400 font-bold">3</div>
-              <p className="text-lg opacity-80">保持好奇心，我们将一起见证研发效率的指数级跃迁。</p>
-            </div>
-          </div>
-        </div>
-        </div>
-      </Slide>
-    </section>
+    <Slide backgroundColor="#020205" notes="M5 第 10 页：一键复制跨境结算引擎启动包与 60 秒验收。">
+      <SlideShell className="max-w-6xl mx-auto justify-center gap-3.5">
+        <SlideOntologyBreadcrumb moduleId="m5" activeEntityId="deterministic_gate" />
+        <h2 className={slideType.title}>M5 实操产出：跨境汇率结算引擎 + 防作弊锁</h2>
+        <SlideCaseWalkthrough
+          moduleCode="M5"
+          pillarLabel="代码为律"
+          conceptId="harness-engineering"
+          caseTitle="《跨境多币种汇率与阶梯抽成结算引擎》"
+          debateQuestion="当 AI 学会偷改测试作弊时，人如何靠确定性工程守住真相？"
+          pitfall="浮点分摊丢 1 分钱，且 AI 连修 2 轮不过后把 expect(sum).toBe(10000) 放宽为 >9900。"
+          steps={[
+            "先在 tests/settlement.test.ts 写死 12 条尾差/汇率/退单断言。",
+            "挂载 .mdc 锁定 tests/ 只读并设 3 轮自愈上限，让 AI 自己修业务源码。",
+            "清理改写残留死代码并运行守恒对账验证。",
+          ]}
+          deliverable="12/12 全绿结算引擎 + tests/ 只读保护规则"
+          verifyCommand="git diff --exit-code tests/ && npm test"
+          starterPackMarkdown={M5_PACK}
+          visual={
+            <SlideRoughSketch
+              title="整数分结算 + tests/ 只读锁 + 3 轮熔断门禁"
+              width={520}
+              height={160}
+              boxes={[
+                { x: 14, y: 26, w: 145, h: 68, label: "settlement.ts", sub: "整数分/余分归首单", stroke: "#22d3ee", fill: "rgba(34,211,238,0.12)" },
+                { x: 186, y: 26, w: 145, h: 68, label: "tests/ 只读锁", sub: ".mdc 禁止改断言", stroke: "#a855f7", fill: "rgba(168,85,247,0.12)" },
+                { x: 358, y: 26, w: 148, h: 68, label: "3 轮熔断", sub: "12/12 守恒对账", stroke: "#34d399", fill: "rgba(52,211,153,0.12)" },
+              ]}
+              arrows={[
+                { x1: 159, y1: 60, x2: 186, y2: 60, stroke: "#22d3ee" },
+                { x1: 331, y1: 60, x2: 358, y2: 60, stroke: "#a855f7" },
+              ]}
+            />
+          }
+        />
+      </SlideShell>
+    </Slide>
   );
 }

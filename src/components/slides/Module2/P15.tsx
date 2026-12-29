@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideSequenceSteps from "@/components/slides/common/SlideSequenceSteps";
 
 export default function P15() {
   return (
@@ -21,18 +22,15 @@ export default function P15() {
               </div>
             </div>
             <div className="flex items-center justify-center relative">
-              <div className="w-full h-64 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
-                 <div className="relative w-full h-full flex items-center justify-center text-center p-6">
-                   <div className="space-y-3">
-                     <div className="slide-section animate-bounce">👨‍💻</div>
-                     <div className="text-lg font-mono text-gemini-cyan">AI Onboarding Assistant</div>
-                     <div className="text-[10px] opacity-40">"Ask me anything about the codebase..."</div>
-                   </div>
-                 </div>
-              </div>
-              <div className="absolute bottom-4 right-4 animate-bounce text-gemini-cyan">
-                <span className="text-[10px] font-mono">INTERACTIVE ONBOARDING ↓</span>
-              </div>
+              <SlideSequenceSteps
+                title="AI 辅助入职走读时序"
+                actors={["新成员", "索引目录", "AI 走读", "核心源码"]}
+                messages={[
+                  { from: 0, to: 1, label: "询问订单状态机在哪定义" },
+                  { from: 1, to: 2, label: "定位 orderStateMachine.ts" },
+                  { from: 2, to: 3, label: "读取状态转换表与历史注释", tone: "good", note: "附带真实文件行号，直接带你读懂设计原因" },
+                ]}
+              />
             </div>
           </div>
         </div>

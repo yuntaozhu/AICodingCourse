@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function P31b() {
   return (
@@ -55,6 +56,14 @@ export default function P31b() {
             </ul>
           </div>
         </div>
+        <SlideFlowDiagram
+          className="mt-5"
+          steps={[
+            { step: "Shift+Tab", title: "Plan 产出 SDD", detail: "先把需求写成模型、接口与红线", accent: "cyan" },
+            { step: "AGENTS.md", title: "沉淀项目宪法", detail: "新开对话自动继承约定不失忆", accent: "purple" },
+            { step: "DoD", title: "命令门禁验收", detail: "构建、类型与测试全绿才算完成", accent: "emerald" },
+          ]}
+        />
       </div>
     </Slide>
   );

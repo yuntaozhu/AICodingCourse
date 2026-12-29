@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideTimelineGantt from "@/components/slides/common/SlideTimelineGantt";
 
 export default function P37() {
   return (
@@ -24,19 +25,29 @@ export default function P37() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-center relative">
-              <div className="w-full h-72 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
-                <div className="relative w-full h-full flex items-center justify-center text-center p-8">
-                  <div className="space-y-4">
-                    <div className="text-2xl animate-pulse">🚀</div>
-                    <div className="text-xl font-mono text-gemini-cyan">CI/CD Orchestrator</div>
-                    <div className="text-xs opacity-40">"Managing deployment pipelines and release cycles..."</div>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute bottom-4 right-4 animate-bounce text-gemini-cyan">
-                <span className="text-[10px] font-mono">INTELLIGENT PIPELINE ↓</span>
-              </div>
+            <div className="flex items-center">
+              <SlideTimelineGantt
+                title="智能 CI/CD 流水线：常规提交 vs 高风险变更"
+                unit="分钟"
+                height={180}
+                scenarios={[
+                  {
+                    name: "高风险全量门禁",
+                    tasks: [
+                      { lane: "构建", label: "TypeScript + Build", start: 0, end: 2, tone: "normal" },
+                      { lane: "安全", label: "越权/密钥扫描", start: 2, end: 5, tone: "normal" },
+                      { lane: "发布", label: "人工确认灰度", start: 5, end: 7, tone: "good" },
+                    ],
+                  },
+                  {
+                    name: "纯样式小改动",
+                    tasks: [
+                      { lane: "构建", label: "Build", start: 0, end: 1.5, tone: "normal" },
+                      { lane: "发布", label: "视觉截图通过后自动发", start: 1.5, end: 3, tone: "good" },
+                    ],
+                  },
+                ]}
+              />
             </div>
           </div>
         </div>

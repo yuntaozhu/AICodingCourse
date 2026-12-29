@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function P12() {
   return (
@@ -46,6 +47,14 @@ npx repomix . --output snapshot.xml`}</pre>
               </div>
             </div>
           </div>
+          <SlideFlowDiagram
+            className="mt-4"
+            steps={[
+              { step: "@Codebase", title: "全局语义定位", detail: "先找相关模块，不盲贴全仓", accent: "cyan" },
+              { step: "@Files", title: "精准挂载契约", detail: "只带共享类型与目标路由文件", accent: "purple" },
+              { step: "@Git", title: "对照近期 Diff", detail: "锁定引入回归的那次提交", accent: "emerald" },
+            ]}
+          />
         </div>
       </Slide>
 

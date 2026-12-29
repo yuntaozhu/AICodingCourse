@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideBeforeAfterDiff from "@/components/slides/common/SlideBeforeAfterDiff";
 
 export default function P16() {
   return (
@@ -31,17 +32,17 @@ export default function P16() {
                 </div>
               </div>
             </div>
-            <div className="bg-black/40 p-6 rounded-2xl border border-red-500/30 relative overflow-hidden group flex flex-col justify-center">
-              <div className="absolute top-0 right-0 p-3 text-[8px] font-mono text-red-500 opacity-40">SECURITY_AUDIT.MD</div>
-              <pre className="text-xs leading-relaxed"><code className="language-markdown">{`# Security Audit
-# Issue: SQL Injection Risk
-# File: db.ts
-# Risk Level: Critical
-# Recommendation: Use Parameterized Queries
-# Status: UNFIXED`}</code></pre>
-              <div className="absolute bottom-3 right-3 animate-bounce text-red-500">
-                <span className="text-[10px] font-mono">VULNERABILITY DETECTION ↓</span>
-              </div>
+            <div>
+              <SlideBeforeAfterDiff
+                badTitle="高危：字符串拼接 SQL"
+                goodTitle="修复：参数化查询"
+                badCode={`// db.ts — 存在 SQL 注入漏洞
+db.query("SELECT * FROM users WHERE id = " + req.params.id);`}
+                goodCode={`// db.ts — 参数化查询免疫注入
+db.query("SELECT * FROM users WHERE id = $1", [req.params.id]);`}
+                terminalCommand="npm run audit:sec"
+                terminalResult="CRITICAL 漏洞清零 · 全部 SQL 改用参数化绑定"
+              />
             </div>
           </div>
         </div>

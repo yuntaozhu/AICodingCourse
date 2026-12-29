@@ -1,4 +1,5 @@
 import NarrativeAnchorSlide from "@/components/slides/common/NarrativeAnchorSlide";
+import SlideEvidenceChart from "@/components/slides/common/SlideEvidenceChart";
 
 /** 换代减法 / 虚荣指标横切 */
 export default function P93c() {
@@ -13,11 +14,17 @@ export default function P93c() {
         rightTitle: "真资产",
         rightBody: "MTTV、可跑 DoD、ADR、外脑规则；测功机通过后再删拐杖层。",
       }}
-      bullets={[
-        "快变量（拆步话术）换代必审；慢变量（契约/权限/验收）锁定。",
-        "减法流程：关旧提示 → 跑双半区测功机 → 不降则删除。",
-        "写回外脑：roi-baseline-and-subtraction.md",
-      ]}
+      visual={
+        <SlideEvidenceChart
+          title="换代减法 + 锁验收后的工程指标变化（%）"
+          unit="%"
+          data={[
+            { label: "MTTV 验收耗时缩短", value: 62, group: "positive" },
+            { label: "过时拆步提示删减", value: 45, group: "neutral" },
+            { label: "盲堆 LOC 带来的返工", value: -38, group: "negative" },
+          ]}
+        />
+      }
       callout="Lab 09/15：效能自测与热图 → 用数据证明「少写提示、多锁验收」。"
       calloutTone="good"
       gates={["verify", "trace"]}

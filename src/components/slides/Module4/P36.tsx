@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function P36() {
   return (
@@ -29,22 +30,14 @@ export default function P36() {
                 </li>
               </ul>
             </div>
-            <div className="relative">
-              <div className="bg-gemini-purple/5 p-6 rounded-3xl border border-gemini-purple/20 purple-glow h-full flex flex-col justify-center">
-                <pre className="font-mono text-xs text-gemini-purple/80 leading-relaxed">
-                  <code>{`# Agent Loop
-# Task: Create API
-# Action: 
-# 1. Generate code
-# 2. Run tests
-# 3. Fix errors
-# 4. Verify API
-# Status: Fully Verified ✅`}</code>
-                </pre>
-              </div>
-              <div className="absolute -bottom-3 -right-3 animate-bounce text-gemini-purple">
-                <span className="text-[10px] font-mono">SELF-CORRECTION ↓</span>
-              </div>
+            <div className="flex items-center">
+              <SlideFlowDiagram
+                steps={[
+                  { step: "01", title: "生成 API", detail: "按契约写出路由与校验", accent: "cyan" },
+                  { step: "02", title: "自动跑测", detail: "运行 tsc 与接口单测", accent: "purple" },
+                  { step: "03", title: "自修验收", detail: "报错回流修复直到全绿", accent: "emerald" },
+                ]}
+              />
             </div>
           </div>
         </div>

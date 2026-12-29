@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideTerminalReplay from "@/components/slides/common/SlideTerminalReplay";
 
 export default function P24() {
   return (
@@ -29,20 +30,17 @@ export default function P24() {
                 </li>
               </ul>
             </div>
-            <div className="bg-gemini-purple/5 p-6 rounded-3xl border border-gemini-purple/20 purple-glow relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gemini-purple to-transparent opacity-50"></div>
-              <pre className="text-xs font-mono text-gemini-purple/80">
-                <code className="language-markdown">{`# PBT: Sort Function
-# Property: Output is sorted
-# Property: Output contains same elements as input
-# AI Strategy:
-#   - Generate 10,000 random arrays
-#   - Include: Empty, Single, Huge, Duplicates
-# Result: Found bug in stable sort logic`}</code>
-              </pre>
-              <div className="absolute bottom-4 right-4 animate-bounce text-gemini-purple">
-                <span className="text-[10px] font-mono">PROPERTY DEFINITION ↓</span>
-              </div>
+            <div>
+              <SlideTerminalReplay
+                title="fast-check-pbt.test.ts"
+                height={215}
+                lines={[
+                  { text: "npx vitest run tests/sort.pbt.test.ts", tone: "cmd" },
+                  { text: "生成 10,000 组随机数组（空/单元素/重复/超大）...", tone: "info" },
+                  { text: "FAIL: 反例 [0, -0, 0] 违反稳定性不变量", tone: "fail" },
+                  { text: "AI 自动缩减反例并修复比较器 → 重跑 10,000 次 PASS", tone: "pass" },
+                ]}
+              />
             </div>
           </div>
         </div>

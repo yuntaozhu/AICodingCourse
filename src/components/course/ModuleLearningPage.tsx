@@ -78,6 +78,7 @@ import {
   getReverseRefsForModule,
   type SecondBrainCategoryId,
 } from "@/data/coursesCatalogData";
+import { MODULE_VISUAL_HIGHLIGHTS } from "@/data/moduleVisualHighlights";
 
 import {
   checkSingleQuizQuestionApi,
@@ -1394,6 +1395,55 @@ export default function ModuleLearningPage({
             });
           }}
         />
+      )}
+
+      {/* 本课可视化图解与前沿实战案例速达（直跳对应 Reveal 幻灯片） */}
+      {MODULE_VISUAL_HIGHLIGHTS[moduleRecord.id] && (
+        <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-mono text-sky-700 uppercase tracking-wider">
+                可视化图解与前沿实战 · 直达对应幻灯片
+              </div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                {MODULE_VISUAL_HIGHLIGHTS[moduleRecord.id].caseTitle}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onSwitchToReveal({
+                  moduleId: moduleRecord.id,
+                  slideOffset: MODULE_VISUAL_HIGHLIGHTS[moduleRecord.id].caseOffset,
+                })
+              }
+              className="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span>打开实战案例页</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {MODULE_VISUAL_HIGHLIGHTS[moduleRecord.id].visuals.map((v) => (
+              <button
+                key={v.label}
+                type="button"
+                onClick={() =>
+                  onSwitchToReveal({
+                    moduleId: moduleRecord.id,
+                    slideOffset: v.slideOffset,
+                  })
+                }
+                className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 text-left transition-colors cursor-pointer"
+              >
+                <div className="text-[10px] font-mono text-sky-700">{v.kind}</div>
+                <div className="text-xs font-semibold text-slate-900 mt-0.5 line-clamp-2">
+                  {v.label}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* 课程本体驾驶舱（M1–M5 及已配置本体的模块自动渲染因果图、先猜后验、参数沙盒与导出栏） */}

@@ -1,4 +1,5 @@
 import NarrativeAnchorSlide from "@/components/slides/common/NarrativeAnchorSlide";
+import SlideTerminalReplay from "@/components/slides/common/SlideTerminalReplay";
 
 export default function ProdAvalancheSlide() {
   return (
@@ -12,6 +13,19 @@ export default function ProdAvalancheSlide() {
         "无 maxSteps/费用熔断 → 配额烧穿。",
         "无 Failure-to-Replay → 出事无法回放闸④。",
       ]}
+      visual={
+        <SlideTerminalReplay
+          title="prod-release-gate.sh"
+          height={200}
+          lines={[
+            { text: "npm run eval:demo-3-cases", tone: "cmd" },
+            { text: "PASS 3/3 (Demo 绿路径 100 分)", tone: "pass" },
+            { text: "npm run gate:prod-canary", tone: "cmd" },
+            { text: "ERR tool_loop_depth=42 (未设 maxSteps 熔断)", tone: "fail" },
+            { text: "ERR quota_burn=100% · exit code 1 (发布已阻断)", tone: "fail" },
+          ]}
+        />
+      }
       callout="人必须拍板：生产放行清单（OIDC、混沌演练、评测集）。验真：发布门禁 exit code ≠ 0 则阻断。"
       calloutTone="danger"
       gates={["verify", "decide"]}

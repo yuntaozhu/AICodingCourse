@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideEvidenceChart from "@/components/slides/common/SlideEvidenceChart";
 import SourceKbCallout from "@/components/slides/common/SourceKbCallout";
 
 export default function P12c() {
@@ -32,12 +33,16 @@ export default function P12c() {
                 </div>
               </div>
             </div>
-            <div className="col-span-5 flex flex-col justify-center items-center p-8 bg-white/5 rounded-2xl border border-white/10 text-center">
-              <div className="text-2xl font-bold font-mono tabular-nums text-gemini-cyan mb-3">95%</div>
-              <div className="text-xs font-mono text-slate-400 uppercase tracking-widest">Automation Rate</div>
-              <p className="mt-5 text-xs text-slate-300 text-center leading-relaxed">
-                “全量上下文让 Cursor 具备跨文件架构级重构能力。”
-              </p>
+            <div className="col-span-5">
+              <SlideEvidenceChart
+                title="100+ 文件 JS→TS 迁移对比（%）"
+                unit="%"
+                height={175}
+                data={[
+                  { label: "全量上下文类型一次校准", value: 95, group: "positive" },
+                  { label: "切片 RAG 跨文件漏改率", value: -42, group: "negative" },
+                ]}
+              />
             </div>
           </div>
           <div className="mt-6 p-3.5 bg-white/5 rounded-xl border border-white/10 text-right text-xs font-mono text-gemini-cyan">

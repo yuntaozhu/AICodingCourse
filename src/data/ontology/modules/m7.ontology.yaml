@@ -28,10 +28,42 @@ entities:
   - id: "rule_compounding"
     type: "constraint"
     label: "规则资产复利"
-    summary: "每次踩坑都沉淀为可复用模板与检查清单，下个项目直接继承。"
+    summary: "每次踩坑都整理为可复用模板与检查清单，下个项目直接继承。"
     epistemicStatus: "verified_experience"
     layer: 2
     canonicalConceptId: "context-engineering"
+  - id: "single_file_loc_limit"
+    type: "parameter"
+    label: "单文件代码行数警戒线"
+    summary: "控制单个源码文件行数上限，防止逻辑与存储耦合引发 70% 崩溃魔咒。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 100
+      max: 1200
+      step: 50
+      defaultValue: 250
+      unit: "行"
+      tiers:
+        - label: "高内聚小模块（100–250 行，推荐）"
+          value: 250
+          worksFor: "ui / router / storage / tests 分层清晰的项目"
+          cost: "需先定好文件夹边界"
+          risk: "改单文件爆炸半径可控，首次通过率高"
+          action: "超过 250 行立即拆出纯函数或子组件"
+          isRecommended: true
+        - label: "中度膨胀（400–600 行）"
+          value: 500
+          worksFor: "过渡期原型，建议尽快拆层"
+          cost: "AI 修改时需反复核对上下文"
+          risk: "开始出现改界面顺带破坏计费的风险"
+          action: "先补 5 条回归测试再执行拆层"
+        - label: "耦合大泥球（900–1200+ 行）"
+          value: 1000
+          worksFor: "70% 魔咒高发区，不可继续直接叠功能"
+          cost: "盲改 15 轮返工耗时翻倍"
+          risk: "修好计费却清空历史记录，极易全面崩盘"
+          action: "立即停下加功能，先拆四层结构再继续"
 relations:
   - from: "mttv_metric"
     to: "seventy_percent_wall"
@@ -41,15 +73,19 @@ relations:
     to: "seventy_percent_wall"
     predicate: "opposes"
     label: "跨项目复用提速"
+  - from: "single_file_loc_limit"
+    to: "seventy_percent_wall"
+    predicate: "constrains"
+    label: "限制单文件耦合膨胀"
 scenarios:
   - id: "m7-vibe-debt"
-    title: "为什么第 1 天飞快，第 5 天改一个按钮却崩了三个页面？"
-    description: "剖析无边界 Vibe Coding 积累技术债后的崩溃曲线。"
-    highlightEntityIds: ["seventy_percent_wall", "rule_compounding"]
+    title: "1000 行的 AI 多模型比价控制台，为何接入第 4 个模型时全崩了？"
+    description: "剖析单文件耦合代码撞上 70% 魔咒的真实崩溃曲线与四层拆解抢救法。"
+    highlightEntityIds: ["seventy_percent_wall", "single_file_loc_limit", "rule_compounding"]
     brokenEntityIds: ["seventy_percent_wall"]
-    guessPrompt: "猜一猜：如果不留测试、不拆模块一路狂写，到项目第 70% 进度时最先卡死在哪里？"
+    guessPrompt: "猜一猜：把模型请求、Token 计费和本地存储全塞在 1 个 1000 行文件里，接入第 4 个模型最先崩在哪？"
     expectedBrokenId: "seventy_percent_wall"
-    contrastExplanation: "耦合代码互相牵扯，AI 改 A 坏 B；缺乏基线测试时只能靠人工反复试错，耗时呈指数上升。"
+    contrastExplanation: "耦合状态互相牵扯，AI 改计费汇率时顺手改坏本地存储键名，导致历史评测记录被静默清空。"
     repairActions:
-      - "在 50% 进度前冻结核心接口并补齐回归测试"
-      - "把通用鉴权、表单校验与错误处理抽成可复用启动模板"
+      - "立即拆分为 ui / router / storage / tests 四层，单文件不超过 250 行"
+      - "为 Token 计费与超时降级补齐 5 条回归测试，跑绿打 Git 存档点"

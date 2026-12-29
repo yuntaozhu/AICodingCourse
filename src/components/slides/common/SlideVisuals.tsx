@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type SlideAccent = "cyan" | "purple" | "emerald" | "amber" | "rose";
 
-const ACCENT_MAP: Record<
+export const ACCENT_MAP: Record<
   SlideAccent,
   { border: string; bg: string; text: string; bar: string; badge: string }
 > = {

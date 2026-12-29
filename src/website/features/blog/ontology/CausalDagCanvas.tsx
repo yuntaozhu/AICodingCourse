@@ -267,7 +267,10 @@ export default function CausalDagCanvas({
   );
 
   useEffect(() => {
-    setNodeMarks(loadNodeMarksForSlug(ontology.slug));
+    const id = window.requestAnimationFrame(() => {
+      setNodeMarks(loadNodeMarksForSlug(ontology.slug));
+    });
+    return () => window.cancelAnimationFrame(id);
   }, [ontology.slug]);
 
   const activeScenario = useMemo(
@@ -344,26 +347,29 @@ export default function CausalDagCanvas({
       visibleRelations,
       zoomLayer
     );
-    setRfEdges(buildEdges());
-    setRfNodes(
-      visibleEntities.map((entity, idx) => ({
-        id: entity.id,
-        type: "ontologyNode",
-        position: posMap.get(entity.id) ?? {
-          x: (idx % 2) * 280,
-          y: Math.floor(idx / 2) * 145,
-        },
-        data: {
-          entity,
-          zoomLayer,
-          markStatus: nodeMarks[entity.id] ?? "none",
-          isFocused: focusedSet.has(entity.id),
-          isBroken: brokenSet.has(entity.id),
-          isGuessed: guessedEntityId === entity.id && !brokenSet.has(entity.id),
-          isSelected: selectedEntityId === entity.id,
-        },
-      }))
-    );
+    const nextEdges = buildEdges();
+    const nextNodes = visibleEntities.map((entity, idx) => ({
+      id: entity.id,
+      type: "ontologyNode",
+      position: posMap.get(entity.id) ?? {
+        x: (idx % 2) * 280,
+        y: Math.floor(idx / 2) * 145,
+      },
+      data: {
+        entity,
+        zoomLayer,
+        markStatus: nodeMarks[entity.id] ?? "none",
+        isFocused: focusedSet.has(entity.id),
+        isBroken: brokenSet.has(entity.id),
+        isGuessed: guessedEntityId === entity.id && !brokenSet.has(entity.id),
+        isSelected: selectedEntityId === entity.id,
+      },
+    }));
+    const id = window.requestAnimationFrame(() => {
+      setRfEdges(nextEdges);
+      setRfNodes(nextNodes);
+    });
+    return () => window.cancelAnimationFrame(id);
 
     // 等待 React Flow 完成节点测量后再居中缩放，确保 100% 不裁切
     const timer = setTimeout(() => {

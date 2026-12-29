@@ -1,4 +1,5 @@
 import NarrativeAnchorSlide from "@/components/slides/common/NarrativeAnchorSlide";
+import SlideEvidenceChart from "@/components/slides/common/SlideEvidenceChart";
 
 export default function EvalOtelSlide() {
   return (
@@ -12,11 +13,17 @@ export default function EvalOtelSlide() {
         rightTitle: "双层验真",
         rightBody: "检索指标 + 端到端忠实度；失败轨迹可 Replay；关键记录哈希链签名。",
       }}
-      bullets={[
-        "可跑：promptfoo eval / 本地评测集 exit code。",
-        "OTEL 追踪工具调用与租户上下文（闸④）。",
-        "人拍板：何种失败必须 No-Go。",
-      ]}
+      visual={
+        <SlideEvidenceChart
+          title="双层 Eval 与红队拦截率对比（%）"
+          unit="%"
+          data={[
+            { label: "双层 Eval 越权拦截", value: 98, group: "positive" },
+            { label: "检索召回忠实度", value: 94, group: "neutral" },
+            { label: "仅看 Demo 实际拦截", value: 22, group: "negative" },
+          ]}
+        />
+      }
       gates={["verify", "trace"]}
       verifyHint="promptfoo 或等价评测 exit 0"
       humanDecide="No-Go 阈值"

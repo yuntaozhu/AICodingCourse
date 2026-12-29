@@ -1,74 +1,51 @@
 import Slide from "@/components/Slide";
+import SlideOntologyBreadcrumb from "@/components/slides/common/SlideOntologyBreadcrumb";
+import SlideRadarChart from "@/components/slides/common/SlideRadarChart";
 import SlideShell from "@/components/slides/common/SlideShell";
 import { slideLayout, slideType } from "@/components/slides/slideTypography";
 
 export default function P3() {
-  const groups = [
-    {
-      title: "手 · 操控本机 (4 项)",
-      accent: "border-cyan-500/40 text-cyan-300",
-      items: [
-        "1. AI 直接住进本地项目文件夹，自己看目录与改码",
-        "2. 直接读写硬盘资料库，支持先预览、再执行、可撤销",
-        "3. 直接调用本机命令行、计算库与渲染工具链",
-        "4. 支持后台长耗时任务与本地定时调度",
-      ],
-    },
-    {
-      title: "眼 · 真实感知 (2 项)",
-      accent: "border-emerald-500/40 text-emerald-300",
-      items: [
-        "5. 驱动真实 Chrome 登录态浏览、翻页提取并截图核验",
-        "6. 通过标准接口直连个人笔记库、私有数据库与外部服务",
-      ],
-    },
-    {
-      title: "脑 · 复杂工程 (4 项)",
-      accent: "border-purple-500/40 text-purple-300",
-      items: [
-        "7. 前端、后端、算法、测试分层多文件工程结构",
-        "8. 连接本地 SQLite / 文件库持久化，重启电脑数据仍在",
-        "9. 规则与经验写入文件长期生效，换天换模型依然守规矩",
-        "10. 派生独立子智能体分角色辩论、编码与验收，互不串台",
-      ],
-    },
-    {
-      title: "盾 · 工程验收 (5 项)",
-      accent: "border-amber-500/40 text-amber-300",
-      items: [
-        "11. 跨文件同步修改，并用自动化测试保护旧功能不崩",
-        "12. AI 自己读终端报错堆栈并修改重跑，直到全绿",
-        "13. 靠编译器、边界测试与真实运行结果验收，不靠嘴猜",
-        "14. Git 版本快照与逐行对比，改坏一秒回退正常版本",
-        "15. 资料不出本机，每次开发都积累成自己的私有软件",
-      ],
-    },
-  ];
-
   return (
     <Slide
       backgroundColor="#020205"
-      notes="把 Antigravity 与网页聊天框的 15 项本质差距归纳为「手、眼、脑、盾」四组能力，这就是一个人能顶一支软件团队的原因。"
+      notes="把 Antigravity 与网页聊天框的 15 项差距浓缩成手、眼、脑、盾四维雷达覆盖。"
     >
       <SlideShell className="max-w-6xl mx-auto justify-center gap-4">
+        <SlideOntologyBreadcrumb moduleId="m1" activeEntityId="local_workspace" />
         <div className={`${slideType.eyebrow} font-mono text-gemini-cyan tracking-[0.2em]`}>
-          15 项深度跃迁 · 手 · 眼 · 脑 · 盾
+          手 · 眼 · 脑 · 盾 15 项跃迁
         </div>
         <h2 className={slideType.title}>
-          为什么 <span className="text-gemini-purple">Antigravity</span> 能让你一人成团？
+          为什么 <span className="text-gemini-purple">Antigravity</span> 能一人成团？
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-          {groups.map((group) => (
-            <div key={group.title} className={`${slideLayout.card} ${group.accent} p-3.5`}>
-              <div className="text-sm font-bold mb-2">{group.title}</div>
-              <ul className="space-y-1.5 text-xs text-slate-200 leading-relaxed">
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div className="lg:col-span-5">
+            <SlideRadarChart
+              title="四维工程能力覆盖对比"
+              size={260}
+              axes={[
+                { label: "手 · 控本机", primary: 95, baseline: 15 },
+                { label: "眼 · 真感知", primary: 90, baseline: 25 },
+                { label: "脑 · 存记忆", primary: 92, baseline: 20 },
+                { label: "盾 · 跑验收", primary: 96, baseline: 10 },
+              ]}
+            />
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            {[
+              { title: "手 · 操控本机 (4 项)", accent: "border-cyan-500/40 text-cyan-300", desc: "直连项目目录改码、读写磁盘文件、跑本机命令行与后台调度。" },
+              { title: "眼 · 真实感知 (2 项)", accent: "border-emerald-500/40 text-emerald-300", desc: "驱动真实 Chrome 截图核验，并安全直连私有库与外部服务。" },
+              { title: "脑 · 复杂工程 (4 项)", accent: "border-purple-500/40 text-purple-300", desc: "前后端分层架构、SQLite 持久化、规则写死与多角色隔离。" },
+              { title: "盾 · 工程验收 (5 项)", accent: "border-amber-500/40 text-amber-300", desc: "跨文件自动测试保护、读堆栈自愈、Git 一秒回退与本地主权。" },
+            ].map((g) => (
+              <div key={g.title} className={`${slideLayout.card} ${g.accent} p-3.5 space-y-1.5`}>
+                <div className="text-sm font-bold">{g.title}</div>
+                <p className="text-slate-300 leading-relaxed">{g.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </SlideShell>
     </Slide>

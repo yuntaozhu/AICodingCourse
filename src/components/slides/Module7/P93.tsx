@@ -1,45 +1,44 @@
 import Slide from "@/components/Slide";
+import SlideOntologyBreadcrumb from "@/components/slides/common/SlideOntologyBreadcrumb";
+import SlideOntologyParamSim from "@/components/slides/common/SlideOntologyParamSim";
+import SlideRoughSketch from "@/components/slides/common/SlideRoughSketch";
+import SlideShell from "@/components/slides/common/SlideShell";
+import { slideType } from "@/components/slides/slideTypography";
 
 export default function P93() {
   return (
-    <Slide backgroundColor="#020205" notes="使用 Cursor Plan + .mdc + Bugbot 带来的真正 ROI 不是省几个打字动作，而是让单兵开发者和产品经理能够快速验证商业假设、稳健上线迭代。">
-      <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="slide-title mb-8 font-bold text-white">
-          独立开发者的真实 ROI：上线速度 × 稳定性
-        </h2>
-        <div className="grid grid-cols-12 gap-8 items-center">
-          <div className="col-span-7 space-y-4">
-            <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
-              <h3 className="text-lg font-bold mb-1.5 text-gemini-cyan">产品验证速度（Time-to-Market）</h3>
-              <p className="text-sm text-slate-300">
-                借助 Figma MCP 与 Plan ➔ Agent 模式，周末两天就能上线带支付、鉴权与完整错误边界的可收费 MVP。
-              </p>
-            </div>
-            <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
-              <h3 className="text-lg font-bold mb-1.5 text-gemini-purple">告别脆弱原型（Zero Rework）</h3>
-              <p className="text-sm text-slate-300">
-                <code className="text-white">.cursor/rules</code> + <code className="text-white">AGENTS.md</code> 让项目越迭代越稳，新增需求不会把上周写好的页面改崩。
-              </p>
-            </div>
-            <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
-              <h3 className="text-lg font-bold mb-1.5 text-emerald-400">单人团队杠杆（1人 = 产研测全栈）</h3>
-              <p className="text-sm text-slate-300">
-                Background Agents 与 Bugbot 承接了测试补全与 PR 初审，让你把全部精力聚焦在用户痛点与产品增长上。
-              </p>
-            </div>
-          </div>
+    <Slide backgroundColor="#020205" notes="M7 第 4 页：1000 行大泥球拆成四层 + 单文件行数警戒线 Mafs 曲线。">
+      <SlideShell className="max-w-6xl mx-auto justify-center gap-3.5">
+        <SlideOntologyBreadcrumb moduleId="m7" activeEntityId="single_file_loc_limit" />
+        <div className={`${slideType.eyebrow} font-mono text-emerald-400 tracking-[0.2em]`}>
+          Module 7 · 第 4 幕 · 抢救手术一
+        </div>
+        <h2 className={slideType.title}>把 1000 行耦合文件拆成四层，守住 250 行警戒线</h2>
 
-          <div className="col-span-5 flex flex-col justify-center items-center p-8 rounded-2xl bg-[#0b0f19] border border-gemini-cyan/25 text-center">
-            <div className="text-2xl font-bold font-mono text-gemini-cyan tabular-nums mb-3">10X+</div>
-            <div className="text-xs font-mono text-slate-300 uppercase tracking-widest mb-4">
-              0-to-1 Launch Velocity
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              从“想法停留在原型图”到“真金白银接入线上用户”的跨度，被压缩到了个人可独自驾驭的尺度。
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+          <div className="lg:col-span-5">
+            <SlideRoughSketch
+              title="四层隔离拆分"
+              width={420}
+              height={240}
+              boxes={[
+                { x: 20, y: 20, w: 170, h: 52, label: "ui/CompareBoard", sub: "只负责展示", stroke: "#38bdf8", fill: "rgba(56,189,248,0.15)" },
+                { x: 220, y: 20, w: 175, h: 52, label: "router/modelRouter", sub: "路由与统一计费", stroke: "#a78bfa", fill: "rgba(167,139,250,0.15)" },
+                { x: 20, y: 120, w: 170, h: 52, label: "storage/evalStore", sub: "版本兼容读写", stroke: "#34d399", fill: "rgba(52,211,153,0.15)" },
+                { x: 220, y: 120, w: 175, h: 52, label: "tests/router.test", sub: "5 条回归保护", stroke: "#fb7185", fill: "rgba(251,113,133,0.15)" },
+              ]}
+              arrows={[
+                { x1: 192, y1: 46, x2: 218, y2: 46 },
+                { x1: 105, y1: 74, x2: 105, y2: 118, stroke: "#34d399" },
+                { x1: 308, y1: 118, x2: 308, y2: 74, stroke: "#fb7185" },
+              ]}
+            />
+          </div>
+          <div className="lg:col-span-7">
+            <SlideOntologyParamSim moduleId="m7" entityId="single_file_loc_limit" />
           </div>
         </div>
-      </div>
+      </SlideShell>
     </Slide>
   );
 }

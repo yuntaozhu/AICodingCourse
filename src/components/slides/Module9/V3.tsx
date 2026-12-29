@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function V3() {
   return (
@@ -56,12 +57,14 @@ export default function V3() {
             </div>
           </div>
 
-          <div className="mt-4 p-4 rounded-xl bg-[#0b0f19] border border-white/15 flex items-center justify-between text-xs text-slate-300">
-            <span>
-              2026 最常见稳定前端黄金组合：<strong className="text-white">Zustand（UI 状态） + TanStack Query（服务端状态） + React Hook Form + Zod（表单与契约）</strong>
-            </span>
-            <span className="font-mono text-gemini-cyan shrink-0">↓ 向下复制防状态混写规则</span>
-          </div>
+          <SlideFlowDiagram
+            className="mt-4"
+            steps={[
+              { step: "DB + ORM", title: "Drizzle / Prisma", detail: "自动参数化查询，根绝 SQL 注入", accent: "emerald" },
+              { step: "双轨状态", title: "Zustand × TanStack", detail: "UI 状态与服务端缓存严格分家", accent: "cyan" },
+              { step: "单源契约", title: "Zod Schema", detail: "前后端共用一份校验与 TS 类型", accent: "purple" },
+            ]}
+          />
         </div>
       </Slide>
 

@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideSequenceSteps from "@/components/slides/common/SlideSequenceSteps";
 
 export default function P33() {
   return (
@@ -27,19 +28,17 @@ export default function P33() {
                 </p>
               </div>
             </div>
-            <div className="bg-[#0b0f19] border border-gemini-cyan/30 rounded-2xl p-5 flex flex-col justify-between font-mono text-xs text-slate-200">
-              <div>
-                <div className="text-gemini-cyan mb-2"># 实战：强锚定最新版文档再生成</div>
-                <pre className="whitespace-pre-wrap leading-relaxed">{`# Use Context7 MCP + @package.json
-我要升级 @google/genai 到最新版本并接入服务端代理：
-
-1. 先调用 Context7 查询 @google/genai 最新 TypeScript SDK 写法
-2. 禁止使用已废弃的旧包名 @google/generative-ai
-3. 按最新官方文档生成 server.ts 路由与错误处理`}</pre>
-              </div>
-              <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 text-right">
-                ↓ 向下查看公共文档锚定与私有业务知识注入
-              </div>
+            <div>
+              <SlideSequenceSteps
+                title="Context7 MCP 实时拉取最新文档时序"
+                actors={["Cursor", "Context7", "官方文档", "目标代码"]}
+                messages={[
+                  { from: 0, to: 1, label: "resolve-library-id(@google/genai)" },
+                  { from: 1, to: 2, label: "按版本号拉取最新 TypeScript SDK" },
+                  { from: 2, to: 0, label: "返回聚焦片段，禁用废弃旧包", tone: "good", note: "消除模型训练截止日期导致的过时 API 幻觉" },
+                  { from: 0, to: 3, label: "一次命中新版路由与类型定义", tone: "good" },
+                ]}
+              />
             </div>
           </div>
         </div>

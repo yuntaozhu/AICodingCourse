@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideTerminalReplay from "@/components/slides/common/SlideTerminalReplay";
 
 export default function P34() {
   return (
@@ -29,20 +30,17 @@ export default function P34() {
                 </li>
               </ul>
             </div>
-            <div className="relative">
-              <div className="bg-gemini-purple/5 p-6 rounded-3xl border border-gemini-purple/20 purple-glow h-full flex flex-col justify-center">
-                <pre className="font-mono text-xs text-gemini-purple/80 leading-relaxed">
-                  <code>{`# Security Agent
-# Task: Audit codebase
-# Tool: AI Coding
-# Result: 3 vulnerabilities found
-# Action: Fix vulnerabilities
-# Status: Secure ✅`}</code>
-                </pre>
-              </div>
-              <div className="absolute -bottom-4 -right-4 animate-bounce text-gemini-purple">
-                <span className="text-[10px] font-mono">THREAT MODELING ↓</span>
-              </div>
+            <div>
+              <SlideTerminalReplay
+                title="security-agent-audit.log"
+                height={215}
+                lines={[
+                  { text: "npx security-agent audit --scope server/", tone: "cmd" },
+                  { text: "WARN: 发现 3 处高危隐患（未校验入参 / 缺速率限制 / 越权查询）", tone: "fail" },
+                  { text: "自动生成 Zod Schema + rateLimit + tenant_id 过滤补丁...", tone: "info" },
+                  { text: "复测安全探针 12/12 PASS · Status: Secure", tone: "pass" },
+                ]}
+              />
             </div>
           </div>
         </div>

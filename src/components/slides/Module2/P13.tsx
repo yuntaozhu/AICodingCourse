@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideRoughSketch from "@/components/slides/common/SlideRoughSketch";
 
 export default function P13() {
   return (
@@ -21,18 +22,22 @@ export default function P13() {
               </div>
             </div>
             <div className="flex items-center justify-center relative">
-              <div className="w-full h-64 bg-gemini-cyan/5 border border-gemini-cyan/20 rounded-3xl flex items-center justify-center overflow-hidden">
-                 <div className="relative w-full h-full flex items-center justify-center">
-                   {/* Animated dependency nodes */}
-                   <div className="absolute w-4 h-4 bg-gemini-cyan rounded-full shadow-[0_0_16px_rgba(34,211,238,0.65)]"></div>
-                   <div className="absolute w-24 h-24 border border-gemini-cyan/20 rounded-full animate-spin-slow"></div>
-                   <div className="absolute w-36 h-36 border border-gemini-purple/20 rounded-full animate-reverse-spin-slow"></div>
-                   <span className="slide-meta font-mono text-gemini-cyan z-10 bg-black/80 px-4 py-2 rounded-lg border border-gemini-cyan/30">Dependency Graph</span>
-                 </div>
-              </div>
-              <div className="absolute bottom-4 right-4 animate-bounce text-gemini-cyan">
-                <span className="slide-meta font-mono">REFACTORING CASE ↓</span>
-              </div>
+              <SlideRoughSketch
+                title="核心接口变更的下游依赖影响图"
+                width={460}
+                height={230}
+                boxes={[
+                  { x: 14, y: 80, w: 135, h: 66, label: "核心支付接口", sub: "修改入参/返回值", stroke: "#22d3ee", fill: "rgba(34,211,238,0.14)" },
+                  { x: 245, y: 18, w: 195, h: 52, label: "订单结算路由", sub: "同步补齐字段", stroke: "#a855f7", fill: "rgba(168,85,247,0.12)" },
+                  { x: 245, y: 88, w: 195, h: 52, label: "前端支付卡片", sub: "同步更新类型", stroke: "#34d399", fill: "rgba(52,211,153,0.12)" },
+                  { x: 245, y: 158, w: 195, h: 52, label: "回归测试套件", sub: "tsc + 单测验真", stroke: "#fbbf24", fill: "rgba(251,191,36,0.12)" },
+                ]}
+                arrows={[
+                  { x1: 149, y1: 100, x2: 245, y2: 44, stroke: "#a855f7" },
+                  { x1: 149, y1: 113, x2: 245, y2: 114, stroke: "#34d399" },
+                  { x1: 149, y1: 126, x2: 245, y2: 184, stroke: "#fbbf24" },
+                ]}
+              />
             </div>
           </div>
         </div>

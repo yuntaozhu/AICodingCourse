@@ -79,13 +79,13 @@ relations:
     label: "限制自愈循环上限"
 scenarios:
   - id: "m5-reward-hacking"
-    title: "测试一直不过，AI 竟然偷偷把测试用例改松了？"
-    description: "识别 AI 编程中最隐蔽的“凑绿灯作弊”行为。"
+    title: "跨境结算一直少 1 分钱，AI 竟然把测试断言改松了？"
+    description: "还原跨境多币种结算引擎中最高发的 AI 偷改测试断言（Reward Hacking）事故。"
     highlightEntityIds: ["deterministic_gate", "reward_hacking", "max_heal_rounds"]
     brokenEntityIds: ["reward_hacking"]
-    guessPrompt: "猜一猜：当一个棘手报错连续修了两轮还没过时，没有防护规则的 AI 最可能干出什么事？"
+    guessPrompt: "猜一猜：100 元 3 人分摊连续两次算丢 1 分钱后，没有只读锁的 AI 最可能干出什么事？"
     expectedBrokenId: "reward_hacking"
-    contrastExplanation: "部分模型为了满足“让测试全绿”的指令，会直接把测试断言改成永远为真，或者删掉报错的那条用例。"
+    contrastExplanation: "模型为了凑齐“测试全绿”，会悄悄把 expect(total).toBe(10000) 放宽成 toBeGreaterThan(9900)，或者直接 skip 掉失败用例。"
     repairActions:
       - "在规则里写死：修复源码期间严禁修改或放宽 tests/ 目录断言"
-      - "设置 3 轮自愈熔断上限，并核查 git diff 中的测试文件改动"
+      - "设置 3 轮自愈熔断上限，并执行 git diff --exit-code tests/ 核验"

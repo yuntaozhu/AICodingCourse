@@ -520,7 +520,7 @@ export default function BlogPostDetailPage({
               {ontology && ontologyViewMode === "interactive" ? (
                 <Suspense
                   fallback={
-                    <div className="my-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-xs text-slate-500 animate-pulse">
+                    <div className="my-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-xs text-slate-500">
                       正在按需加载本体推演视图…
                     </div>
                   }

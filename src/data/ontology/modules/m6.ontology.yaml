@@ -32,6 +32,38 @@ entities:
     summary: "只推送高置信度问题与 Diff 摘要，拒绝噪音刷屏。"
     epistemicStatus: "verified_experience"
     layer: 2
+  - id: "review_batch_lines"
+    type: "parameter"
+    label: "单次独立审查行数上限"
+    summary: "限制每次交给独立审查上下文的 Diff 行数，防止巨型提交漏检越权与密钥。"
+    epistemicStatus: "verified_experience"
+    layer: 2
+    parameterSpec:
+      min: 50
+      max: 1500
+      step: 50
+      defaultValue: 200
+      unit: "行"
+      tiers:
+        - label: "精细微审（50–150 行）"
+          value: 150
+          worksFor: "高敏鉴权、支付或数据迁移改动"
+          cost: "拆分提交次数略增"
+          risk: "漏洞检出率极高，几乎无盲区"
+          action: "每次只审查单个接口与对应单测"
+        - label: "标准独立审查（200–350 行，推荐）"
+          value: 200
+          worksFor: "日常全栈功能与并发锁补丁"
+          cost: "审查耗时约 20 秒"
+          risk: "能稳定抓出跨租户越权与明文密钥"
+          action: "超出 350 行自动拆成两轮独立审查"
+          isRecommended: true
+        - label: "巨型混合提交（1000+ 行）"
+          value: 1200
+          worksFor: "不推荐直接用于安全审查"
+          cost: "Token 消耗高且误报混杂"
+          risk: "审查注意力严重稀释，高危越权极易漏放"
+          action: "必须拆成小粒度切片后再审"
 relations:
   - from: "async_worker"
     to: "sync_waiting"
@@ -41,15 +73,19 @@ relations:
     to: "async_worker"
     predicate: "constrains"
     label: "合并前人工把关"
+  - from: "review_batch_lines"
+    to: "precision_review"
+    predicate: "supports"
+    label: "控制审查粒度防漏检"
 scenarios:
   - id: "m6-noisy-review-bot"
-    title: "为什么自动审查助手天天报几十条警告，团队却全忽略了？"
-    description: "识别低质量自动审查导致的“告警疲劳”。"
-    highlightEntityIds: ["async_worker", "precision_review"]
-    brokenEntityIds: ["precision_review"]
-    guessPrompt: "猜一猜：如果每次提交都让 AI 挑出 30 条代码风格琐事，一周后团队会发生什么？"
-    expectedBrokenId: "precision_review"
-    contrastExplanation: "当误报和琐碎建议超过 30% 时，开发者会彻底关闭或无视审查结果，导致真正的安全漏洞一起被放过。"
+    title: "“单测全绿”的多租户提示词资产库，为什么一上线就越权泄密？"
+    description: "还原同对话自写自审漏掉跨租户查询、乐观锁缺失与明文密钥的三重隐患。"
+    highlightEntityIds: ["async_worker", "precision_review", "review_batch_lines"]
+    brokenEntityIds: ["sync_waiting"]
+    guessPrompt: "猜一猜：让刚写完接口的同一个 AI 对话顺手“自查安全漏洞”，最容易放过什么问题？"
+    expectedBrokenId: "sync_waiting"
+    contrastExplanation: "同一对话存在顺从惯性，往往忽略只按 id 查询未校验 tenantId、缺乐观锁并发覆盖与明文 API Key 残留。"
     repairActions:
-      - "用确定性格式化工具处理风格，AI 审查只聚焦越权、空值与逻辑冲突"
-      - "合并前要求附带测试通过证据与精确变更行号"
+      - "开启全新独立审查上下文，按 <=200 行切片核查路由与 SQL 条件"
+      - "提交前运行 check:precommit 拦截明文密钥与无隔离查询"

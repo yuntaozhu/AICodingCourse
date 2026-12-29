@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Slide from "@/components/Slide";
+import SlideEvidenceChart from "@/components/slides/common/SlideEvidenceChart";
 import { stopRevealKey, stopRevealWheel } from "@/components/sandboxes/revealEvents";
 
 const PREDICTION_OPTIONS = [
@@ -197,6 +198,16 @@ const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_KEY });`}
               </div>
             </div>
           </div>
+          <SlideEvidenceChart
+            className="mt-4"
+            title="AI 生成代码安全实测（1,645 个应用抽样 %）"
+            unit="%"
+            height={115}
+            data={[
+              { label: "服务端校验 + SAST 拦截率", value: 94, group: "positive" },
+              { label: "无门禁 AI 代码含漏洞比例", value: -45, group: "negative" },
+            ]}
+          />
         </div>
       </Slide>
     </section>

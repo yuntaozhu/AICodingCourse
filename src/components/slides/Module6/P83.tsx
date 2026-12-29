@@ -1,32 +1,35 @@
 import Slide from "@/components/Slide";
+import SlideBeforeAfterDiff from "@/components/slides/common/SlideBeforeAfterDiff";
+import SlideOntologyBreadcrumb from "@/components/slides/common/SlideOntologyBreadcrumb";
+import SlideShell from "@/components/slides/common/SlideShell";
+import { slideType } from "@/components/slides/slideTypography";
 
 export default function P83() {
   return (
-    <Slide backgroundColor="#020205" notes="Issue-to-PR 是 2026 年最令人兴奋的工作流。当你创建一个 Issue 时，AI 代理会自动分析需求，定位代码，生成修复或新功能，运行测试，并通过评估闭环，最后直接提交一个高质量的 PR。整个过程，人类只需要在最后点一下‘合并’。">
-      <div className="flex flex-col justify-center h-full">
-        <h2 className="slide-title mb-12 font-bold text-gemini-cyan italic">Issue-to-PR 工作流</h2>
-        <div className="flex justify-between items-center bg-white/5 p-12 rounded-3xl border border-white/10">
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-20 h-20 bg-red-500/20 rounded-2xl flex items-center justify-center slide-section border border-red-500/40">📝</div>
-            <div className="text-sm font-mono">Issue Created</div>
-          </div>
-          <div className="text-gemini-purple/80 slide-title">→</div>
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-24 h-24 bg-gemini-purple/20 rounded-full flex items-center justify-center slide-title border border-gemini-purple/40">🤖</div>
-            <div className="text-sm font-mono text-gemini-purple">AI Agent</div>
-          </div>
-          <div className="text-gemini-purple/80 slide-title">→</div>
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-20 h-20 bg-gemini-cyan/20 rounded-2xl flex items-center justify-center slide-section border border-gemini-cyan/40">🚀</div>
-            <div className="text-sm font-mono text-gemini-cyan">PR Submitted</div>
-          </div>
+    <Slide backgroundColor="#020205" notes="M6 第 3 页：动手加固一，补齐 Zod 入参校验与 tenantId 硬隔离。">
+      <SlideShell className="max-w-6xl mx-auto justify-center gap-4">
+        <SlideOntologyBreadcrumb moduleId="m6" activeEntityId="precision_review" />
+        <div className={`${slideType.eyebrow} font-mono text-emerald-400 tracking-[0.2em]`}>
+          Module 6 · 第 3 幕 · 动手加固一
         </div>
-        <div className="mt-12 grid grid-cols-3 gap-8 text-center text-sm opacity-60">
-          <div>需求分析与定位</div>
-          <div>代码生成与验证</div>
-          <div>评估闭环与提交</div>
-        </div>
-      </div>
+        <h2 className={slideType.title}>Zod 入参强契约 + 服务端 `tenantId` 硬隔离</h2>
+
+        <SlideBeforeAfterDiff
+          badTitle="漏洞：裸接参数且只按 id 查表"
+          badCode={`const row = await db.query(
+  "SELECT * FROM prompts WHERE id = ?",
+  [req.params.id]
+);`}
+          goodTitle="加固：Zod 校验 + 会话租户硬锁定"
+          goodCode={`const id = z.coerce.number().int().positive().parse(req.params.id);
+const row = await db.query(
+  "SELECT * FROM prompts WHERE id = ? AND tenant_id = ?",
+  [id, req.session.tenantId]
+);`}
+          terminalCommand="npm test -- tests/tenantIsolation.test.ts"
+          terminalResult="PASS · 跨租户访问稳定返回 403 / 404"
+        />
+      </SlideShell>
     </Slide>
   );
 }

@@ -1,42 +1,32 @@
 import Slide from "@/components/Slide";
+import SlideOntologyBreadcrumb from "@/components/slides/common/SlideOntologyBreadcrumb";
+import SlideShell from "@/components/slides/common/SlideShell";
+import { SlideLayerStack } from "@/components/slides/common/SlideVisuals";
+import { slideLayout, slideType } from "@/components/slides/slideTypography";
 
 export default function P95() {
   return (
-    <Slide backgroundColor="#020205" notes="从手写代码者、补全使用者，到 Cursor 时代的“全栈产品架构师”——核心竞争力在于定义 Spec、编写 Rules 与验收质量门禁。">
-      <div className="flex flex-col justify-center h-full max-w-6xl mx-auto">
-        <h2 className="slide-title mb-8 font-bold text-white">产品人与开发者的角色演进</h2>
-        <div className="grid grid-cols-3 gap-6">
-          <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
-            <div className="text-xs font-mono text-slate-400 mb-3 tabular-nums">2020 · 手写实现时代</div>
-            <h3 className="text-xl font-bold mb-2 text-slate-300">语法与切图执行者</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              大量时间耗在环境配置、样式对齐、手写 CRUD 与重复样板代码上。
-            </p>
-          </div>
-          <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
-            <div className="text-xs font-mono text-gemini-cyan mb-3 tabular-nums">2024 · Tab 辅助时代</div>
-            <h3 className="text-xl font-bold mb-2 text-white">Tab 加速编码者</h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              利用行内补全与局部对话提速 30%，但架构把关、测试与调试仍靠人工串联。
-            </p>
-          </div>
-          <div className="p-6 bg-gemini-purple/15 rounded-2xl border border-gemini-purple/45">
-            <div className="text-xs font-mono text-gemini-cyan mb-3 tabular-nums">2026+ · Cursor 意图架构师</div>
-            <h3 className="text-xl font-bold mb-2 text-gemini-cyan">一人全栈产品指挥官</h3>
-            <p className="text-xs text-slate-200 leading-relaxed">
-              精通 Plan 拆解、.cursor/rules 治理、MCP 生态联调与 Bugbot 门禁，直接从想法交付完整商业产品。
-            </p>
-          </div>
+    <Slide backgroundColor="#020205" notes="M7 第 7 页：真刀真枪公网部署，前后端环境变量隔离。">
+      <SlideShell className="max-w-6xl mx-auto justify-center gap-4">
+        <SlideOntologyBreadcrumb moduleId="m7" activeEntityId="rule_compounding" />
+        <div className={`${slideType.eyebrow} font-mono text-emerald-400 tracking-[0.2em]`}>
+          Module 7 · 第 7 幕 · 从本地到公网发布
         </div>
-        <div className="mt-8 text-center space-y-2">
-          <p className="text-lg font-bold text-gemini-cyan italic">
-            “核心护城河不是背诵语法，而是用五大软件工程基本功驾驶 AI 在七维权衡中做出正确取舍。”
-          </p>
-          <p className="text-xs font-mono text-slate-400">
-            复盘基础心法：全栈构建 · 数据与 Agent 基建 · 动态演进架构 · 安全左移韧性 · 生产扩展运维
-          </p>
+        <h2 className={slideType.title}>真刀真枪上线：构建排错、密钥隔离与公网链接</h2>
+
+        <SlideLayerStack
+          title="上线前安全发布拓扑"
+          layers={[
+            { tag: "浏览器前端", title: "只读静态产物 (dist/)", description: "严禁打包任何 VITE_API_SECRET 或明文模型 Key。", accent: "cyan", rightBadge: "0 密钥" },
+            { tag: "服务端代理", title: "环境变量 process.env.MODEL_KEY", description: "统一在平台环境变量配置密钥并做单次超时熔断。", accent: "emerald", rightBadge: "安全隔离" },
+            { tag: "上线门禁", title: "npm run build && 线上冒烟", description: "类型 0 错 + 线上可打开实测比价后发给别人使用。", accent: "purple", rightBadge: "HTTPS 预览" },
+          ]}
+        />
+
+        <div className={`${slideLayout.card} border-cyan-500/30 p-3 text-xs font-mono text-cyan-200`}>
+          $ npx tsc --noEmit && npm test && npm run build
         </div>
-      </div>
+      </SlideShell>
     </Slide>
   );
 }

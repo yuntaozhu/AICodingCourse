@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideEvidenceChart from "@/components/slides/common/SlideEvidenceChart";
 
 export default function P21c() {
   return (
@@ -33,14 +34,16 @@ export default function P21c() {
               </div>
             </div>
           </div>
-          <div className="flex-1 flex flex-col justify-center items-center">
-            <div className="w-full h-64 bg-white/5 rounded-3xl border border-white/10 flex items-center justify-center overflow-hidden relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-gemini-cyan/10 to-gemini-purple/10"></div>
-              <div className="relative z-10 text-center">
-                <div className="text-2xl mb-4">🖼️ → 💻</div>
-                <p className="text-sm opacity-60">“从视觉到代码的零损耗转化”</p>
-              </div>
-            </div>
+          <div className="flex-1 flex flex-col justify-center">
+            <SlideEvidenceChart
+              title="电商详情页高保真还原实测（%）"
+              unit="%"
+              height={190}
+              data={[
+                { label: "首轮视觉结构还原度", value: 98, group: "positive" },
+                { label: "手写切图工时节省", value: 85, group: "neutral" },
+              ]}
+            />
           </div>
         </div>
       </div>

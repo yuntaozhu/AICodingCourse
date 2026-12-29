@@ -1,5 +1,6 @@
 import Slide from "@/components/Slide";
 import McpToolboxSandbox from "@/components/sandboxes/McpToolboxSandbox";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function P32() {
   return (
@@ -169,6 +170,14 @@ npx @modelcontextprotocol/inspector dist/index.js`}</pre>
               </div>
             </div>
           </div>
+          <SlideFlowDiagram
+            className="mt-4"
+            steps={[
+              { step: "01", title: "TaskMaster × GitHub", detail: "Issue 作为唯一需求真相源，删掉本地草稿", accent: "cyan" },
+              { step: "02", title: "Context7 两步查库", detail: "先锁版本号再查文档，杜绝过时 API 幻觉", accent: "purple" },
+              { step: "03", title: "Memory 人工确认", detail: "只读自由，写/删知识节点必须人工放行", accent: "emerald" },
+            ]}
+          />
         </div>
       </Slide>
     </section>

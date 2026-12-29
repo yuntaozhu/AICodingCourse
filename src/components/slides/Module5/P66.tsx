@@ -1,82 +1,37 @@
 import Slide from "@/components/Slide";
+import SlideOntologyBreadcrumb from "@/components/slides/common/SlideOntologyBreadcrumb";
 import SlideShell from "@/components/slides/common/SlideShell";
-import SlideColumns from "@/components/slides/common/SlideColumns";
-import { SlideBarChart, SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
+import SlideSpotTheBug from "@/components/slides/common/SlideSpotTheBug";
 import { slideType } from "@/components/slides/slideTypography";
 
 export default function P66() {
   return (
-    <Slide
-      backgroundColor="#020205"
-      notes="欢迎来到第五模块。在 AI Native 时代，最危险的行为就是继续用人力去‘验收’ AI 的产出。我们要构建的是一个自动化的、确定性的评估门禁。"
-    >
+    <Slide backgroundColor="#020205" notes="M5 第 1 页：盲猜跨境结算代码的尾差与退款负余额漏洞。">
       <SlideShell className="max-w-6xl mx-auto justify-center gap-4">
-        <div>
-          <div className="text-gemini-purple text-xs font-mono mb-2 tracking-widest uppercase">
-            Module 5 · DoD 完成定义与终端自愈
-          </div>
-          <h1 className={`${slideType.title} leading-tight font-bold text-white`}>
-            评估与验收：<span className="text-gemini-cyan">拒绝给 AI 当 QA</span>
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-3xl">
-            从“人工肉眼抽检”升级为“确定性脚本自愈”：让 AI 在交付给你之前自己先过一遍硬门禁。
-          </p>
+        <SlideOntologyBreadcrumb moduleId="m5" activeEntityId="verbal_promise" />
+        <div className={`${slideType.eyebrow} font-mono text-rose-400 tracking-[0.2em]`}>
+          Module 5 · 第 1 幕 · 戳破 AI 口头保证
         </div>
+        <h2 className={slideType.title}>
+          AI 信誓旦旦说“没问题”，这段结算代码会丢多少钱？
+        </h2>
 
-        <SlideFlowDiagram
-          steps={[
-            {
-              step: "1 · 生成变更",
-              title: "AI 编写实现代码",
-              detail: "按 Plan 蓝图修改目标文件",
-              accent: "cyan",
-            },
-            {
-              step: "2 · 确定性门禁",
-              title: "tsc + lint + 单测",
-              detail: "秒级跑完静态与回归检查",
-              accent: "purple",
-            },
-            {
-              step: "3 · 自动自愈",
-              title: "读取报错定向修复",
-              detail: "未全绿前不允许向人交差",
-              accent: "amber",
-            },
-            {
-              step: "4 · 人类复核",
-              title: "只审关键 Diff 与边界",
-              detail: "省去 80% 机械排错时间",
-              accent: "emerald",
-            },
+        <SlideSpotTheBug
+          topic="跨境多币种分账结算"
+          code={`export function splitPayout(totalUsd: number, shares: number) {
+  const perShare = Math.round((totalUsd / shares) * 100) / 100;
+  return Array(shares).fill(perShare);
+}
+// 当 100 美元由 3 家商户平分时：
+// splitPayout(100, 3) => [33.33, 33.33, 33.33] (合计 99.99)`}
+          choices={[
+            { id: "A", label: "第 2 行浮点数四舍五入后，总和少 1 分钱对不上账", isBug: true },
+            { id: "B", label: "Array.fill 不能填入数字", isBug: false },
+            { id: "C", label: "TypeScript 不支持除法", isBug: false },
           ]}
+          explanation="每笔分账丢 1 分钱，日均 10 万笔就会凭空损失 1000 美元，且财务对账永远平不了。"
+          fixHint="全程用整数“分”计算，并把余数余分分配给首单，用测试断言总和守恒！"
         />
-
-        <SlideColumns>
-          <SlideBarChart
-            title="人工验收 vs DoD 自动门禁 · 返工拦截效率对比"
-            items={[
-              {
-                label: "纯人工肉眼检查（易漏掉隐性回归）",
-                value: 38,
-                displayValue: "拦截约 38% · 耗时高",
-                accent: "rose",
-              },
-              {
-                label: "类型检查 + Lint + 关键负向单测自动拦截",
-                value: 94,
-                displayValue: "拦截 > 94% · 30 秒内反馈",
-                accent: "emerald",
-              },
-            ]}
-          />
-          <div className="rounded-xl border border-white/15 bg-white/[0.04] p-4 flex flex-col justify-center gap-2 text-xs">
-            <div className="font-mono text-cyan-300 font-semibold">本模块核心原则</div>
-            <p className="text-slate-200 leading-relaxed">
-              凡是能用 <code className="text-cyan-300">tsc --noEmit</code>、<code className="text-cyan-300">eslint</code>、契约单测与 Playwright 断言验证的问题，绝不留给人工眼睛去猜。
-            </p>
-          </div>
-        </SlideColumns>
       </SlideShell>
     </Slide>
   );

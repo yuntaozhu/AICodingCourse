@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import SlideFileTreeDiff from "@/components/slides/common/SlideFileTreeDiff";
 
 export default function P35() {
   return (
@@ -28,17 +29,18 @@ export default function P35() {
               </div>
             </div>
 
-            <div className="bg-[#0b0f19] border border-white/15 rounded-2xl p-5 flex flex-col justify-between font-mono text-xs text-slate-200">
-              <div>
-                <div className="text-gemini-cyan mb-2">SKILL.MD + WORKTREE PARALLEL PATTERN</div>
-                <pre className="whitespace-pre-wrap leading-relaxed">{`1. [Lead / Plan Mode] 锁定 shared/types.ts 与 OpenAPI 契约
-2. [Agent A · Worktree-1] 仅修改 src/components/** 还原界面
-3. [Agent B · Worktree-2] 仅修改 server/routes/** 实现接口
-4. [Reviewer / Bugbot] 汇总 Diff，检查越界修改与 DoD 绿灯`}</pre>
-              </div>
-              <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400 text-right">
-                ↓ 向下查看角色分工矩阵与 SKILL.md 技能沉淀规范
-              </div>
+            <div>
+              <SlideFileTreeDiff
+                leftTitle="Lead 锁定共享契约"
+                rightTitle="双 Worktree 权限隔离"
+                left={[
+                  { path: "shared/types.ts", change: "highlight", note: "Plan 阶段先锁定接口类型，两个子 Agent 只读不改" },
+                ]}
+                right={[
+                  { path: "wt-1/src/components/**", change: "added", note: "Agent A 独占前端目录" },
+                  { path: "wt-2/server/routes/**", change: "added", note: "Agent B 独占后端路由" },
+                ]}
+              />
             </div>
           </div>
         </div>

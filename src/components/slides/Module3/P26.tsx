@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function P26() {
   return (
@@ -43,6 +44,14 @@ export default function P26() {
               </div>
             </div>
           </div>
+          <SlideFlowDiagram
+            className="mt-4"
+            steps={[
+              { step: "01", title: "RLS 行级隔离", detail: "数据库层锁定 auth.uid() = user_id", accent: "cyan" },
+              { step: "02", title: "OpenAPI + Zod", detail: "前后端共用一份请求与响应类型", accent: "purple" },
+              { step: "03", title: "服务端密钥隔离", detail: "SERVICE_ROLE 与 AI Key 绝不进 VITE_*", accent: "emerald" },
+            ]}
+          />
         </div>
       </Slide>
 

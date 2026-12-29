@@ -102,8 +102,8 @@ export default function CourseOntologyCockpit({
     if (dagVisible) return;
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
-      setDagVisible(true);
-      return;
+      const id = window.requestAnimationFrame(() => setDagVisible(true));
+      return () => window.cancelAnimationFrame(id);
     }
     const observer = new IntersectionObserver(
       (entries) => {
@@ -126,7 +126,10 @@ export default function CourseOntologyCockpit({
     const expected = scenario.expectedBrokenId ?? scenario.brokenEntityIds[0];
     const correct = Boolean(guessedEntityId && expected && guessedEntityId === expected);
     recordOntologyGuessResult(scopeKey, activeScenarioId, correct);
-    setProgress(getOntologyProgressForScope(scopeKey));
+    const id = window.requestAnimationFrame(() => {
+      setProgress(getOntologyProgressForScope(scopeKey));
+    });
+    return () => window.cancelAnimationFrame(id);
   }, [ontology, scopeKey, activeScenarioId, guessPhase, guessedEntityId]);
 
   if (!ontology) {

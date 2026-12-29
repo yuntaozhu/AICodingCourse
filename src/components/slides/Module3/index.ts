@@ -12,8 +12,14 @@ import P27b from "./P27b";
 import P28 from "./P28";
 import P29 from "./P29";
 import P30 from "./P30";
+import P30b from "./P30b";
+import P30c from "./P30c";
+import P30d from "./P30d";
+import P30e from "./P30e";
+import OntologySlide from "./OntologySlide";
+import CaseSlide from "./CaseSlide";
 import { Module3Quiz } from "@/components/ModuleQuizSlides";
 
 export const Module3Slides = [
-  P21, P21b, P21c, P21d, P22, P23, P24, P25, P26, P27, P27b, P28, P29, P30, Module3Quiz
+  P21, P21b, P21c, P21d, P22, P23, P24, P25, P26, P27, P27b, P28, P29, P30, P30b, P30c, P30d, P30e, OntologySlide, CaseSlide, Module3Quiz
 ];

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import type { MobiusActiveSide } from "./ThreeMobiusCanvas";
 
 // three.js is heavy: keep it out of the initial home-page chunk.

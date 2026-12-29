@@ -1,4 +1,5 @@
 import Slide from "@/components/Slide";
+import { SlideFlowDiagram } from "@/components/slides/common/SlideVisuals";
 
 export default function P21b() {
   return (
@@ -17,16 +18,14 @@ export default function P21b() {
               </ul>
             </div>
           </div>
-          <div className="flex flex-col justify-center space-y-6">
-            <div className="p-6 bg-gemini-cyan/10 rounded-2xl border border-gemini-cyan/30 text-center">
-              <div className="text-2xl mb-2">🎨</div>
-              <div className="text-sm font-bold">Figma / Image</div>
-            </div>
-            <div className="flex justify-center text-gemini-cyan animate-bounce">↓</div>
-            <div className="p-6 bg-gemini-purple/10 rounded-2xl border border-gemini-purple/30 text-center">
-              <div className="text-2xl mb-2">💻</div>
-              <div className="text-sm font-bold">React + Tailwind</div>
-            </div>
+          <div className="flex flex-col justify-center">
+            <SlideFlowDiagram
+              steps={[
+                { step: "01", title: "视觉稿输入", detail: "识别按钮、卡片、输入框与间距层级", accent: "cyan" },
+                { step: "02", title: "语义布局推断", detail: "生成 Flex/Grid 响应式结构，不用绝对定位", accent: "purple" },
+                { step: "03", title: "React + Tailwind", detail: "直接产出含 Hover/Focus 状态的组件", accent: "emerald" },
+              ]}
+            />
           </div>
         </div>
       </div>
